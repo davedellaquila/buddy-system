@@ -2733,6 +2733,7 @@ body.sb-anchored:has(#main.homepage-mode):not(.bp-collapsed):has(#view-buddy.pan
 .pdel{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--scrim);
   color:#e0533d;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1}
 .pwrap:hover .pdel{display:flex}
+.pdel.armed{display:flex;background:var(--danger);color:#fff}
 .doc-card .pdel{display:flex}
 /* Dave 2026-10-18: in-dashboard PDF viewer — overlay modal with native PDF iframe. */
 #pdf-viewer{position:fixed;inset:0;z-index:200;display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
@@ -16083,7 +16084,16 @@ document.addEventListener('click', e => {
     const repo = pd.dataset.repo || 'buddy-system';
     const mm = S.sel.match(/^buddy:(.+)$/);
     const bid = mm ? mm[1] : null;
-    if (!confirm('Delete this photo?')) return;
+    if (!pd.dataset.armed) {
+      pd.dataset.armed = '1';
+      pd.classList.add('armed');
+      pd.title = 'Tap again to delete this photo';
+      toast('Tap the trash button again to delete this photo.');
+      setTimeout(() => { if (pd.isConnected) { delete pd.dataset.armed; pd.classList.remove('armed'); pd.title = 'Delete photo'; } }, 4000);
+      return;
+    }
+    delete pd.dataset.armed;
+    pd.classList.remove('armed');
     const wrap = pd.closest('.pwrap');
     ghDeleteFile(repo, path, 'Delete photo for ' + (bid || 'buddy'))
       .then(() => {
