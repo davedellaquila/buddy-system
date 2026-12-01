@@ -296,7 +296,7 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 <button type="button" class="dumpbox-addimg">🖼️ Add image</button>
 <span class="dumpbox-status" role="status"></span>
 </div>
-<p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line &middot; Images shrink to 1600px wide before upload — the original stays in your library</p>
+<p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line &middot; Paste an image right into the box, or use Add image &middot; Images shrink to 1600px wide before upload — the original stays in your library</p>
 </section>
 
 
@@ -852,6 +852,53 @@ Generated 2026-11-25 · Part of the Buddy System<br>
   ta.addEventListener('keydown', function(ev){
     /* Dave 2026-10-16: plain Return dumps, like the button. Shift+Return for a newline. */
     if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); dump(); }
+  });
+  /* Clipboard paste (Dave 2026-11-30): pasting a graphic into the box
+     attaches it exactly like Add image does — same shrink, same chips,
+     same ride into docs/ingest-files/ with the dump. Only a paste that
+     carries image files is intercepted; plain text paste is untouched,
+     and pasting into the token field is left alone. Pasted graphics often
+     share one name ("image.png"), so collisions get a -2, -3 suffix
+     instead of overwriting each other in the repo folder. */
+  function pasteImageFiles(ev){
+    var cd = ev.clipboardData;
+    if (!cd) return [];
+    var out = [], seen = {};
+    function take(f){
+      if (!f) return;
+      var isImg = (f.type && f.type.indexOf('image/') === 0) || /\.hei[cf]$/i.test(f.name || '');
+      if (!isImg) return;
+      var k = (f.name || '') + '|' + f.size + '|' + (f.type || '');
+      if (seen[k]) return;
+      seen[k] = 1; out.push(f);
+    }
+    if (cd.items) { for (var i = 0; i < cd.items.length; i++) { if (cd.items[i].kind === 'file') take(cd.items[i].getAsFile()); } }
+    if (!out.length && cd.files) { for (var j = 0; j < cd.files.length; j++) take(cd.files[j]); }
+    return out;
+  }
+  box.addEventListener('paste', async function(ev){
+    if (ev.target && ev.target.tagName === 'INPUT') return;
+    var files = pasteImageFiles(ev);
+    if (!files.length) return;
+    ev.preventDefault();
+    st.textContent = 'Preparing image…';
+    var notes = [];
+    var recs = await prepareImages(files, notes);
+    var taken = {};
+    dumpFiles.forEach(function(f){ taken[f.name] = 1; });
+    recs.forEach(function(r){
+      if (taken[r.name]) {
+        var dot = r.name.lastIndexOf('.'), base = dot > 0 ? r.name.slice(0, dot) : r.name, ext = dot > 0 ? r.name.slice(dot) : '';
+        var n = 2;
+        while (taken[base + '-' + n + ext]) n++;
+        r.name = base + '-' + n + ext;
+      }
+      taken[r.name] = 1;
+    });
+    dumpFiles = dumpFiles.concat(recs);
+    renderChips();
+    st.textContent = notes.join(' ') || (recs.length ? recs.length + ' image' + (recs.length === 1 ? '' : 's') + ' pasted — they ride your next dump.' : '');
+    if (recs.length && !ta.value.trim()) dump();
   });
   if (addBtn) addBtn.addEventListener('click', function(){
     var inp = document.createElement('input');

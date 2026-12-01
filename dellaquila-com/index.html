@@ -154,10 +154,22 @@
   <section class="block">
     <h2>🧠 Brain dump</h2>
     <p class="sub">A thought about the business? Dump it here — it lands in this repo's inbox. Uses the GitHub token from The Desk above.</p>
-    <div class="dumpbox">
+    <style>
+.dumpbox-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dumpbox-chips:empty { display: none; }
+.dumpbox-chip { display: inline-flex; align-items: center; gap: 7px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px 4px 4px; font-size: 12px; max-width: 100%; color: var(--ink); }
+.dumpbox-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 5px; }
+.dumpbox-chip .dc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.dumpbox-chip .dc-x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 4px; }
+.dumpbox-addimg { background: transparent; color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.dumpbox-addimg:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+<div class="dumpbox">
       <textarea id="dump-text" aria-label="Brain dump" placeholder="e.g. Ask the CPA whether…"></textarea>
       <div class="dumpbox-row">
+<div class="dumpbox-chips"></div>
         <button type="button" id="dump-btn">Dump it</button>
+<button type="button" class="dumpbox-addimg">🖼️ Add image</button>
         <span class="dumpbox-status" id="dump-status" role="status"></span>
       </div>
     </div>
@@ -311,17 +323,163 @@
       body: body ? JSON.stringify(body) : undefined
     }).then(function(r){ if(!r.ok) throw new Error('GitHub ' + r.status); return r.json(); });
   }
-  document.getElementById('dump-btn').addEventListener('click', function(){
+  /* Brain dump with images (upgraded 2026-11-30 to the fleet dump-box
+     standard): Add image or paste a graphic — images shrink on the device
+     first (<=1600px JPEG), upload to docs/ingest-files/<ts>/ in this repo,
+     and are listed with links in the ingest entry. The text flow, the
+     token rule and the status messages are unchanged. */
+  var dumpBox = document.querySelector('.dumpbox');
+  var dumpFiles = [];
+  var chipsBox = dumpBox ? dumpBox.querySelector('.dumpbox-chips') : null;
+  function b64OfBlob(blob){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result).split(',')[1]); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  function loadHeic(){
+    return new Promise(function(res, rej){
+      if (window.heic2any) return res();
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+      sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  async function shrinkImage(file){
+    var blob = file;
+    if (/\.hei[cf]$/i.test(file.name || '') || file.type === 'image/heic' || file.type === 'image/heif') {
+      await loadHeic();
+      blob = await window.heic2any({blob: file, toType: 'image/jpeg', quality: 0.92});
+    }
+    var bmp = await createImageBitmap(blob);
+    var scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    var out = blob, outName = file.name || 'image.jpg';
+    if (scale < 1 || !/jpe?g$/i.test(blob.type || '')) {
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * scale));
+      c.height = Math.max(1, Math.round(bmp.height * scale));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      var jb = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+      if (jb) { out = jb; outName = outName.replace(/\.[^.]+$/, '') + '.jpg'; }
+    }
+    if (bmp.close) bmp.close();
+    return { name: outName, b64: await b64OfBlob(out), size: out.size };
+  }
+  function escAttr(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function renderChips(){
+    if (!chipsBox) return;
+    chipsBox.innerHTML = dumpFiles.map(function(f, i){
+      return '<span class="dumpbox-chip"><img alt="" src="data:image/jpeg;base64,' + f.b64 + '"><span class="dc-name">' + escAttr(f.name) + '</span><button type="button" class="dc-x" data-dc-x="' + i + '" aria-label="Remove ' + escAttr(f.name) + '">\u00d7</button></span>';
+    }).join('');
+  }
+  if (chipsBox) chipsBox.addEventListener('click', function(ev){
+    var x = ev.target.closest('[data-dc-x]');
+    if (!x) return;
+    dumpFiles.splice(parseInt(x.getAttribute('data-dc-x'), 10), 1);
+    renderChips();
+  });
+  async function attachImages(fileList, st){
+    var list = Array.prototype.slice.call(fileList || []).filter(function(f){ return f.type.indexOf('image/') === 0 || /\.hei[cf]$/i.test(f.name || ''); });
+    var taken = {};
+    dumpFiles.forEach(function(f){ taken[f.name] = 1; });
+    var added = 0;
+    for (var i = 0; i < list.length; i++) {
+      try {
+        var rec = await shrinkImage(list[i]);
+        if (rec.size > 1024 * 1024) { st.textContent = '\u201c' + rec.name + '\u201d is still too large after shrinking \u2014 not attached.'; continue; }
+        if (taken[rec.name]) {
+          var dot = rec.name.lastIndexOf('.'), base = dot > 0 ? rec.name.slice(0, dot) : rec.name, ext = dot > 0 ? rec.name.slice(dot) : '';
+          var n = 2;
+          while (taken[base + '-' + n + ext]) n++;
+          rec.name = base + '-' + n + ext;
+        }
+        taken[rec.name] = 1;
+        dumpFiles.push(rec); added++;
+      } catch(e) { st.textContent = 'That image could not be prepared \u2014 not attached.'; }
+    }
+    renderChips();
+    return added;
+  }
+  var addImgBtn = dumpBox ? dumpBox.querySelector('.dumpbox-addimg') : null;
+  if (addImgBtn) addImgBtn.addEventListener('click', function(){
+    var st = document.getElementById('dump-status');
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*,.heic,.heif'; inp.multiple = true;
+    inp.addEventListener('change', async function(){
+      if (!inp.files || !inp.files.length) return;
+      st.textContent = 'Preparing image\u2026';
+      var n = await attachImages(inp.files, st);
+      if (n) st.textContent = 'Image attached \u2014 it rides your next dump.';
+    });
+    inp.click();
+  });
+  if (dumpBox) dumpBox.addEventListener('paste', async function(ev){
+    if (ev.target && ev.target.tagName === 'INPUT') return;
+    var cd = ev.clipboardData;
+    if (!cd) return;
+    var files = [], seen = {};
+    function take(f){
+      if (!f) return;
+      var isImg = (f.type && f.type.indexOf('image/') === 0) || /\.hei[cf]$/i.test(f.name || '');
+      if (!isImg) return;
+      var k = (f.name || '') + '|' + f.size + '|' + (f.type || '');
+      if (seen[k]) return;
+      seen[k] = 1; files.push(f);
+    }
+    if (cd.items) { for (var i = 0; i < cd.items.length; i++) { if (cd.items[i].kind === 'file') take(cd.items[i].getAsFile()); } }
+    if (!files.length && cd.files) { for (var j = 0; j < cd.files.length; j++) take(cd.files[j]); }
+    if (!files.length) return;
+    ev.preventDefault();
+    var st = document.getElementById('dump-status');
+    st.textContent = 'Preparing image\u2026';
+    var n = await attachImages(files, st);
+    if (n) st.textContent = 'Image pasted \u2014 it rides your next dump.';
+  });
+  function fileSlug(name){ return String(name || 'file').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'file'; }
+  function folderOf(t){
+    var d = new Date(t), z = function(n){ return String(n).padStart(2, '0'); };
+    return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+  }
+  function ghPut(path, body){
+    return fetch('https://api.github.com' + path, {
+      method: 'PUT',
+      headers: {'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){ if(!r.ok) throw new Error('GitHub ' + r.status); return r.json(); });
+  }
+  async function uploadDumpFiles(files, whenMs){
+    var paths = [];
+    var folder = 'docs/ingest-files/' + folderOf(whenMs) + '/';
+    for (var i = 0; i < files.length; i++) {
+      var path = folder + fileSlug(files[i].name);
+      await ghPut('/repos/davedellaquila/' + REPO + '/contents/' + path, {message: 'Dump image (dellaquila.com homepage)', content: files[i].b64});
+      paths.push(path);
+    }
+    return paths;
+  }
+  document.getElementById('dump-btn').addEventListener('click', async function(){
     var ta = document.getElementById('dump-text'), st = document.getElementById('dump-status');
     var text = ta.value.trim();
-    if (!text) { st.textContent = 'Write something first.'; return; }
+    var files = dumpFiles.slice();
+    if (!text && !files.length) { st.textContent = 'Write something first.'; return; }
     if (!token()) { st.textContent = 'Add your GitHub token in The Desk above first.'; return; }
-    st.textContent = 'Dumping…';
-    api('GET').then(function(j){
+    st.textContent = 'Dumping\u2026';
+    try {
+      var paths = await uploadDumpFiles(files, Date.now());
+      var j = await api('GET');
       var entry = '\n## ' + new Date().toLocaleString() + '\n\n' + text + '\n';
-      return api('PUT', { message: 'Brain dump from dellaquila.com homepage', content: b64encode(b64decode(j.content || '') + entry), sha: j.sha });
-    }).then(function(){ st.textContent = 'Dumped ✓'; ta.value = ''; })
-      .catch(function(e){ st.textContent = 'Dump failed: ' + e.message; });
+      if (paths.length) {
+        entry += '\nFiles:' + paths.map(function(pp){ return '\n- [' + pp.split('/').pop() + '](https://github.com/davedellaquila/' + REPO + '/blob/master/' + pp + ')'; }).join('') + '\n';
+      }
+      await api('PUT', { message: 'Brain dump from dellaquila.com homepage', content: b64encode(b64decode(j.content || '') + entry), sha: j.sha });
+      st.textContent = 'Dumped \u2713';
+      ta.value = '';
+      dumpFiles = [];
+      renderChips();
+    } catch(e) { st.textContent = 'Dump failed: ' + e.message; }
   });
 })();
 </script>
