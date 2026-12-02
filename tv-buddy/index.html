@@ -100,6 +100,35 @@
     border-radius: 6px; padding: 3px 8px; margin-right: 6px; letter-spacing: .3px;
   }
   .demo-note { font-size: 12px; color: var(--faint); margin-top: 14px; }
+
+  /* Movie database browser */
+  .db-big { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin: 6px 0 2px; }
+  .db-break { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+  .db-filters { position: sticky; top: 8px; z-index: 30; background: var(--card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+  .db-summary { display: none; width: 100%; text-align: left; background: none; border: none; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; padding: 2px 0; }
+  .db-filters.collapsed .db-filterbody { display: none; }
+  .db-filters.collapsed .db-summary { display: block; }
+  .db-grouplabel { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 10px 0 6px; }
+  .db-grouplabel:first-child { margin-top: 0; }
+  .db-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .db-pill { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; cursor: pointer; }
+  .db-pill:hover { border-color: var(--accent); }
+  .db-pill.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .db-pill .n { opacity: .65; font-size: 12px; margin-left: 4px; }
+  .db-searchwrap { position: relative; margin-top: 12px; }
+  .db-search { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px 40px 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+  .db-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 14px; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; }
+  .db-clear.show { display: flex; }
+  .db-count-line { color: var(--muted); font-size: 13.5px; margin: 14px 0 10px; }
+  .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .db-item { border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+  .db-item .t { font-weight: 700; font-size: 15px; }
+  .db-item .t .yr { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .db-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .db-badge { font-size: 11px; font-weight: 700; letter-spacing: .03em; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; color: var(--muted); }
+  .db-badge.watch { color: var(--accent); border-color: var(--accent); }
+  .db-item .where { font-size: 13px; color: var(--text); opacity: .85; line-height: 1.45; }
+  .db-item .note { font-size: 12.5px; color: var(--faint); margin-top: 4px; line-height: 1.45; }
   .seen-row { padding: 10px 0; border-bottom: 1px solid var(--border-soft); }
   .seen-row:last-child { border-bottom: none; }
   .seen-title { font-size: 15.5px; font-weight: 700; }
@@ -221,6 +250,30 @@
     <h2>Watch list (<span id="watch-count">…</span>)</h2>
     <p style="margin-bottom:6px">Things Dave wants to get to — films, shows, and the occasional great read. <span style="color:var(--faint)">Tell me a title and I'll queue it.</span></p>
     <div id="watch-list" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card" id="db-card">
+    <h2>Movie database</h2>
+    <p style="margin-bottom:6px">Every title TV Buddy draws from — the watch list, the seen list, and the streaming pools from the services Dave subscribes to, all in one browsable shelf.</p>
+    <div class="db-big"><span id="db-total">…</span> titles</div>
+    <div class="db-break" id="db-breakout">loading…</div>
+    <div class="db-filters" id="db-filters">
+      <button class="db-summary" id="db-summary" type="button">Filters</button>
+      <div class="db-filterbody">
+        <div class="db-grouplabel">Status</div>
+        <div class="db-pills" id="db-status-pills"></div>
+        <div class="db-grouplabel">Streaming service</div>
+        <div class="db-pills" id="db-service-pills"></div>
+        <div class="db-grouplabel">Type</div>
+        <div class="db-pills" id="db-type-pills"></div>
+        <div class="db-searchwrap">
+          <input class="db-search" id="db-search" type="text" placeholder="Search titles…" autocomplete="off">
+          <button class="db-clear" id="db-clear" type="button" title="Clear search">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="db-count-line" id="db-count-line"></div>
+    <div class="db-grid" id="db-grid"></div>
   </div>
 
   <div class="card">
@@ -678,6 +731,159 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
   document.getElementById("vp-watches").innerHTML = P.recentWatches.map(function(w){
     return '<div class="seen-row"><div class="seen-title">' + esc(w.title) + '</div><div class="seen-meta">' + esc(w.channel) + ' \u00B7 ' + esc(w.date) + '</div></div>';
   }).join("");
+})();
+</script>
+
+<script>
+/* Movie database browser — catalog.json (watch + seen + streaming pools), Burgers-style filters */
+(function () {
+  var LS_KEY = 'tvBuddyDb.v1';
+  var state = { status: [], services: [], types: [], q: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (saved) state = { status: saved.status || [], services: saved.services || [], types: saved.types || [], q: saved.q || '' };
+  } catch (e) {}
+  var DATA = null;
+
+  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  function inSet(arr, v) { return arr.indexOf(v) !== -1; }
+  function toggle(arr, v) { var i = arr.indexOf(v); if (i === -1) arr.push(v); else arr.splice(i, 1); }
+
+  var STATUS_DEFS = [
+    { v: 'watch', label: 'Watch list' },
+    { v: 'seen', label: 'Seen' },
+    { v: 'pool', label: 'Streaming pool' }
+  ];
+  var TYPE_DEFS = [
+    { v: 'movie', label: 'Movies' },
+    { v: 'series', label: 'Series' }
+  ];
+
+  function passSearch(r) {
+    if (!state.q) return true;
+    return r.title.toLowerCase().indexOf(state.q.toLowerCase()) !== -1;
+  }
+  function passGroup(r, group) {
+    if (group === 'status') return !state.status.length || state.status.some(function (v) { return r.lists.indexOf(v) !== -1; });
+    if (group === 'services') return !state.services.length || state.services.some(function (v) { return r.services.indexOf(v) !== -1; });
+    if (group === 'types') return !state.types.length || state.types.indexOf(r.kind) !== -1;
+    return true;
+  }
+  function passAll(r, except) {
+    return passSearch(r) && ['status', 'services', 'types'].every(function (g) { return g === except || passGroup(r, g); });
+  }
+  function countFor(group, value) {
+    return DATA.records.filter(function (r) {
+      if (!passAll(r, group)) return false;
+      if (group === 'status') return r.lists.indexOf(value) !== -1;
+      if (group === 'services') return r.services.indexOf(value) !== -1;
+      return r.kind === value;
+    }).length;
+  }
+
+  function pillHTML(group, def, activeArr) {
+    var n = countFor(group, def.v);
+    var on = inSet(activeArr, def.v) ? ' on' : '';
+    return '<button type="button" class="db-pill' + on + '" data-group="' + group + '" data-v="' + esc(def.v) + '">' +
+      esc(def.label) + '<span class="n">' + n + '</span></button>';
+  }
+  function renderPills() {
+    document.getElementById('db-status-pills').innerHTML = STATUS_DEFS.map(function (d) { return pillHTML('status', d, state.status); }).join('');
+    var services = {};
+    DATA.records.forEach(function (r) { r.services.forEach(function (s) { services[s] = (services[s] || 0) + 1; }); });
+    var defs = Object.keys(services).sort(function (a, b) { return services[b] - services[a]; }).map(function (s) { return { v: s, label: s }; });
+    document.getElementById('db-service-pills').innerHTML = defs.map(function (d) { return pillHTML('services', d, state.services); }).join('');
+    document.getElementById('db-type-pills').innerHTML = TYPE_DEFS.map(function (d) { return pillHTML('types', d, state.types); }).join('');
+    var parts = [];
+    state.status.forEach(function (v) { parts.push(STATUS_DEFS.filter(function (d) { return d.v === v; })[0].label); });
+    state.services.forEach(function (v) { parts.push(v); });
+    state.types.forEach(function (v) { parts.push(TYPE_DEFS.filter(function (d) { return d.v === v; })[0].label); });
+    if (state.q) parts.push('“' + state.q + '”');
+    document.getElementById('db-summary').textContent = 'Filters: ' + (parts.length ? parts.join(' · ') : 'all titles') + ' — tap to change';
+  }
+
+  var LIST_LABEL = { watch: 'Watch list', seen: 'Seen', pool: 'Streaming pool' };
+  function renderResults() {
+    var rows = DATA.records.filter(function (r) { return passAll(r, null); });
+    document.getElementById('db-count-line').textContent = 'Showing ' + rows.length + ' of ' + DATA.total + ' titles';
+    document.getElementById('db-grid').innerHTML = rows.map(function (r) {
+      var badges = r.lists.map(function (l) { return '<span class="db-badge' + (l === 'watch' ? ' watch' : '') + '">' + LIST_LABEL[l] + '</span>'; }).join('');
+      if (r.kind === 'movie') badges += '<span class="db-badge">Movie</span>';
+      if (r.kind === 'series') badges += '<span class="db-badge">Series</span>';
+      if (r.kind === 'article') badges += '<span class="db-badge">Read</span>';
+      var h = '<div class="db-item"><div class="t">' + esc(r.title) + (r.year ? ' <span class="yr">(' + r.year + ')</span>' : '') + '</div>' +
+        '<div class="db-badges">' + badges + '</div>';
+      if (r.where) h += '<div class="where">📺 ' + esc(r.where) + '</div>';
+      if (r.note) h += '<div class="note">' + esc(r.note) + '</div>';
+      return h + '</div>';
+    }).join('') || '<p style="color:var(--muted)">Nothing matches those filters — loosen a pill or clear the search.</p>';
+  }
+  function renderAll() { renderPills(); renderResults(); }
+
+  function wire() {
+    document.getElementById('db-filters').addEventListener('click', function (ev) {
+      var b = ev.target.closest('.db-pill');
+      if (!b) return;
+      var g = b.getAttribute('data-group'), v = b.getAttribute('data-v');
+      if (g === 'status') toggle(state.status, v);
+      if (g === 'services') toggle(state.services, v);
+      if (g === 'types') toggle(state.types, v);
+      save(); renderAll();
+    });
+    var input = document.getElementById('db-search'), clear = document.getElementById('db-clear');
+    input.value = state.q;
+    clear.classList.toggle('show', !!state.q);
+    input.addEventListener('input', function () {
+      state.q = input.value;
+      clear.classList.toggle('show', !!state.q);
+      save(); renderAll();
+    });
+    clear.addEventListener('click', function () {
+      state.q = ''; input.value = '';
+      clear.classList.remove('show');
+      save(); renderAll(); input.focus();
+    });
+    /* Filter-collapse on scroll (standing rule): once the bar is stuck and Dave
+       scrolls well past it, fold to a one-line summary; tap to expand again. */
+    var bar = document.getElementById('db-filters'), lastY = window.scrollY, expandedAt = -1;
+    document.getElementById('db-summary').addEventListener('click', function () {
+      bar.classList.remove('collapsed'); expandedAt = window.scrollY;
+    });
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, stuck = bar.getBoundingClientRect().top <= 9;
+      if (document.activeElement === input) return;
+      if (y > lastY && stuck && y > expandedAt + 350) bar.classList.add('collapsed');
+      if (y < 140) bar.classList.remove('collapsed');
+      lastY = y;
+    }, { passive: true });
+  }
+
+  function buildFallback() {
+    var recs = [];
+    (typeof WATCH_FALLBACK !== 'undefined' ? WATCH_FALLBACK : []).forEach(function (e) {
+      recs.push({ title: e.title, year: e.year || null, kind: e.type === 'read' ? 'article' : null,
+        lists: ['watch'], services: [], where: e.status || '', note: '' });
+    });
+    (typeof SEEN_FALLBACK !== 'undefined' ? SEEN_FALLBACK : []).forEach(function (e) {
+      recs.push({ title: e.title, year: e.year || null, kind: 'movie', lists: ['seen'], services: [], where: '', note: '' });
+    });
+    return { total: recs.length, counts: { watch: recs.filter(function (r) { return r.lists.indexOf('watch') !== -1; }).length,
+      seen: recs.filter(function (r) { return r.lists.indexOf('seen') !== -1; }).length, pool: 0 }, records: recs };
+  }
+
+  function show(d) {
+    DATA = d;
+    document.getElementById('db-total').textContent = d.total;
+    document.getElementById('db-breakout').textContent =
+      'Watch list ' + d.counts.watch + ' · Seen ' + d.counts.seen + ' · Streaming pool ' + d.counts.pool +
+      ' — a title can sit in more than one.';
+    wire(); renderAll();
+  }
+
+  if (window.fetch) {
+    fetch('catalog.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(show).catch(function () { show(buildFallback()); });
+  } else { show(buildFallback()); }
 })();
 </script>
 </body>
