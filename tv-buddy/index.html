@@ -101,6 +101,14 @@
   }
   .demo-note { font-size: 12px; color: var(--faint); margin-top: 14px; }
 
+
+  /* Master mode toggle */
+  .mode-toggle { display: flex; gap: 0; justify-content: center; margin: 18px auto 6px; max-width: 460px; border: 1px solid var(--border); border-radius: 999px; padding: 4px; background: var(--card); }
+  .mode-toggle button { flex: 1; border: none; background: none; color: var(--muted); font-size: 15px; font-weight: 600; padding: 9px 10px; border-radius: 999px; cursor: pointer; }
+  .mode-toggle button.on { background: var(--accent); color: var(--accent-ink); }
+  .hero-count { text-align: center; color: var(--faint); font-size: 13.5px; margin-bottom: 14px; }
+  body[data-mode="pick"] .browse-only { display: none; }
+  body[data-mode="browse"] .pick-only { display: none; }
   /* Movie database browser */
   .db-big { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin: 6px 0 2px; }
   .db-break { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
@@ -214,7 +222,31 @@
     <div><span class="pill" id="statusPill">● PRD review</span></div>
   </header>
 
-  <div class="card">
+  <div class="mode-toggle" role="tablist" aria-label="Page mode">
+    <button type="button" id="mode-pick" class="on">🎬 Pick a movie for me</button>
+    <button type="button" id="mode-browse">🗂 Browse the collection</button>
+  </div>
+  <div class="hero-count" id="hero-count"></div>
+  <script>
+    /* Master mode: 'pick' (default — the 2-minute decision is the page's job) or 'browse'.
+       Persisted on-device like the page's other state. */
+    (function () {
+      var mode = 'pick';
+      try { mode = localStorage.getItem('tvBuddyMode.v1') || 'pick'; } catch (e) {}
+      if (mode !== 'browse') mode = 'pick';
+      function apply(m) {
+        document.body.setAttribute('data-mode', m);
+        document.getElementById('mode-pick').classList.toggle('on', m === 'pick');
+        document.getElementById('mode-browse').classList.toggle('on', m === 'browse');
+        try { localStorage.setItem('tvBuddyMode.v1', m); } catch (e) {}
+      }
+      document.getElementById('mode-pick').addEventListener('click', function () { apply('pick'); });
+      document.getElementById('mode-browse').addEventListener('click', function () { apply('browse'); });
+      apply(mode);
+    })();
+  </script>
+
+  <div class="card pick-only">
     <h2>Try the concept</h2>
     <p style="margin-bottom:6px">This is the whole product in miniature — answer three questions, get one pick. <span style="color:var(--faint)">(Demo data.)</span></p>
     <div class="demo-label">Mood</div>
@@ -240,19 +272,19 @@
     <div class="demo-note">Demo data only — the real thing checks what's actually streaming on your services before it picks.</div>
   </div>
 
-  <div class="card">
+  <div class="card pick-only">
     <h2>Seen list (<span id="seen-count">…</span>)</h2>
     <p style="margin-bottom:6px">Every movie Dave's watched, with his reaction — the memory that powers future picks. <span style="color:var(--faint)">Feed me more titles any time: name + what you thought.</span></p>
     <div id="seen-list" style="margin-top:12px"></div>
   </div>
 
-  <div class="card">
+  <div class="card pick-only">
     <h2>Watch list (<span id="watch-count">…</span>)</h2>
     <p style="margin-bottom:6px">Things Dave wants to get to — films, shows, and the occasional great read. <span style="color:var(--faint)">Tell me a title and I'll queue it.</span></p>
     <div id="watch-list" style="margin-top:12px"></div>
   </div>
 
-  <div class="card" id="db-card">
+  <div class="card browse-only" id="db-card">
     <h2>Movie database</h2>
     <p style="margin-bottom:6px">Every title TV Buddy draws from — the watch list, the seen list, and the streaming pools from the services Dave subscribes to, all in one browsable shelf.</p>
     <div class="db-big"><span id="db-total">…</span> titles</div>
@@ -874,6 +906,7 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
   function show(d) {
     DATA = d;
     document.getElementById('db-total').textContent = d.total;
+    var hc = document.getElementById('hero-count'); if (hc) hc.textContent = d.total + ' titles in the collection';
     document.getElementById('db-breakout').textContent =
       'Watch list ' + d.counts.watch + ' · Seen ' + d.counts.seen + ' · Streaming pool ' + d.counts.pool +
       ' — a title can sit in more than one.';
