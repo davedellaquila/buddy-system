@@ -1509,7 +1509,7 @@ body.fw-footer #recents-pop{max-height:min(60vh,calc(100vh - 124px))}
 #dump-pop{position:fixed;z-index:10002;width:min(390px,calc(100vw - 16px)); /* Dave 2026-10-30: a little wider (was 330px); the viewport-minus-margin cap stays, so small screens can't overflow. */box-sizing:border-box;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:12px}
 #dump-pop .dump-head{font-weight:700;font-size:.9375rem;margin:0 0 2px}
 #dump-pop .dump-sub{color:var(--text2);font-size:.8125rem;line-height:1.4;margin:0 0 10px}
-#dump-pop textarea{width:100%;box-sizing:border-box;min-height:92px;resize:vertical;background:color-mix(in srgb, var(--text) 4%, var(--panel));border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;font-size:.9375rem;padding:10px}
+#dump-pop textarea{width:100%;box-sizing:border-box;min-height:92px;resize:vertical;background:color-mix(in srgb, var(--text) 4%, var(--panel));border:2px solid var(--muted, var(--dim, #8a8a8a));border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px}
 #dump-pop textarea:focus{outline:2px solid var(--accent);border-color:transparent}
 #dump-pop .dump-row{display:flex;align-items:center;gap:10px;margin-top:10px}
 #dump-pop .dump-send{min-width:76px;min-height:38px;padding:6px 16px;border:none;border-radius:9px;background:var(--accent);color:#fff;font:inherit;font-weight:650;cursor:pointer;flex:0 0 auto}
@@ -7100,7 +7100,7 @@ function buddyHomepageHtml(b){
     + '.hp-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px 22px;min-width:0}'
     + '.hp-kicker{margin:0 0 6px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--muted)}'
     + '.hp-dumpsec{max-width:1080px;margin:0 auto}'
-    + '.hp-dump textarea{display:block;width:100%;box-sizing:border-box;min-height:92px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:12px 14px;font:inherit;font-size:.875rem;line-height:1.55;resize:vertical;margin-top:10px}'
+    + '.hp-dump textarea{display:block;width:100%;box-sizing:border-box;min-height:92px;background:var(--bg);border:2px solid var(--muted, var(--dim, #8a8a8a));border-radius:10px;color:var(--text);padding:12px 14px;font:inherit;font-size:16px;line-height:1.55;resize:vertical;margin-top:10px}'
     + '.hp-dump textarea:focus{outline:none;border-color:var(--accent)}'
     + '.hp-dump-row{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}'
     + '.hp-dump-btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:10px 22px;font:inherit;font-size:.875rem;font-weight:650;cursor:pointer}'
