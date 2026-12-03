@@ -214,379 +214,371 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--border);color
 <h2>📄 Repo files</h2>
 <p class="rf-sub">The markdown files in <span data-buddy-name>QA Buddy</span>'s repo, baked into this page when it was generated — tap a file name and its contents open right below it; open as many as you like at once. No sign-in and no fetching: the words are right here. To change a file, edit it in the repo — the page picks it up next time it is generated.</p>
 <div class="rf-main">
-<div class="rf-list rf-files-wrap"><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">KNOWLEDGE.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Knowledge — QA Buddy</h1>
-<p>Everything this buddy has learned: facts, specs, history.</p>
-<h2>The paper under guard</h2>
-<ul>
-<li><strong>Fiddletown Gazette</strong> — https://davedellaquila.github.io/fiddletown-gazette/ (public)</li>
-<li>Publishes three editions daily: <strong>6:00 AM, 12:30 PM, 5:30 PM PT</strong>.</li>
-<li>Layout skeleton QA verifies on the <strong>served</strong> page, in the <strong>parsed DOM</strong> (never raw text alone):
-  the layout grid (<code>.grid</code>) holds exactly two direct children — <code>&lt;main&gt;</code> + <code>&lt;aside&gt;</code> —
-  and every rail section lives inside the <code>&lt;aside&gt;</code>.</li>
-<li>Dave's devices are ground truth: when his screen disagrees with a check, his screen wins and the check gets fixed.</li>
-</ul>
-<h2>Check list (v1 — per edition)</h2>
-<p>Structure (parsed DOM):
-1. <strong>Tag balance</strong> — no stray or unclosed tags; open/close counts agree.
-2. <strong>Grid children</strong> — the layout grid's direct children are exactly MAIN + ASIDE, in order.
-3. <strong>Rail containment</strong> — every rail section is present inside the aside.</p>
-<p>Geometry (rendered, three widths):
-4. <strong>Desktop</strong> — rail beside the main column; no empty column slot.
-5. <strong>Tablet (iPad)</strong> — same skeleton holds at iPad width.
-6. <strong>Phone</strong> — single-column flow, rail sections still present, no horizontal scroll.
-7. <strong>No overlap / no orphan</strong> — no element rendered outside its container.</p>
-<p>Links (served pages — added Nov 19, 2026, at Dave's direction via the Gazette desk):
-8. <strong>Weather day-page links</strong> — read the five day links in the front page's forecast
-   panel ("The Outlook — Five Days", the <code>wx-&lt;YYYY-MM-DD&gt;.html</code> hrefs on the served
+<div class="rf-list rf-files-wrap"><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">KNOWLEDGE.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Knowledge — QA Buddy
+
+Everything this buddy has learned: facts, specs, history.
+
+## The paper under guard
+
+- **Fiddletown Gazette** — https://davedellaquila.github.io/fiddletown-gazette/ (public)
+- Publishes three editions daily: **6:00 AM, 12:30 PM, 5:30 PM PT**.
+- Layout skeleton QA verifies on the **served** page, in the **parsed DOM** (never raw text alone):
+  the layout grid (`.grid`) holds exactly two direct children — `&lt;main&gt;` + `&lt;aside&gt;` —
+  and every rail section lives inside the `&lt;aside&gt;`.
+- Dave&#x27;s devices are ground truth: when his screen disagrees with a check, his screen wins and the check gets fixed.
+
+## Check list (v1 — per edition)
+
+Structure (parsed DOM):
+1. **Tag balance** — no stray or unclosed tags; open/close counts agree.
+2. **Grid children** — the layout grid&#x27;s direct children are exactly MAIN + ASIDE, in order.
+3. **Rail containment** — every rail section is present inside the aside.
+
+Geometry (rendered, three widths):
+4. **Desktop** — rail beside the main column; no empty column slot.
+5. **Tablet (iPad)** — same skeleton holds at iPad width.
+6. **Phone** — single-column flow, rail sections still present, no horizontal scroll.
+7. **No overlap / no orphan** — no element rendered outside its container.
+
+Links (served pages — added Nov 19, 2026, at Dave&#x27;s direction via the Gazette desk):
+8. **Weather day-page links** — read the five day links in the front page&#x27;s forecast
+   panel (&quot;The Outlook — Five Days&quot;, the `wx-&lt;YYYY-MM-DD&gt;.html` hrefs on the served
    page) and fetch each one. Every link must return HTTP 200 with real day-page
    content. Any 404 or empty page is a code red to the main chat with the failing
    URL, same as a DOM failure. (See FP-002: a link can be perfect on the day it
    publishes and break later when the target page is pruned — so this check runs
-   on the <em>current</em> served front page at every edition, every time.)</p>
-<p>Location accuracy (added Nov 19, 2026 — standing duty from Dave):
-9. <strong>Map-location verification</strong> — for every item that carries a location
+   on the *current* served front page at every edition, every time.)
+
+Location accuracy (added Nov 19, 2026 — standing duty from Dave):
+9. **Map-location verification** — for every item that carries a location
    (Safety Wire incidents especially, plus events, Around Town, anything with a
    pin, printed coordinates, or a map link): extract the printed point / pin /
    map-link target and cross-check it against the place the text names —
    reverse-geocode the printed point, geocode the named junction / address /
-   venue, and compare. The printed point must land <strong>on or immediately beside</strong>
+   venue, and compare. The printed point must land **on or immediately beside**
    the named place (same junction, same address, same venue). Anything else is
    a FAILURE: code-red to the Gazette desk with the item, the printed point,
-   and the correct point for the named place. <strong>A road-name match with wrong
-   geography is a failure, not a near-miss pass</strong> — that is exactly the failure
-   mode of FP-003. Dave's supplied coordinates are ground truth when he gives
+   and the correct point for the named place. **A road-name match with wrong
+   geography is a failure, not a near-miss pass** — that is exactly the failure
+   mode of FP-003. Dave&#x27;s supplied coordinates are ground truth when he gives
    them.
-   <strong>Refinement (Nov 19, desk clarification):</strong> a bare text-query map link
-   (<code>?q=&lt;place name&gt;</code>) does <strong>not</strong> count as verified — FP-003's wrong pin came
+   **Refinement (Nov 19, desk clarification):** a bare text-query map link
+   (`?q=&lt;place name&gt;`) does **not** count as verified — FP-003&#x27;s wrong pin came
    from exactly that: the query geocoded to the wrong place. Verification means
    checking where the link actually lands; when a query lands wrong, the fix is
-   a coordinate-anchored link (<code>?ll=&lt;verified point&gt;&amp;q=&lt;printed words&gt;</code>).
-   Desk-side standing: a QA location flag is a <strong>BLOCKER</strong> — the desk fixes
+   a coordinate-anchored link (`?ll=&lt;verified point&gt;&amp;q=&lt;printed words&gt;`).
+   Desk-side standing: a QA location flag is a **BLOCKER** — the desk fixes
    before the next edition carries the item (PUBLISHING.md, CHP locations
    passage); the desk self-checks geolocated items pre-publish as the first
-   gate, QA's served-page check is the independent second gate.
-9b. <strong>Name verification (same check, second half — added Nov 19, 2026, Dave's
-   addendum):</strong> the location check covers the <strong>name as well as the point</strong>.
-   Verify the spelling of every named road / place / venue against <strong>local and
-   official usage</strong> — county records (e.g. the Amador County Maintained
+   gate, QA&#x27;s served-page check is the independent second gate.
+9b. **Name verification (same check, second half — added Nov 19, 2026, Dave&#x27;s
+   addendum):** the location check covers the **name as well as the point**.
+   Verify the spelling of every named road / place / venue against **local and
+   official usage** — county records (e.g. the Amador County Maintained
    Mileage road list), the named business / ranch / venue itself, property
-   records and listings for addresses on that road — <strong>not</strong> against the major
+   records and listings for addresses on that road — **not** against the major
    mapping databases alone, because they may carry the very error being
-   checked (FP-003: the databases say "Varia"; the county road list, property
-   records, and the ranch's own name say <strong>Vaira</strong>). A geocoder cross-check
-   alone would have <em>passed</em> the wrong name. <strong>A wrong name on a right point
-   is still a failure</strong> — code-red it the same way, with the printed spelling,
+   checked (FP-003: the databases say &quot;Varia&quot;; the county road list, property
+   records, and the ranch&#x27;s own name say **Vaira**). A geocoder cross-check
+   alone would have *passed* the wrong name. **A wrong name on a right point
+   is still a failure** — code-red it the same way, with the printed spelling,
    the correct spelling, and the official source. Note the tension this
-   creates with the desk's Nov 6 CHP-verbatim rule (print the location exactly
+   creates with the desk&#x27;s Nov 6 CHP-verbatim rule (print the location exactly
    as CHP states it): when the CHP log itself carries a misspelling, local /
    official spelling governs the printed name — that is the point of this
-   check.</p>
-<h2>Failure-pattern register</h2>
-<p>Every caught break, its root cause, and the check that catches it. This register is why the check list exists — it grows from real failures only.</p>
-<h3>FP-001 — Stray closing tag ejects the rail (FOUNDING CASE)</h3>
-<ul>
-<li><strong>Date:</strong> Nov 17, 2026 (morning edition rebuild)</li>
-<li><strong>What broke:</strong> A single stray extra <code>&lt;/div&gt;</code> after the Week Ahead card closed the layout
-  grid early in the browser's parsed DOM. The <code>&lt;aside&gt;</code> was ejected from the grid — the
-  paper rendered with <strong>no rail</strong> on Dave's desktop, his iPad, and Nan's iPad.</li>
-<li><strong>Why it slipped through:</strong> Raw-text checks saw the rail content present in the file and
-  reported the page healthy. The content <em>was</em> there; the <em>structure</em> was broken. Only a
-  parsed-DOM check can see this class of failure.</li>
-<li><strong>Who found it:</strong> Dave himself. That is the failure this buddy exists to prevent from
-  ever happening again.</li>
-<li><strong>Fix:</strong> The Gazette desk fixed it the same morning and reinstated its own pre-publish
-  parsed-DOM gate. QA Buddy is the independent second check on the served page, on top of it.</li>
-<li><strong>Caught by (going forward):</strong> Checks 1 + 2 + 3 (tag balance; grid children exactly
-  MAIN + ASIDE; rail containment), confirmed by geometry checks 4–6.</li>
-<li><strong>Pattern note:</strong> Same pattern as Nov 11, 2026 — this class had already bitten once
-  before QA existed.</li>
-</ul>
-<h3>FP-002 — Generator prunes a still-linked weather day page</h3>
-<ul>
-<li><strong>Date:</strong> Nov 19, 2026 (Dave hit it that morning; break created Nov 19, 6:12 AM run)</li>
-<li><strong>What broke:</strong> Dave tapped the Nov 18 column in "The Outlook — Five Days" on his
-  still-open copy of the previous night's edition and got a <strong>404</strong>. The Morning
-  run's generator had pruned <code>wx-2026-11-18.html</code> the moment it rolled out of the
+   check.
+
+## Failure-pattern register
+
+Every caught break, its root cause, and the check that catches it. This register is why the check list exists — it grows from real failures only.
+
+### FP-001 — Stray closing tag ejects the rail (FOUNDING CASE)
+
+- **Date:** Nov 17, 2026 (morning edition rebuild)
+- **What broke:** A single stray extra `&lt;/div&gt;` after the Week Ahead card closed the layout
+  grid early in the browser&#x27;s parsed DOM. The `&lt;aside&gt;` was ejected from the grid — the
+  paper rendered with **no rail** on Dave&#x27;s desktop, his iPad, and Nan&#x27;s iPad.
+- **Why it slipped through:** Raw-text checks saw the rail content present in the file and
+  reported the page healthy. The content *was* there; the *structure* was broken. Only a
+  parsed-DOM check can see this class of failure.
+- **Who found it:** Dave himself. That is the failure this buddy exists to prevent from
+  ever happening again.
+- **Fix:** The Gazette desk fixed it the same morning and reinstated its own pre-publish
+  parsed-DOM gate. QA Buddy is the independent second check on the served page, on top of it.
+- **Caught by (going forward):** Checks 1 + 2 + 3 (tag balance; grid children exactly
+  MAIN + ASIDE; rail containment), confirmed by geometry checks 4–6.
+- **Pattern note:** Same pattern as Nov 11, 2026 — this class had already bitten once
+  before QA existed.
+
+### FP-002 — Generator prunes a still-linked weather day page
+
+- **Date:** Nov 19, 2026 (Dave hit it that morning; break created Nov 19, 6:12 AM run)
+- **What broke:** Dave tapped the Nov 18 column in &quot;The Outlook — Five Days&quot; on his
+  still-open copy of the previous night&#x27;s edition and got a **404**. The Morning
+  run&#x27;s generator had pruned `wx-2026-11-18.html` the moment it rolled out of the
   five-day window — breaking the link in every recent edition still pointing at it.
-  The front page itself was healthy; a <em>target</em> of the front page was gone.</li>
-<li><strong>Why it slipped through:</strong> The original check list verified the page that
-  published, not the pages it links to — and a prune happens on a <em>later</em> run than
+  The front page itself was healthy; a *target* of the front page was gone.
+- **Why it slipped through:** The original check list verified the page that
+  published, not the pages it links to — and a prune happens on a *later* run than
   the one that created the link, so no single-edition check on publish day could
-  see it. Dave found it himself, again.</li>
-<li><strong>Fix (Gazette desk):</strong> Generator now keeps a three-day grace window before
-  pruning; <code>wx-2026-11-17.html</code> and <code>wx-2026-11-18.html</code> restored.</li>
-<li><strong>Caught by (going forward):</strong> Check 8 (weather day-page links — fetch all five
+  see it. Dave found it himself, again.
+- **Fix (Gazette desk):** Generator now keeps a three-day grace window before
+  pruning; `wx-2026-11-17.html` and `wx-2026-11-18.html` restored.
+- **Caught by (going forward):** Check 8 (weather day-page links — fetch all five
   Outlook hrefs from the served front page at every edition; 200 + real content
-  or code red with the failing URL).</li>
-<li><strong>QA verification (Nov 19, 2026, ~11:48 AM PT):</strong> Independently confirmed on the
-  served Morning Edition — Outlook panel hrefs <code>wx-2026-11-19</code> through
-  <code>wx-2026-11-23</code> all returned HTTP 200 with real day-page content (20–24 KB,
+  or code red with the failing URL).
+- **QA verification (Nov 19, 2026, ~11:48 AM PT):** Independently confirmed on the
+  served Morning Edition — Outlook panel hrefs `wx-2026-11-19` through
+  `wx-2026-11-23` all returned HTTP 200 with real day-page content (20–24 KB,
   correct per-day weather titles), and both restored grace pages
-  (<code>wx-2026-11-17</code>, <code>wx-2026-11-18</code>) returned 200. Seven wx pages live, as the
-  desk reported.</li>
-</ul>
-<h3>FP-003 — Safety Wire map location placed off its named junction</h3>
-<ul>
-<li><strong>Date:</strong> Nov 19, 2026 (Midday edition)</li>
-<li><strong>What broke:</strong> The Safety Wire printed the 11:54 AM no-injury collision — solo
+  (`wx-2026-11-17`, `wx-2026-11-18`) returned 200. Seven wx pages live, as the
+  desk reported.
+
+### FP-003 — Safety Wire map location placed off its named junction
+
+- **Date:** Nov 19, 2026 (Midday edition)
+- **What broke:** The Safety Wire printed the 11:54 AM no-injury collision — solo
   black Mercedes vs embankment, northbound SR-49 just north of Varia Ranch Rd —
-  with the <strong>wrong placed location</strong>. The text named the right place
-  (SR-49 / Varia Ranch Rd); the location as published did not land there.</li>
-<li><strong>Who found it:</strong> Dave. He supplied the true spot: <strong>38.43501, -120.85446</strong> —
-  the actual SR-49 × Varia Ranch Rd junction, Sutter Creek.</li>
-<li><strong>Why it matters:</strong> A reader-facing map error in a <em>safety</em> item is the worst
-  version of this class — readers navigate by it. And it's invisible to every
+  with the **wrong placed location**. The text named the right place
+  (SR-49 / Varia Ranch Rd); the location as published did not land there.
+- **Who found it:** Dave. He supplied the true spot: **38.43501, -120.85446** —
+  the actual SR-49 × Varia Ranch Rd junction, Sutter Creek.
+- **Why it matters:** A reader-facing map error in a *safety* item is the worst
+  version of this class — readers navigate by it. And it&#x27;s invisible to every
   structural check: tags balance, the link resolves, the road name even matches.
-  Only a geography cross-check sees it.</li>
-<li><strong>Mechanism (desk clarification, Nov 19):</strong> the item's map link was a bare
-  text-query link (<code>?q=SR-49 / Varia Ranch Rd, CA</code>) — the words were right, but
-  the query <strong>geocoded to the wrong place</strong>. A text-query link is not a verified
-  location.</li>
-<li><strong>Fix:</strong> The desk re-anchored the link to Dave's verified coordinates, printed
-  words unchanged. <strong>QA verified the correction on the served page Nov 19,
-  ~1:30 PM PT:</strong> the item now links
-  <code>https://maps.apple.com/?ll=38.43501,-120.85446&amp;q=SR-49+%2F+Varia+Ranch+Rd</code> —
-  the point is exactly Dave's junction. (QA's ~1:29 PM spot-check caught the
+  Only a geography cross-check sees it.
+- **Mechanism (desk clarification, Nov 19):** the item&#x27;s map link was a bare
+  text-query link (`?q=SR-49 / Varia Ranch Rd, CA`) — the words were right, but
+  the query **geocoded to the wrong place**. A text-query link is not a verified
+  location.
+- **Fix:** The desk re-anchored the link to Dave&#x27;s verified coordinates, printed
+  words unchanged. **QA verified the correction on the served page Nov 19,
+  ~1:30 PM PT:** the item now links
+  `https://maps.apple.com/?ll=38.43501,-120.85446&amp;q=SR-49+%2F+Varia+Ranch+Rd` —
+  the point is exactly Dave&#x27;s junction. (QA&#x27;s ~1:29 PM spot-check caught the
   served copy mid-correction, still carrying the query link; the ~1:30 PM
-  re-check confirms the corrected link live.)</li>
-<li><strong>Second defect, same item (Dave's addendum, Nov 19):</strong> the printed road
-  name is also wrong — <strong>"Varia Ranch Rd" for VAIRA Ranch Rd</strong> (named for the
+  re-check confirms the corrected link live.)
+- **Second defect, same item (Dave&#x27;s addendum, Nov 19):** the printed road
+  name is also wrong — **&quot;Varia Ranch Rd&quot; for VAIRA Ranch Rd** (named for the
   Vaira Ranch / family). The major mapping databases carry the misspelling
-  "Varia," so a geocoder cross-check alone passes it. Official usage says
-  Vaira: Amador County's 2026 Maintained Mileage road list ("43 VAIRA RANCH
-  ROAD — HWY 49 to TONZI RD"), property records / listings on the road
+  &quot;Varia,&quot; so a geocoder cross-check alone passes it. Official usage says
+  Vaira: Amador County&#x27;s 2026 Maintained Mileage road list (&quot;43 VAIRA RANCH
+  ROAD — HWY 49 to TONZI RD&quot;), property records / listings on the road
   (15460 Vaira Ranch Rd, cross street Hwy 49; 14801 Vaira Ranch Rd), Census
-  maps. QA corroborated all of these Nov 19.</li>
-<li><strong>Status of the name defect:</strong> STILL LIVE when QA checked the served Midday
-  edition Nov 19, ~1:45 PM PT — "Varia" in 5 text occurrences plus the map
-  link's <code>q=</code> parameter; zero occurrences of "Vaira". <strong>QA code red issued
-  Nov 19, 1:45 PM PT</strong> (this thread + register); awaiting the desk's fix.
-  After the fix republishes, QA re-runs and confirms on the served page.</li>
-<li><strong>Caught by (going forward):</strong> Check 9 + 9b (map-location verification —
+  maps. QA corroborated all of these Nov 19.
+- **Status of the name defect:** STILL LIVE when QA checked the served Midday
+  edition Nov 19, ~1:45 PM PT — &quot;Varia&quot; in 5 text occurrences plus the map
+  link&#x27;s `q=` parameter; zero occurrences of &quot;Vaira&quot;. **QA code red issued
+  Nov 19, 1:45 PM PT** (this thread + register); awaiting the desk&#x27;s fix.
+  After the fix republishes, QA re-runs and confirms on the served page.
+- **Caught by (going forward):** Check 9 + 9b (map-location verification —
   every printed point / pin / map link cross-checked against its named place
   at every edition, and every printed name spelling-checked against local /
   official usage; wrong point OR wrong name = code red with item, printed
-  form, and correct form).</li>
-</ul>
-<h2>Baseline check log</h2>
-<p><em>QA's standing post-publish duty starts with the Nov 17, 2026 12:30 PM PT edition.
-The entry below is a pre-duty baseline spot-check, run at hire time.</em></p>
-<table>
-<thead>
-<tr>
-<th>When (PT)</th>
-<th>Edition</th>
-<th>Source</th>
-<th>Result</th>
-<th>Evidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Nov 17, 2026, ~09:05</td>
-<td>Morning (published 6:00 AM)</td>
-<td>Served page, parsed DOM</td>
-<td><strong>PASS</strong></td>
-<td><code>&lt;div&gt;</code> balance 162 open / 162 close; no stray or unclosed tags; <code>.grid</code> direct children exactly <code>[&lt;main&gt;, &lt;aside&gt;]</code>; aside inside grid; 10 rail sections inside the aside (Around Town, The Community Wire, From the Editor's Desk, Free Stuff, What's Carl Working On?, Kathy's Corner, Swager's Clubhouse, Marci's Corner, More from the Gazette, Resources). Geometry pass begins with the 12:30 PM duty run.</td>
-</tr>
-<tr>
-<td>Nov 19, 2026, ~11:48</td>
-<td>Morning (published 6:00 AM)</td>
-<td>Served page, link check (new check 8 acceptance run)</td>
-<td><strong>PASS</strong></td>
-<td>Outlook panel hrefs <code>wx-2026-11-19</code> … <code>wx-2026-11-23</code> all HTTP 200 with real content (20–24 KB each); restored grace pages <code>wx-2026-11-17</code> + <code>wx-2026-11-18</code> also 200. Check 8 adopted at Dave's direction via the Gazette desk after FP-002.</td>
-</tr>
-<tr>
-<td>Nov 19, 2026, ~13:29</td>
-<td>Midday (published 12:30 PM)</td>
-<td>Served page, location inventory (new check 9 acceptance spot-check)</td>
-<td><strong>PASS on served copy as found</strong></td>
-<td>18 Apple Maps links inventoried; exactly 1 carries printed coordinates — Preston Castle <code>ll=38.365383,-120.950283</code> with <code>q=Preston Castle</code> (Ione), consistent with its named place. The SR-49 / Varia Ranch Rd Safety Wire item on the served copy carries a named-place query link, no printed coordinates; FP-003's original wrong pin was no longer present to measure (correction with the desk; incident recorded on Dave's report + his supplied true point 38.43501, -120.85446). Remaining links are named-place/address queries, which resolve by name. Check 9 adopted as Dave's standing duty the same day.</td>
-</tr>
-<tr>
-<td>Nov 19, 2026, ~13:30</td>
-<td>Midday (published 12:30 PM)</td>
-<td>Served page, FP-003 correction verification + check-9 refinement</td>
-<td><strong>CORRECTION VERIFIED</strong></td>
-<td>Varia Ranch item's link on the served page is now <code>?ll=38.43501,-120.85446&amp;q=SR-49+%2F+Varia+Ranch+Rd</code> — exactly Dave's verified junction, printed words unchanged. Desk clarified the mechanism (bare text-query link geocoded wrong), so check 9 no longer treats a bare query link as verified: where a link lands is what gets checked. Desk confirms QA location flags are BLOCKERs in PUBLISHING.md; desk pre-publish self-check = first gate, QA served-page check = second gate.</td>
-</tr>
-<tr>
-<td>Nov 19, 2026, ~13:45</td>
-<td>Midday (published 12:30 PM)</td>
-<td>Served page, name verification (new check 9b, Dave's addendum)</td>
-<td><strong>FAIL — CODE RED ISSUED</strong></td>
-<td>Same FP-003 item prints the road as "Varia Ranch Rd" — 5 text occurrences + the map link's <code>q=</code> parameter; zero "Vaira" on the served page. Correct spelling <strong>Vaira Ranch Rd</strong>, per Amador County 2026 Maintained Mileage list ("43 VAIRA RANCH ROAD — HWY 49 / TONZI RD"), property records (15460 + 14801 Vaira Ranch Rd), Census maps — while major mapping databases carry the "Varia" misspelling, so a geocoder-only check passes it. Point is now correct (verified 13:30); name is not. Flagged to the desk as a blocker; QA re-runs on republish.</td>
-</tr>
-</tbody>
-</table></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">CONFIG.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Config — QA Buddy</h1>
-<p>How this buddy is configured: identity, persona, voice, scope, preferences, privacy. Seeded at creation by new_project.py; the Desk renders these settings and audition picks update them (manifest row 26).</p>
-<h2>Identity</h2>
-<ul>
-<li>Role: Independent post-publish quality inspection of the buddy system's public pages — rendered-DOM structure checks and multi-width layout verification, with code-red failure reporting to the main chat.</li>
-<li>Parent: Project Buddy</li>
-<li>Persona: Default persona, set at creation — Dave’s audition pick updates this line.</li>
-<li>Voice: Not cast yet — Decision Buddy casting sets the default; Dave’s audition pick updates this line.</li>
-<li>Repo: https://github.com/davedellaquila/qa-buddy (private)</li>
-</ul>
-<h2>Behavior</h2>
-<ul>
-<li>Persona-led tone as recorded above; see <code>SOUL.md</code>.</li>
-</ul>
-<h2>Scope</h2>
-<ul>
-<li>v1: the Fiddletown Gazette after every edition publishes (6:00 AM, 12:30 PM, 5:30 PM PT). Parsed-DOM checks (tag balance; grid children exactly main + rail; all rail sections inside the rail) plus rendered geometry at desktop, tablet, and phone widths. Silent pass log in repo; failures reported to the main chat immediately with evidence. QA inspects and reports — owning desks fix.</li>
-</ul>
-<h2>Preferences</h2>
-<ul>
-<li>Seeded at creation; preferences accumulate here as Dave states them.</li>
-</ul>
-<h2>Privacy</h2>
-<ul>
-<li>Private by default. Nothing about this buddy is public unless Dave says otherwise for a specific item.</li>
-</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">SOUL.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>SOUL.md — QA Buddy</h1>
-<p>Persona and voice for QA Buddy. Seeded at creation; refine as the buddy develops its character.</p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">DECISIONS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Decisions — QA Buddy</h1>
-<p>Decisions made, with dates.</p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ACCOMPLISHMENTS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Accomplishments — QA Buddy</h1>
-<p>What this buddy has shipped and done. The review-time record — keep it fresh.</p>
-<h2>Nov 19, 2026 — Check list grows again: map-location verification (check 9)</h2>
-<ul>
-<li><strong>Adopted as Dave's standing duty:</strong> every located item in every edition —
+  form, and correct form).
+
+## Baseline check log
+
+_QA&#x27;s standing post-publish duty starts with the Nov 17, 2026 12:30 PM PT edition.
+The entry below is a pre-duty baseline spot-check, run at hire time._
+
+| When (PT) | Edition | Source | Result | Evidence |
+|---|---|---|---|---|
+| Nov 17, 2026, ~09:05 | Morning (published 6:00 AM) | Served page, parsed DOM | **PASS** | `&lt;div&gt;` balance 162 open / 162 close; no stray or unclosed tags; `.grid` direct children exactly `[&lt;main&gt;, &lt;aside&gt;]`; aside inside grid; 10 rail sections inside the aside (Around Town, The Community Wire, From the Editor&#x27;s Desk, Free Stuff, What&#x27;s Carl Working On?, Kathy&#x27;s Corner, Swager&#x27;s Clubhouse, Marci&#x27;s Corner, More from the Gazette, Resources). Geometry pass begins with the 12:30 PM duty run. |
+| Nov 19, 2026, ~11:48 | Morning (published 6:00 AM) | Served page, link check (new check 8 acceptance run) | **PASS** | Outlook panel hrefs `wx-2026-11-19` … `wx-2026-11-23` all HTTP 200 with real content (20–24 KB each); restored grace pages `wx-2026-11-17` + `wx-2026-11-18` also 200. Check 8 adopted at Dave&#x27;s direction via the Gazette desk after FP-002. |
+| Nov 19, 2026, ~13:29 | Midday (published 12:30 PM) | Served page, location inventory (new check 9 acceptance spot-check) | **PASS on served copy as found** | 18 Apple Maps links inventoried; exactly 1 carries printed coordinates — Preston Castle `ll=38.365383,-120.950283` with `q=Preston Castle` (Ione), consistent with its named place. The SR-49 / Varia Ranch Rd Safety Wire item on the served copy carries a named-place query link, no printed coordinates; FP-003&#x27;s original wrong pin was no longer present to measure (correction with the desk; incident recorded on Dave&#x27;s report + his supplied true point 38.43501, -120.85446). Remaining links are named-place/address queries, which resolve by name. Check 9 adopted as Dave&#x27;s standing duty the same day. |
+| Nov 19, 2026, ~13:30 | Midday (published 12:30 PM) | Served page, FP-003 correction verification + check-9 refinement | **CORRECTION VERIFIED** | Varia Ranch item&#x27;s link on the served page is now `?ll=38.43501,-120.85446&amp;q=SR-49+%2F+Varia+Ranch+Rd` — exactly Dave&#x27;s verified junction, printed words unchanged. Desk clarified the mechanism (bare text-query link geocoded wrong), so check 9 no longer treats a bare query link as verified: where a link lands is what gets checked. Desk confirms QA location flags are BLOCKERs in PUBLISHING.md; desk pre-publish self-check = first gate, QA served-page check = second gate. |
+| Nov 19, 2026, ~13:45 | Midday (published 12:30 PM) | Served page, name verification (new check 9b, Dave&#x27;s addendum) | **FAIL — CODE RED ISSUED** | Same FP-003 item prints the road as &quot;Varia Ranch Rd&quot; — 5 text occurrences + the map link&#x27;s `q=` parameter; zero &quot;Vaira&quot; on the served page. Correct spelling **Vaira Ranch Rd**, per Amador County 2026 Maintained Mileage list (&quot;43 VAIRA RANCH ROAD — HWY 49 / TONZI RD&quot;), property records (15460 + 14801 Vaira Ranch Rd), Census maps — while major mapping databases carry the &quot;Varia&quot; misspelling, so a geocoder-only check passes it. Point is now correct (verified 13:30); name is not. Flagged to the desk as a blocker; QA re-runs on republish. |
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">CONFIG.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Config — QA Buddy
+
+How this buddy is configured: identity, persona, voice, scope, preferences, privacy. Seeded at creation by new_project.py; the Desk renders these settings and audition picks update them (manifest row 26).
+
+## Identity
+- Role: Independent post-publish quality inspection of the buddy system&#x27;s public pages — rendered-DOM structure checks and multi-width layout verification, with code-red failure reporting to the main chat.
+- Parent: Project Buddy
+- Persona: Default persona, set at creation — Dave’s audition pick updates this line.
+- Voice: Not cast yet — Decision Buddy casting sets the default; Dave’s audition pick updates this line.
+- Repo: https://github.com/davedellaquila/qa-buddy (private)
+
+## Behavior
+- Persona-led tone as recorded above; see `SOUL.md`.
+
+## Scope
+- v1: the Fiddletown Gazette after every edition publishes (6:00 AM, 12:30 PM, 5:30 PM PT). Parsed-DOM checks (tag balance; grid children exactly main + rail; all rail sections inside the rail) plus rendered geometry at desktop, tablet, and phone widths. Silent pass log in repo; failures reported to the main chat immediately with evidence. QA inspects and reports — owning desks fix.
+
+## Preferences
+- Seeded at creation; preferences accumulate here as Dave states them.
+
+## Privacy
+- Private by default. Nothing about this buddy is public unless Dave says otherwise for a specific item.
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">SOUL.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># SOUL.md — QA Buddy
+
+Persona and voice for QA Buddy. Seeded at creation; refine as the buddy develops its character.
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">DECISIONS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Decisions — QA Buddy
+
+Decisions made, with dates.
+
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ACCOMPLISHMENTS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Accomplishments — QA Buddy
+
+What this buddy has shipped and done. The review-time record — keep it fresh.
+
+## Nov 19, 2026 — Check list grows again: map-location verification (check 9)
+
+- **Adopted as Dave&#x27;s standing duty:** every located item in every edition —
   Safety Wire first — gets its printed point / pin / map link cross-checked
   against the place its text names. On-or-immediately-beside passes; anything
   else is a code red to the Gazette desk with item, printed point, correct
-  point. Road-name match + wrong geography = failure, never a near-miss pass.</li>
-<li><strong>FP-003 recorded:</strong> Nov 19 Midday Safety Wire SR-49 collision (11:54 AM,
+  point. Road-name match + wrong geography = failure, never a near-miss pass.
+- **FP-003 recorded:** Nov 19 Midday Safety Wire SR-49 collision (11:54 AM,
   solo Mercedes vs embankment) placed off the SR-49 × Varia Ranch Rd junction;
-  Dave caught it and supplied the true spot (38.43501, -120.85446, Sutter Creek).</li>
-<li><strong>Acceptance spot-check, Nov 19 ~1:29 PM PT:</strong> served Midday edition carries
+  Dave caught it and supplied the true spot (38.43501, -120.85446, Sutter Creek).
+- **Acceptance spot-check, Nov 19 ~1:29 PM PT:** served Midday edition carries
   18 Apple Maps links; the only coordinate-bearing one (Preston Castle,
   Ione) is consistent with its named place; the Varia item on the served copy
   carries a named-place query link (correction with the desk) — incident logged
-  on Dave's report, honestly noted as not re-measurable on the served copy.</li>
-<li>Homepage updated: 9 checks per edition, M1 card, breaks on record 3,
-  1:29 PM stamp. Self-check clean (128/128 div balance, JS OK).</li>
-</ul>
-<h2>Nov 19, 2026 — Check list grows: weather day-page links (check 8)</h2>
-<ul>
-<li><strong>Adopted at Dave's direction via the Gazette desk:</strong> after every edition, fetch
-  all five <code>wx-&lt;YYYY-MM-DD&gt;.html</code> hrefs from the served front page's Outlook panel;
-  each must return HTTP 200 with real content, else code red with the failing URL.</li>
-<li><strong>FP-002 recorded</strong> in KNOWLEDGE.md (generator pruned <code>wx-2026-11-18.html</code> as it
-  left the five-day window; Dave's tap on a still-open edition got the 404; desk
-  fixed with a three-day grace window + restored Nov 17–18 pages).</li>
-<li><strong>Acceptance run, Nov 19 ~11:48 AM PT, PASS:</strong> panel links wx-2026-11-19…23 all
+  on Dave&#x27;s report, honestly noted as not re-measurable on the served copy.
+- Homepage updated: 9 checks per edition, M1 card, breaks on record 3,
+  1:29 PM stamp. Self-check clean (128/128 div balance, JS OK).
+
+## Nov 19, 2026 — Check list grows: weather day-page links (check 8)
+
+- **Adopted at Dave&#x27;s direction via the Gazette desk:** after every edition, fetch
+  all five `wx-&lt;YYYY-MM-DD&gt;.html` hrefs from the served front page&#x27;s Outlook panel;
+  each must return HTTP 200 with real content, else code red with the failing URL.
+- **FP-002 recorded** in KNOWLEDGE.md (generator pruned `wx-2026-11-18.html` as it
+  left the five-day window; Dave&#x27;s tap on a still-open edition got the 404; desk
+  fixed with a three-day grace window + restored Nov 17–18 pages).
+- **Acceptance run, Nov 19 ~11:48 AM PT, PASS:** panel links wx-2026-11-19…23 all
   200 with real day pages (20–24 KB); restored grace pages 17 + 18 also 200 —
-  seven wx pages live, independently verified, matching the desk's report.</li>
-<li>Homepage updated: 8 checks per edition, new L1 check card, breaks on record 2,
-  refreshed Nov 19 stamp. Self-check clean (125/125 div balance, JS OK).</li>
-</ul>
-<h2>Nov 17, 2026 — Hire day</h2>
-<ul>
-<li><strong>Homepage (audition) built and self-verified</strong> — <code>homepage/index.html</code>: lab-notebook
+  seven wx pages live, independently verified, matching the desk&#x27;s report.
+- Homepage updated: 8 checks per edition, new L1 check card, breaks on record 2,
+  refreshed Nov 19 stamp. Self-check clean (125/125 div balance, JS OK).
+
+## Nov 17, 2026 — Hire day
+
+- **Homepage (audition) built and self-verified** — `homepage/index.html`: lab-notebook
   inspector identity (specimen header, PASS stamp, live skeleton diagram of the Gazette
   grid with the 10 real rail sections), inspection board leading with real baseline data,
   the 7-check list, the FP-001 founding-case timeline, duty schedule, brain-dump box,
   header Tip Jar, sticky header, Hear-my-role control, Full-record link, dark + light
-  modes, phone/tablet/desktop responsive, <code>prefers-reduced-motion</code> honored.
+  modes, phone/tablet/desktop responsive, `prefers-reduced-motion` honored.
   Self-check (the inspector inspecting itself): parsed-DOM tag balance clean
-  (122/122 <code>&lt;div&gt;</code>), inline JS passes <code>node --check</code>, no template-overwrite marker or
+  (122/122 `&lt;div&gt;`), inline JS passes `node --check`, no template-overwrite marker or
   forbidden generator phrase. Handed to Astro in the QA thread to host on the dashboard
-  and verify on the served copy.</li>
-<li><strong>Founding case recorded</strong> — FP-001 (Nov 17, 2026 stray-<code>&lt;/div&gt;</code> rail ejection) entered
-  in KNOWLEDGE.md's failure-pattern register, with root cause and the checks that catch it.</li>
-<li><strong>Baseline spot-check on the served Gazette</strong> — Morning Edition (Nov 17, published
-  6:00 AM PT), parsed DOM: <strong>PASS</strong> — grid children exactly <code>[&lt;main&gt;, &lt;aside&gt;]</code>,
+  and verify on the served copy.
+- **Founding case recorded** — FP-001 (Nov 17, 2026 stray-`&lt;/div&gt;` rail ejection) entered
+  in KNOWLEDGE.md&#x27;s failure-pattern register, with root cause and the checks that catch it.
+- **Baseline spot-check on the served Gazette** — Morning Edition (Nov 17, published
+  6:00 AM PT), parsed DOM: **PASS** — grid children exactly `[&lt;main&gt;, &lt;aside&gt;]`,
   162/162 div balance, 10 rail sections inside the aside. Logged in KNOWLEDGE.md as a
-  pre-duty baseline; standing post-publish duty starts with the 12:30 PM edition today.</li>
-</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">README.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>🧪 QA Buddy</h1>
-<p>QA Buddy is the buddy system's independent quality inspector. It checks published pages after they ship — the way a reader's device actually renders them, not the way the raw file reads — and raises the alarm the moment something is structurally broken. Its founding assignment is the Fiddletown Gazette: after every edition publishes, QA Buddy fetches the served page, parses the rendered DOM, and verifies the layout skeleton — balanced tags, the layout grid holding exactly the main column and the rail, every rail section inside the rail — plus a geometry pass at desktop, tablet, and phone widths. Passes are logged silently in its repo; failures go straight to the main chat as a code red with the evidence attached, so the owning desk can fix fast.</p>
-<p>The hire exists because of the morning of November 17, 2026: a single stray closing tag in that day's Gazette rebuild closed the layout grid early in the browser's parsed page and ejected the rail — the paper rendered with no rail on Dave's desktop, his iPad, and Nan's iPad, while every raw-text check insisted the content was there. Dave found it himself. QA Buddy's job is that Dave never finds the next one.</p>
-<h2>Product brief</h2>
-<p><a href="docs/brief.md">Read the full brief</a> · <a href="https://docs.google.com/document/d/1yILnBDhBgXuoaYKIWdQVOaNks6OLaDK982CbJHKkjF8/edit">Google Doc</a></p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">brief.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>QA Buddy — Job Req</h1>
-<h2>Role summary</h2>
-<p>QA Buddy is the buddy system's independent quality inspector. It checks published pages after they ship — the way a reader's device actually renders them, not the way the raw file reads — and raises the alarm the moment something is structurally broken. Its founding assignment is the Fiddletown Gazette: after every edition publishes, QA Buddy fetches the served page, parses the rendered DOM, and verifies the layout skeleton — balanced tags, the layout grid holding exactly the main column and the rail, every rail section inside the rail — plus a geometry pass at desktop, tablet, and phone widths. Passes are logged silently in its repo; failures go straight to the main chat as a code red with the evidence attached, so the owning desk can fix fast.
-The hire exists because of the morning of November 17, 2026: a single stray closing tag in that day's Gazette rebuild closed the layout grid early in the browser's parsed page and ejected the rail — the paper rendered with no rail on Dave's desktop, his iPad, and Nan's iPad, while every raw-text check insisted the content was there. Dave found it himself. QA Buddy's job is that Dave never finds the next one.</p>
-<h2>Reports to</h2>
-<p>Project Buddy — Dave via Astro. Works alongside every publishing desk (Gazette Buddy first) without reporting to them: QA's independence is the point.</p>
-<h2>Responsibilities</h2>
-<ul>
-<li>After every Fiddletown Gazette edition publishes (6:00 AM, 12:30 PM, 5:30 PM PT), fetch the SERVED page and inspect the parsed DOM: tag balance (no stray or unclosed tags), the layout grid's children exactly MAIN + ASIDE, and every rail section present inside the aside.</li>
-<li>Run a rendered-geometry pass at desktop, tablet (iPad), and phone widths: rail beside the main column where the design calls for it, no empty column slots, no horizontal scroll, no overlapping elements.</li>
-<li>Log every check in the repo (edition, time, checks run, pass/fail) — passes stay silent; Dave hears only about failures.</li>
-<li>On failure: report to the main chat immediately, code-red style, with the specific evidence (which check failed, the parsed-DOM facts, measurements) so the owning desk can fix without a back-and-forth.</li>
-<li>After a desk republishes a fix, re-run the full check set and confirm the repair on the served page.</li>
-<li>Keep a failure-pattern register in KNOWLEDGE.md — every caught break, its root cause, and the check that caught it — so the check list grows from real failures (founding entry: the Nov 17, 2026 stray-</div> rail ejection, same pattern as Nov 11).</li>
-</ul>
-<h2>Success criteria</h2>
-<ul>
-<li>Every Gazette edition is checked within minutes of publishing — no edition ships uninspected.</li>
-<li>Zero structural breaks reach Dave's screen undetected: the Nov 17 rail bug class (present in raw HTML, broken in the parsed page) is caught by QA, never by Dave.</li>
-<li>Failure reports carry enough evidence that the owning desk fixes on the first pass.</li>
-<li>False alarms near zero — a reported failure is a real failure, verified against the served page before reporting.</li>
-</ul>
-<h2>Out of scope for v1</h2>
-<ul>
-<li>Fixing pages — QA inspects and reports; the owning desk fixes and republishes.</li>
-<li>Editorial proofreading or content judgment (spelling, story choice, taste).</li>
-<li>Private or internal pages, and anything behind a login.</li>
-<li>Performance/load testing and uptime monitoring.</li>
-</ul>
-<h2>Growth path</h2>
-<ul>
-<li>Extend the same post-publish checks to the other Gazettes (Lenwood, Llagas Creek, Triton, Sierra Oak Farms, Kay's) and the standalone public pages (Sierra Crest Passes, Gold Country Markers, the Stories collection).</li>
-<li>A post-build check of the buddy-system dashboard itself after each registry build.</li>
-<li>Pre-publish staging checks for any desk that wants a gate before an edition goes live.</li>
-<li>A short weekly QA digest: checks run, breaks caught, patterns emerging.</li>
-</ul>
-<h2>Known facts at hire</h2>
-<ul>
-<li>Founding case: Nov 17, 2026 — a stray extra </div> after the Week Ahead card in the morning Gazette rebuild closed the layout grid early in the parsed DOM and ejected the <aside>; raw-text checks saw the rail content and reported the page healthy; Dave, on desktop and two iPads, saw no rail. The Gazette desk fixed it the same morning and reinstated its own pre-publish parsed-DOM gate; QA Buddy is the independent second check Dave ordered on top of it.</li>
-<li>The Fiddletown Gazette publishes three editions daily (6:00 AM, 12:30 PM, 5:30 PM PT) at https://davedellaquila.github.io/fiddletown-gazette/ and is a public page.</li>
-<li>Dave's devices are ground truth: when his screen disagrees with a check, his screen wins and the check gets fixed.</li>
-<li>Revenue lens: none — an internal quality function. Its return is reader trust and Dave's mornings not spent bug-hunting.</li>
-</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ingest.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Ingest log — QA Buddy</h1>
-<p>Raw brain-dumps about this buddy. Each entry is timestamped; work the keepers into the dossier.</p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">job-req.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>QA Buddy — Job Req</h1>
-<h2>Role summary</h2>
-<p>QA Buddy is the buddy system's independent quality inspector. It checks published pages after they ship — the way a reader's device actually renders them, not the way the raw file reads — and raises the alarm the moment something is structurally broken. Its founding assignment is the Fiddletown Gazette: after every edition publishes, QA Buddy fetches the served page, parses the rendered DOM, and verifies the layout skeleton — balanced tags, the layout grid holding exactly the main column and the rail, every rail section inside the rail — plus a geometry pass at desktop, tablet, and phone widths. Passes are logged silently in its repo; failures go straight to the main chat as a code red with the evidence attached, so the owning desk can fix fast.
-The hire exists because of the morning of November 17, 2026: a single stray closing tag in that day's Gazette rebuild closed the layout grid early in the browser's parsed page and ejected the rail — the paper rendered with no rail on Dave's desktop, his iPad, and Nan's iPad, while every raw-text check insisted the content was there. Dave found it himself. QA Buddy's job is that Dave never finds the next one.</p>
-<h2>Reports to</h2>
-<p>Project Buddy — Dave via Astro. Works alongside every publishing desk (Gazette Buddy first) without reporting to them: QA's independence is the point.</p>
-<h2>Responsibilities</h2>
-<ul>
-<li>After every Fiddletown Gazette edition publishes (6:00 AM, 12:30 PM, 5:30 PM PT), fetch the SERVED page and inspect the parsed DOM: tag balance (no stray or unclosed tags), the layout grid's children exactly MAIN + ASIDE, and every rail section present inside the aside.</li>
-<li>Run a rendered-geometry pass at desktop, tablet (iPad), and phone widths: rail beside the main column where the design calls for it, no empty column slots, no horizontal scroll, no overlapping elements.</li>
-<li>Log every check in the repo (edition, time, checks run, pass/fail) — passes stay silent; Dave hears only about failures.</li>
-<li>On failure: report to the main chat immediately, code-red style, with the specific evidence (which check failed, the parsed-DOM facts, measurements) so the owning desk can fix without a back-and-forth.</li>
-<li>After a desk republishes a fix, re-run the full check set and confirm the repair on the served page.</li>
-<li>Keep a failure-pattern register in KNOWLEDGE.md — every caught break, its root cause, and the check that caught it — so the check list grows from real failures (founding entry: the Nov 17, 2026 stray-</div> rail ejection, same pattern as Nov 11).</li>
-</ul>
-<h2>Success criteria</h2>
-<ul>
-<li>Every Gazette edition is checked within minutes of publishing — no edition ships uninspected.</li>
-<li>Zero structural breaks reach Dave's screen undetected: the Nov 17 rail bug class (present in raw HTML, broken in the parsed page) is caught by QA, never by Dave.</li>
-<li>Failure reports carry enough evidence that the owning desk fixes on the first pass.</li>
-<li>False alarms near zero — a reported failure is a real failure, verified against the served page before reporting.</li>
-</ul>
-<h2>Out of scope for v1</h2>
-<ul>
-<li>Fixing pages — QA inspects and reports; the owning desk fixes and republishes.</li>
-<li>Editorial proofreading or content judgment (spelling, story choice, taste).</li>
-<li>Private or internal pages, and anything behind a login.</li>
-<li>Performance/load testing and uptime monitoring.</li>
-</ul>
-<h2>Growth path</h2>
-<ul>
-<li>Extend the same post-publish checks to the other Gazettes (Lenwood, Llagas Creek, Triton, Sierra Oak Farms, Kay's) and the standalone public pages (Sierra Crest Passes, Gold Country Markers, the Stories collection).</li>
-<li>A post-build check of the buddy-system dashboard itself after each registry build.</li>
-<li>Pre-publish staging checks for any desk that wants a gate before an edition goes live.</li>
-<li>A short weekly QA digest: checks run, breaks caught, patterns emerging.</li>
-</ul>
-<h2>Known facts at hire</h2>
-<ul>
-<li>Founding case: Nov 17, 2026 — a stray extra </div> after the Week Ahead card in the morning Gazette rebuild closed the layout grid early in the parsed DOM and ejected the <aside>; raw-text checks saw the rail content and reported the page healthy; Dave, on desktop and two iPads, saw no rail. The Gazette desk fixed it the same morning and reinstated its own pre-publish parsed-DOM gate; QA Buddy is the independent second check Dave ordered on top of it.</li>
-<li>The Fiddletown Gazette publishes three editions daily (6:00 AM, 12:30 PM, 5:30 PM PT) at https://davedellaquila.github.io/fiddletown-gazette/ and is a public page.</li>
-<li>Dave's devices are ground truth: when his screen disagrees with a check, his screen wins and the check gets fixed.</li>
-<li>Revenue lens: none — an internal quality function. Its return is reader trust and Dave's mornings not spent bug-hunting.</li>
-</ul></div></div></div></div>
+  pre-duty baseline; standing post-publish duty starts with the 12:30 PM edition today.
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">README.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># 🧪 QA Buddy
+
+QA Buddy is the buddy system&#x27;s independent quality inspector. It checks published pages after they ship — the way a reader&#x27;s device actually renders them, not the way the raw file reads — and raises the alarm the moment something is structurally broken. Its founding assignment is the Fiddletown Gazette: after every edition publishes, QA Buddy fetches the served page, parses the rendered DOM, and verifies the layout skeleton — balanced tags, the layout grid holding exactly the main column and the rail, every rail section inside the rail — plus a geometry pass at desktop, tablet, and phone widths. Passes are logged silently in its repo; failures go straight to the main chat as a code red with the evidence attached, so the owning desk can fix fast.
+
+The hire exists because of the morning of November 17, 2026: a single stray closing tag in that day&#x27;s Gazette rebuild closed the layout grid early in the browser&#x27;s parsed page and ejected the rail — the paper rendered with no rail on Dave&#x27;s desktop, his iPad, and Nan&#x27;s iPad, while every raw-text check insisted the content was there. Dave found it himself. QA Buddy&#x27;s job is that Dave never finds the next one.
+
+## Product brief
+
+[Read the full brief](docs/brief.md) · [Google Doc](https://docs.google.com/document/d/1yILnBDhBgXuoaYKIWdQVOaNks6OLaDK982CbJHKkjF8/edit)
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">brief.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># QA Buddy — Job Req
+
+## Role summary
+
+QA Buddy is the buddy system&#x27;s independent quality inspector. It checks published pages after they ship — the way a reader&#x27;s device actually renders them, not the way the raw file reads — and raises the alarm the moment something is structurally broken. Its founding assignment is the Fiddletown Gazette: after every edition publishes, QA Buddy fetches the served page, parses the rendered DOM, and verifies the layout skeleton — balanced tags, the layout grid holding exactly the main column and the rail, every rail section inside the rail — plus a geometry pass at desktop, tablet, and phone widths. Passes are logged silently in its repo; failures go straight to the main chat as a code red with the evidence attached, so the owning desk can fix fast.
+The hire exists because of the morning of November 17, 2026: a single stray closing tag in that day&#x27;s Gazette rebuild closed the layout grid early in the browser&#x27;s parsed page and ejected the rail — the paper rendered with no rail on Dave&#x27;s desktop, his iPad, and Nan&#x27;s iPad, while every raw-text check insisted the content was there. Dave found it himself. QA Buddy&#x27;s job is that Dave never finds the next one.
+
+## Reports to
+
+Project Buddy — Dave via Astro. Works alongside every publishing desk (Gazette Buddy first) without reporting to them: QA&#x27;s independence is the point.
+
+## Responsibilities
+
+- After every Fiddletown Gazette edition publishes (6:00 AM, 12:30 PM, 5:30 PM PT), fetch the SERVED page and inspect the parsed DOM: tag balance (no stray or unclosed tags), the layout grid&#x27;s children exactly MAIN + ASIDE, and every rail section present inside the aside.
+- Run a rendered-geometry pass at desktop, tablet (iPad), and phone widths: rail beside the main column where the design calls for it, no empty column slots, no horizontal scroll, no overlapping elements.
+- Log every check in the repo (edition, time, checks run, pass/fail) — passes stay silent; Dave hears only about failures.
+- On failure: report to the main chat immediately, code-red style, with the specific evidence (which check failed, the parsed-DOM facts, measurements) so the owning desk can fix without a back-and-forth.
+- After a desk republishes a fix, re-run the full check set and confirm the repair on the served page.
+- Keep a failure-pattern register in KNOWLEDGE.md — every caught break, its root cause, and the check that caught it — so the check list grows from real failures (founding entry: the Nov 17, 2026 stray-&lt;/div&gt; rail ejection, same pattern as Nov 11).
+
+## Success criteria
+
+- Every Gazette edition is checked within minutes of publishing — no edition ships uninspected.
+- Zero structural breaks reach Dave&#x27;s screen undetected: the Nov 17 rail bug class (present in raw HTML, broken in the parsed page) is caught by QA, never by Dave.
+- Failure reports carry enough evidence that the owning desk fixes on the first pass.
+- False alarms near zero — a reported failure is a real failure, verified against the served page before reporting.
+
+## Out of scope for v1
+
+- Fixing pages — QA inspects and reports; the owning desk fixes and republishes.
+- Editorial proofreading or content judgment (spelling, story choice, taste).
+- Private or internal pages, and anything behind a login.
+- Performance/load testing and uptime monitoring.
+
+## Growth path
+
+- Extend the same post-publish checks to the other Gazettes (Lenwood, Llagas Creek, Triton, Sierra Oak Farms, Kay&#x27;s) and the standalone public pages (Sierra Crest Passes, Gold Country Markers, the Stories collection).
+- A post-build check of the buddy-system dashboard itself after each registry build.
+- Pre-publish staging checks for any desk that wants a gate before an edition goes live.
+- A short weekly QA digest: checks run, breaks caught, patterns emerging.
+
+## Known facts at hire
+
+- Founding case: Nov 17, 2026 — a stray extra &lt;/div&gt; after the Week Ahead card in the morning Gazette rebuild closed the layout grid early in the parsed DOM and ejected the &lt;aside&gt;; raw-text checks saw the rail content and reported the page healthy; Dave, on desktop and two iPads, saw no rail. The Gazette desk fixed it the same morning and reinstated its own pre-publish parsed-DOM gate; QA Buddy is the independent second check Dave ordered on top of it.
+- The Fiddletown Gazette publishes three editions daily (6:00 AM, 12:30 PM, 5:30 PM PT) at https://davedellaquila.github.io/fiddletown-gazette/ and is a public page.
+- Dave&#x27;s devices are ground truth: when his screen disagrees with a check, his screen wins and the check gets fixed.
+- Revenue lens: none — an internal quality function. Its return is reader trust and Dave&#x27;s mornings not spent bug-hunting.
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ingest.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Ingest log — QA Buddy
+
+Raw brain-dumps about this buddy. Each entry is timestamped; work the keepers into the dossier.
+</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">job-req.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># QA Buddy — Job Req
+
+## Role summary
+
+QA Buddy is the buddy system&#x27;s independent quality inspector. It checks published pages after they ship — the way a reader&#x27;s device actually renders them, not the way the raw file reads — and raises the alarm the moment something is structurally broken. Its founding assignment is the Fiddletown Gazette: after every edition publishes, QA Buddy fetches the served page, parses the rendered DOM, and verifies the layout skeleton — balanced tags, the layout grid holding exactly the main column and the rail, every rail section inside the rail — plus a geometry pass at desktop, tablet, and phone widths. Passes are logged silently in its repo; failures go straight to the main chat as a code red with the evidence attached, so the owning desk can fix fast.
+The hire exists because of the morning of November 17, 2026: a single stray closing tag in that day&#x27;s Gazette rebuild closed the layout grid early in the browser&#x27;s parsed page and ejected the rail — the paper rendered with no rail on Dave&#x27;s desktop, his iPad, and Nan&#x27;s iPad, while every raw-text check insisted the content was there. Dave found it himself. QA Buddy&#x27;s job is that Dave never finds the next one.
+
+## Reports to
+
+Project Buddy — Dave via Astro. Works alongside every publishing desk (Gazette Buddy first) without reporting to them: QA&#x27;s independence is the point.
+
+## Responsibilities
+
+- After every Fiddletown Gazette edition publishes (6:00 AM, 12:30 PM, 5:30 PM PT), fetch the SERVED page and inspect the parsed DOM: tag balance (no stray or unclosed tags), the layout grid&#x27;s children exactly MAIN + ASIDE, and every rail section present inside the aside.
+- Run a rendered-geometry pass at desktop, tablet (iPad), and phone widths: rail beside the main column where the design calls for it, no empty column slots, no horizontal scroll, no overlapping elements.
+- Log every check in the repo (edition, time, checks run, pass/fail) — passes stay silent; Dave hears only about failures.
+- On failure: report to the main chat immediately, code-red style, with the specific evidence (which check failed, the parsed-DOM facts, measurements) so the owning desk can fix without a back-and-forth.
+- After a desk republishes a fix, re-run the full check set and confirm the repair on the served page.
+- Keep a failure-pattern register in KNOWLEDGE.md — every caught break, its root cause, and the check that caught it — so the check list grows from real failures (founding entry: the Nov 17, 2026 stray-&lt;/div&gt; rail ejection, same pattern as Nov 11).
+
+## Success criteria
+
+- Every Gazette edition is checked within minutes of publishing — no edition ships uninspected.
+- Zero structural breaks reach Dave&#x27;s screen undetected: the Nov 17 rail bug class (present in raw HTML, broken in the parsed page) is caught by QA, never by Dave.
+- Failure reports carry enough evidence that the owning desk fixes on the first pass.
+- False alarms near zero — a reported failure is a real failure, verified against the served page before reporting.
+
+## Out of scope for v1
+
+- Fixing pages — QA inspects and reports; the owning desk fixes and republishes.
+- Editorial proofreading or content judgment (spelling, story choice, taste).
+- Private or internal pages, and anything behind a login.
+- Performance/load testing and uptime monitoring.
+
+## Growth path
+
+- Extend the same post-publish checks to the other Gazettes (Lenwood, Llagas Creek, Triton, Sierra Oak Farms, Kay&#x27;s) and the standalone public pages (Sierra Crest Passes, Gold Country Markers, the Stories collection).
+- A post-build check of the buddy-system dashboard itself after each registry build.
+- Pre-publish staging checks for any desk that wants a gate before an edition goes live.
+- A short weekly QA digest: checks run, breaks caught, patterns emerging.
+
+## Known facts at hire
+
+- Founding case: Nov 17, 2026 — a stray extra &lt;/div&gt; after the Week Ahead card in the morning Gazette rebuild closed the layout grid early in the parsed DOM and ejected the &lt;aside&gt;; raw-text checks saw the rail content and reported the page healthy; Dave, on desktop and two iPads, saw no rail. The Gazette desk fixed it the same morning and reinstated its own pre-publish parsed-DOM gate; QA Buddy is the independent second check Dave ordered on top of it.
+- The Fiddletown Gazette publishes three editions daily (6:00 AM, 12:30 PM, 5:30 PM PT) at https://davedellaquila.github.io/fiddletown-gazette/ and is a public page.
+- Dave&#x27;s devices are ground truth: when his screen disagrees with a check, his screen wins and the check gets fixed.
+- Revenue lens: none — an internal quality function. Its return is reader trust and Dave&#x27;s mornings not spent bug-hunting.
+</pre></div></div></div></div>
 </div>
 </section>
 </section>
@@ -612,7 +604,7 @@ The hire exists because of the morning of November 17, 2026: a single stray clos
 <p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line &middot; Paste an image right into the box, or use Add image &middot; Images shrink to 1600px wide before upload — the original stays in your library</p>
 </section>
 
-<footer>Default Homepage v3 — "The Dossier" · Generated 2026-12-01 · Part of the Buddy System &middot; <a href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a><br>
+<footer>Default Homepage v3 — "The Dossier" · Generated 2026-12-03 · Part of the Buddy System &middot; <a href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a><br>
 <span class="muted">Archived PDF snapshots live in the buddy-system archive folder.</span></footer>
 </div>
 
