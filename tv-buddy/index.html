@@ -113,9 +113,11 @@
   .db-big { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin: 6px 0 2px; }
   .db-break { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
   .db-filters { position: sticky; top: 8px; z-index: 30; background: var(--card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
-  .db-summary { display: none; width: 100%; text-align: left; background: none; border: none; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; padding: 2px 0; }
-  .db-filters.collapsed .db-filterbody { display: none; }
-  .db-filters.collapsed .db-summary { display: block; }
+  .db-summary { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; padding: 0; max-height: 0; opacity: 0; visibility: hidden; overflow: hidden; pointer-events: none; transition: max-height .3s ease, opacity .25s ease, padding .3s ease, visibility 0s linear .3s; }
+  .db-filters.collapsed .db-summary { max-height: 44px; opacity: 1; visibility: visible; padding: 2px 0; pointer-events: auto; transition: max-height .3s ease, opacity .25s ease, padding .3s ease, visibility 0s; }
+  .db-filterbody { overflow: hidden; max-height: 900px; opacity: 1; visibility: visible; transition: max-height .32s ease, opacity .25s ease, visibility 0s; }
+  .db-filters.collapsed .db-filterbody { max-height: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: max-height .32s ease, opacity .25s ease, visibility 0s linear .32s; }
+  @media (prefers-reduced-motion: reduce) { .db-filterbody, .db-summary, .db-clear { transition: none !important; } }
   .db-grouplabel { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 10px 0 6px; }
   .db-grouplabel:first-child { margin-top: 0; }
   .db-pills { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -125,8 +127,8 @@
   .db-pill .n { opacity: .65; font-size: 12px; margin-left: 4px; }
   .db-searchwrap { position: relative; margin-top: 12px; }
   .db-search { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px 40px 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
-  .db-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 14px; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; }
-  .db-clear.show { display: flex; }
+  .db-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) scale(.6); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 14px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+  .db-clear.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%) scale(1); transition: opacity .18s ease, transform .18s ease, visibility 0s; }
   .db-count-line { color: var(--muted); font-size: 13.5px; margin: 14px 0 10px; }
   .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .db-item { border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
@@ -4322,15 +4324,21 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
     });
     /* Filter-collapse on scroll (standing rule): once the bar is stuck and Dave
        scrolls well past it, fold to a one-line summary; tap to expand again. */
-    var bar = document.getElementById('db-filters'), lastY = window.scrollY, expandedAt = -1;
-    document.getElementById('db-summary').addEventListener('click', function () {
-      bar.classList.remove('collapsed'); expandedAt = window.scrollY;
-    });
+    var bar = document.getElementById('db-filters'), lastY = window.scrollY, expandedAt = -1, animUntil = 0, collapsedAt = -1;
+    function setCollapsed(on) {
+      if (bar.classList.contains('collapsed') === on) return;
+      bar.classList.toggle('collapsed', on);
+      animUntil = performance.now() + 360;
+      if (on) collapsedAt = performance.now();
+      if (!on) expandedAt = window.scrollY;
+    }
+    document.getElementById('db-summary').addEventListener('click', function () { setCollapsed(false); });
     window.addEventListener('scroll', function () {
       var y = window.scrollY, stuck = bar.getBoundingClientRect().top <= 9;
       if (document.activeElement === input) return;
-      if (y > lastY && stuck && y > expandedAt + 350) bar.classList.add('collapsed');
-      if (y < 140) bar.classList.remove('collapsed');
+      if (performance.now() < animUntil) { lastY = y; return; }
+      if (y > lastY && stuck && y > expandedAt + 350) setCollapsed(true);
+      if (y < 140 && y < lastY && performance.now() - collapsedAt > 800) setCollapsed(false);
       lastY = y;
     }, { passive: true });
   }
