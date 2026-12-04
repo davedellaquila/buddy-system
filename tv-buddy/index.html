@@ -177,8 +177,8 @@
   .dumpbox-sub { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
   .dumpbox textarea {
     width: 100%; min-height: 96px; resize: vertical;
-    background: var(--bg); border: 2px solid var(--muted, var(--dim, #8a8a8a)); border-radius: 8px;
-    padding: 10px 12px; font-size: 16px; color: var(--text); font-family: inherit;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 14px; color: var(--text); font-family: inherit;
   }
   .dumpbox textarea:focus { outline: none; border-color: var(--accent); }
   .dumpbox textarea:disabled { opacity: .55; }
@@ -197,7 +197,7 @@
   .dumpbox-tokenrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .dumpbox-tokenrow input {
     flex: 1; min-width: 170px; background: var(--card); border: 1px solid var(--border);
-    border-radius: 8px; padding: 7px 10px; font-size: 16px; color: var(--text);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; color: var(--text);
   }
   .dumpbox-tokenrow button {
     background: transparent; color: var(--accent); border: 1px solid var(--accent);
@@ -294,7 +294,7 @@
       <div class="db-filterbody">
         <div class="db-grouplabel">Status</div>
         <div class="db-pills" id="db-status-pills"></div>
-        <div class="db-grouplabel">Streaming service</div>
+        <div class="db-grouplabel">Source</div>
         <div class="db-pills" id="db-service-pills"></div>
         <div class="db-grouplabel">Type</div>
         <div class="db-pills" id="db-type-pills"></div>
@@ -824,7 +824,9 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
     var services = {};
     DATA.records.forEach(function (r) { r.services.forEach(function (s) { services[s] = (services[s] || 0) + 1; }); });
     var defs = Object.keys(services).sort(function (a, b) { return services[b] - services[a]; }).map(function (s) { return { v: s, label: s }; });
-    document.getElementById('db-service-pills').innerHTML = defs.map(function (d) { return pillHTML('services', d, state.services); }).join('');
+    var allCount = DATA.records.filter(function (r) { return passAll(r, 'services'); }).length;
+    var allPill = '<button type="button" class="db-pill' + (state.services.length ? '' : ' on') + '" data-group="services" data-v="__all__">All<span class="n">' + allCount + '</span></button>';
+    document.getElementById('db-service-pills').innerHTML = allPill + defs.map(function (d) { return pillHTML('services', d, state.services); }).join('');
     document.getElementById('db-type-pills').innerHTML = TYPE_DEFS.map(function (d) { return pillHTML('types', d, state.types); }).join('');
     var parts = [];
     state.status.forEach(function (v) { parts.push(STATUS_DEFS.filter(function (d) { return d.v === v; })[0].label); });
@@ -858,7 +860,7 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
       if (!b) return;
       var g = b.getAttribute('data-group'), v = b.getAttribute('data-v');
       if (g === 'status') toggle(state.status, v);
-      if (g === 'services') toggle(state.services, v);
+      if (g === 'services') { if (v === '__all__') state.services = []; else toggle(state.services, v); }
       if (g === 'types') toggle(state.types, v);
       save(); renderAll();
     });
