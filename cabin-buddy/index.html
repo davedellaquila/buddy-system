@@ -276,6 +276,14 @@
   .pge-axis span { flex: 1 1 0; font-size: 10px; color: var(--muted); text-align: center; min-width: 2px; white-space: nowrap; }
   .pge-readout { margin-top: 10px; font-size: 14px; min-height: 20px; }
   .pge-legend { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .pge-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
+  .pge-pill { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pge-pill:hover { border-color: var(--accent); }
+  .pge-pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: light) { .pge-pill[aria-pressed="true"] { color: #fffdf6; } }
+  .pge-pill:disabled { opacity: .45; cursor: default; }
+  .pge-pill:disabled:hover { border-color: var(--border); }
+  .pge-pill .n { opacity: .75; font-weight: 400; margin-left: 4px; }
 
   /* ---- maintenance schedule ---- */
   .maint-wrap { overflow-x: auto; margin: 4px 0 10px; }
@@ -2083,6 +2091,7 @@ z
 
   <h2>⚡ Cabin power — PG&amp;E <span class="rule"></span></h2>
   <p>Daily electricity use at the cabin (PG&amp;E electric service 8120143227), pulled from Dave's PG&amp;E account. <span id="pge-range">Loading the data…</span></p>
+  <div class="pge-pills" id="pge-pills" role="group" aria-label="Filter the chart by month"></div>
   <div class="pge-stats" id="pge-stats"></div>
   <div class="card pge-card">
     <div class="pge-chart" id="pge-chart" role="img" aria-label="Bar chart of daily electricity use in kilowatt-hours"></div>
@@ -2913,6 +2922,7 @@ z
 </script>
 
 
+
 <script>
 (function(){
   var chart = document.getElementById('pge-chart');
@@ -2921,11 +2931,15 @@ z
   var readout = document.getElementById('pge-readout');
   var stats = document.getElementById('pge-stats');
   var rangeEl = document.getElementById('pge-range');
+  var pillsEl = document.getElementById('pge-pills');
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function fmt(n){ return (Math.round(n * 10) / 10).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}); }
   function dstr(d){ return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
   function ymd(s){ var p = (s || '').split('-'); if (p.length !== 3) return null; return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
   function parse(text){
     var out = [];
     text.split(/\r?\n/).forEach(function(line, i){
@@ -2956,42 +2970,86 @@ z
     div.querySelector('.k').textContent = k; div.querySelector('.v').textContent = v; div.querySelector('.s').textContent = s;
     return div;
   }
-  function render(rows){
-    if (!rows.length) { readout.textContent = 'No usage rows found in the data file.'; return; }
-    var first = rows[0], last = rows[rows.length - 1];
-    rangeEl.textContent = 'Data: ' + dstr(first.d) + ', ' + first.d.getFullYear() + ' – ' + dstr(last.d) + ', ' + last.d.getFullYear() + ' · ' + rows.length + ' days.';
-    var groups = {};
-    rows.forEach(function(r){
-      var key, s, e;
-      if (r.bp) { key = r.bp.key; s = r.bp.start; e = r.bp.end; }
-      else { s = pStart(r.d); e = pEnd(s); key = 'a' + s.toISOString(); }
-      if (!groups[key]) groups[key] = {start: s, end: e, rows: []};
-      groups[key].rows.push(r);
-    });
-    var keys = Object.keys(groups).sort(function(a, b){ return groups[a].start - groups[b].start; });
-    function gStats(key){
-      var g = groups[key]; var tot = g.rows.reduce(function(a, r){ return a + r.kwh; }, 0);
-      return {start: g.start, end: g.end, n: g.rows.length, total: tot, avg: tot / g.rows.length, complete: last.d >= g.end};
+  function monthKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+
+  var allRows = [];
+  var sel = null; /* 'YYYY-MM', or null = All */
+
+  function buildPills(){
+    if (!pillsEl) return;
+    pillsEl.innerHTML = '';
+    var first = allRows[0], last = allRows[allRows.length - 1];
+    var counts = {};
+    allRows.forEach(function(r){ var k = monthKey(r.d); counts[k] = (counts[k] || 0) + 1; });
+    function pill(label, key, count, disabled){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pge-pill';
+      b.setAttribute('data-mkey', key || '');
+      b.setAttribute('aria-pressed', sel === key ? 'true' : 'false');
+      if (disabled) b.disabled = true;
+      b.innerHTML = label + ' <span class="n">' + count + '</span>';
+      b.addEventListener('click', function(){ sel = key; saveSel(); apply(); });
+      pillsEl.appendChild(b);
     }
-    var curKey = keys[keys.length - 1];
-    var cur = gStats(curKey);
-    stats.appendChild(statCard('Current bill period · ' + rangeLabel(cur.start, cur.end), fmt(cur.total) + ' kWh', (cur.complete ? cur.n + ' days' : 'so far · ' + cur.n + ' days') + ' · avg ' + fmt(cur.avg) + ' kWh/day'));
-    var lastFull = null;
-    for (var i = keys.length - 1; i >= 0; i--) { var g2 = gStats(keys[i]); if (g2.complete) { lastFull = {key: keys[i], g: g2}; break; } }
-    if (lastFull && lastFull.key !== curKey) stats.appendChild(statCard('Last full period · ' + rangeLabel(lastFull.g.start, lastFull.g.end), fmt(lastFull.g.total) + ' kWh', lastFull.g.n + ' days · avg ' + fmt(lastFull.g.avg) + ' kWh/day'));
-    var heaviest = null, lightest = null;
-    keys.forEach(function(key){ var g3 = gStats(key); if (g3.complete) { if (!heaviest || g3.total > heaviest.g.total) heaviest = {key: key, g: g3}; if (!lightest || g3.total < lightest.g.total) lightest = {key: key, g: g3}; } });
-    if (heaviest) stats.appendChild(statCard('Heaviest bill period · ' + rangeLabel(heaviest.g.start, heaviest.g.end) + ', ' + heaviest.g.start.getFullYear(), fmt(heaviest.g.total) + ' kWh', heaviest.g.n + ' days · avg ' + fmt(heaviest.g.avg) + ' kWh/day'));
-    if (lightest && (!heaviest || lightest.key !== heaviest.key)) stats.appendChild(statCard('Lightest bill period · ' + rangeLabel(lightest.g.start, lightest.g.end) + ', ' + lightest.g.start.getFullYear(), fmt(lightest.g.total) + ' kWh', lightest.g.n + ' days · avg ' + fmt(lightest.g.avg) + ' kWh/day'));
+    pill('All', null, allRows.length, false);
+    var cur = new Date(first.d.getFullYear(), first.d.getMonth(), 1);
+    var end = new Date(last.d.getFullYear(), 11, 1);
+    while (cur <= end) {
+      var k = monthKey(cur);
+      pill(MONTHS[cur.getMonth()] + ' \u2019' + String(cur.getFullYear()).slice(2), k, counts[k] || 0, !counts[k]);
+      cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    }
+  }
+  function saveSel(){ var s = lsGet(); if (sel) s.pgeMonth = sel; else delete s.pgeMonth; lsSet(s); }
+  function subset(){
+    if (!sel) return allRows;
+    return allRows.filter(function(r){ return monthKey(r.d) === sel; });
+  }
+  function renderStats(rows){
+    stats.innerHTML = '';
+    var last = allRows[allRows.length - 1];
+    var totAll = rows.reduce(function(a, r){ return a + r.kwh; }, 0);
     var hi = rows.reduce(function(a, r){ return r.kwh > a.kwh ? r : a; }, rows[0]);
     var lo = rows.reduce(function(a, r){ return r.kwh < a.kwh ? r : a; }, rows[0]);
-    var totAll = rows.reduce(function(a, r){ return a + r.kwh; }, 0);
+    if (!sel) {
+      var groups = {};
+      rows.forEach(function(r){
+        var key, s, e;
+        if (r.bp) { key = r.bp.key; s = r.bp.start; e = r.bp.end; }
+        else { s = pStart(r.d); e = pEnd(s); key = 'a' + s.toISOString(); }
+        if (!groups[key]) groups[key] = {start: s, end: e, rows: []};
+        groups[key].rows.push(r);
+      });
+      var keys = Object.keys(groups).sort(function(a, b){ return groups[a].start - groups[b].start; });
+      function gStats(key){
+        var g = groups[key]; var tot = g.rows.reduce(function(a, r){ return a + r.kwh; }, 0);
+        return {start: g.start, end: g.end, n: g.rows.length, total: tot, avg: tot / g.rows.length, complete: last.d >= g.end};
+      }
+      var curKey = keys[keys.length - 1];
+      var cur = gStats(curKey);
+      stats.appendChild(statCard('Current bill period · ' + rangeLabel(cur.start, cur.end), fmt(cur.total) + ' kWh', (cur.complete ? cur.n + ' days' : 'so far · ' + cur.n + ' days') + ' · avg ' + fmt(cur.avg) + ' kWh/day'));
+      var lastFull = null;
+      for (var i = keys.length - 1; i >= 0; i--) { var g2 = gStats(keys[i]); if (g2.complete) { lastFull = {key: keys[i], g: g2}; break; } }
+      if (lastFull && lastFull.key !== curKey) stats.appendChild(statCard('Last full period · ' + rangeLabel(lastFull.g.start, lastFull.g.end), fmt(lastFull.g.total) + ' kWh', lastFull.g.n + ' days · avg ' + fmt(lastFull.g.avg) + ' kWh/day'));
+      var heaviest = null, lightest = null;
+      keys.forEach(function(key){ var g3 = gStats(key); if (g3.complete) { if (!heaviest || g3.total > heaviest.g.total) heaviest = {key: key, g: g3}; if (!lightest || g3.total < lightest.g.total) lightest = {key: key, g: g3}; } });
+      if (heaviest) stats.appendChild(statCard('Heaviest bill period · ' + rangeLabel(heaviest.g.start, heaviest.g.end) + ', ' + heaviest.g.start.getFullYear(), fmt(heaviest.g.total) + ' kWh', heaviest.g.n + ' days · avg ' + fmt(heaviest.g.avg) + ' kWh/day'));
+      if (lightest && (!heaviest || lightest.key !== heaviest.key)) stats.appendChild(statCard('Lightest bill period · ' + rangeLabel(lightest.g.start, lightest.g.end) + ', ' + lightest.g.start.getFullYear(), fmt(lightest.g.total) + ' kWh', lightest.g.n + ' days · avg ' + fmt(lightest.g.avg) + ' kWh/day'));
+    } else {
+      var md = rows[0].d;
+      stats.appendChild(statCard(MONTHS_FULL[md.getMonth()] + ' ' + md.getFullYear(), fmt(totAll) + ' kWh', rows.length + ' days · avg ' + fmt(totAll / rows.length) + ' kWh/day'));
+    }
     stats.appendChild(statCard('Highest day', fmt(hi.kwh) + ' kWh', dstr(hi.d) + ', ' + hi.d.getFullYear() + (hi.est ? ' · PG&E estimate' : '')));
     stats.appendChild(statCard('Lowest day', fmt(lo.kwh) + ' kWh', dstr(lo.d) + ', ' + lo.d.getFullYear() + (lo.est ? ' · PG&E estimate' : '')));
-    stats.appendChild(statCard('Average day', fmt(totAll / rows.length) + ' kWh', 'across all ' + rows.length + ' days on record'));
+    stats.appendChild(statCard('Average day', fmt(totAll / rows.length) + ' kWh', sel ? 'across the ' + rows.length + ' days shown' : 'across all ' + rows.length + ' days on record'));
+  }
+  function renderChart(rows){
+    chart.innerHTML = ''; axis.innerHTML = '';
+    var hi = rows.reduce(function(a, r){ return r.kwh > a.kwh ? r : a; }, rows[0]);
+    var lo = rows.reduce(function(a, r){ return r.kwh < a.kwh ? r : a; }, rows[0]);
     var max = hi.kwh;
     var dense = rows.length > 45;
-    if (dense) { chart.classList.add('dense'); axis.classList.add('dense'); }
+    chart.classList.toggle('dense', dense); axis.classList.toggle('dense', dense);
     rows.forEach(function(r, idx){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pge-bar' + (r.est ? ' est' : '');
@@ -3001,7 +3059,7 @@ z
       function show(){
         chart.querySelectorAll('.pge-bar.sel').forEach(function(x){ x.classList.remove('sel'); });
         b.classList.add('sel');
-        readout.textContent = dstr(r.d) + ', ' + r.d.getFullYear() + ' — ' + fmt(r.kwh) + ' kWh' + (r.est ? ' · PG&E estimate' : '') + (r === hi ? ' · highest day on record' : '') + (r === lo ? ' · lowest day on record' : '');
+        readout.textContent = dstr(r.d) + ', ' + r.d.getFullYear() + ' — ' + fmt(r.kwh) + ' kWh' + (r.est ? ' · PG&E estimate' : '') + (r === hi ? ' · highest day in view' : '') + (r === lo ? ' · lowest day in view' : '');
       }
       b.addEventListener('mouseenter', show); b.addEventListener('click', show); b.addEventListener('focus', show);
       chart.appendChild(b);
@@ -3010,6 +3068,29 @@ z
       else if (r.d.getDate() === 1 || idx === 0) sp.textContent = MONTHS[r.d.getMonth()];
       axis.appendChild(sp);
     });
+  }
+  function apply(){
+    if (pillsEl) pillsEl.querySelectorAll('.pge-pill').forEach(function(b){ b.setAttribute('aria-pressed', (b.getAttribute('data-mkey') || null) === sel || (sel === null && b.getAttribute('data-mkey') === '') ? 'true' : 'false'); });
+    var rows = subset();
+    if (!rows.length) { sel = null; saveSel(); rows = allRows; if (pillsEl) pillsEl.querySelectorAll('.pge-pill').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-mkey') === '' ? 'true' : 'false'); }); }
+    renderStats(rows);
+    renderChart(rows);
+    if (sel) {
+      var md = rows[0].d; var tot = rows.reduce(function(a, r){ return a + r.kwh; }, 0);
+      readout.textContent = MONTHS_FULL[md.getMonth()] + ' ' + md.getFullYear() + ' — ' + rows.length + ' days · ' + fmt(tot) + ' kWh · avg ' + fmt(tot / rows.length) + ' kWh/day. Tap a bar for a single day.';
+    } else {
+      readout.textContent = 'Tap or hover a bar for that day\u2019s reading.';
+    }
+  }
+  function render(rows){
+    if (!rows.length) { readout.textContent = 'No usage rows found in the data file.'; return; }
+    allRows = rows;
+    var first = rows[0], last = rows[rows.length - 1];
+    rangeEl.textContent = 'Data: ' + dstr(first.d) + ', ' + first.d.getFullYear() + ' – ' + dstr(last.d) + ', ' + last.d.getFullYear() + ' · ' + rows.length + ' days.';
+    sel = lsGet().pgeMonth || null;
+    if (sel && !rows.some(function(r){ return monthKey(r.d) === sel; })) sel = null;
+    buildPills();
+    apply();
   }
   fetch('pge-daily-usage.csv', {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function(t){ render(parse(t)); }).catch(function(e){ readout.textContent = 'Could not load the usage data (' + (e.message || e) + ').'; rangeEl.textContent = ''; });
 })();
