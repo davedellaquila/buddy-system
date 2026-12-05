@@ -2979,6 +2979,10 @@ z
     var lastFull = null;
     for (var i = keys.length - 1; i >= 0; i--) { var g2 = gStats(keys[i]); if (g2.complete) { lastFull = {key: keys[i], g: g2}; break; } }
     if (lastFull && lastFull.key !== curKey) stats.appendChild(statCard('Last full period · ' + rangeLabel(lastFull.g.start, lastFull.g.end), fmt(lastFull.g.total) + ' kWh', lastFull.g.n + ' days · avg ' + fmt(lastFull.g.avg) + ' kWh/day'));
+    var heaviest = null, lightest = null;
+    keys.forEach(function(key){ var g3 = gStats(key); if (g3.complete) { if (!heaviest || g3.total > heaviest.g.total) heaviest = {key: key, g: g3}; if (!lightest || g3.total < lightest.g.total) lightest = {key: key, g: g3}; } });
+    if (heaviest) stats.appendChild(statCard('Heaviest bill period · ' + rangeLabel(heaviest.g.start, heaviest.g.end) + ', ' + heaviest.g.start.getFullYear(), fmt(heaviest.g.total) + ' kWh', heaviest.g.n + ' days · avg ' + fmt(heaviest.g.avg) + ' kWh/day'));
+    if (lightest && (!heaviest || lightest.key !== heaviest.key)) stats.appendChild(statCard('Lightest bill period · ' + rangeLabel(lightest.g.start, lightest.g.end) + ', ' + lightest.g.start.getFullYear(), fmt(lightest.g.total) + ' kWh', lightest.g.n + ' days · avg ' + fmt(lightest.g.avg) + ' kWh/day'));
     var hi = rows.reduce(function(a, r){ return r.kwh > a.kwh ? r : a; }, rows[0]);
     var lo = rows.reduce(function(a, r){ return r.kwh < a.kwh ? r : a; }, rows[0]);
     var totAll = rows.reduce(function(a, r){ return a + r.kwh; }, 0);
