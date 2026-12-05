@@ -1,4 +1,4 @@
-<!-- BUDDY-BASIC-TEMPLATE v2 -->
+<!-- CUSTOM HOMEPAGE — Lenwood Buddy (thread-owned; forked from the buddy basic template 2026-12-05 to carry the hand-maintained PG&E usage section — the daily rebuild skips this page) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -239,6 +239,41 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 .rf-panel .rf-editor { margin-top: 4px; }
 .rf-panel .rf-fstatus { margin-top: 8px; }
 
+  /* ---- PG&E usage section (Lenwood; mirrors Cabin Buddy) ---- */
+  .fuel { margin: 26px 0 10px; }
+  .fuel h3 { font-size: 18px; margin: 0 0 2px; }
+  .pge-svc { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .pge-range-line { color: var(--muted); font-size: 14px; margin: 0; }
+  .fuel-elec { --fuel: var(--accent); }
+  .fuel-gas { --fuel: #d97a16; }
+  @media (prefers-color-scheme: dark) { .fuel-gas { --fuel: #e8a33d; } }
+  .pge-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+  .pge-stat { flex: 1 1 150px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .pge-stat .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .pge-stat .v { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .pge-stat .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pge-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 8px; }
+  .pge-chart { display: flex; align-items: flex-end; gap: 2px; height: 180px; border-bottom: 1px solid var(--border); }
+  .pge-bar { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; cursor: pointer; background: none; border: none; padding: 0; min-width: 2px; font: inherit; }
+  .pge-fill { width: 100%; background: var(--fuel); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .pge-bar.est .pge-fill { background: repeating-linear-gradient(45deg, var(--fuel) 0 4px, transparent 4px, transparent 8px); border: 1px solid var(--fuel); border-bottom: none; box-sizing: border-box; }
+  .pge-bar.gap .pge-fill { background: transparent; min-height: 0; }
+  .pge-bar.sel .pge-fill { outline: 2px solid var(--text); outline-offset: 1px; }
+  .pge-chart.dense { gap: 1px; }
+  .pge-chart.dense .pge-bar { min-width: 0; }
+  .pge-axis { display: flex; gap: 2px; margin-top: 4px; }
+  .pge-axis.dense { gap: 1px; }
+  .pge-axis.dense span { min-width: 0; }
+  .pge-axis span { flex: 1 1 0; font-size: 10px; color: var(--muted); text-align: center; min-width: 2px; white-space: nowrap; }
+  .pge-readout { margin-top: 10px; font-size: 14px; min-height: 20px; }
+  .pge-legend { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .pge-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 2px; }
+  .pge-pill { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit; }
+  .pge-pill:hover { border-color: var(--fuel); }
+  .pge-pill[aria-pressed="true"] { background: var(--fuel); border-color: var(--fuel); color: #fff; }
+  .pge-pill:disabled { opacity: .45; cursor: default; }
+  .pge-pill:disabled:hover { border-color: var(--border); }
+  .pge-pill .n { opacity: .75; font-weight: 400; margin-left: 4px; }
 </style>
 <style>
 .header-tip{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:.45em;padding:6px 12px;border-radius:999px;text-decoration:none;
@@ -274,6 +309,37 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 
 
 
+
+<!-- PG&E usage — data: pge-daily-usage-lenwood.csv (refresh = swap that file;
+     source: home-power goal files/pge-daily-usage-lenwood.csv) -->
+<h2>⚡ Lenwood power &amp; gas — PG&amp;E</h2>
+<p>Daily PG&amp;E use at 6929 Lenwood Way, pulled from Dave&rsquo;s PG&amp;E account. Electricity and gas bill on different cycles, so each fuel keeps its own bill periods.</p>
+
+<div class="fuel fuel-elec">
+  <h3>⚡ Electricity <span class="pge-svc">PG&amp;E electric service 8121790262 · kWh per day</span></h3>
+  <p class="pge-range-line"><span id="pge-range-elec">Loading the data…</span></p>
+  <div class="pge-pills" id="pge-pills-elec" role="group" aria-label="Filter the electricity chart by month"></div>
+  <div class="pge-stats" id="pge-stats-elec"></div>
+  <div class="pge-card">
+    <div class="pge-chart" id="pge-chart-elec" role="img" aria-label="Bar chart of daily electricity use in kilowatt-hours"></div>
+    <div class="pge-axis" id="pge-axis-elec"></div>
+    <div class="pge-readout" id="pge-readout-elec">Tap or hover a bar for that day&rsquo;s reading.</div>
+    <p class="pge-legend">Striped bars are PG&amp;E estimates. Periods shown are PG&amp;E&rsquo;s own bill periods.</p>
+  </div>
+</div>
+
+<div class="fuel fuel-gas">
+  <h3>🔥 Natural gas <span class="pge-svc">PG&amp;E gas service 8121790010 · therms per day</span></h3>
+  <p class="pge-range-line"><span id="pge-range-gas">Loading the data…</span></p>
+  <div class="pge-pills" id="pge-pills-gas" role="group" aria-label="Filter the gas chart by month"></div>
+  <div class="pge-stats" id="pge-stats-gas"></div>
+  <div class="pge-card">
+    <div class="pge-chart" id="pge-chart-gas" role="img" aria-label="Bar chart of daily natural gas use in therms"></div>
+    <div class="pge-axis" id="pge-axis-gas"></div>
+    <div class="pge-readout" id="pge-readout-gas">Tap or hover a bar for that day&rsquo;s reading.</div>
+    <p class="pge-legend">Striped bars are PG&amp;E estimates. A blank slot is a day PG&amp;E shows no value for. Periods shown are PG&amp;E&rsquo;s own bill periods.</p>
+  </div>
+</div>
 
 <section class="dumpbox" data-buddy-id="lenwood-buddy">
 <h2>🧠 Brain dump</h2>
@@ -1128,6 +1194,224 @@ Generated 2026-12-05 · Part of the Buddy System<br>
       if (d && d.id === bid && d.name) applyName(d.name);
     } catch(err){}
   });
+})();
+</script>
+
+<script>
+/* PG&E usage — Lenwood (mirrors Cabin Buddy's PG&E section, two fuels).
+   Data: pge-daily-usage-lenwood.csv next to this page
+   (source: ~/workspace/goals/home-power-pg-e-alternatives-solar-battery/files/pge-daily-usage-lenwood.csv).
+   Refresh = swap that one CSV file. Columns: date, electric_kwh, gas_therms,
+   notes, bill_period_electric, bill_period_gas. */
+(function(){
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function fmt(n){ return (Math.round(n * 10) / 10).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}); }
+  function dstr(d){ return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate(); }
+  function ymd(s){ var p = (s || '').split('-'); if (p.length !== 3) return null; return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function monthKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function rangeLabel(s, e){ return MONTHS[s.getMonth()] + ' ' + s.getDate() + ' – ' + MONTHS[e.getMonth()] + ' ' + e.getDate(); }
+
+  function parseFuel(text, cfg){
+    var out = [];
+    text.split(/\r?\n/).forEach(function(line, i){
+      if (!line.trim() || i === 0) return;
+      var parts = line.split(',');
+      var d = ymd(parts[0]);
+      if (!d) return;
+      var notes = (parts[3] || '').toLowerCase();
+      var bp = null;
+      var bpRaw = (parts[cfg.periodIdx] || '').trim();
+      if (bpRaw.indexOf('/') > 0) {
+        var seg = bpRaw.split('/');
+        var bs = ymd(seg[0]), be = ymd(seg[1]);
+        if (bs && be) bp = {start: bs, end: be, key: bpRaw};
+      }
+      var raw = (parts[cfg.valueIdx] || '').trim();
+      if (raw !== '') {
+        var v = parseFloat(raw);
+        if (isNaN(v)) return;
+        out.push({d: d, v: v, est: notes.indexOf(cfg.estNote) >= 0, bp: bp, gap: false});
+      } else if (cfg.gapNote && notes.indexOf(cfg.gapNote) >= 0) {
+        out.push({d: d, v: null, est: false, bp: bp, gap: true});
+      }
+    });
+    out.sort(function(a, b){ return a.d - b.d; });
+    var lastBp = null;
+    out.forEach(function(r){ if (r.bp) lastBp = r.bp; else if (lastBp) r.bp = lastBp; });
+    return out;
+  }
+
+  function makeChart(cfg){
+    var chart = document.getElementById('pge-chart-' + cfg.id);
+    if (!chart) return null;
+    var axis = document.getElementById('pge-axis-' + cfg.id);
+    var readout = document.getElementById('pge-readout-' + cfg.id);
+    var stats = document.getElementById('pge-stats-' + cfg.id);
+    var rangeEl = document.getElementById('pge-range-' + cfg.id);
+    var pillsEl = document.getElementById('pge-pills-' + cfg.id);
+    var allRows = [];
+    var sel = null; /* 'YYYY-MM', or null = All */
+
+    /* Fallback period anchors for rows without a bill period (per fuel cycle). */
+    function pStart(d){ if (d.getDate() >= cfg.anchorDay) return new Date(d.getFullYear(), d.getMonth(), cfg.anchorDay); return new Date(d.getFullYear(), d.getMonth() - 1, cfg.anchorDay); }
+    function pEnd(s){ var e = new Date(s.getFullYear(), s.getMonth() + 1, cfg.anchorDay - 1); return e; }
+
+    function statCard(k, v, s){
+      var div = document.createElement('div'); div.className = 'pge-stat';
+      div.innerHTML = '<div class="k"></div><div class="v"></div><div class="s"></div>';
+      div.querySelector('.k').textContent = k; div.querySelector('.v').textContent = v; div.querySelector('.s').textContent = s;
+      return div;
+    }
+    function buildPills(){
+      if (!pillsEl) return;
+      pillsEl.innerHTML = '';
+      var first = allRows[0], last = allRows[allRows.length - 1];
+      var counts = {};
+      allRows.forEach(function(r){ var k = monthKey(r.d); counts[k] = (counts[k] || 0) + 1; });
+      function pill(label, key, count, disabled){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pge-pill';
+        b.setAttribute('data-mkey', key || '');
+        b.setAttribute('aria-pressed', sel === key ? 'true' : 'false');
+        if (disabled) b.disabled = true;
+        b.innerHTML = label + ' <span class="n">' + count + '</span>';
+        b.addEventListener('click', function(){ sel = key; saveSel(); apply(); });
+        pillsEl.appendChild(b);
+      }
+      pill('All', null, allRows.length, false);
+      var cur = new Date(first.d.getFullYear(), first.d.getMonth(), 1);
+      var end = new Date(last.d.getFullYear(), 11, 1);
+      while (cur <= end) {
+        var k = monthKey(cur);
+        pill(MONTHS[cur.getMonth()] + ' \u2019' + String(cur.getFullYear()).slice(2), k, counts[k] || 0, !counts[k]);
+        cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+      }
+    }
+    function saveSel(){ var s = lsGet(); if (sel) s[cfg.lsKey] = sel; else delete s[cfg.lsKey]; lsSet(s); }
+    function subset(){
+      if (!sel) return allRows;
+      return allRows.filter(function(r){ return monthKey(r.d) === sel; });
+    }
+    function vals(rows){ return rows.filter(function(r){ return r.v !== null; }); }
+    function renderStats(rows){
+      stats.innerHTML = '';
+      var last = allRows[allRows.length - 1];
+      var vr = vals(rows);
+      var totAll = vr.reduce(function(a, r){ return a + r.v; }, 0);
+      var hi = vr.reduce(function(a, r){ return r.v > a.v ? r : a; }, vr[0]);
+      var lo = vr.reduce(function(a, r){ return r.v < a.v ? r : a; }, vr[0]);
+      if (!sel) {
+        var groups = {};
+        rows.forEach(function(r){
+          var key, s, e;
+          if (r.bp) { key = r.bp.key; s = r.bp.start; e = r.bp.end; }
+          else { s = pStart(r.d); e = pEnd(s); key = 'a' + s.toISOString(); }
+          if (!groups[key]) groups[key] = {start: s, end: e, rows: []};
+          groups[key].rows.push(r);
+        });
+        var keys = Object.keys(groups).sort(function(a, b){ return groups[a].start - groups[b].start; });
+        function gStats(key){
+          var g = groups[key]; var gv = vals(g.rows); var tot = gv.reduce(function(a, r){ return a + r.v; }, 0);
+          return {start: g.start, end: g.end, n: gv.length, total: tot, avg: tot / gv.length, complete: last.d >= g.end};
+        }
+        var curKey = keys[keys.length - 1];
+        var cur = gStats(curKey);
+        stats.appendChild(statCard('Current bill period · ' + rangeLabel(cur.start, cur.end), fmt(cur.total) + ' ' + cfg.unit, (cur.complete ? cur.n + ' days' : 'so far · ' + cur.n + ' days') + ' · avg ' + fmt(cur.avg) + ' ' + cfg.unit + '/day'));
+        var lastFull = null;
+        for (var i = keys.length - 1; i >= 0; i--) { var g2 = gStats(keys[i]); if (g2.complete) { lastFull = {key: keys[i], g: g2}; break; } }
+        if (lastFull && lastFull.key !== curKey) stats.appendChild(statCard('Last full period · ' + rangeLabel(lastFull.g.start, lastFull.g.end), fmt(lastFull.g.total) + ' ' + cfg.unit, lastFull.g.n + ' days · avg ' + fmt(lastFull.g.avg) + ' ' + cfg.unit + '/day'));
+        var heaviest = null, lightest = null;
+        keys.forEach(function(key){ var g3 = gStats(key); if (g3.complete) { if (!heaviest || g3.total > heaviest.g.total) heaviest = {key: key, g: g3}; if (!lightest || g3.total < lightest.g.total) lightest = {key: key, g: g3}; } });
+        if (heaviest) stats.appendChild(statCard('Heaviest bill period · ' + rangeLabel(heaviest.g.start, heaviest.g.end) + ', ' + heaviest.g.start.getFullYear(), fmt(heaviest.g.total) + ' ' + cfg.unit, heaviest.g.n + ' days · avg ' + fmt(heaviest.g.avg) + ' ' + cfg.unit + '/day'));
+        if (lightest && (!heaviest || lightest.key !== heaviest.key)) stats.appendChild(statCard('Lightest bill period · ' + rangeLabel(lightest.g.start, lightest.g.end) + ', ' + lightest.g.start.getFullYear(), fmt(lightest.g.total) + ' ' + cfg.unit, lightest.g.n + ' days · avg ' + fmt(lightest.g.avg) + ' ' + cfg.unit + '/day'));
+      } else {
+        var md = rows[0].d;
+        stats.appendChild(statCard(MONTHS_FULL[md.getMonth()] + ' ' + md.getFullYear(), fmt(totAll) + ' ' + cfg.unit, vr.length + ' days · avg ' + fmt(totAll / vr.length) + ' ' + cfg.unit + '/day'));
+      }
+      stats.appendChild(statCard('Highest day', fmt(hi.v) + ' ' + cfg.unit, dstr(hi.d) + ', ' + hi.d.getFullYear() + (hi.est ? ' · PG&E estimate' : '')));
+      stats.appendChild(statCard('Lowest day', fmt(lo.v) + ' ' + cfg.unit, dstr(lo.d) + ', ' + lo.d.getFullYear() + (lo.est ? ' · PG&E estimate' : '')));
+      stats.appendChild(statCard('Average day', fmt(totAll / vr.length) + ' ' + cfg.unit, sel ? 'across the ' + vr.length + ' days shown' : 'across all ' + vr.length + ' days on record'));
+    }
+    function renderChart(rows){
+      chart.innerHTML = ''; axis.innerHTML = '';
+      var vr = vals(rows);
+      var hi = vr.reduce(function(a, r){ return r.v > a.v ? r : a; }, vr[0]);
+      var lo = vr.reduce(function(a, r){ return r.v < a.v ? r : a; }, vr[0]);
+      var max = hi.v;
+      var dense = rows.length > 45;
+      chart.classList.toggle('dense', dense); axis.classList.toggle('dense', dense);
+      rows.forEach(function(r, idx){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pge-bar' + (r.est ? ' est' : '') + (r.gap ? ' gap' : '');
+        var f = document.createElement('div'); f.className = 'pge-fill';
+        f.style.height = r.gap ? '0%' : Math.max(2, r.v / max * 100) + '%';
+        b.appendChild(f);
+        b.setAttribute('aria-label', r.gap
+          ? dstr(r.d) + ': no value reported by PG&E'
+          : dstr(r.d) + ': ' + fmt(r.v) + ' ' + cfg.unitLong + (r.est ? ' (PG&E estimate)' : ''));
+        function show(){
+          chart.querySelectorAll('.pge-bar.sel').forEach(function(x){ x.classList.remove('sel'); });
+          b.classList.add('sel');
+          readout.textContent = r.gap
+            ? dstr(r.d) + ', ' + r.d.getFullYear() + ' — PG&E shows no value for this day.'
+            : dstr(r.d) + ', ' + r.d.getFullYear() + ' — ' + fmt(r.v) + ' ' + cfg.unit + (r.est ? ' · PG&E estimate' : '') + (r === hi ? ' · highest day in view' : '') + (r === lo ? ' · lowest day in view' : '');
+        }
+        b.addEventListener('mouseenter', show); b.addEventListener('click', show); b.addEventListener('focus', show);
+        chart.appendChild(b);
+        var sp = document.createElement('span');
+        if (!dense) sp.textContent = r.d.getDate();
+        else if (r.d.getDate() === 1 || idx === 0) sp.textContent = MONTHS[r.d.getMonth()];
+        axis.appendChild(sp);
+      });
+    }
+    function apply(){
+      if (pillsEl) pillsEl.querySelectorAll('.pge-pill').forEach(function(b){ b.setAttribute('aria-pressed', (b.getAttribute('data-mkey') || null) === sel || (sel === null && b.getAttribute('data-mkey') === '') ? 'true' : 'false'); });
+      var rows = subset();
+      if (!rows.length) { sel = null; saveSel(); rows = allRows; if (pillsEl) pillsEl.querySelectorAll('.pge-pill').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-mkey') === '' ? 'true' : 'false'); }); }
+      renderStats(rows);
+      renderChart(rows);
+      if (sel) {
+        var md = rows[0].d; var vr = vals(rows); var tot = vr.reduce(function(a, r){ return a + r.v; }, 0);
+        readout.textContent = MONTHS_FULL[md.getMonth()] + ' ' + md.getFullYear() + ' — ' + vr.length + ' days · ' + fmt(tot) + ' ' + cfg.unit + ' · avg ' + fmt(tot / vr.length) + ' ' + cfg.unit + '/day. Tap a bar for a single day.';
+      } else {
+        readout.textContent = 'Tap or hover a bar for that day\u2019s reading.';
+      }
+    }
+    return {
+      render: function(rows){
+        if (!rows.length) { readout.textContent = 'No usage rows found in the data file.'; return; }
+        allRows = rows;
+        var first = rows[0], last = rows[rows.length - 1];
+        rangeEl.textContent = 'Data: ' + dstr(first.d) + ', ' + first.d.getFullYear() + ' – ' + dstr(last.d) + ', ' + last.d.getFullYear() + ' · ' + rows.length + ' days.';
+        sel = lsGet()[cfg.lsKey] || null;
+        if (sel && !rows.some(function(r){ return monthKey(r.d) === sel; })) sel = null;
+        buildPills();
+        apply();
+      },
+      fail: function(msg){
+        readout.textContent = 'Could not load the usage data (' + msg + ').';
+        if (rangeEl) rangeEl.textContent = '';
+      }
+    };
+  }
+
+  var elec = makeChart({id: 'elec', valueIdx: 1, periodIdx: 4, unit: 'kWh', unitLong: 'kilowatt-hours', estNote: 'electric estimated', gapNote: null, lsKey: 'pgeMonthLenwoodElec', anchorDay: 28});
+  var gas = makeChart({id: 'gas', valueIdx: 2, periodIdx: 5, unit: 'therms', unitLong: 'therms', estNote: 'gas estimated', gapNote: 'gas: no value', lsKey: 'pgeMonthLenwoodGas', anchorDay: 11});
+  if (!elec && !gas) return;
+  fetch('pge-daily-usage-lenwood.csv', {cache: 'no-store'})
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function(t){
+      if (elec) elec.render(parseFuel(t, {valueIdx: 1, periodIdx: 4, estNote: 'electric estimated', gapNote: null}));
+      if (gas) gas.render(parseFuel(t, {valueIdx: 2, periodIdx: 5, estNote: 'gas estimated', gapNote: 'gas: no value'}));
+    })
+    .catch(function(e){
+      if (elec) elec.fail(e.message || e);
+      if (gas) gas.fail(e.message || e);
+    });
 })();
 </script>
 
