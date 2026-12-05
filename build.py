@@ -15534,10 +15534,13 @@ function initVersionCheck(){
   setInterval(checkForUpdate, 5 * 60 * 1000);
 }
 // Pull-down at the top of any scrollable view triggers a manual update check.
+// The pill follows the finger from the first movement, and releasing past the
+// threshold engages on DISTANCE. (The first version delayed the pill 350ms
+// and engaged only if the pill had appeared by release, which swallowed
+// ordinary-speed pulls whole — Dave's iPad report, 2026-12-05.)
 function initPullToRefresh(){
   const THRESHOLD = 70;
-  const PILL_DELAY = 350;
-  let pill = null, pillVisible = false, pillTimer = null;
+  let pill = null, pillVisible = false, pillSeq = 0, gestureLive = false;
   function scrollableAncestor(el, doc){
     const d = doc || document;
     while (el && el !== d.body && el !== d.documentElement) {
@@ -15571,7 +15574,8 @@ function initPullToRefresh(){
   }
   function toast(text, ms){
     showPill(text);
-    setTimeout(hidePill, ms || 2200);
+    const s = ++pillSeq;
+    setTimeout(function(){ if (s === pillSeq && !gestureLive) hidePill(); }, ms || 2200);
   }
   // Bind the pull gesture on a document. The dashboard binds its own document;
   // the homepage iframe's document is bound on load (same-origin homepages),
@@ -15585,32 +15589,27 @@ function initPullToRefresh(){
       if (e.touches.length !== 1) { track = null; return; }
       const t = e.touches[0];
       const sc = scrollableAncestor(e.target, doc);
-      track = (sc && sc.scrollTop <= 0) ? { y0: t.clientY, x0: t.clientX } : null;
+      track = (sc && sc.scrollTop <= 0) ? { y0: t.clientY, x0: t.clientX, dy: 0 } : null;
     }, {passive: true});
     doc.addEventListener('touchmove', function(e){
       if (!track) return;
       const t = e.touches[0];
       const dy = t.clientY - track.y0, dx = t.clientX - track.x0;
-      if (Math.abs(dx) > Math.abs(dy) * 1.4) { track = null; hidePill(); if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; } return; }
-      if (dy > 24 && !pillTimer && !pillVisible) {
-        pillTimer = setTimeout(function(){
-          pillTimer = null;
-          if (!track) return;
-          showPill(dy > THRESHOLD ? 'Release to check for updates' : 'Keep pulling to check for updates');
-        }, PILL_DELAY);
-      } else if (dy > THRESHOLD && pillVisible) {
-        showPill('Release to check for updates');
-      } else if (dy <= 24 && pillVisible) {
+      if (Math.abs(dx) > Math.abs(dy) * 1.4) { track = null; gestureLive = false; hidePill(); return; }
+      track.dy = dy;
+      if (dy > 8) {
+        gestureLive = true;
+        showPill(dy >= THRESHOLD ? 'Release to check for updates' : 'Keep pulling to check for updates');
+      } else if (pillVisible) {
+        gestureLive = false;
         hidePill();
-      } else if (dy <= 24 && pillTimer) {
-        clearTimeout(pillTimer); pillTimer = null;
       }
     }, {passive: true});
     function onEnd(){
-      if (pillTimer) { clearTimeout(pillTimer); pillTimer = null; }
       if (!track) return;
-      const engaged = pillVisible;
+      const engaged = track.dy >= THRESHOLD;
       track = null;
+      gestureLive = false;
       hidePill();
       if (!engaged) return;
       const run = window.__buddyUpdateCheck;
@@ -15623,7 +15622,7 @@ function initPullToRefresh(){
       });
     }
     doc.addEventListener('touchend', onEnd, {passive: true});
-    doc.addEventListener('touchcancel', function(){ track = null; hidePill(); }, {passive: true});
+    doc.addEventListener('touchcancel', function(){ track = null; gestureLive = false; hidePill(); }, {passive: true});
   }
   bindDoc(document);
   window.__bindPullToRefresh = bindDoc;
