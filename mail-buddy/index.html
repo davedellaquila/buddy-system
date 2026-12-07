@@ -223,6 +223,19 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 /* 📬 Needs your attention — Mail Buddy's centerpiece (custom, 2026-10-21).
    Launches in the honest waiting state; editions replace the .ma-state
    block when the Gmail connection is live. */
+.mail-stats { margin: 28px 0; }
+.mail-stats h2 { font-size: 20px; margin: 0 0 10px; }
+.mail-stats h3 { font-size: 16px; margin: 18px 0 8px; }
+.mail-stats .ms-note { color: var(--muted); font-size: 13.5px; }
+.ms-tiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+.ms-tile { flex: 1 1 150px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.ms-big { display: block; font-size: 28px; font-weight: 700; line-height: 1.1; }
+.ms-lab { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.ms-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
+.ms-row .ms-name { flex: 0 0 46%; }
+.ms-row .ms-track { flex: 1; background: var(--border); border-radius: 999px; height: 10px; overflow: hidden; }
+.ms-row .ms-fill { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.ms-row .ms-n { flex: 0 0 3em; text-align: right; font-weight: 600; }
 .mail-attn {
   background: var(--card); border: 1px solid var(--border); border-radius: 14px;
   padding: 20px 22px; margin-bottom: 20px;
@@ -281,6 +294,20 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 <p class="ma-meta">Dad&#x27;s scan: one window triage returned 9 listings; 2 fell inside the window, both spiked as bulk (a WSJ newsletter and a Facebook group update). No Morgan Hill Water bill this edition, and the triage gave no hint for a targeted money/house search.</p>
 <p class="ma-charter">Read-only, always: Mail Buddy surfaces and ranks. It never sends, archives, deletes, or labels anything without Dave&#x27;s explicit say-so. This list also feeds the morning briefing. The buttons under each item are yours: a tap records your call — resolved, still pending, remind me later — and the next edition honours it. They never touch the mail itself.</p>
 <p><a href="https://docs.google.com/document/d/1cXeSbQwCPEO-BYGmV5bRCLQq3Ma8F_2YkMhjwUqFQSw/edit" target="_blank" rel="noopener">Mail Buddy — Job Req →</a></p>
+</section>
+<section class="mail-stats">
+<h2>📊 Your mail, by the numbers</h2>
+<p class="ms-note">Counted from Mail Buddy&rsquo;s own edition records &mdash; real reads only, no estimates dressed up as totals. <span id="ms-updated"></span></p>
+<div class="ms-tiles">
+<div class="ms-tile"><span class="ms-big" id="ms-bulkpct">&ndash;</span><span class="ms-lab" id="ms-bulklab">of your mail is bulk</span></div>
+<div class="ms-tile"><span class="ms-big" id="ms-items">&ndash;</span><span class="ms-lab" id="ms-itemslab">items reached you</span></div>
+<div class="ms-tile"><span class="ms-big" id="ms-dadbacklog">&ndash;</span><span class="ms-lab">unread in Dad&rsquo;s inbox backlog (Oct 28 count)</span></div>
+</div>
+<h3>What reached you, by type</h3>
+<div id="ms-kinds"></div>
+<h3>What&rsquo;s in Dad&rsquo;s inbox</h3>
+<div id="ms-dadmix"></div>
+<p class="ms-note" id="ms-dadnote"></p>
 </section>
 
 
@@ -1354,6 +1381,43 @@ Generated 2026-10-22 · Buddy System<br>
   }
 })();
 
+</script>
+<script>
+(function(){
+  function bars(el, rows){
+    var max = 0; rows.forEach(function(r){ if(r.n>max) max=r.n; });
+    el.innerHTML = rows.map(function(r){
+      var w = max ? Math.max(2, Math.round(100*r.n/max)) : 0;
+      return '<div class="ms-row"><span class="ms-name">'+r.label+'</span><span class="ms-track"><span class="ms-fill" style="width:'+w+'%"></span></span><span class="ms-n">'+r.n+'</span></div>';
+    }).join('');
+  }
+  fetch('stats.json', {cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(s){
+    var b = s.daveBulk;
+    document.getElementById('ms-bulkpct').textContent = Math.round(100*b.spiked/b.scanned) + '%';
+    document.getElementById('ms-bulklab').textContent = 'of your mail is bulk \u2014 ' + b.spiked.toLocaleString() + ' of ' + b.scanned.toLocaleString() + ' messages spiked in the ' + b.windows + ' fully counted editions, ' + b.period;
+    var kinds = {money:0, reply:0, security:0, fyi:0}, total = 0;
+    (s.recent||[]).forEach(function(e){
+      ['money','reply','security','fyi'].forEach(function(k){ kinds[k] += (e.dave&&e.dave[k])||0; if(e.dad) kinds[k] += e.dad[k]||0; });
+      total += (e.dadItems||0);
+      ['money','reply','security','fyi'].forEach(function(k){ total += (e.dave&&e.dave[k])||0; });
+    });
+    document.getElementById('ms-items').textContent = total;
+    var first = s.recent[0], last = s.recent[s.recent.length-1];
+    document.getElementById('ms-itemslab').textContent = 'items reached you in the last ' + s.recent.length + ' editions (' + first.date + ' \u2013 ' + last.date + '), across both mailboxes';
+    bars(document.getElementById('ms-kinds'), [
+      {label:'Money \u2014 bills, charges, statements', n:kinds.money},
+      {label:'Replies owed to real people', n:kinds.reply},
+      {label:'Security & account alerts', n:kinds.security},
+      {label:'FYI & everything else', n:kinds.fyi}
+    ]);
+    document.getElementById('ms-dadbacklog').textContent = s.dadMix.unreadBacklog.toLocaleString();
+    bars(document.getElementById('ms-dadmix'), s.dadMix.mix.map(function(m){ return {label:m.label, n:m.n}; }));
+    document.getElementById('ms-dadnote').textContent = 'From the deep scan of Dad\u2019s inbox on ' + s.dadMix.sampleDate + ' \u2014 the newest ' + s.dadMix.sample + ' messages, counted by hand. Almost none of it needs anyone; the money & bills slice is where the Morgan Hill Water bills land.';
+    document.getElementById('ms-updated').textContent = 'Updated ' + s.updated + '.';
+  }).catch(function(){
+    document.getElementById('ms-updated').textContent = 'The stats file could not be loaded just now.';
+  });
+})();
 </script>
 </body>
 </html>
