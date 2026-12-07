@@ -263,24 +263,20 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 .evwrap{margin:28px 0}
 .evsub{color:var(--muted);margin:4px 0 12px}
 .evcontrols{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-/* Filter collapse (Dave, Nov 24 2026): scrolling collapses the viewer's filter box to one summary row */
-.evfiltersum{display:none;width:100%;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:9px 8px 9px 16px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;min-height:44px;font:inherit}
-.evfilterbox.collapsed .evfiltersum{display:flex}
-.evfilterbox.collapsed .evcontrols,.evfilterbox.collapsed .evmappref{display:none!important}
-.evfilterbox.collapsed{position:sticky;top:56px;z-index:30;background:var(--bg);padding:8px 0}
-.evfilterbox.opensticky{position:sticky;z-index:30;background:var(--bg);padding:8px 0}
-.evfilterbox.fs-anim{overflow:hidden;transition:height .3s ease,padding .3s ease;position:sticky;z-index:30;background:var(--bg)}
-.evfilterbox.fs-anim.fs-pad{padding:8px 0}
-.evfilterbox.fs-anim .evfiltersum{display:flex;position:absolute;top:8px;left:0;right:0;z-index:2}
-.evfiltersum.fs-sum-in{opacity:0;transition:opacity .28s ease}
-.evfiltersum.fs-sum-out{transition:opacity .15s ease}
-@media (prefers-reduced-motion: reduce){
-.evfilterbox.fs-anim{transition:none}
-.evfiltersum.fs-sum-in,.evfiltersum.fs-sum-out{transition:none}
-}
+/* Minimized filter panel (Dave, Dec 6, 2026 — the fleet scroll model,
+   first settled on the Places pages): the viewer's filter box lives in
+   the flow and scrolls away naturally; this separate fixed panel slides
+   down under the page topbar once the box has scrolled past, and slides
+   away as it returns. The box itself never collapses or resizes. Its
+   left/width/top are synced from the box's own rect by the tracker. */
+.evfiltersum{display:flex;position:fixed;top:56px;left:0;width:100%;z-index:60;transform:translateY(-130%);align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:9px 8px 9px 16px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;min-height:44px;font:inherit;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;transition:transform .24s ease}
+.evfiltersum.show{transform:translateY(0);pointer-events:auto}
 .evfiltersum-text{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .evfiltersum-cta{flex:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--accent,#b4762a);border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:var(--bg)}
 .evfiltersum-n{background:var(--accent,#b4762a);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}
+.evfiltersum.fs-fit1 .evfiltersum-text{font-size:12.5px}
+.evfiltersum.fs-fit2 .evfiltersum-text{font-size:11px}
+@media (prefers-reduced-motion: reduce){.evfiltersum{transition:none}}
 .evselwrap{display:inline-flex;border-radius:8px}
 .evstats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
 .evstat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 16px;min-width:104px;cursor:pointer;font:inherit;color:var(--text);text-align:left;transition:border-color .15s ease,transform .15s ease}
@@ -412,9 +408,9 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 <button type="button" class="evstat" id="ev-stat-hosts"><b>–</b><span>Hosts</span></button>
 </div>
 <div class="evfilterbox" id="ev-filterbox">
-<button type="button" class="evfiltersum" id="ev-filtersum" aria-expanded="true" aria-label="Show all filters">
+<button type="button" class="evfiltersum" id="ev-filtersum" aria-expanded="true" aria-label="Back to the filters">
   <span class="evfiltersum-text" id="ev-filtersum-text">Upcoming</span>
-  <span class="evfiltersum-cta">Filters <span class="evfiltersum-n" id="ev-filtersum-n" hidden>0</span> <span aria-hidden="true">&#9662;</span></span>
+  <span class="evfiltersum-cta">Filters <span class="evfiltersum-n" id="ev-filtersum-n" hidden>0</span> <span aria-hidden="true">&#9652;</span></span>
 </button>
 <div class="evcontrols">
 <span class="evsearch"><input id="ev-q" type="search" placeholder="Search name, place, or host…" aria-label="Search events"><button class="evclearq" id="ev-clearq" type="button" aria-label="Clear search" title="Clear search">&#10005;</button></span>
@@ -1721,110 +1717,66 @@ Generated 2026-11-19 · Part of the Buddy System<br>
       + '</div>';
   }
 
-  /* ---------- Filter collapse on scroll (Dave, Nov 24 2026) ----------
-     Scrolling down collapses the filter box to a single summary row that
-     still shows what's active; tapping it expands the full filters in
-     place; scrolling back to the top restores them. State never touched. */
-  var evFsManualOpen = false, evFsExpandY = 0, evFsExpandAt = 0, evFsTicking = false;
+  /* ---------- Minimized filter panel (Dave, Dec 6, 2026 — fleet model) ----
+     The viewer's filter box lives in the page flow and scrolls away (and
+     back) naturally. A separate minimized panel slides down under the
+     page topbar once the box has scrolled past, and slides away as the
+     box's home position returns — the handoff is positional only: the
+     box never collapses, resizes, or leaves the flow, and filter state
+     is never touched. (Replaces the Nov 24 single-element collapse,
+     matching the Places pages and the standalone events viewer.) */
   function evSelText(el){ return el && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : ''; }
   function renderEvFilterSummary() {
     var t = document.getElementById('ev-filtersum-text'), badge = document.getElementById('ev-filtersum-n');
     if (!t) return;
+    /* Every section named with its selected value, defaults included
+       (Dave, Dec 6, 2026): All Towns / All Hosts at default, the when
+       label always, plus the search term and Saved when active. One
+       row; the panel steps its font down rather than wrapping or
+       dropping a section. render() already refreshes this on every
+       selection path. */
     var parts = [evSelText(whenEl) || 'Upcoming'];
     var n = 0;
-    var tn = evSelText(townEl); if (tn) { parts.push(tn); n++; }
-    var hn = evSelText(hostEl); if (hn) { parts.push(hn); n++; }
+    var tn = evSelText(townEl); parts.push(tn || 'All Towns'); if (tn) n++;
+    var hn = evSelText(hostEl); parts.push(hn || 'All Hosts'); if (hn) n++;
     if (qEl.value) { parts.push('\u201C' + qEl.value + '\u201D'); n++; }
     if (whenEl.value !== 'upcoming') n++;
     if (savedOnly) { parts.push('\u2605 Saved'); n++; }
     t.textContent = parts.join(' \u00B7 ');
     if (badge) { badge.hidden = n === 0; badge.textContent = n; }
-  }
-  var evFsAnimId = 0, evFsAnimating = false, evFsAnimTarget = null;
-  function evFsReducedMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-  function evFsStickyTop() { var tb = document.querySelector('.topbar'); return ((tb ? tb.offsetHeight : 48) + 6) + 'px'; }
-  function finishEvFsState(on) {
-    var box = document.getElementById('ev-filterbox'); if (!box) return;
-    evFsAnimId++; evFsAnimating = false; evFsAnimTarget = null;
-    box.classList.remove('fs-anim'); box.classList.remove('fs-pad');
-    box.style.height = '';
-    var sum = document.getElementById('ev-filtersum');
-    sum.classList.remove('fs-sum-in'); sum.classList.remove('fs-sum-out');
-    sum.style.opacity = '';
-    box.classList.toggle('collapsed', on);
-    if (on) box.classList.remove('opensticky');
-  }
-  function setEvFiltersCollapsed(on) {
-    var box = document.getElementById('ev-filterbox'); if (!box) return;
-    var sum = document.getElementById('ev-filtersum');
-    sum.setAttribute('aria-expanded', String(!on));
-    if (evFsAnimating && evFsAnimTarget === on) return;
-    if (!evFsAnimating && box.classList.contains('collapsed') === on) { if (on) { box.style.top = evFsStickyTop(); box.classList.remove('opensticky'); renderEvFilterSummary(); } return; }
-    if (on) { box.style.top = evFsStickyTop(); box.classList.remove('opensticky'); renderEvFilterSummary(); }
-    if (evFsReducedMotion() || !box.offsetHeight) { finishEvFsState(on); return; }
-    var myId = ++evFsAnimId;
-    evFsAnimating = true; evFsAnimTarget = on;
-    box.style.top = evFsStickyTop();
-    if (on) {
-      var startH = box.offsetHeight;
-      box.classList.add('fs-anim');
-      box.classList.add('fs-pad');
-      void box.offsetHeight;
-      var targetH = sum.offsetHeight + 16;
-      box.style.height = startH + 'px';
-      void box.offsetHeight;
-      sum.classList.add('fs-sum-in');
-      requestAnimationFrame(function () { sum.style.opacity = '1'; });
-      box.style.height = targetH + 'px';
-    } else {
-      var fromH = box.offsetHeight;
-      box.classList.add('fs-anim');
-      box.classList.add('fs-pad');
-      box.classList.remove('collapsed');
-      box.style.height = '';
-      var fullH = box.offsetHeight - 16;
-      box.style.height = fromH + 'px';
-      void box.offsetHeight;
-      box.classList.remove('fs-pad');
-      sum.classList.add('fs-sum-out');
-      requestAnimationFrame(function () { sum.style.opacity = '0'; });
-      box.style.height = fullH + 'px';
+    var bar = document.getElementById('ev-filtersum');
+    if (bar) {
+      bar.classList.remove('fs-fit1'); bar.classList.remove('fs-fit2');
+      if (t.scrollWidth > t.clientWidth) bar.classList.add('fs-fit1');
+      if (t.scrollWidth > t.clientWidth) bar.classList.add('fs-fit2');
     }
-    var done = function () { if (myId === evFsAnimId) finishEvFsState(on); };
-    var h = function (e) { if (e.propertyName === 'height') { box.removeEventListener('transitionend', h); done(); } };
-    box.addEventListener('transitionend', h);
-    setTimeout(done, 450);
   }
-  function onEvFilterScroll() {
-    if (evFsTicking) return;
-    evFsTicking = true;
+  function evFsStickyTop() { var tb = document.querySelector('.topbar'); return ((tb ? tb.offsetHeight : 48) + 6) + 'px'; }
+  var evMbTicking = false;
+  function onEvMinibarScroll() {
+    if (evMbTicking) return;
+    evMbTicking = true;
     requestAnimationFrame(function () {
-      evFsTicking = false;
-      var box = document.getElementById('ev-filterbox'); if (!box) return;
+      evMbTicking = false;
+      var box = document.getElementById('ev-filterbox'), bar = document.getElementById('ev-filtersum');
+      if (!box || !bar) return;
       var rect = box.getBoundingClientRect();
-      var collapsed = box.classList.contains('collapsed');
-      var y = window.scrollY || 0;
-      if (y < 40) { evFsManualOpen = false; box.classList.remove('opensticky'); if (collapsed) setEvFiltersCollapsed(false); }
-      else if (!collapsed && !evFsManualOpen && rect.top < -40) setEvFiltersCollapsed(true);
-      else if (!collapsed && evFsManualOpen) {
-        if (Date.now() - evFsExpandAt < 900) evFsExpandY = y; /* expansion still settling (anchoring) — track the baseline */
-        else if (y > evFsExpandY + 240) { evFsManualOpen = false; setEvFiltersCollapsed(true); }
+      if (rect.bottom <= 72) {
+        bar.style.left = rect.left + 'px';
+        bar.style.width = rect.width + 'px';
+        bar.style.top = evFsStickyTop();
+        bar.classList.add('show');
       }
+      else if (rect.bottom > 140) bar.classList.remove('show');
     });
   }
-  window.addEventListener('scroll', onEvFilterScroll, { passive: true });
+  window.addEventListener('scroll', onEvMinibarScroll, { passive: true });
+  window.addEventListener('touchmove', onEvMinibarScroll, { passive: true });
   document.getElementById('ev-filtersum').addEventListener('click', function () {
-    evFsManualOpen = true;
-    evFsExpandAt = Date.now();
-    evFsExpandY = window.scrollY || 0;
-    setEvFiltersCollapsed(false);
-    var box = document.getElementById('ev-filterbox');
+    var box = document.getElementById('ev-filterbox'); if (!box) return;
     var tb = document.querySelector('.topbar');
-    box.style.top = ((tb ? tb.offsetHeight : 48) + 6) + 'px';
-    box.classList.add('opensticky');
-    /* Baseline AFTER the expansion settles (scroll anchoring adjusts
-       scrollY by roughly the growth when the block expands). */
-    requestAnimationFrame(function () { requestAnimationFrame(function () { evFsExpandY = window.scrollY || 0; }); });
+    var y = box.getBoundingClientRect().top + (window.scrollY || 0) - ((tb ? tb.offsetHeight : 48) + 14);
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   });
 
   function render() {
