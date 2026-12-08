@@ -284,6 +284,15 @@
   .pge-pill:disabled { opacity: .45; cursor: default; }
   .pge-pill:disabled:hover { border-color: var(--border); }
   .pge-pill .n { opacity: .75; font-weight: 400; margin-left: 4px; }
+  .pm-chart { display: flex; align-items: flex-end; gap: 6px; height: 200px; }
+  .pm-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .pm-val { font-size: 11px; color: var(--muted); margin-bottom: 4px; white-space: nowrap; }
+  .pm-bar { width: 100%; height: 132px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; -webkit-tap-highlight-color: transparent; }
+  .pm-fill { width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; opacity: .85; }
+  .pm-col:hover .pm-fill, .pm-bar:focus-visible .pm-fill { opacity: 1; }
+  .pm-bar.sel .pm-fill { opacity: 1; outline: 2px solid var(--text); outline-offset: 1px; }
+  .pm-lab { font-size: 10px; color: var(--muted); margin-top: 5px; white-space: nowrap; }
+  @media (max-width: 560px) { .pm-val { display: none; } .pm-bar { height: 110px; } .pm-chart { height: 158px; } }
 
   /* ---- maintenance schedule ---- */
   .maint-wrap { overflow-x: auto; margin: 4px 0 10px; }
@@ -323,6 +332,14 @@
     <div class="pge-axis" id="pge-axis"></div>
     <div class="pge-readout" id="pge-readout">Tap or hover a bar for that day's reading.</div>
     <p class="pge-legend">Striped bars are PG&amp;E estimates. Periods shown are PG&amp;E&rsquo;s own bill periods.</p>
+  </div>
+
+  <h2>📊 Electric usage by month (kWh) <span class="rule"></span></h2>
+  <p id="pm-range">Total electricity per calendar month, from PG&amp;E daily data. Loading…</p>
+  <div class="card pge-card">
+    <div class="pm-chart" id="pm-chart"></div>
+    <div class="pge-readout" id="pm-readout">Tap or hover a bar for a month's total.</div>
+    <p class="pge-legend">Complete calendar months only — the current partial month joins the chart once it closes. Peaks are the winter bookends, with a secondary summer bump.</p>
   </div>
 
   <h2>This Saturday <span class="rule"></span></h2>
@@ -3093,6 +3110,68 @@ z
     apply();
   }
   fetch('pge-daily-usage.csv', {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function(t){ render(parse(t)); }).catch(function(e){ readout.textContent = 'Could not load the usage data (' + (e.message || e) + ').'; rangeEl.textContent = ''; });
+})();
+</script>
+
+<script>
+(function(){
+  var chart = document.getElementById('pm-chart');
+  if (!chart) return;
+  var readout = document.getElementById('pm-readout');
+  var rangeEl = document.getElementById('pm-range');
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function fmt(n){ return (Math.round(n * 10) / 10).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1}); }
+  function fmt0(n){ return Math.round(n).toLocaleString('en-US'); }
+  function ymd(s){ var p = (s || '').split('-'); if (p.length !== 3) return null; return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function render(text){
+    var rows = [];
+    text.split(/\r?\n/).forEach(function(line, i){
+      if (!line.trim() || i === 0) return;
+      var parts = line.split(',');
+      var d = ymd(parts[0]); var k = parseFloat(parts[1]);
+      if (d && !isNaN(k)) rows.push({d: d, kwh: k});
+    });
+    if (!rows.length) { readout.textContent = 'No usage rows found in the data file.'; return; }
+    rows.sort(function(a, b){ return a.d - b.d; });
+    var first = rows[0].d, last = rows[rows.length - 1].d;
+    var byMonth = {};
+    rows.forEach(function(r){
+      var key = r.d.getFullYear() * 100 + (r.d.getMonth() + 1);
+      if (!byMonth[key]) byMonth[key] = {y: r.d.getFullYear(), m: r.d.getMonth(), total: 0, days: 0};
+      byMonth[key].total += r.kwh; byMonth[key].days++;
+    });
+    var complete = Object.keys(byMonth).map(function(k){ return byMonth[k]; }).filter(function(g){
+      var start = new Date(g.y, g.m, 1);
+      var end = new Date(g.y, g.m + 1, 0);
+      return start >= new Date(first.getFullYear(), first.getMonth(), 1) && end <= last;
+    }).sort(function(a, b){ return (a.y - b.y) || (a.m - b.m); }).slice(-12);
+    if (!complete.length) { readout.textContent = 'No complete calendar month in the data yet.'; return; }
+    var maxG = complete.reduce(function(a, g){ return g.total > a.total ? g : a; }, complete[0]);
+    var minG = complete.reduce(function(a, g){ return g.total < a.total ? g : a; }, complete[0]);
+    var yearTotal = complete.reduce(function(a, g){ return a + g.total; }, 0);
+    var f0 = complete[0], l0 = complete[complete.length - 1];
+    rangeEl.textContent = 'Source: PG&E daily data, ' + MONTHS[f0.m] + ' ' + f0.y + ' \u2013 ' + MONTHS[l0.m] + ' ' + l0.y + ' \u00b7 ' + complete.length + ' complete months \u00b7 total ' + fmt0(yearTotal) + ' kWh.';
+    complete.forEach(function(g){
+      var col = document.createElement('div'); col.className = 'pm-col';
+      var val = document.createElement('span'); val.className = 'pm-val'; val.textContent = fmt0(g.total);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pm-bar';
+      b.setAttribute('aria-label', MONTHS_FULL[g.m] + ' ' + g.y + ': ' + fmt(g.total) + ' kilowatt-hours');
+      var fill = document.createElement('div'); fill.className = 'pm-fill'; fill.style.height = Math.max(2, g.total / maxG.total * 100) + '%';
+      b.appendChild(fill);
+      var lab = document.createElement('span'); lab.className = 'pm-lab'; lab.textContent = MONTHS[g.m] + ' \u2019' + String(g.y).slice(2);
+      function show(){
+        chart.querySelectorAll('.pm-bar.sel').forEach(function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel');
+        readout.textContent = MONTHS_FULL[g.m] + ' ' + g.y + ' \u2014 ' + fmt(g.total) + ' kWh \u00b7 ' + g.days + ' days \u00b7 avg ' + fmt(g.total / g.days) + ' kWh/day' + (g === maxG ? ' \u00b7 highest month' : '') + (g === minG ? ' \u00b7 lowest month' : '');
+      }
+      b.addEventListener('mouseenter', show); b.addEventListener('click', show); b.addEventListener('focus', show);
+      col.appendChild(val); col.appendChild(b); col.appendChild(lab);
+      chart.appendChild(col);
+    });
+    readout.textContent = 'Tap or hover a bar for a month\u2019s total.';
+  }
+  fetch('pge-daily-usage.csv', {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(render).catch(function(e){ readout.textContent = 'Could not load the usage data (' + (e.message || e) + ').'; });
 })();
 </script>
 
