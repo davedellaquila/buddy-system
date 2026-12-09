@@ -1,9 +1,55 @@
+/* BuddyWrite boot — pilot migration (2026-12-09). The GitHub token now lives
+   server-side in buddy-server; pages sign Dave in with a Firebase email link
+   (one tap per device) and write through the shared buddy-write.js library.
+   This boot loads that library once per page, completes any email-link
+   sign-in (BuddyWrite.init), and exposes window.__nbwBoot:
+     .call(path, method, body) — drop-in for the old token ghApi; throws the
+                                 same way, so local queues keep working
+     .signedIn() -> Promise<boolean>
+     .signIn(email)            — sends the one-tap email link
+   Signed out or offline, .call throws and every module keeps its existing
+   on-device queue / explain-in-place behavior. */
+(function(){
+  if (window.__nbwBoot) return;
+  var libUrl = 'https://davedellaquila.github.io/buddy-system/s/buddy-write.js';
+  try {
+    var sc = document.querySelector('script[src$="s/buddy.js"]');
+    if (sc && sc.src) { var derived = sc.src.replace(/news-buddy\/s\/buddy\.js.*$/, 's/buddy-write.js'); if (derived !== sc.src) libUrl = derived; }
+  } catch(e){}
+  var libP = null, authP = null;
+  function loadLib(){
+    if (window.BuddyWrite) return Promise.resolve(window.BuddyWrite);
+    if (libP) return libP;
+    libP = new Promise(function(res, rej){
+      var s = document.createElement('script');
+      s.src = libUrl;
+      s.onload = function(){ if (window.BuddyWrite) res(window.BuddyWrite); else rej(new Error('Sign-in library failed to load.')); };
+      s.onerror = function(){ rej(new Error('Sign-in library failed to load.')); };
+      document.head.appendChild(s);
+    });
+    return libP;
+  }
+  function auth(){
+    if (!authP) authP = loadLib().then(function(bw){ return bw.init(); }).catch(function(e){ return {status: 'error', error: e}; });
+    return authP;
+  }
+  window.__nbwBoot = {
+    call: function(path, method, body){
+      return loadLib().then(function(bw){ return auth().then(function(){ return bw.call(path, method, body); }); });
+    },
+    signedIn: function(){ return auth().then(function(r){ return !!(r && r.status === 'signed-in'); }); },
+    signIn: function(email){ return loadLib().then(function(bw){ return bw.signIn(email); }); }
+  };
+  auth();
+})();
+
+;
 /* Attention action buttons — the fleet-standard set (Dave 2026-11-20):
    Done / Need more info / Later / Drop it on the item itself, with Undo,
    plus a free-text note (✎ Add a note…). Every disposition is stamped
    (kind · date · Dave), remembered on this device (buddyTree.v3 attnState /
    attnDone / attnNotes), and written to the buddy repo's docs/ingest.md via
-   the shared GitHub token — the same token-gated path as the brain-dump box.
+   BuddyWrite — the same server-side write path as the brain-dump box.
    A dispositioned item stays visible in place with its stamp and leaves the
    open counts. Reference: hot-tub-buddy custom page + gen_basic_homepages.py. */
 (function(){
@@ -16,22 +62,13 @@
   })();
   function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
   function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
-  function token(){ return lsGet().ghToken || ''; }
   function b64encode(str){
     var bytes = new TextEncoder().encode(str), bin = '';
     bytes.forEach(function(b){ bin += String.fromCharCode(b); });
     return btoa(bin);
   }
   async function ghApi(path, method, body){
-    var t = token();
-    if (!t) throw new Error('Add a GitHub token first.');
-    var r = await fetch('https://api.github.com' + path, {
-      method: method || 'GET',
-      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!r.ok) throw new Error('GitHub ' + r.status);
-    return r.status === 204 ? null : await r.json();
+    return window.__nbwBoot.call(path, method, body);
   }
   async function ghGetFile(repo, path){
     try {
@@ -113,7 +150,7 @@
   async function sendAction(tile, entry, okMsg){
     var st = tile.querySelector('.attn-status');
     var btns = tile.querySelectorAll('.attn-btn');
-    if (!token()) { st.textContent = 'Add a GitHub token in the Brain dump section above to enable actions.'; return false; }
+    if (!await window.__nbwBoot.signedIn()) { st.textContent = 'Sign in using the Brain dump section above to enable actions.'; return false; }
     if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return false; }
     btns.forEach(function(b){ b.disabled = true; });
     st.textContent = 'Working…';
@@ -751,28 +788,19 @@ window.NBVoice = (function(){
 })();
 
 ;
-/* Story votes: thumbs up/down per article. Instant state in localStorage; durable log appended to the repo's docs/story-votes.md (same GitHub token as the brain-dump box). */
+/* Story votes: thumbs up/down per article. Instant state in localStorage; durable log appended to the repo's docs/story-votes.md (via BuddyWrite — same write path as the brain-dump box). */
 (function(){
   var box = document.querySelector('.dumpbox');
   var bid = (box && box.getAttribute('data-buddy-id')) || 'news-buddy';
   function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
   function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
-  function token(){ return lsGet().ghToken || ''; }
   function b64encode(str){
     var bytes = new TextEncoder().encode(str), bin = '';
     bytes.forEach(function(b){ bin += String.fromCharCode(b); });
     return btoa(bin);
   }
   async function ghApi(path, method, body){
-    var t = token();
-    if (!t) throw new Error('Add a GitHub token first.');
-    var r = await fetch('https://api.github.com' + path, {
-      method: method || 'GET',
-      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!r.ok) throw new Error('GitHub ' + r.status);
-    return r.status === 204 ? null : await r.json();
+    return window.__nbwBoot.call(path, method, body);
   }
   async function ghGetFile(repo, path){
     try {
@@ -810,7 +838,7 @@ window.NBVoice = (function(){
     return {headline: head, url: dc || (a ? a.getAttribute('href') : ''), section: h2 ? h2.textContent.trim() : ''};
   }
   async function logVote(action, m){
-    if (!token() || !repo) return;
+    if (!repo) return;
     try {
       var NL = String.fromCharCode(10);
       var stamp = new Date().toLocaleString();
@@ -962,22 +990,13 @@ window.NBVoice = (function(){
   var heads = document.querySelectorAll('.sec-head');
   if (!heads.length) return;
   function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
-  function token(){ return lsGet().ghToken || ''; }
   function b64encode(str){
     var bytes = new TextEncoder().encode(str), bin = '';
     bytes.forEach(function(b){ bin += String.fromCharCode(b); });
     return btoa(bin);
   }
   async function ghApi(path, method, body){
-    var t = token();
-    if (!t) throw new Error('Add a GitHub token first.');
-    var r = await fetch('https://api.github.com' + path, {
-      method: method || 'GET',
-      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!r.ok) throw new Error('GitHub ' + r.status);
-    return r.status === 204 ? null : await r.json();
+    return window.__nbwBoot.call(path, method, body);
   }
   async function ghGetFile(repo, path){
     try {
@@ -1005,7 +1024,7 @@ window.NBVoice = (function(){
     b.title = 'Get a fresh batch of ' + name + ' stories';
     b.setAttribute('aria-label', 'Refresh ' + name + ' stories');
     b.addEventListener('click', async function(){
-      if (!token() || !repo) { b.title = 'Add a GitHub token in the brain-dump box first'; return; }
+      if (!repo || !await window.__nbwBoot.signedIn()) { b.title = 'Sign in using the brain-dump box first'; return; }
       b.disabled = true; b.textContent = '…';
       try {
         var NL = String.fromCharCode(10);
@@ -1030,7 +1049,7 @@ window.NBVoice = (function(){
 
 /* Suggestions box (section pages): like the brain dump, but writes to
    docs/suggestions.md \u2014 a separate box for readers' suggestions, not Dave's notes.
-   No-token behavior: queue in a localStorage outbox, auto-flush when a token appears. */
+   Signed-out behavior: queue in a localStorage outbox, auto-flush once signed in. */
 (function(){
   var box = document.querySelector('.suggestbox');
   if (!box || box.dataset.sugInit) return;
@@ -1041,7 +1060,6 @@ window.NBVoice = (function(){
       st = box.querySelector('.sug-status');
   var OUTBOX = 'nb_sug_outbox_v1';
   function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
-  function token(){ return lsGet().ghToken || ''; }
   function getOutbox(){ try { var a = JSON.parse(localStorage.getItem(OUTBOX) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function setOutbox(a){ try { localStorage.setItem(OUTBOX, JSON.stringify(a)); } catch(e){} }
   function b64encode(str){
@@ -1050,15 +1068,7 @@ window.NBVoice = (function(){
     return btoa(bin);
   }
   async function ghApi(path, method, body){
-    var t = token();
-    if (!t) throw new Error('no-token');
-    var r = await fetch('https://api.github.com' + path, {
-      method: method || 'GET',
-      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!r.ok) throw new Error('GitHub ' + r.status);
-    return r.status === 204 ? null : await r.json();
+    return window.__nbwBoot.call(path, method, body);
   }
   async function ghGetFile(repo, path){
     try {
@@ -1088,7 +1098,7 @@ window.NBVoice = (function(){
   }
   async function flushOutbox(quiet){
     var q = getOutbox();
-    if (!q.length || !token() || !repo) return 0;
+    if (!q.length || !repo || !await window.__nbwBoot.signedIn()) return 0;
     var sent = 0;
     for (var i = 0; i < q.length; i++){
       try { await sendItem(q[i]); sent++; }
@@ -1103,7 +1113,7 @@ window.NBVoice = (function(){
     if (!text) { st.textContent = 'Write something first.'; return; }
     var item = {text: text, page: document.title || '', section: bid,
                 stamp: new Date().toLocaleString()};
-    if (!token() || !repo){
+    if (!repo || !await window.__nbwBoot.signedIn()){
       var q = getOutbox(); q.push(item); setOutbox(q); ta.value = '';
       var n = q.length;
       st.textContent = 'Saved on this device (' + n + ' queued) \u2014 it\u2019ll be delivered to the newsroom inbox automatically once this device is connected. Nothing is lost.';
@@ -1119,12 +1129,13 @@ window.NBVoice = (function(){
     } catch(e){ st.textContent = 'Couldn\u2019t send. Try again in a bit.'; }
     btn.disabled = false;
   });
-  if (!token()){
+  window.__nbwBoot.signedIn().then(function(signedIn){
+    if (signedIn) return;
     var pending = getOutbox().length;
     st.textContent = pending
       ? pending + ' suggestion' + (pending > 1 ? 's' : '') + ' saved on this device \u2014 ' + (pending > 1 ? 'they' : 'it') + '\u2019ll send automatically once the newsroom inbox is connected.'
       : 'No account needed \u2014 suggestions are delivered to the newsroom inbox.';
-  }
+  });
 })();
 
 ;
