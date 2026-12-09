@@ -1,3 +1,8 @@
+## 2026-12-08 — Wardrobe Buddy hired
+
+- New buddy: Wardrobe Buddy (🧥) — Dave's wardrobe keeper: garment inventory, the size that actually fits per brand/style, favorites with reorder links, cabin-vs-Lenwood locations, seasonal rotation, family gift sizes. Persona: Meticulous valet. Voice: Gracious Teapot (Decision Buddy cast). Homepage is its first task. Seeded with Dave's sizes and the Wrangler cargo-pants favorite (34x30 in style 112390838 — not his usual 32x32).
+- Dashboard build 20261209.0024: registry entry wired (189 buddies), basic homepage + about page generated, designed icon set and role audio hosted in wardrobe-buddy/. Registry chat field lands when the side thread is created.
+
 ## 2026-12-08 — STIX Design System hired
 
 - New buddy: STIX Design System (🧩) — keeper of the STIX design system (tokens, components, patterns, living docs site), modeled on the Porsche Design System. Jonny (Designer) is design lead; Dave approves at the six phase gates. Voice: Patient Overcoat (Decision Buddy cast). Homepage is its first task, then the Phase 1 audit of the STIX prototype repo.
