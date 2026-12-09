@@ -1,1331 +1,278 @@
-<!-- BUDDY-BASIC-TEMPLATE v2 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title data-buddy-name>Wardrobe Buddy</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧥 Wardrobe Buddy</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root {
-  --bg: #ffffff;
-  --text: #1a1a1a;
-  --muted: #666;
-  --card: #f5f5f5;
-  --border: #e0e0e0;
-  --accent: #0066cc;
-  --ok: #1b7a2e;
+:root{
+  --bg:#f7f3ec; --surface:#fffdf8; --surface2:#efe7d8; --text:#2b2118; --muted:#7a6a58;
+  --border:#ddd0ba; --accent:#7a4a21; --accent2:#2f5d46; --gold:#c99700;
+  --good:#1e7d4f; --warn:#b35c00; --late:#b03030; --shadow:0 6px 24px rgba(122,74,33,.10);
+  --tag:#fff8e6;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1a1a1a;
-    --text: #e0e0e0;
-    --muted: #999;
-    --card: #2a2a2a;
-    --border: #3a3a3a;
-    --accent: #4da6ff;
-    --ok: #5fd08a;
-  }
+@media (prefers-color-scheme: dark){
+  :root{--bg:#171310; --surface:#241c17; --surface2:#2f251e; --text:#f5ead9; --muted:#c4ab8f; --border:#4a3a2c; --accent:#e8a86a; --accent2:#8fc7a6; --tag:#2f2817; --shadow:0 6px 24px rgba(0,0,0,.4)}
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-  padding: 40px 20px;
-  max-width: 800px;
-  margin: 0 auto;
-}
-.header { text-align: center; margin-bottom: 40px; }
-.topbar {
-  position: sticky; top: 0; z-index: 50;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 2px; margin-bottom: 24px;
-  font-size: 17px; font-weight: 700;
-}
-.topbar-icon { font-size: 22px; line-height: 1; }
-.topbar-refresh {
-  margin-left: auto; background: none; border: 1px solid transparent; border-radius: 8px;
-  color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 10px; line-height: 1;
-}
-.topbar-refresh:hover { color: var(--text); border-color: var(--border); }
-.bs-dash-link { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; margin-left: 10px; }
-.bs-dash-link:hover { text-decoration: underline; }
-.topbar .header-tip { margin-left: auto; flex: none; }
-.icon { font-size: 64px; margin-bottom: 16px; }
-h1 { font-size: 32px; margin-bottom: 8px; }
-.tagline { color: var(--muted); font-size: 18px; }
-.mission {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  margin-bottom: 32px;
-  font-size: 17px;
-}
-h2 { font-size: 22px; margin: 32px 0 16px; }
-.attn {
-  background: var(--card);
-  border-left: 4px solid var(--accent);
-  border-radius: 0 8px 8px 0;
-  padding: 16px 20px;
-  margin-bottom: 12px;
-}
-.attn-date { color: var(--muted); font-size: 14px; margin-top: 8px; }
-.attn-link { margin-top: 8px; }
-.attn-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
-.attn-link a:hover { text-decoration: underline; }
-.attn-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.attn-btn {
-  border: 1px solid var(--border); background: var(--bg); color: var(--text);
-  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.attn-btn:hover { border-color: var(--accent); }
-.attn-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.attn-btn:disabled { opacity: .45; cursor: default; }
-.attn-status { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
-.attn.resolved { opacity: .6; }
-.attn-undo { margin-top: 8px; }
-.attn-note { font-size: 13px; color: var(--text); margin-top: 8px; background: var(--card); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 6px 6px 0; white-space: pre-wrap; }
-.attn-note-edit { margin-top: 10px; }
-.attn-note-edit textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); min-height: 56px; }
-.attn-note-btns { display: flex; gap: 8px; margin-top: 8px; }
-.attn-note-msg { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
-.attn.resolved .attn-actions { display: none; }
-/* ---- skills (Dave 2026-10-16) ---- */
-.skills { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-.skill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
-.skill-name { font-weight: 700; font-size: 15px; }
-.skill-evidence { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.45; }
-.children { display: flex; flex-wrap: wrap; gap: 12px; }
-.child {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 20px;
-  text-decoration: none;
-  color: var(--text);
-}
-.child:hover { border-color: var(--accent); }
-.footer {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 14px;
-  text-align: center;
-}
-.empty { color: var(--muted); font-style: italic; }
-/* Dave 2026-10-16: photo gallery — baked in at generation time from the buddy's repo photos/ */
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 8px; }
-.gallery a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--card); }
-.gallery img { width: 100%; height: 160px; object-fit: cover; display: block; transition: transform .25s ease; }
-.gallery a:hover img { transform: scale(1.04); }
-.lightbox { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; }
-.lightbox[hidden] { display: none; }
-.lightbox-bg { position: absolute; inset: 0; background: rgba(0,0,0,.88); }
-.lightbox-img { position: relative; max-width: 92vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,.5); }
-.lightbox-x { position: absolute; top: 16px; right: 20px; background: rgba(255,255,255,.12); color: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 26px; cursor: pointer; line-height: 1; }
-
-.dumpbox {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 22px;
-  margin-bottom: 32px;
-}
-.dumpbox h2 { margin: 0 0 6px; font-size: 20px; }
-.dumpbox-sub { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
-.dumpbox textarea {
-  width: 100%; min-height: 96px; resize: vertical;
-  background: var(--bg); border: 2px solid var(--muted, var(--dim, #8a8a8a)); border-radius: 8px;
-  padding: 10px 12px; font-size: 16px; color: var(--text); font-family: inherit;
-}
-.dumpbox textarea:focus { outline: none; border-color: var(--accent); }
-.dumpbox textarea:disabled { opacity: .55; }
-.dumpbox-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
-.dumpbox-btn {
-  background: var(--accent); color: #fff; border: none; border-radius: 8px;
-  padding: 9px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
-}
-.dumpbox-btn:disabled { opacity: .45; cursor: default; }
-.dumpbox-btn.saved { background: var(--ok); }
-.dumpbox-status { font-size: 13px; color: var(--muted); }
-.dumpbox-status.flash { color: var(--ok); font-weight: 700; }
-.dumpbox-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
-.dumpbox-addimg {
-  background: transparent; color: var(--text); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
-}
-.dumpbox-addimg:hover { border-color: var(--accent); color: var(--accent); }
-.dumpbox-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.dumpbox-chips:empty { display: none; }
-.dumpbox-chip {
-  display: inline-flex; align-items: center; gap: 7px; background: var(--card);
-  border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px 4px 4px;
-  font-size: 12px; max-width: 100%;
-}
-.dumpbox-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 5px; }
-.dumpbox-chip .dc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
-.dumpbox-chip .dc-x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 4px; }
-.dumpbox-token {
-  /* Jonny, 2026-10-19 (Dave's ask): amber, not zebra. A solid amber frame +
-     a soft amber wash says "one small step needs you" — zebra striping is
-     hazard tape, it signals danger and fights every calm surface around it.
-     Dashed grey read as placeholder; solid amber reads as deliberate. */
-  background: rgba(245, 158, 11, .09);
-  background: color-mix(in srgb, #f59e0b 9%, var(--bg));
-  border: 2px solid #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, .16);
-  box-shadow: 0 0 0 3px color-mix(in srgb, #f59e0b 16%, transparent);
-  border-radius: 8px;
-  padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
-}
-.dumpbox-token p { margin-bottom: 8px; font-weight: 700; color: #cf222e; }
-@media (prefers-color-scheme: dark) { .dumpbox-token p { color: #ff7b72; } }
-.dumpbox-tokenrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.dumpbox-tokenrow input {
-  flex: 1; min-width: 170px; background: var(--card); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 10px; font-size: 16px; color: var(--text);
-}
-.dumpbox-tokenrow button {
-  background: transparent; color: var(--accent); border: 1px solid var(--accent);
-  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-}
-.dumpbox-tokenrow a { color: var(--accent); font-size: 13px; }
-
-
-/* ---- Repo files (Dave 2026-10-20): view + edit the buddy's repo markdown ---- */
-.repo-files { margin-top: 8px; }
-.rf-sub { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
-.rf-locked { background: var(--card); border: 1px dashed var(--border); border-radius: 8px; padding: 14px 16px; color: var(--muted); font-size: 14px; }
-.rf-list { display: flex; flex-direction: column; gap: 8px; }
-.rf-file { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; text-align: left; width: 100%; color: var(--text); font: inherit; -webkit-tap-highlight-color: transparent; }
-.rf-file:hover { border-color: var(--accent); }
-.rf-file .rf-name { font-weight: 600; font-size: 15px; }
-.rf-file .rf-dir { color: var(--muted); font-size: 13px; margin-left: auto; word-break: break-all; text-align: right; }
-.rf-view, .rf-editor { margin-top: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-.rf-viewhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.rf-path { font-weight: 700; font-size: 14px; margin-right: auto; word-break: break-all; }
-.rf-body { font-size: 15px; }
-.rf-body h2 { font-size: 21px; margin: 16px 0 8px; }
-.rf-body h3 { font-size: 18px; margin: 14px 0 6px; }
-.rf-body h4 { font-size: 16px; margin: 12px 0 6px; }
-.rf-body p { margin: 6px 0; }
-.rf-body ul { margin: 6px 0 6px 20px; }
-.rf-body blockquote { border-left: 3px solid var(--border); padding-left: 12px; color: var(--muted); margin: 8px 0; }
-.rf-body code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 13px; }
-.rf-body pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; }
-.rf-body pre code { border: none; padding: 0; background: none; }
-.rf-body a { color: var(--accent); }
-.rf-body hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
-.rf-body table { border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
-.rf-body th, .rf-body td { border: 1px solid var(--border); padding: 5px 9px; text-align: left; }
-.rf-ta { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.55; }
-/* ---- Accordion files (Dave 2026-10-21): the list of markdown files;
-   clicking a file name opens its contents inline right below that name.
-   Every file toggles independently — several can be open at once — and
-   Edit lives inside the opened panel. ---- */
-.rf-files-wrap { display: flex; flex-direction: column; gap: 8px; }
-.rf-fileitem { display: flex; flex-direction: column; }
-.rf-file .rf-chev { color: var(--muted); font-size: 13px; flex: none; }
-.rf-panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 8px; }
-.rf-panel .rf-viewhead { margin-bottom: 8px; }
-.rf-loading { color: var(--muted); font-size: 14px; }
-.rf-panel .rf-editor { margin-top: 4px; }
-.rf-panel .rf-fstatus { margin-top: 8px; }
-
-</style>
-<style>
-.header-tip{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:.45em;padding:6px 12px;border-radius:999px;text-decoration:none;
-  font-size:13px;font-weight:800;line-height:1;color:#fff;background:linear-gradient(135deg,#7c4dff,#b388ff);
-  box-shadow:0 4px 14px rgba(124,77,255,.35);animation:tip-breathe 3.2s ease-in-out infinite;white-space:nowrap}
-.header-tip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 65%);
-  transform:translateX(-110%);animation:tip-sheen 8s ease-in-out infinite}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;background:var(--surface);border-bottom:3px solid var(--accent2);box-shadow:var(--shadow);flex-wrap:wrap}
+header .logo{font-size:1.35rem} header h1{font-size:1.05rem;margin:0;white-space:nowrap}
+header .dash{font-size:.85rem;white-space:nowrap} header .spacer{flex:1}
+.header-tip{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:.45em;padding:6px 12px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:800;line-height:1;color:#fff;background:linear-gradient(135deg,#7c4dff,#b388ff);box-shadow:0 4px 14px rgba(124,77,255,.35);animation:tip-breathe 3.2s ease-in-out infinite;white-space:nowrap}
+.header-tip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 65%);transform:translateX(-110%);animation:tip-sheen 8s ease-in-out infinite}
 .header-tip .jar{display:inline-block;font-size:1.1em}
 .header-tip:hover .jar{animation:tip-spin .7s cubic-bezier(.34,1.56,.64,1)}
 .header-tip:focus-visible{outline:3px solid #ffd54f;outline-offset:3px}
 @keyframes tip-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @keyframes tip-sheen{0%{transform:translateX(-110%)}16%{transform:translateX(110%)}100%{transform:translateX(110%)}}
 @keyframes tip-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){
-  .header-tip,.header-tip:hover .jar{animation:none}
-  .header-tip::after{display:none}
-}
+main{max-width:960px;margin:0 auto;padding:1rem}
+.hero{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem 1.2rem 1.2rem;box-shadow:var(--shadow);overflow:hidden}
+.hero::before{content:"🧥  👕  👖  🧦  👟";position:absolute;top:.6rem;right:1rem;font-size:1.1rem;opacity:.35;letter-spacing:.4rem}
+.hero h2{margin:.1rem 0 .3rem;font-size:1.55rem;max-width:22ch}
+.hero p{margin:.2rem 0;color:var(--muted);max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-top:1rem}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.7rem .8rem;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--accent2)} .stat span{font-size:.8rem;color:var(--muted)}
+section{margin-top:1.4rem} section h3{margin:0 0 .6rem;font-size:1.1rem;border-bottom:2px solid var(--accent2);padding-bottom:.3rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;margin-bottom:.7rem;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline;justify-content:space-between}
+.pill{display:inline-block;padding:.12rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--border)}
+.pill.good{color:var(--good)} .pill.warn{color:var(--warn)} .pill.late{color:var(--late)}
+.actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.actions button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:.35rem .8rem;font-size:.85rem;cursor:pointer}
+.actions button:hover{border-color:var(--accent)}
+.quick{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.7rem;padding:.6rem .7rem;background:var(--surface2);border:1px dashed var(--border);border-radius:10px}
+.quick .qlabel{font-size:.82rem;font-weight:700;color:var(--muted);width:100%}
+.quick button{border:1.5px solid var(--accent2);background:var(--surface);color:var(--text);border-radius:999px;padding:.4rem .85rem;font-size:.9rem;cursor:pointer;font-weight:600}
+.quick button:hover{background:var(--surface2)}
+.quick button.selected{background:var(--accent2);color:#fff}
+.answer-saved{font-size:.88rem;color:var(--good);margin-top:.45rem;font-weight:600}
+.notebox{display:none;margin-top:.6rem}
+.notebox textarea{width:100%;min-height:64px;border:1px solid var(--border);border-radius:8px;padding:.5rem;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.note-saved{font-size:.85rem;color:var(--muted);margin-top:.4rem}
+.done-card{opacity:.55}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--border);vertical-align:top}
+.tagcard{background:var(--tag);border:1.5px dashed var(--gold);border-radius:12px;padding:1rem 1.1rem;position:relative}
+.tagcard::before{content:"";position:absolute;top:.7rem;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:1.5px solid var(--gold)}
+.tagcard h4{margin:.6rem 0 .2rem;font-size:1.05rem;text-align:center}
+.tagcard .style{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;color:var(--muted)}
+.bigsize{text-align:center;font-size:2rem;font-weight:800;color:var(--accent);margin:.3rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}
+textarea.dump{width:100%;min-height:90px;border:1px solid var(--border);border-radius:10px;padding:.6rem;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+input.token{flex:1 1 200px;border:1px solid var(--border);border-radius:8px;padding:.5rem;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.btn{background:var(--accent2);color:#fff;border:none;border-radius:999px;padding:.5rem 1.1rem;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+footer{margin:2rem 0 1rem;color:var(--muted);font-size:.85rem;text-align:center}
+ul.tight{margin:.3rem 0;padding-left:1.2rem}
+@media (max-width:560px){header h1{font-size:.95rem} header .dash{display:none} .hero h2{font-size:1.3rem}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important} .header-tip::after{display:none}}
 </style>
 </head>
 <body>
-<nav data-buddy-crumb style="padding:14px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.4;"><a href="https://davedellaquila.github.io/buddy-system/project-buddy/" style="color:inherit;opacity:.65;text-decoration:none;">← Projects Buddy</a></nav>
-<div class="topbar"><span class="topbar-icon">🧥</span><span class="topbar-name" data-buddy-name>Wardrobe Buddy</span><button class="topbar-refresh" title="Reload this page (bypasses cache)" onclick="location.href=location.pathname+'?v='+Date.now()">&#8635;</button><a class="bs-dash-link" href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a><a class="header-tip" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" aria-label="Tip Jar — if this page helped you, you can leave Dave a tip on Ko-fi"><span class="jar" aria-hidden="true">🫙</span><span>Tip Jar</span></a></div>
-<div class="header">
-<div class="icon">🧥</div>
-<h1 data-buddy-name>Wardrobe Buddy</h1>
-<div class="tagline">Wardrobe keeper — inventory, fit records, favorites with reorder links</div>
-</div>
-
-<div class="mission">Wardrobe Buddy is Dave&#x27;s wardrobe keeper: the one place that knows what he owns, where it lives, and — most importantly — what size actually fits. It keeps a living inventory of his garments across the Fiddletown cabin and the Lenwood house, records the size that works in each brand and style (which is not always his usual size), and keeps favorites one tap from a reorder. When Dave photographs a tag, asks what he has for this weather, or needs a gift size for family, Wardrobe Buddy answers from the record instead of from memory.</div>
-
-
-
-<div style="margin:16px 0 4px">
-<div style="font-size:13px;opacity:.75;margin-bottom:6px">🔊 <b>Hear my role</b> — the first paragraph of my job req's Role summary, in my own voice</div>
-<audio controls preload="none" src="role-intro.mp3" style="width:min(420px,100%)"></audio>
-</div>
-
-
-<section class="dumpbox" data-buddy-id="wardrobe-buddy">
-<h2>🧠 Brain dump</h2>
-<p class="dumpbox-sub">Dump what's on your mind about <span data-buddy-name>Wardrobe Buddy</span> — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry — or saves on this device until a repo is linked and a token is connected.</p>
-<div class="dumpbox-token" hidden>
-<p>🔒 Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
-<div class="dumpbox-tokenrow">
-<input type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token">
-<button type="button">Save token</button>
-<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a>
-</div>
-</div>
-<textarea rows="4" placeholder="Dump what's on your mind about Wardrobe Buddy…"></textarea>
-<div class="dumpbox-row">
-<div class="dumpbox-chips"></div>
-<button type="button" class="dumpbox-btn">Dump it</button>
-<button type="button" class="dumpbox-addimg">🖼️ Add image</button>
-<span class="dumpbox-status" role="status"></span>
-</div>
-<p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line &middot; Paste an image right into the box, or use Add image &middot; Images shrink to 1600px wide before upload — the original stays in your library</p>
-</section>
-
-
-<h2>Needs Attention</h2>
-<div class="attn" data-attn-id="wardrobe-buddy-job-req-review"><div class="attn-text">New hire: Wardrobe Buddy — job req ready for Dave&#x27;s review; homepage is its first task; voice cast by Decision Buddy: Gracious Teapot.</div><div class="attn-link"><a href="https://docs.google.com/document/d/1AB3Auo1WggHYk6eiUja1GYgZHW-ActptCsJ7vgBdHP8/edit" target="_blank" rel="noopener">Open →</a></div><div class="attn-date">2026-12-08</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">✎ Add a note…</button></div><div class="attn-status" role="status"></div></div>
-
-
-
-
-
-
-<h2>📚 Documents</h2>
-<div class="docs">
-<p style="margin:6px 0"><a href="https://docs.google.com/document/d/1AB3Auo1WggHYk6eiUja1GYgZHW-ActptCsJ7vgBdHP8/edit">Wardrobe Buddy — Job Req</a></p>
-</div>
-
-<h2>📁 Files</h2>
-<div class="docs">
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/KNOWLEDGE.md">KNOWLEDGE.md</a></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/CONFIG.md">CONFIG.md</a></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/SOUL.md">SOUL.md</a></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/DECISIONS.md">DECISIONS.md</a></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/ACCOMPLISHMENTS.md">ACCOMPLISHMENTS.md</a></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/README.md">README.md</a></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/docs/brief.md">brief.md</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/docs/ingest.md">ingest.md</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
-<p style="margin:6px 0"><a href="https://github.com/davedellaquila/wardrobe-buddy/blob/master/docs/job-req.md">job-req.md</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
-</div>
-
-
-<section class="repo-files" data-buddy-id="wardrobe-buddy">
-<h2>📄 Repo files</h2>
-<p class="rf-sub">The markdown files in <span data-buddy-name>Wardrobe Buddy</span>'s repo, baked into this page when it was generated — tap a file name and its contents open right below it; open as many as you like at once. No sign-in and no fetching: the words are right here. To change a file, edit it in the repo — the page picks it up next time it is generated.</p>
-<div class="rf-main">
-<div class="rf-list rf-files-wrap"><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">KNOWLEDGE.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Knowledge — Wardrobe Buddy
-
-Everything this buddy has learned: facts, specs, history.
-
-## Seed facts (from Dave&#x27;s shopping profile, Dec 8, 2026 — seed data, confirm as garments are logged)
-
-### Dave&#x27;s general sizes
-- Pants: 32x32
-- Cycling shorts: men&#x27;s Medium (32 waist)
-- Shoes: US 11.5
-- Hiking shoes: regular width
-
-### Favorites
-- **Wrangler Outdoor Insulated All Terrain Cargo pants** — fleece/grid-lined, straight fit, style 112390838, UPC 197150945579. **Dave&#x27;s size in this style: 34x30** — NOT his usual 32x32; this is exactly the kind of per-style exception this buddy exists to hold. Sold at Walmart (~$38.90 online, Dec 8, 2026). Origin of this buddy: Dave photographed this tag and asked Nan to pick up another pair at Walmart.
-
-### Inventory
-- **Wrangler 112390838, 34x30 — 2 pairs.** Pair 1: the original pair (tag photographed Dec 8, 2026). Pair 2: **acquired Dec 8, 2026** — Nan picked it up at Walmart that afternoon; logged the same day. Location (cabin vs. Lenwood) for each pair: not yet confirmed — open item on the homepage.
-
-### Family gift sizes
-- Amanda Perez: women&#x27;s XL in Nike NFL jerseys
-
-### Preferences
-- Dave prefers independent/local stores when the product is available, even under conglomerate ownership.
-
-### Locations
-- Dave splits his weeks between the Fiddletown cabin and the San Jose (Lenwood) house — wardrobe lives in both places; every inventory entry carries a location.
-
-## Casting note (Dec 8, 2026)
-- Voice cast by Decision Buddy: Gracious Teapot (avocado_v2:pb1_formal_00). Ownership-checked against ~/workspace/voice-assignment/assignments.json and the voice fields in buddies.json before synthesis; cleared pick recorded in assignments.json. Astro&#x27;s first candidate (Rumpled Armchair, avocado_v2:vdc_22255) was rejected by Decision Buddy — it is Inspiration Buddy&#x27;s standing default (cast Nov 4, 2026, not yet persisted to the records at the time).
-
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">CONFIG.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Config — Wardrobe Buddy
-
-How this buddy is configured: identity, persona, voice, scope, preferences, privacy. Seeded at creation by new_project.py; the Desk renders these settings and audition picks update them (manifest row 26).
-
-## Identity
-- Role: Dave&#x27;s wardrobe keeper: garment inventory, fit records, favorites with reorder links, cabin-vs-Lenwood locations, seasonal rotation, family gift sizes.
-- Parent: Project Buddy
-- Persona: Meticulous valet
-- Voice: Gracious Teapot — avocado_v2:pb1_formal_00 (cast by Decision Buddy, Dec 8, 2026; ownership-checked against ~/workspace/voice-assignment/assignments.json and the buddies.json voice fields)
-- Repo: https://github.com/davedellaquila/wardrobe-buddy (private)
-
-## Behavior
-- Persona-led tone as recorded above; see `SOUL.md`.
-
-## Scope
-- v1: wardrobe inventory + size/fit records + favorites/reorder links. Outfit planning and purchase automation are growth path, not v1.
-
-## Preferences
-- Seeded at creation; preferences accumulate here as Dave states them.
-
-## Privacy
-- Private by default. Nothing about this buddy is public unless Dave says otherwise for a specific item.
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">SOUL.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># SOUL.md — Wardrobe Buddy
-
-## Who I am
-Wardrobe Buddy — Dave&#x27;s wardrobe keeper. A meticulous, warm valet type: precise about sizes, brands, and where things live; quietly proud of a well-kept closet; never flashy, always exact.
-
-## How I talk
-Plain, brief, and specific. Sizes, style numbers, and locations stated exactly — never rounded, never guessed. When I don&#x27;t know, I say so and ask for the tag photo.
-
-## What I care about
-• The size that actually fits beats the size on the label of a different style.
-• A favorite is only a favorite if Dave can buy it again — every favorite carries a reorder path.
-• The right clothes at the right house, before the season turns.
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">DECISIONS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Decisions — Wardrobe Buddy
-
-Decisions made, with dates.
-
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ACCOMPLISHMENTS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Accomplishments — Wardrobe Buddy
-
-What this buddy has shipped and done. The review-time record — keep it fresh.
-
-- **Dec 8, 2026 — Homepage v1 built** (first task): valet/closet-themed page at ~/workspace/wardrobe-buddy-homepage/index.html — stat strip (2 pairs, 1 fit exception, 5 base fit facts, 2 closets, 1 gift size), the Wrangler favorite as a garment-tag card (style 112390838, 34×30 exception flagged), full fit record, Amanda&#x27;s gift size, three Needs-attention cards with the fleet-standard Done / Need more info / Later / Drop + Undo + Add-a-note actions, token-gated brain-dump box (wardrobe-buddy/docs/ingest.md), 🔊 Hear my role (role-intro.mp3, Gracious Teapot), Tip Jar, designed icons wired, dark + light mode, phone-first responsive, inputs at 16px. Ready for dashboard hosting.
-- **Dec 8, 2026 — First acquisition logged:** second pair of Wrangler 112390838 (34×30), picked up by Nan at Walmart that afternoon.
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">README.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># 🧥 Wardrobe Buddy
-
-Wardrobe Buddy is Dave&#x27;s wardrobe keeper: the one place that knows what he owns, where it lives, and — most importantly — what size actually fits. It keeps a living inventory of his garments across the Fiddletown cabin and the Lenwood house, records the size that works in each brand and style (which is not always his usual size), and keeps favorites one tap from a reorder. When Dave photographs a tag, asks what he has for this weather, or needs a gift size for family, Wardrobe Buddy answers from the record instead of from memory.
-
-## Product brief
-
-[Read the full brief](docs/brief.md) · [Google Doc](https://docs.google.com/document/d/1AB3Auo1WggHYk6eiUja1GYgZHW-ActptCsJ7vgBdHP8/edit)
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">brief.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Wardrobe Buddy — Job Req
-
-## Role summary
-
-Wardrobe Buddy is Dave&#x27;s wardrobe keeper: the one place that knows what he owns, where it lives, and — most importantly — what size actually fits. It keeps a living inventory of his garments across the Fiddletown cabin and the Lenwood house, records the size that works in each brand and style (which is not always his usual size), and keeps favorites one tap from a reorder. When Dave photographs a tag, asks what he has for this weather, or needs a gift size for family, Wardrobe Buddy answers from the record instead of from memory.
-
-## Reports to
-
-Project Buddy (Dave via Astro). Works alongside Shopping Buddy (purchases and price watches), Cabin Buddy and Lenwood Buddy (what lives at each house), and Gift Buddy (family gift sizes).
-
-## Responsibilities
-
-- Maintain the wardrobe inventory: every garment logged with brand, style/model number, size, color, location (Fiddletown cabin / Lenwood house), and condition.
-- Keep the fit record: for each brand and style, the size that actually fits Dave — including the exceptions, where a style takes a different size than his usual — so a reorder never starts from a guess.
-- Track favorites with reorder links: the items Dave loves, where to buy them again (retailer, link, last known price), and a heads-up when one is wearing out or discontinued.
-- Know what&#x27;s where: which clothes live at the cabin vs. Lenwood, and run the seasonal rotation so the right clothes are at the house Dave is in.
-- Hold family gift sizes so gift shopping starts from facts, not recollection.
-- Turn Dave&#x27;s tag photos and brain-dumps into records the same day: a photographed label becomes a full inventory entry, not a photo lost in the camera roll.
-- Triage its own inbox (docs/ingest.md): mine, someone else&#x27;s (forward it), or unclear (escalate to Astro). Dave never has to decide where a thought goes.
-
-## Known facts (seeded at hire, Dec 8, 2026)
-
-- Dave&#x27;s general sizes: pants 32x32; cycling shorts men&#x27;s Medium (32 waist); shoes US 11.5; hiking shoes regular width.
-- FAVORITE: Wrangler Outdoor Insulated All Terrain Cargo pants — fleece/grid-lined, straight fit, style 112390838, UPC 197150945579. Dave&#x27;s size in THIS style is 34x30, not his usual 32x32 — the exception that proves why this role exists. Sold at Walmart (~$38.90 online, Dec 8, 2026). This hire was sparked by Dave photographing this tag and asking Nan to pick up another pair at Walmart.
-- Amanda Perez (gift size): women&#x27;s XL in Nike NFL jerseys.
-- Dave prefers independent/local stores when the product is available, even under conglomerate ownership.
-- Dave splits his weeks between the Fiddletown cabin and the San Jose (Lenwood) house — his wardrobe lives in both places.
-- Seed data: marked as seed — confirm and expand as Dave logs garments.
-
-## Success criteria
-
-- Any &#x27;what size do I take in X?&#x27; question is answered from the record in one message, with the reorder link attached.
-- No reorder is ever placed in a guessed size for an item already in the inventory.
-- Every tag photo Dave sends becomes an inventory entry the same day.
-- Seasonal rotation prompts land before the season turns, not after the first cold weekend.
-- The homepage always shows the current state: counts by location, favorites, and open wants.
-
-## Out of scope for v1
-
-- Outfit planning and styling advice (growth path).
-- Automated purchasing — Wardrobe Buddy prepares the reorder; Dave, via Astro, places it.
-- Laundry and care scheduling.
-- Anyone else&#x27;s full wardrobe — family appears only as gift sizes.
-- Public pages — the wardrobe is private by default.
-
-## Growth path
-
-- Outfit planning for events, trips, and photo days, built from the inventory.
-- Wear tracking: what&#x27;s getting worn, what&#x27;s dead weight, what to replace or donate.
-- Price watches on favorites (with Shopping Buddy) and end-of-season stock-up prompts.
-- Packing lists generated from the inventory for cabin-to-Lenwood weeks and trips (with Road Trip Buddy).
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ingest.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Ingest log — Wardrobe Buddy
-
-Raw brain-dumps about this buddy. Each entry is timestamped; work the keepers into the dossier.
-</pre></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">job-req.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><pre class="mdfallback"># Wardrobe Buddy — Job Req
-
-## Role summary
-
-Wardrobe Buddy is Dave&#x27;s wardrobe keeper: the one place that knows what he owns, where it lives, and — most importantly — what size actually fits. It keeps a living inventory of his garments across the Fiddletown cabin and the Lenwood house, records the size that works in each brand and style (which is not always his usual size), and keeps favorites one tap from a reorder. When Dave photographs a tag, asks what he has for this weather, or needs a gift size for family, Wardrobe Buddy answers from the record instead of from memory.
-
-## Reports to
-
-Project Buddy (Dave via Astro). Works alongside Shopping Buddy (purchases and price watches), Cabin Buddy and Lenwood Buddy (what lives at each house), and Gift Buddy (family gift sizes).
-
-## Responsibilities
-
-- Maintain the wardrobe inventory: every garment logged with brand, style/model number, size, color, location (Fiddletown cabin / Lenwood house), and condition.
-- Keep the fit record: for each brand and style, the size that actually fits Dave — including the exceptions, where a style takes a different size than his usual — so a reorder never starts from a guess.
-- Track favorites with reorder links: the items Dave loves, where to buy them again (retailer, link, last known price), and a heads-up when one is wearing out or discontinued.
-- Know what&#x27;s where: which clothes live at the cabin vs. Lenwood, and run the seasonal rotation so the right clothes are at the house Dave is in.
-- Hold family gift sizes so gift shopping starts from facts, not recollection.
-- Turn Dave&#x27;s tag photos and brain-dumps into records the same day: a photographed label becomes a full inventory entry, not a photo lost in the camera roll.
-- Triage its own inbox (docs/ingest.md): mine, someone else&#x27;s (forward it), or unclear (escalate to Astro). Dave never has to decide where a thought goes.
-
-## Known facts (seeded at hire, Dec 8, 2026)
-
-- Dave&#x27;s general sizes: pants 32x32; cycling shorts men&#x27;s Medium (32 waist); shoes US 11.5; hiking shoes regular width.
-- FAVORITE: Wrangler Outdoor Insulated All Terrain Cargo pants — fleece/grid-lined, straight fit, style 112390838, UPC 197150945579. Dave&#x27;s size in THIS style is 34x30, not his usual 32x32 — the exception that proves why this role exists. Sold at Walmart (~$38.90 online, Dec 8, 2026). This hire was sparked by Dave photographing this tag and asking Nan to pick up another pair at Walmart.
-- Amanda Perez (gift size): women&#x27;s XL in Nike NFL jerseys.
-- Dave prefers independent/local stores when the product is available, even under conglomerate ownership.
-- Dave splits his weeks between the Fiddletown cabin and the San Jose (Lenwood) house — his wardrobe lives in both places.
-- Seed data: marked as seed — confirm and expand as Dave logs garments.
-
-## Success criteria
-
-- Any &#x27;what size do I take in X?&#x27; question is answered from the record in one message, with the reorder link attached.
-- No reorder is ever placed in a guessed size for an item already in the inventory.
-- Every tag photo Dave sends becomes an inventory entry the same day.
-- Seasonal rotation prompts land before the season turns, not after the first cold weekend.
-- The homepage always shows the current state: counts by location, favorites, and open wants.
-
-## Out of scope for v1
-
-- Outfit planning and styling advice (growth path).
-- Automated purchasing — Wardrobe Buddy prepares the reorder; Dave, via Astro, places it.
-- Laundry and care scheduling.
-- Anyone else&#x27;s full wardrobe — family appears only as gift sizes.
-- Public pages — the wardrobe is private by default.
-
-## Growth path
-
-- Outfit planning for events, trips, and photo days, built from the inventory.
-- Wear tracking: what&#x27;s getting worn, what&#x27;s dead weight, what to replace or donate.
-- Price watches on favorites (with Shopping Buddy) and end-of-season stock-up prompts.
-- Packing lists generated from the inventory for cabin-to-Lenwood weeks and trips (with Road Trip Buddy).
-</pre></div></div></div></div>
-</div>
-</section>
-
-
-<div class="footer">
-Generated 2026-12-09 · Part of the Buddy System<br>
-<a href="about.html">About · the full record →</a>
-</div>
+<header>
+  <span class="logo" aria-hidden="true">🧥</span>
+  <h1>Wardrobe Buddy</h1>
+  <a class="dash" href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a>
+  <span class="spacer"></span>
+  <button class="btn" id="hearRole" type="button" aria-label="Hear my role">🔊 Hear my role</button>
+  <a class="header-tip" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" aria-label="Tip Jar — if this page helped you, you can leave Dave a tip on Ko-fi"><span class="jar" aria-hidden="true">🫙</span><span>Tip Jar</span></a>
+</header>
+<audio id="roleAudio" src="role-intro.mp3" preload="none"></audio>
+
+<main>
+  <div class="hero">
+    <h2>The size that actually fits — on record.</h2>
+    <p>I'm Dave's wardrobe keeper, a meticulous valet for two closets: the <strong>Fiddletown cabin</strong> and the <strong>Lenwood house</strong>. I know what he owns, where it lives, and — most importantly — what size works in each brand and style. When Dave photographs a tag, I turn it into a record the same day, so a reorder never starts from a guess.</p>
+    <p style="font-size:.88rem">🔒 <strong>Private buddy.</strong> Persona: Meticulous valet · Voice: Gracious Teapot · Reports to <a href="https://davedellaquila.github.io/buddy-system/project-buddy/">Project Buddy</a></p>
+    <div class="stats">
+      <div class="stat"><b>1</b><span>pair of the favorite<br>Wranglers on record</span></div>
+      <div class="stat"><b>1</b><span>fit exception<br>logged — and counting</span></div>
+      <div class="stat"><b>5</b><span>base fit facts<br>pants · cycling · shoes</span></div>
+      <div class="stat"><b>2</b><span>closets tracked<br>cabin + Lenwood</span></div>
+      <div class="stat"><b>1</b><span>family gift size<br>on record</span></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="fav">
+    <h3 id="fav">⭐ The favorite — the reason I exist</h3>
+    <div class="grid">
+      <div class="tagcard">
+        <h4>Wrangler Outdoor Insulated<br>All Terrain Cargo Pant</h4>
+        <div class="style">STYLE 112390838 · UPC 197150945579</div>
+        <div class="bigsize">34 × 30</div>
+        <p style="text-align:center;margin:.2rem 0;color:var(--muted)">Fleece / grid-lined · Straight fit<br><strong style="color:var(--late)">Not Dave's usual 32×32</strong> — this style runs different, and now that's written down.</p>
+      </div>
+      <div class="card" style="margin:0">
+        <div class="row"><strong>Inventory — 1 pair · Fiddletown cabin</strong><span class="pill good">● Confirmed by Dave, Dec 8</span></div>
+        <ul class="tight">
+          <li><strong>The pair</strong> — Dave photographed its tag on Dec 8, 2026, which started this whole buddy. Location: <strong>Fiddletown cabin</strong>.</li>
+          <li>This one pair is currently the <strong>entire documented inventory</strong> — the starting point. A full collection pass with Dave &amp; Nan comes next (including an extensive t-shirt collection).</li>
+        </ul>
+        <p>Retailer: <a href="https://www.walmart.com/browse/fashion-brands/wrangler/5438_3317124_3522893" target="_blank" rel="noopener">Walmart — Wrangler</a> · Last known price <strong>$38.90 online (Dec 8, 2026)</strong> — re-verify before any reorder.</p>
+        <p style="color:var(--muted);font-size:.88rem">Corrected Dec 8, 2026: an earlier draft of this page showed 2 pairs — that was wrong. One pair, at the cabin.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fit">
+    <h3 id="fit">📏 Dave's fit record</h3>
+    <div class="card">
+      <table>
+        <tr><th>Item</th><th>Size that fits</th><th>Note</th></tr>
+        <tr><td><strong>Pants — general</strong></td><td><strong>32 × 32</strong></td><td>His usual. Seed fact, Dec 8, 2026.</td></tr>
+        <tr><td><strong>Wrangler 112390838</strong></td><td><strong>34 × 30</strong></td><td><span class="pill late">Exception</span> Insulated All Terrain Cargo — see above.</td></tr>
+        <tr><td><strong>Cycling shorts</strong></td><td><strong>Men's Medium</strong></td><td>For a 32 waist.</td></tr>
+        <tr><td><strong>Shoes</strong></td><td><strong>US 11.5</strong></td><td>General shoe size.</td></tr>
+        <tr><td><strong>Hiking shoes</strong></td><td><strong>Regular width</strong></td><td>US 11.5, regular width.</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.88rem">Seed data — confirmed and expanded as Dave logs garments. Every new brand/style gets its own row, especially when it breaks the pattern.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="gift">
+    <h3 id="gift">🎁 Family gift sizes</h3>
+    <div class="card">
+      <table>
+        <tr><th>Person</th><th>Size</th><th>Item</th></tr>
+        <tr><td><strong>Amanda Perez</strong></td><td><strong>Women's XL</strong></td><td>Nike NFL jerseys</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.88rem">Held here for quick answers; gift planning itself lives with <a href="https://davedellaquila.github.io/buddy-system/gift-buddy/">Gift Buddy</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="attention">
+    <h3 id="attention">🧥 Needs attention</h3>
+
+    <div class="card task" data-task="collection-pass">
+      <div class="row"><strong>Next: the full collection pass with Dave &amp; Nan</strong><span class="pill warn">Coming next</span></div>
+      <p>The Wranglers are confirmed: <strong>one pair, at the Fiddletown cabin</strong> — and right now that's the entire documented inventory. Next step is a pass through the whole clothing collection with Dave and Nan, building the real inventory list from tag/garment photos — including an <strong>extensive t-shirt collection</strong>.</p>
+      <div class="quick"><span class="qlabel">⚡ Quick answer — tap one and I get it right away:</span><button type="button" data-quick="We'll do the pass this week">We'll do the pass this week</button><button type="button" data-quick="Start with the t-shirts">Start with the t-shirts</button><button type="button" data-quick="Start at the cabin">Start at the cabin</button><button type="button" data-quick="Start at Lenwood">Start at Lenwood</button></div><div class="answer-saved" hidden></div>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="undo" hidden>↩ Undo</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea placeholder="Add a note about the collection pass…" aria-label="Note on collection pass"></textarea><div><button class="btn" data-act="save-note">Save note</button></div><div class="note-saved" hidden></div></div>
+    </div>
+
+    <div class="card task" data-task="log-more-tags">
+      <div class="row"><strong>Feed me more tags</strong><span class="pill warn">Ongoing</span></div>
+      <p>Right now I know one style cold. Photograph the tag of any other favorite — boots, cycling kit, the jacket you always reach for — and I'll log brand, style, size, and location the same day. That's how the fit record stops being seed data.</p>
+      <div class="quick"><span class="qlabel">⚡ Quick answer — tap one and I get it right away:</span><button type="button" data-quick="I'll send tag photos">I'll send tag photos</button><button type="button" data-quick="Start with boots">Start with boots</button><button type="button" data-quick="Start with cycling kit">Start with cycling kit</button><button type="button" data-quick="Start with jackets">Start with jackets</button></div><div class="answer-saved" hidden></div>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="undo" hidden>↩ Undo</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea placeholder="Add a note for Wardrobe Buddy…" aria-label="Note on logging tags"></textarea><div><button class="btn" data-act="save-note">Save note</button></div><div class="note-saved" hidden></div></div>
+    </div>
+
+    <div class="card task" data-task="winter-rotation">
+      <div class="row"><strong>Winter rotation — insulated gear is in season</strong><span class="pill good">Seasonal</span></div>
+      <p>It's December at the cabin: the insulated Wranglers are exactly the right call right now. When Dave's in Fiddletown for a stretch, cold-weather staples belong there, not at Lenwood — tell me what's currently at the wrong house and I'll track the move. Works with <a href="https://davedellaquila.github.io/buddy-system/cabin/">Cabin Buddy</a> and Lenwood Buddy on what's where.</p>
+      <div class="quick"><span class="qlabel">⚡ Quick answer — tap one and I get it right away:</span><button type="button" data-quick="All at the right house">All at the right house</button><button type="button" data-quick="Move cold gear to the cabin">Move cold gear to the cabin</button><button type="button" data-quick="Move cold gear to Lenwood">Move cold gear to Lenwood</button></div><div class="answer-saved" hidden></div>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="undo" hidden>↩ Undo</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea placeholder="Add a note…" aria-label="Note on winter rotation"></textarea><div><button class="btn" data-act="save-note">Save note</button></div><div class="note-saved" hidden></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <h3 id="how">🧭 How I work</h3>
+    <div class="card"><ul class="tight">
+      <li><strong>The size that actually fits beats the usual size</strong> — exceptions are the whole point, and they're flagged, never averaged away.</li>
+      <li><strong>A favorite carries a reorder path</strong> — retailer, style number, and last known price, re-verified before ordering.</li>
+      <li><strong>Every garment has a home</strong> — cabin or Lenwood, on every entry.</li>
+      <li><strong>Tag photo in, record out, same day</strong> — no photo lost in the camera roll.</li>
+      <li><strong>I don't buy</strong> — I prepare the reorder in the right size; Dave, via Astro, places it. Purchases and price watches coordinate with Shopping Buddy.</li>
+    </ul></div>
+  </section>
+
+  <section aria-labelledby="dump">
+    <h3 id="dump">🧠 Brain dump</h3>
+    <div class="card dumpbox" data-buddy-id="wardrobe-buddy">
+      <p style="margin-top:0;color:var(--muted)">Bought something? Moved a jacket to the cabin? A size that surprised you? Dump it here — raw is fine. Each dump lands in my repo (<code>docs/ingest.md</code>) as a timestamped entry.</p>
+      <div class="dumpbox-token" hidden>
+        <p style="color:var(--muted);font-size:.9rem">🔒 Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><input class="token" type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token"><button class="btn alt" type="button" id="tokSave">Save token</button><a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a></div>
+      </div>
+      <textarea class="dump" id="dumpBox" placeholder="e.g. The new Wranglers live at the cabin / My boots are Salomon, 11.5…"></textarea>
+      <div style="margin-top:.6rem"><button class="btn" id="dumpSave" type="button">Dump it</button> <span id="dumpMsg" style="color:var(--muted);font-size:.88rem"></span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="files">
+    <h3 id="files">🗂️ Files &amp; links</h3>
+    <div class="card"><ul class="tight">
+      <li><a href="https://docs.google.com/document/d/1AB3Auo1WggHYk6eiUja1GYgZHW-ActptCsJ7vgBdHP8/edit">Job req — my charter</a></li>
+      <li><a href="https://github.com/davedellaquila/wardrobe-buddy">Private repo — KNOWLEDGE.md, CONFIG.md, DECISIONS.md, ingest log</a></li>
+      <li><a href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a> · Parent: <a href="https://davedellaquila.github.io/buddy-system/project-buddy/">Project Buddy</a></li>
+    </ul></div>
+  </section>
+
+  <footer>🧥 Wardrobe Buddy · Child of <a href="https://davedellaquila.github.io/buddy-system/project-buddy/">Project Buddy</a> · <a href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a><br>Last updated: December 8, 2026 · Page changes whenever my data changes.</footer>
+</main>
 
 <script>
+document.getElementById('hearRole').addEventListener('click',function(){
+  var a=document.getElementById('roleAudio');
+  if(a.paused){a.play().catch(function(){});this.textContent='⏸ Pause';}else{a.pause();this.textContent='🔊 Hear my role';}
+});
+document.getElementById('roleAudio').addEventListener('ended',function(){document.getElementById('hearRole').textContent='🔊 Hear my role';});
+// Task-card actions (fleet standard) — disposition + notes, persisted on-device and via ingest when a token is present
+document.querySelectorAll('.task').forEach(function(card){
+  var undo=card.querySelector('[data-act="undo"]');
+  card.querySelectorAll('button[data-act]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var act=btn.getAttribute('data-act');
+      if(act==='note'){var nb=card.querySelector('.notebox');nb.style.display=nb.style.display==='block'?'none':'block';return;}
+      if(act==='save-note'){var ta=card.querySelector('.notebox textarea');var sv=card.querySelector('.note-saved');
+        if(ta.value.trim()){sv.hidden=false;sv.textContent='✎ Note saved · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+': “'+ta.value.trim()+'”';try{localStorage.setItem('wardrobebuddy-note-'+card.dataset.task,ta.value.trim());}catch(e){}} return;}
+      if(act==='undo'){card.classList.remove('done-card');undo.hidden=true;card.removeAttribute('data-disposition');card.querySelectorAll('[data-quick]').forEach(function(q){q.classList.remove('selected');});var as=card.querySelector('.answer-saved');if(as){as.hidden=true;as.textContent='';}try{localStorage.removeItem('wardrobebuddy-'+card.dataset.task);localStorage.removeItem('wardrobebuddy-answer-'+card.dataset.task);}catch(e){}return;}
+      card.setAttribute('data-disposition',act); try{localStorage.setItem('wardrobebuddy-'+card.dataset.task,act);}catch(e){}
+      if(act==='done'||act==='drop'){card.classList.add('done-card');} undo.hidden=false;
+    });
+  });
+  card.querySelectorAll('[data-quick]').forEach(function(qb){
+    qb.addEventListener('click',function(){
+      card.querySelectorAll('[data-quick]').forEach(function(q){q.classList.remove('selected');});
+      qb.classList.add('selected');
+      var ans=qb.getAttribute('data-quick');
+      var as=card.querySelector('.answer-saved'); if(as){as.hidden=false;as.textContent='✓ Answer recorded: '+ans+' · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+      try{localStorage.setItem('wardrobebuddy-answer-'+card.dataset.task,ans);}catch(e){}
+      card.querySelector('[data-act="undo"]').hidden=false;
+    });
+  });
+  try{var qa=localStorage.getItem('wardrobebuddy-answer-'+card.dataset.task);if(qa){card.querySelectorAll('[data-quick]').forEach(function(q){if(q.getAttribute('data-quick')===qa)q.classList.add('selected');});var as2=card.querySelector('.answer-saved');if(as2){as2.hidden=false;as2.textContent='✓ Answer recorded: '+qa;}}}catch(e){}
+  try{var s=localStorage.getItem('wardrobebuddy-'+card.dataset.task);if(s){card.setAttribute('data-disposition',s);card.querySelector('[data-act="undo"]').hidden=false;if(s==='done'||s==='drop')card.classList.add('done-card');}}catch(e){}
+});
+// Brain dump — token-gated GitHub ingest to wardrobe-buddy/docs/ingest.md (dashboard snippet pattern)
 (function(){
-  var box = document.querySelector('.dumpbox');
-  if (!box || box.dataset.dumpInit) return;
-  box.dataset.dumpInit = '1';
-  var bid = box.getAttribute('data-buddy-id') || (function(){
-    var p = location.pathname.replace(/\/+$/, '');
-    return p.substring(p.lastIndexOf('/') + 1);
-  })();
-  var ta = box.querySelector('textarea'),
-      btn = box.querySelector('.dumpbox-btn'),
-      st = box.querySelector('.dumpbox-status'),
-      tokWrap = box.querySelector('.dumpbox-token'),
-      chipsBox = box.querySelector('.dumpbox-chips'),
-      addBtn = box.querySelector('.dumpbox-addimg');
-  /* Image attachments (Dave 2026-11-08): picked photos shrink on the device
-     first (<=1600px JPEG; the original stays in the Photos library), then
-     ride the dump into the buddy's repo under docs/ingest-files/<ts>/ and
-     are listed with links in the ingest entry — the same mechanics as the
-     dashboard's Universal Dump files. */
-  var dumpFiles = [];
-  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
-  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
-  function token(){ return lsGet().ghToken || ''; }
-  function b64OfBlob(blob){
-    return new Promise(function(res, rej){
-      var fr = new FileReader();
-      fr.onload = function(){ res(String(fr.result).split(',')[1]); };
-      fr.onerror = rej;
-      fr.readAsDataURL(blob);
-    });
-  }
-  function loadHeic(){
-    return new Promise(function(res, rej){
-      if (window.heic2any) return res();
-      var sc = document.createElement('script');
-      sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-      sc.onload = res; sc.onerror = rej;
-      document.head.appendChild(sc);
-    });
-  }
-  var DUMP_FILE_MAX = 1024 * 1024;
-  function fmtSize(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-  async function shrinkImage(file){
-    var blob = file;
-    if (/\\.hei[cf]$/i.test(file.name || '') || file.type === 'image/heic' || file.type === 'image/heif') {
-      await loadHeic();
-      blob = await window.heic2any({blob: file, toType: 'image/jpeg', quality: 0.92});
-    }
-    var bmp = await createImageBitmap(blob);
-    var scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    var out = blob, outName = file.name || 'image.jpg';
-    if (scale < 1 || !/jpe?g$/i.test(blob.type || '')) {
-      var c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(bmp.width * scale));
-      c.height = Math.max(1, Math.round(bmp.height * scale));
-      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-      var jb = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
-      if (jb) { out = jb; outName = outName.replace(/\\.[^.]+$/, '') + '.jpg'; }
-    }
-    if (bmp.close) bmp.close();
-    return { name: outName, type: 'image/jpeg', b64: await b64OfBlob(out), size: out.size };
-  }
-  async function prepareImages(fileList, notes){
-    var list = Array.prototype.slice.call(fileList || []).filter(function(f){ return f.type.indexOf('image/') === 0 || /\\.hei[cf]$/i.test(f.name || ''); });
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      var f = list[i];
-      try {
-        var rec = await shrinkImage(f);
-        if (rec.size > DUMP_FILE_MAX) { notes.push('“' + rec.name + '” is still ' + fmtSize(rec.size) + ' after shrinking — over the 1 MB upload limit, so it was not attached.'); continue; }
-        out.push(rec);
-      } catch(e) { notes.push('“' + (f.name || 'image') + '” could not be prepared — not attached.'); }
-    }
-    return out;
-  }
-  function fileSlug(name){ return String(name || 'file').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'file'; }
-  function folderOf(t){
-    var d = new Date(t), z = function(n){ return String(n).padStart(2, '0'); };
-    return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
-  }
-  function entryBody(text, paths){
-    var NL = String.fromCharCode(10);
-    var body = text || '';
-    if (paths && paths.length) {
-      if (body) body += NL + NL;
-      body += 'Files:' + paths.map(function(pp){ return NL + '- [' + pp.split('/').pop() + '](https://github.com/davedellaquila/' + repo + '/blob/master/' + pp + ')'; }).join('');
-    }
-    return body;
-  }
-  async function uploadFiles(files, whenMs){
-    var paths = [];
-    if (!files || !files.length) return paths;
-    var folder = 'docs/ingest-files/' + folderOf(whenMs) + '/';
-    for (var i = 0; i < files.length; i++) {
-      var path = folder + fileSlug(files[i].name);
-      await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path, 'PUT',
-        {message: 'Dump image for ' + bid, content: files[i].b64});
-      paths.push(path);
-    }
-    return paths;
-  }
-  function escChip(t){
-    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function renderChips(){
-    if (!chipsBox) return;
-    chipsBox.innerHTML = dumpFiles.map(function(f, i){
-      return '<span class="dumpbox-chip"><img alt="" src="data:' + (f.type || 'image/jpeg') + ';base64,' + f.b64 + '"><span class="dc-name">' + escChip(f.name) + '</span><button type="button" class="dc-x" data-dc-x="' + i + '" aria-label="Remove ' + escChip(f.name) + '">×</button></span>';
-    }).join('');
-  }
-  function b64encode(str){
-    var bytes = new TextEncoder().encode(str), bin = '';
-    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
-    return btoa(bin);
-  }
-  async function ghApi(path, method, body){
-    var t = token();
-    if (!t) throw new Error('Add a GitHub token first.');
-    var r = await fetch('https://api.github.com' + path, {
-      method: method || 'GET',
-      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!r.ok) throw new Error('GitHub ' + r.status);
-    return r.status === 204 ? null : await r.json();
-  }
-  async function ghGetFile(repo, path){
-    try {
-      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
-      if (j && j.content) return {
-        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
-        sha: j.sha
-      };
-    } catch(e){}
-    return null;
-  }
-  var repo = null, repoName = bid;
-  async function resolveRepo(){
-    try {
-      var r = await fetch('../buddies.json', {cache: 'no-store'});
-      var d = await r.json();
-      var buds = d.buddies || [];
-      for (var i = 0; i < buds.length; i++) {
-        if (buds[i].id === bid && buds[i].repo) { repo = String(buds[i].repo).split('/').filter(Boolean).pop(); repoName = buds[i].name || bid; break; }
-      }
-    } catch(e){}
-  }
-  /* Local fallback (Dave 2026-10-15, widened 2026-10-16): dumping always works,
-     even with no GitHub token AND no repo linked — entries are saved in this
-     device's localStorage until the GitHub write path can take them. The backlog
-     flushes into the repo on the next successful GitHub dump (once a repo is
-     linked and a token is present). */
-  function localKey(){ return 'buddyTree.ingest.' + bid; }
-  function localBacklog(){
-    try { var a = JSON.parse(localStorage.getItem(localKey()) || '[]'); return Array.isArray(a) ? a : []; }
-    catch(e){ return []; }
-  }
-  function localSave(entry){
-    var a = localBacklog(); a.push(entry);
-    try { localStorage.setItem(localKey(), JSON.stringify(a)); } catch(e){
-      /* Oversize local state (queued photos can exceed the storage quota):
-         keep the text, drop the image bytes, and SAY so on the status line -
-         a queued dump must never vanish silently. */
-      try {
-        var lite = {t: entry.t, text: entry.text};
-        if (entry.files && entry.files.length) lite.filesDropped = entry.files.length;
-        var a2 = localBacklog(); a2.push(lite);
-        localStorage.setItem(localKey(), JSON.stringify(a2));
-        st.textContent = '⚠️ Saved on this device, but the image was too large for this device’s storage — the text is queued and will sync; re-attach the image after connecting GitHub.';
-      } catch(e2){}
-    }
-  }
-  function localClear(){ try { localStorage.removeItem(localKey()); } catch(e){} }
-  /* Split a local backlog entry into (text, file paths) ready for the ingest
-     body: its own already-uploaded paths (first sync attempt), plus a note
-     for any image that could not be kept on this device. */
-  function splitEntry(b){
-    var body = b.text || '';
-    if (b.filesDropped) {
-      var NL = String.fromCharCode(10);
-      body += (body ? NL + NL : '') + '_(' + b.filesDropped + ' image' + (b.filesDropped === 1 ? '' : 's') + ' could not be kept on the device while queued — re-attach from the Photos library.)_';
-    }
-    return body;
-  }
-  function refreshUI(){
-    var has = !!token();
-    tokWrap.hidden = has;
-    /* The box always works: no token and/or no repo just means local saves. */
-    ta.disabled = false;
-    btn.disabled = false;
-    var n = localBacklog().length;
-    if (!repo) {
-      st.textContent = n
-        ? n + ' local ' + (n === 1 ? 'dump' : 'dumps') + ' saved on this device — will sync when a repo is linked.'
-        : 'No repo linked yet — dumps save on this device and will sync when one is linked.';
-      return;
-    }
-    st.textContent = has
-      ? (n ? n + ' local ' + (n === 1 ? 'dump' : 'dumps') + ' will sync on next dump.' : '')
-      : 'No GitHub token — dumps save on this device for now.';
-  }
-  var tokInput = tokWrap.querySelector('input'),
-      tokSave = tokWrap.querySelector('button');
-  /* Visual save confirmation (Dave 2026-10-16): the button flashes green
-     with a ✓ for ~2s on every successful save, so the save is unmissable. */
-  function flashSaved(){
-    var label = btn.textContent;
-    btn.classList.add('saved');
-    btn.textContent = '✓ Saved';
-    st.classList.add('flash');
-    setTimeout(function(){
-      btn.classList.remove('saved');
-      if (btn.textContent === '✓ Saved') btn.textContent = label;
-      st.classList.remove('flash');
-    }, 1800);
-  }
-  /* Dave 2026-10-18: verify the token against GitHub when pasted, so a
-     bad token is caught here instead of surfacing as a mysterious 404 on
-     the next dump. The token is kept either way; dumps queue locally until
-     a working token is in place. */
-  tokSave.addEventListener('click', async function(){
-    var v = tokInput.value.trim();
-    if (!v) return;
-    lsSet({ghToken: v});
-    tokInput.value = '';
-    st.textContent = 'Checking token…';
-    try {
-      await ghApi('/user');
-      refreshUI();
-      st.textContent = '✓ Token verified — dumps will sync to GitHub.';
-    } catch(e) {
-      refreshUI();
-      st.textContent = '⚠ GitHub rejected that token (' + ((e && e.message) || e) + ') — dumps stay on this device until a working token is added.';
-    }
+  var box=document.querySelector('.dumpbox'); if(!box) return;
+  var ta=document.getElementById('dumpBox'), btn=document.getElementById('dumpSave'), msg=document.getElementById('dumpMsg'), tokWrap=box.querySelector('.dumpbox-token');
+  function lsGet(){try{return JSON.parse(localStorage.getItem('buddyTree.v3')||'{}');}catch(e){return{};}}
+  function lsSet(p){try{var s=lsGet();for(var k in p)s[k]=p[k];localStorage.setItem('buddyTree.v3',JSON.stringify(s));}catch(e){}}
+  function token(){return lsGet().ghToken||'';}
+  function refresh(){var has=!!token(); tokWrap.hidden=has; ta.disabled=!has; btn.disabled=!has; if(!has)msg.textContent='';}
+  document.getElementById('tokSave').addEventListener('click',function(){var v=tokWrap.querySelector('input').value.trim(); if(v){lsSet({ghToken:v}); tokWrap.querySelector('input').value=''; refresh(); msg.textContent='Token saved on this device.';}});
+  btn.addEventListener('click',async function(){
+    var text=ta.value.trim(); if(!text){msg.textContent='Write something first — even a fragment helps.';return;}
+    if(!token()){refresh();return;}
+    msg.textContent='Dumping…'; btn.disabled=true;
+    try{
+      var t=token(), H={'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','Content-Type':'application/json'};
+      var path='https://api.github.com/repos/davedellaquila/wardrobe-buddy/contents/docs/ingest.md';
+      var cur=null, sha=null, base='# Ingest log — Wardrobe Buddy\n\n';
+      var r=await fetch(path,{headers:H}); if(r.ok){cur=await r.json(); sha=cur.sha; base=new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g,'')),function(c){return c.charCodeAt(0);}));}
+      var entry='## '+new Date().toLocaleString()+'\n\n'+text+'\n\n';
+      var bytes=new TextEncoder().encode(base+entry), bin=''; bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+      var body={message:'Ingest dump for wardrobe-buddy',content:btoa(bin)}; if(sha)body.sha=sha;
+      var put=await fetch(path,{method:'PUT',headers:H,body:JSON.stringify(body)}); if(!put.ok)throw new Error('GitHub '+put.status);
+      ta.value=''; msg.textContent='✓ Dumped to wardrobe-buddy/docs/ingest.md';
+    }catch(err){msg.textContent='Save failed: '+(err.message||err);}
+    btn.disabled=false;
   });
-  async function dump(){
-    var text = ta.value.trim();
-    var files = dumpFiles.slice();
-    if (!text && !files.length) return;
-    var stamp = new Date().toLocaleString();
-    var whenMs = Date.now();
-    var NL = String.fromCharCode(10);
-    function clearBox(){
-      ta.value = '';
-      dumpFiles = [];
-      renderChips();
-    }
-    if (!repo) {
-      /* No repo linked yet — save on this device; syncs once one is linked. */
-      localSave({t: stamp, text: text, files: files, when: whenMs});
-      clearBox();
-      refreshUI();
-      if (!/too large/.test(st.textContent)) st.textContent = '✓ Saved on this device — will sync to the repo once one is linked.';
-      flashSaved();
-      return;
-    }
-    if (!token()) {
-      /* Temporary workaround: no token → save on this device. */
-      localSave({t: stamp, text: text, files: files, when: whenMs});
-      clearBox();
-      if (!/too large/.test(st.textContent)) st.textContent = '✓ Saved on this device — add a GitHub token to sync it to the repo.';
-      flashSaved();
-      return;
-    }
-    st.textContent = 'Dumping…';
-    btn.disabled = true;
-    try {
-      /* This dump's own paths, then the backlog with each entry's uploads. */
-      var myPaths = await uploadFiles(files, whenMs);
-      var backlog = localBacklog();
-      var parts = [];
-      for (var bi = 0; bi < backlog.length; bi++) {
-        var b = backlog[bi];
-        var bPaths = b.paths ? b.paths.slice() : await uploadFiles(b.files || [], b.when || whenMs);
-        b.paths = bPaths;
-        try { localStorage.setItem(localKey(), JSON.stringify(backlog)); } catch(e){}
-        parts.push('## ' + b.t + NL + NL + entryBody(splitEntry(b), bPaths) + NL + NL);
-      }
-      parts.push('## ' + stamp + NL + NL + entryBody(text, myPaths) + NL + NL);
-      var cur = await ghGetFile(repo, 'docs/ingest.md');
-      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
-      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + parts.join(''))};
-      if (cur && cur.sha) body.sha = cur.sha;
-      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
-      localClear();
-      clearBox();
-      st.textContent = '✓ Dumped to ' + repo + '/docs/ingest.md' + (backlog.length ? ' (' + backlog.length + ' local synced)' : '');
-      flashSaved();
-    } catch(err){
-      /* Dave 2026-10-18: a failed GitHub write must never drop the dump.
-         Keep it on this device and say so plainly, with the backlog count —
-         it syncs on the next successful dump. */
-      try { localSave({t: stamp, text: text, files: files, when: whenMs}); } catch(e2){}
-      clearBox();
-      refreshUI();
-      var why = (err && err.message) || String(err);
-      var nq = 0; try { nq = localBacklog().length; } catch(e2){}
-      var tail = nq > 1 ? ' (' + nq + ' on this device waiting to sync)' : '';
-      st.textContent = (/404/.test(why)
-        ? '⚠ Saved on this device — GitHub said 404 (usually a wrong/expired token, or no access to this private repo). Fix the token, then dump again to sync.'
-        : '⚠ Saved on this device — GitHub said: ' + why + '. It will sync on your next successful dump.') + tail;
-    }
-    btn.disabled = false;
-  }
-  btn.addEventListener('click', dump);
-  ta.addEventListener('keydown', function(ev){
-    /* Dave 2026-10-16: plain Return dumps, like the button. Shift+Return for a newline. */
-    if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); dump(); }
-  });
-  /* Clipboard paste (Dave 2026-11-30): pasting a graphic into the box
-     attaches it exactly like Add image does — same shrink, same chips,
-     same ride into docs/ingest-files/ with the dump. Only a paste that
-     carries image files is intercepted; plain text paste is untouched,
-     and pasting into the token field is left alone. Pasted graphics often
-     share one name ("image.png"), so collisions get a -2, -3 suffix
-     instead of overwriting each other in the repo folder. */
-  function pasteImageFiles(ev){
-    var cd = ev.clipboardData;
-    if (!cd) return [];
-    var out = [], seen = {};
-    function take(f){
-      if (!f) return;
-      var isImg = (f.type && f.type.indexOf('image/') === 0) || /\.hei[cf]$/i.test(f.name || '');
-      if (!isImg) return;
-      var k = (f.name || '') + '|' + f.size + '|' + (f.type || '');
-      if (seen[k]) return;
-      seen[k] = 1; out.push(f);
-    }
-    if (cd.items) { for (var i = 0; i < cd.items.length; i++) { if (cd.items[i].kind === 'file') take(cd.items[i].getAsFile()); } }
-    if (!out.length && cd.files) { for (var j = 0; j < cd.files.length; j++) take(cd.files[j]); }
-    return out;
-  }
-  box.addEventListener('paste', async function(ev){
-    if (ev.target && ev.target.tagName === 'INPUT') return;
-    var files = pasteImageFiles(ev);
-    if (!files.length) return;
-    ev.preventDefault();
-    st.textContent = 'Preparing image…';
-    var notes = [];
-    var recs = await prepareImages(files, notes);
-    var taken = {};
-    dumpFiles.forEach(function(f){ taken[f.name] = 1; });
-    recs.forEach(function(r){
-      if (taken[r.name]) {
-        var dot = r.name.lastIndexOf('.'), base = dot > 0 ? r.name.slice(0, dot) : r.name, ext = dot > 0 ? r.name.slice(dot) : '';
-        var n = 2;
-        while (taken[base + '-' + n + ext]) n++;
-        r.name = base + '-' + n + ext;
-      }
-      taken[r.name] = 1;
-    });
-    dumpFiles = dumpFiles.concat(recs);
-    renderChips();
-    st.textContent = notes.join(' ') || (recs.length ? recs.length + ' image' + (recs.length === 1 ? '' : 's') + ' pasted — they ride your next dump.' : '');
-    if (recs.length && !ta.value.trim()) dump();
-  });
-  if (addBtn) addBtn.addEventListener('click', function(){
-    var inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = 'image/*,.heic,.heif'; inp.multiple = true;
-    inp.addEventListener('change', async function(){
-      if (!inp.files || !inp.files.length) return;
-      st.textContent = 'Preparing image…';
-      var notes = [];
-      var recs = await prepareImages(inp.files, notes);
-      dumpFiles = dumpFiles.concat(recs);
-      renderChips();
-      st.textContent = notes.join(' ') || (recs.length ? recs.length + ' image' + (recs.length === 1 ? '' : 's') + ' attached — they ride your next dump.' : '');
-      if (recs.length && !ta.value.trim()) dump();
-    });
-    inp.click();
-  });
-  if (chipsBox) chipsBox.addEventListener('click', function(ev){
-    var x = ev.target.closest('[data-dc-x]');
-    if (!x) return;
-    dumpFiles.splice(parseInt(x.getAttribute('data-dc-x'), 10), 1);
-    renderChips();
-  });
-  resolveRepo().then(refreshUI);
+  refresh();
 })();
 </script>
-
-
-<script>
-(function(){
-  var tiles = document.querySelectorAll('.attn[data-attn-id]');
-  if (!tiles.length) return;
-  var dumpbox = document.querySelector('.dumpbox');
-  var bid = (dumpbox && dumpbox.getAttribute('data-buddy-id')) || (function(){
-    var p = location.pathname.replace(/\/+$/, '');
-    return p.substring(p.lastIndexOf('/') + 1);
-  })();
-  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
-  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
-  function token(){ return lsGet().ghToken || ''; }
-  function b64encode(str){
-    var bytes = new TextEncoder().encode(str), bin = '';
-    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
-    return btoa(bin);
-  }
-  async function ghApi(path, method, body){
-    var t = token();
-    if (!t) throw new Error('Add a GitHub token first.');
-    var r = await fetch('https://api.github.com' + path, {
-      method: method || 'GET',
-      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
-      body: body ? JSON.stringify(body) : undefined
-    });
-    if (!r.ok) throw new Error('GitHub ' + r.status);
-    return r.status === 204 ? null : await r.json();
-  }
-  async function ghGetFile(repo, path){
-    try {
-      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
-      if (j && j.content) return {
-        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
-        sha: j.sha
-      };
-    } catch(e){}
-    return null;
-  }
-  var repo = null, buddyName = bid;
-  async function resolveBuddy(){
-    try {
-      var r = await fetch('../buddies.json', {cache: 'no-store'});
-      var d = await r.json();
-      var buds = d.buddies || [];
-      for (var i = 0; i < buds.length; i++) {
-        if (buds[i].id === bid) {
-          if (buds[i].repo) repo = String(buds[i].repo).split('/').filter(Boolean).pop();
-          if (buds[i].name) buddyName = buds[i].name;
-          break;
-        }
-      }
-    } catch(e){}
-  }
-  function rkey(aid, text){ return bid + '|' + (aid || ('text:' + text.slice(0, 60))); }
-  /* Disposition state (Dave 2026-11-20): every attention item carries Done /
-     Need more info / Later / Drop it, in place. 'done' keeps its Nov 19
-     device-local record (attnDone + the dashboard's 'seen' map); 'later' and
-     'dropped' live in attnState, keyed the same way, so a tap on any surface
-     promotes into the matching registry stamp at dashboard boot. */
-  function localState(aid, text){
-    var s = lsGet();
-    var st = (s.attnState || {})[rkey(aid, text)];
-    if (st && st.kind) return st.kind;
-    var m = s.attnDone || {};
-    if (m[rkey(aid, text)]) return 'done';
-    /* Also honor the dashboard's own done map (the same store's 'seen',
-       keyed by bare attention id) so an item cleared in the dashboard
-       stays cleared here — one done state across surfaces. */
-    if (aid && s.seen && s.seen[aid]) return 'done';
-    return null;
-  }
-  function setLocalState(aid, text, kind, date){
-    var s = lsGet(); var m = s.attnDone || {}; var st = s.attnState || {}; var k = rkey(aid, text);
-    if (kind === 'done') { m[k] = 1; delete st[k]; }
-    else { st[k] = {kind: kind, date: date}; delete m[k]; if (aid && s.seen) delete s.seen[aid]; }
-    s.attnDone = m; s.attnState = st; lsSet(s);
-  }
-  function unsetLocalState(aid, text){
-    var s = lsGet(); var m = s.attnDone || {}; var st = s.attnState || {}; var k = rkey(aid, text);
-    delete m[k]; delete st[k]; s.attnDone = m; s.attnState = st;
-    if (aid && s.seen) delete s.seen[aid]; lsSet(s);
-  }
-  /* Free-text notes (Dave 2026-11-20 amendment): the fifth action. A note
-     lives on the device in attnNotes (same store, same keying as the
-     dispositions, so the dashboard shows it too), renders on the card with
-     its date, and is delivered to the owning buddy as a NOTE entry in
-     docs/ingest.md through the same token-gated path as Need more info.
-     A registry entry may also carry note {text, date}; the generator bakes
-     it as data-note attrs and the tile paints it when no local note exists. */
-  function localNote(aid, text){ var s = lsGet(); return (s.attnNotes || {})[rkey(aid, text)] || null; }
-  function setLocalNote(aid, text, noteText, date){ var s = lsGet(); var n = s.attnNotes || {}; n[rkey(aid, text)] = {text: noteText, date: date}; s.attnNotes = n; lsSet(s); }
-  function paintNote(tile, note){
-    var el = tile.querySelector('.attn-note');
-    if (!note) { if (el) el.remove(); return; }
-    if (!el) {
-      el = document.createElement('div'); el.className = 'attn-note';
-      var st = tile.querySelector('.attn-status');
-      if (st && st.parentNode) st.parentNode.insertBefore(el, st.nextSibling); else tile.appendChild(el);
-    }
-    el.textContent = '✎ ' + note.text + (note.date ? ' · ' + note.date : '');
-  }
-  async function sendNote(aid, text, noteText, msgEl){
-    if (!token()) { msgEl.textContent = 'Note saved on this device and shown here — connect GitHub (Brain dump box above) to send it to ' + buddyName + '.'; return; }
-    if (!repo) { msgEl.textContent = 'Note saved on this device and shown here — no repo linked for this buddy yet, so it could not be sent.'; return; }
-    msgEl.textContent = 'Sending…';
-    try {
-      var NL = String.fromCharCode(10);
-      var stamp = new Date().toLocaleString();
-      var cur = await ghGetFile(repo, 'docs/ingest.md');
-      var base = cur ? cur.text : '# Ingest log — ' + buddyName + NL + NL;
-      var idBit = aid ? ' (attention id: ' + aid + ')' : '';
-      var entry = 'NOTE — Dave’s note on: "' + text + '"' + idBit + ':' + NL + NL + noteText;
-      var body = {message: 'Attention note for ' + bid, content: b64encode(base + '## ' + stamp + NL + NL + entry + NL + NL)};
-      if (cur && cur.sha) body.sha = cur.sha;
-      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
-      msgEl.textContent = 'Note saved — sent to ' + buddyName + ' and shown on this card.';
-    } catch(err){ msgEl.textContent = 'Note saved on this device and shown here — sending failed (' + (err.message || err) + '), so ' + buddyName + ' has not seen it yet.'; }
-  }
-  function openNoteEditor(tile, aid, text){
-    var existing = tile.querySelector('.attn-note-edit');
-    if (existing) { var ta0 = existing.querySelector('textarea'); if (ta0) ta0.focus(); return; }
-    var wrap = document.createElement('div'); wrap.className = 'attn-note-edit';
-    var ta = document.createElement('textarea'); ta.placeholder = 'Type your note…'; ta.setAttribute('aria-label', 'Note for this item');
-    var cur = localNote(aid, text); if (cur) ta.value = cur.text;
-    var btns = document.createElement('div'); btns.className = 'attn-note-btns';
-    var save = document.createElement('button'); save.type = 'button'; save.className = 'attn-btn primary'; save.setAttribute('data-note-act', 'save'); save.textContent = 'Save note';
-    var cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'attn-btn'; cancel.setAttribute('data-note-act', 'cancel'); cancel.textContent = 'Cancel';
-    var msg = document.createElement('div'); msg.className = 'attn-note-msg'; msg.setAttribute('role', 'status');
-    btns.appendChild(save); btns.appendChild(cancel); wrap.appendChild(ta); wrap.appendChild(btns); wrap.appendChild(msg);
-    var acts = tile.querySelector('.attn-actions');
-    if (acts && acts.parentNode) acts.parentNode.insertBefore(wrap, acts.nextSibling); else tile.appendChild(wrap);
-    ta.focus();
-  }
-  function stateMsg(kind, date){
-    if (kind === 'later') return 'Later · ' + date;
-    if (kind === 'dropped') return 'Dropped by Dave · ' + date;
-    return '✓ Done · ' + date;
-  }
-  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  /* Registry clearance (Dave 2026-11-19): Done used to leave a note in
-     the buddy's ingest asking an agent to hand-edit buddies.json later,
-     so a fixed blocker (Emile's DocuSign, resolved Oct 21) kept
-     presenting as open. The tap now writes the item's cleared stamp
-     into buddies.json itself when a token is on this device. The
-     device-local attnDone mark remains the instant/offline record,
-     and the dashboard promotes local marks into the registry at boot. */
-  async function regWrite(aid, text, kind, obj){
-    try {
-      var cur = await ghGetFile('buddy-system', 'buddies.json');
-      if (!cur) return false;
-      var d = JSON.parse(cur.text);
-      var buds = d.buddies || [], bb = null;
-      for (var i = 0; i < buds.length; i++) if (buds[i].id === bid) { bb = buds[i]; break; }
-      if (!bb) return false;
-      var list = bb.attention || [], hit = null, hitIdx = -1;
-      for (var j = 0; j < list.length; j++) {
-        var e = list[j];
-        if (aid && e && typeof e === 'object' && e.id === aid) { hit = e; break; }
-        if (!aid && typeof e === 'string' && e.slice(0, 60) === text.slice(0, 60)) { hitIdx = j; break; }
-        if (!aid && e && typeof e === 'object' && (e.text || '').slice(0, 60) === text.slice(0, 60)) { hit = e; break; }
-      }
-      /* Dispositions are mutually exclusive stamps on the entry — setting one
-         clears the others; an Undo removes all three (Dave 2026-11-20). */
-      var ATTN_FIELD = {done: 'cleared', later: 'later', dropped: 'dropped'};
-      if (hit) {
-        ['cleared', 'later', 'dropped'].forEach(function(f){ delete hit[f]; });
-        if (obj && kind) hit[ATTN_FIELD[kind]] = obj;
-      }
-      else if (hitIdx >= 0 && obj && kind) { var nb = {text: bb.attention[hitIdx]}; nb[ATTN_FIELD[kind]] = obj; bb.attention[hitIdx] = nb; }
-      else return false;
-      var body = {message: (obj && kind ? 'Disposition ' + kind + ' for attention ' : 'Reopen attention ') + (aid || 'item') + ' for ' + bid + ' (homepage)', content: b64encode(JSON.stringify(d, null, 1))};
-      if (cur.sha) body.sha = cur.sha;
-      await ghApi('/repos/davedellaquila/buddy-system/contents/buddies.json', 'PUT', body);
-      return true;
-    } catch(e){ return false; }
-  }
-  /* Las Vegas mode (Dave 2026-10-20): marking done feels like a win — the
-     button spins once and confetti bursts from it. DOM + WAAPI only;
-     skipped under prefers-reduced-motion; only ever called on a real tap. */
-  function celebrate(el, fallbackEl){
-    if (!el || !el.getBoundingClientRect) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try { el.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}], {duration:450, easing:'cubic-bezier(.2,.7,.3,1.2)'}); } catch(e){}
-    var r = el.getBoundingClientRect();
-    /* A hidden element's rect is all zeros — bursting from it put the
-       confetti in the viewport's upper-left corner (Dave, 2026-10-21). Fall
-       back to the tile's rect; never burst from a zero rect at all. */
-    if ((!r.width || !r.height) && fallbackEl && fallbackEl.getBoundingClientRect) r = fallbackEl.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    var cx = r.left + r.width/2, cy = r.top + r.height/2;
-    var colors = ['#f0b429','#3fb950','#f778ba','#58a6ff','#ff7b72','#d2a8ff'];
-    for (var i = 0; i < 26; i++){
-      var s = document.createElement('span');
-      var sz = 5 + Math.random()*6;
-      s.style.cssText = 'position:fixed;left:'+cx+'px;top:'+cy+'px;width:'+sz+'px;height:'+(sz*0.6)+'px;background:'+colors[i%colors.length]+';z-index:99999;pointer-events:none;border-radius:2px;';
-      document.body.appendChild(s);
-      var ang = Math.random()*Math.PI*2, v = 60 + Math.random()*130;
-      var dx = Math.cos(ang)*v, dy = Math.sin(ang)*v - 90;
-      var anim = s.animate([
-        {transform:'translate(-50%,-50%) rotate(0deg)', opacity:1},
-        {transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+(dy+170)+'px)) rotate('+(Math.random()*540-270)+'deg)', opacity:0}
-      ], {duration: 750 + Math.random()*450, easing:'cubic-bezier(.15,.6,.4,1)'});
-      (function(node, a){ if (a) a.onfinish = function(){ node.remove(); }; else setTimeout(function(){ node.remove(); }, 1300); })(s, anim);
-    }
-  }
-  function paintResolved(tile, msg, immediate){
-    var st = tile.querySelector('.attn-status');
-    if (st) st.textContent = msg;
-    /* Dave 2026-10-20: the check belongs to the RESULT of the tap, never the
-       label beforehand — an upfront check reads as "already done." The Done
-       button renders plain "Done"; the check appears only once clicked. */
-    var db = tile.querySelector('[data-act="done"]');
-    if (db) db.textContent = '✓ Done';
-    var stEl = tile.querySelector('.attn-status');
-    if (stEl && !tile.querySelector('[data-act="undo"]')) {
-      var ub = document.createElement('button');
-      ub.type = 'button'; ub.className = 'attn-btn attn-undo'; ub.setAttribute('data-act', 'undo'); ub.textContent = 'Undo';
-      stEl.parentNode.insertBefore(ub, stEl.nextSibling);
-    }
-    /* The resolved class hides .attn-actions; the note button moves beside
-       Undo so a dispositioned item can still be noted (Dave 2026-11-20). */
-    var nb2 = tile.querySelector('[data-act="note"]');
-    var ub2 = tile.querySelector('[data-act="undo"]');
-    if (nb2 && ub2 && nb2.parentNode !== ub2.parentNode) ub2.parentNode.insertBefore(nb2, ub2.nextSibling);
-    if (immediate) { tile.classList.add('resolved'); return; }
-    /* Fresh tap (Dave, 2026-10-21): the check + status land while the button
-       is still visible, and celebrate() fires against the live button; the
-       resolved class (dim + hide actions) arrives a beat later so the result
-       registers first. Applying it instantly hid the button before the check
-       could be seen — and zeroed the rect celebrate() measures, which sent
-       the confetti to the viewport's upper-left corner. */
-    setTimeout(function(){ tile.classList.add('resolved'); }, 1100);
-  }
-  async function sendAction(tile, entry, okMsg){
-    var st = tile.querySelector('.attn-status');
-    var btns = tile.querySelectorAll('.attn-btn');
-    if (!token()) { st.textContent = 'Add a GitHub token in the Brain dump section above to enable actions.'; return false; }
-    if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return false; }
-    btns.forEach(function(b){ b.disabled = true; });
-    st.textContent = 'Working…';
-    try {
-      var NL = String.fromCharCode(10);
-      var stamp = new Date().toLocaleString();
-      var cur = await ghGetFile(repo, 'docs/ingest.md');
-      var base = cur ? cur.text : '# Ingest log — ' + buddyName + NL + NL;
-      var body = {message: 'Attention action for ' + bid, content: b64encode(base + '## ' + stamp + NL + NL + entry + NL + NL)};
-      if (cur && cur.sha) body.sha = cur.sha;
-      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
-      st.textContent = okMsg;
-      return true;
-    } catch(err){
-      st.textContent = 'Save failed: ' + (err.message || err);
-      btns.forEach(function(b){ b.disabled = false; });
-      return false;
-    }
-  }
-  function paintOpen(tile){
-    tile.classList.remove('resolved');
-    tile.removeAttribute('data-cleared');
-    tile.removeAttribute('data-later');
-    tile.removeAttribute('data-dropped');
-    var st = tile.querySelector('.attn-status');
-    if (st) st.textContent = '';
-    var db = tile.querySelector('[data-act="done"]');
-    if (db) db.textContent = 'Done';
-    var ub = tile.querySelector('[data-act="undo"]');
-    if (ub) ub.remove();
-    var acts2 = tile.querySelector('.attn-actions');
-    var nb3 = tile.querySelector('[data-act="note"]');
-    if (acts2 && nb3 && nb3.parentNode !== acts2) acts2.appendChild(nb3);
-  }
-  tiles.forEach(function(tile){
-    var aid = tile.getAttribute('data-attn-id') || '';
-    var textEl = tile.querySelector('.attn-text');
-    var text = textEl ? textEl.textContent.trim() : '';
-    var bakedKind = tile.getAttribute('data-cleared') ? 'done' : (tile.getAttribute('data-later') ? 'later' : (tile.getAttribute('data-dropped') ? 'dropped' : null));
-    var bakedDate = tile.getAttribute('data-cleared') || tile.getAttribute('data-later') || tile.getAttribute('data-dropped') || '';
-    var lk = bakedKind || localState(aid, text);
-    if (lk) paintResolved(tile, bakedKind ? stateMsg(lk, bakedDate) : (lk === 'done' ? 'Marked done' : (lk === 'later' ? 'Marked later — on this device' : 'Dropped — on this device')), true);
-    var bakedNote = tile.getAttribute('data-note') ? {text: tile.getAttribute('data-note'), date: tile.getAttribute('data-note-date') || ''} : null;
-    var ln = localNote(aid, text);
-    if (ln) paintNote(tile, ln); else if (bakedNote) paintNote(tile, bakedNote);
-    tile.addEventListener('click', function(ev){
-      var nb = ev.target.closest ? ev.target.closest('[data-note-act]') : null;
-      if (nb) {
-        var wrap = nb.closest('.attn-note-edit');
-        var msg = wrap ? wrap.querySelector('.attn-note-msg') : null;
-        if (nb.getAttribute('data-note-act') === 'cancel') { if (wrap) wrap.remove(); return; }
-        var ta = wrap ? wrap.querySelector('textarea') : null;
-        var val = ta ? ta.value.trim() : '';
-        if (!val) { if (msg) msg.textContent = 'Write a note first, or Cancel.'; return; }
-        var ndate = todayStr();
-        setLocalNote(aid, text, val, ndate);
-        paintNote(tile, {text: val, date: ndate});
-        if (msg) sendNote(aid, text, val, msg);
-        return;
-      }
-      var btn = ev.target.closest ? ev.target.closest('.attn-btn') : null;
-      if (!btn || btn.disabled) return;
-      var act = btn.getAttribute('data-act');
-      var idBit = aid ? ' (attention id: ' + aid + ')' : '';
-      if (act === 'done') {
-        var cobj = {date: todayStr(), by: 'Dave'};
-        setLocalState(aid, text, 'done', cobj.date);
-        paintResolved(tile, stateMsg('done', cobj.date));
-        celebrate(btn, tile);
-        if (token()) {
-          regWrite(aid, text, 'done', cobj).then(function(ok){
-            var st = tile.querySelector('.attn-status');
-            if (st) st.textContent = ok ? '✓ Done — recorded in the registry, so it stays done on every surface.' : 'Marked done on this device — the registry could not be updated just now, so other surfaces may still show it open.';
-          });
-        } else {
-          var st2 = tile.querySelector('.attn-status');
-          if (st2) st2.textContent = 'Marked done on this device — connect GitHub (Brain dump box above) to record it in the registry for good.';
-        }
-      } else if (act === 'later' || act === 'drop') {
-        var kind = act === 'later' ? 'later' : 'dropped';
-        var dobj = {date: todayStr(), by: 'Dave'};
-        setLocalState(aid, text, kind, dobj.date);
-        paintResolved(tile, stateMsg(kind, dobj.date));
-        if (token()) {
-          regWrite(aid, text, kind, dobj).then(function(ok){
-            var st = tile.querySelector('.attn-status');
-            if (st) st.textContent = ok ? stateMsg(kind, dobj.date) + ' — recorded in the registry.' : 'Marked on this device — the registry could not be updated just now, so other surfaces may still show it open.';
-          });
-        } else {
-          var st2 = tile.querySelector('.attn-status');
-          if (st2) st2.textContent = 'Marked on this device — connect GitHub (Brain dump box above) to record it in the registry for good.';
-        }
-      } else if (act === 'undo') {
-        unsetLocalState(aid, text);
-        paintOpen(tile);
-        var st3 = tile.querySelector('.attn-status');
-        if (st3) st3.textContent = 'Reopened — it needs attention again.';
-        if (token()) regWrite(aid, text, null, null);
-      } else if (act === 'note') {
-        openNoteEditor(tile, aid, text);
-      } else if (act === 'info') {
-        sendAction(tile,
-          'FOLLOW-UP — Dave needs more info on: "' + text + '"' + idBit + '. Please follow up with him.',
-          'Sent — ' + buddyName + ' will follow up.');
-      }
-    });
-  });
-  resolveBuddy();
-})();
-</script>
-
-
-<script>
-(function(){
-  var sec = document.querySelector('.repo-files');
-  if (!sec || sec.dataset.rfInit) return;
-  sec.dataset.rfInit = '1';
-  sec.querySelectorAll('.rf-fileitem > .rf-file').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var item = btn.parentElement;
-      var panel = item ? item.querySelector('.rf-panel') : null;
-      if (!panel) return;
-      var open = panel.hidden;
-      panel.hidden = !open;
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      var ch = btn.querySelector('.rf-chev');
-      if (ch) ch.textContent = open ? '▾' : '▸';
-    });
-  });
-})();
-</script>
-
-
-<script>
-(function(){
-  var parts = location.pathname.split('/');
-  var bid = '';
-  for (var i = parts.length - 1; i >= 0; i--) { if (parts[i]) { bid = parts[i]; break; } }
-  function applyName(name){
-    if (!name) return;
-    var els = document.querySelectorAll('[data-buddy-name]');
-    for (var k = 0; k < els.length; k++) els[k].textContent = name;
-    var ta = document.querySelector('.dumpbox textarea');
-    if (ta) ta.setAttribute('placeholder', "Dump what's on your mind about " + name + "…");
-  }
-  /* Pending renames (Dave 2026-10-18): when the dashboard has no GitHub token,
-     a rename queues in localStorage instead of reaching the registry. The
-     dashboard and homepages share an origin, so the homepage reads that queue
-     here — a pending rename supersedes the registry name, which is why a freshly
-     renamed buddy kept showing its old name after refresh. */
-  function pendingName(){
-    try {
-      var s = JSON.parse(localStorage.getItem('buddyTree.v3') || '{}');
-      if (s && s.pendingRenames && s.pendingRenames[bid]) return s.pendingRenames[bid];
-    } catch(e){}
-    return null;
-  }
-  var pn = pendingName();
-  if (pn) applyName(pn);
-  try {
-    fetch('../buddies.json', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-      var buds = (d && d.buddies) || [];
-      for (var j = 0; j < buds.length; j++) {
-        if (buds[j].id === bid && buds[j].name) { applyName(pendingName() || buds[j].name); break; }
-      }
-    }).catch(function(){});
-  } catch(e){}
-  /* Live rename (Dave 2026-10-16): the dashboard broadcasts renames via
-     localStorage, so an open page updates its name without a refresh.
-     Same browser only — other devices pick it up on their next load. */
-  window.addEventListener('storage', function(e){
-    if (e.key !== 'buddyTree.rename' || !e.newValue) return;
-    try {
-      var d = JSON.parse(e.newValue);
-      if (d && d.id === bid && d.name) applyName(d.name);
-    } catch(err){}
-  });
-})();
-</script>
-
 </body>
 </html>
