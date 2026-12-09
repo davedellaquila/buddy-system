@@ -1,3 +1,8 @@
+## 2026-12-08 — Wardrobe Buddy thread wiring + voice-record catch-up
+
+- Wardrobe Buddy registry `chat` field set to its side thread (11171e08-3f59-4418-9abe-da32f08e94e5); the awaiting-reply entry now links the thread.
+- Voice records persisted for two Decision Buddy standing defaults that were cast but never written down: Gazette Buddy (Fiddletown Gazette) voice set to Baffled Gong (avocado_v2:vd2_baffled_gong, cast Oct 30, 2026), replacing the provisional Boomy Mountain, which is Reminder Buddy's voice; Inspiration Buddy's Rumpled Armchair (avocado_v2:vdc_22255, cast Nov 4, 2026) recorded in the voice assignments (Inspiration Buddy has no registry entry, so no registry field to set).
+
 ## 2026-12-08 — Wardrobe Buddy hired
 
 - New buddy: Wardrobe Buddy (🧥) — Dave's wardrobe keeper: garment inventory, the size that actually fits per brand/style, favorites with reorder links, cabin-vs-Lenwood locations, seasonal rotation, family gift sizes. Persona: Meticulous valet. Voice: Gracious Teapot (Decision Buddy cast). Homepage is its first task. Seeded with Dave's sizes and the Wrangler cargo-pants favorite (34x30 in style 112390838 — not his usual 32x32).
