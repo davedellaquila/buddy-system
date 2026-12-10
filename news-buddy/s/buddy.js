@@ -637,10 +637,10 @@ window.NBVoice = (function(){
   }
   function paintOff(){
     document.querySelectorAll('article.story.reading, .storyitem.reading').forEach(function(a){ a.classList.remove('reading'); });
-    document.querySelectorAll('.story-listen.playing').forEach(function(b){ b.classList.remove('playing'); b.textContent = '\uD83D\uDD0A'; });
-    if (editionBtn) { editionBtn.classList.remove('playing'); editionBtn.textContent = '\uD83D\uDD0A Listen to this edition'; }
-    if (sectionBtn) { sectionBtn.classList.remove('playing'); sectionBtn.textContent = '\uD83D\uDD0A Listen to this section'; }
-    if (articleBtn) { articleBtn.classList.remove('playing'); articleBtn.textContent = '\uD83D\uDD0A Listen to this article'; }
+    document.querySelectorAll('.story-listen.playing').forEach(function(b){ b.classList.remove('playing'); b.textContent = '\uD83C\uDFA7'; });
+    if (editionBtn) { editionBtn.classList.remove('playing'); editionBtn.textContent = '\uD83C\uDFA7 Listen to this edition'; }
+    if (sectionBtn) { sectionBtn.classList.remove('playing'); sectionBtn.textContent = '\uD83C\uDFA7 Listen to this section'; }
+    if (articleBtn) { articleBtn.classList.remove('playing'); articleBtn.textContent = '\uD83C\uDFA7 Listen to this article'; }
     currentBtn = null;
   }
   function stopAll(){ synth.cancel(); queue = []; qIndex = 0; editionMode = false; sectionMode = false; articleMode = false; paintOff(); }
@@ -649,7 +649,7 @@ window.NBVoice = (function(){
     var item = queue[qIndex++];
     document.querySelectorAll('article.story.reading, .storyitem.reading').forEach(function(a){ a.classList.remove('reading'); });
     if (item.el) item.el.classList.add('reading');
-    if (item.btn) { document.querySelectorAll('.story-listen.playing').forEach(function(b){ b.classList.remove('playing'); b.textContent = '\uD83D\uDD0A'; }); item.btn.classList.add('playing'); item.btn.textContent = '\u23F9'; }
+    if (item.btn) { document.querySelectorAll('.story-listen.playing').forEach(function(b){ b.classList.remove('playing'); b.textContent = '\uD83C\uDFA7'; }); item.btn.classList.add('playing'); item.btn.textContent = '\u23F9'; }
     speak(item.text, playQueue);
   }
   function withVoice(fn){
@@ -730,7 +730,7 @@ window.NBVoice = (function(){
   function listenButton(label, aria){
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'listen-edition';
-    b.textContent = '\uD83D\uDD0A ' + label;
+    b.textContent = '\uD83C\uDFA7 ' + label;
     b.setAttribute('aria-label', aria);
     return b;
   }
@@ -774,7 +774,7 @@ window.NBVoice = (function(){
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'story-listen';
-    b.textContent = '\uD83D\uDD0A';
+    b.textContent = '\uD83C\uDFA7';
     b.title = 'Read this story aloud';
     b.setAttribute('aria-label', 'Read this story aloud');
     b.addEventListener('click', function(ev){
