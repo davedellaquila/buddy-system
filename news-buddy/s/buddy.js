@@ -1025,7 +1025,10 @@ window.NBVoice = (function(){
     b.setAttribute('aria-label', 'Refresh ' + name + ' stories');
     b.addEventListener('click', async function(){
       if (!repo || !await window.__nbwBoot.signedIn()) { b.title = 'Sign in using the brain-dump box first'; return; }
-      b.disabled = true; b.textContent = '…';
+      b.disabled = true;
+      var reduced = false;
+      try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+      if (reduced) b.textContent = '…'; else b.classList.add('spinning');
       try {
         var NL = String.fromCharCode(10);
         var stamp = new Date().toLocaleString();
@@ -1036,9 +1039,11 @@ window.NBVoice = (function(){
         var body = {message: 'Section refresh request: ' + name, content: b64encode(base + line)};
         if (cur && cur.sha) body.sha = cur.sha;
         await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+        b.classList.remove('spinning');
         b.textContent = '✓';
-        setTimeout(function(){ b.textContent = '↻'; }, 2500);
-      } catch(e){ b.textContent = '↻'; }
+        if (!reduced) b.classList.add('landed');
+        setTimeout(function(){ b.textContent = '↻'; b.classList.remove('landed'); }, 2500);
+      } catch(e){ b.classList.remove('spinning'); b.textContent = '↻'; }
       b.disabled = false;
     });
     head.appendChild(b);
