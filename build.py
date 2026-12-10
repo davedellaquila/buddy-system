@@ -5817,7 +5817,7 @@ function openFieldSettings(){
     m.innerHTML = '<button class="fset-close-x" id="fset-x" title="Close">' + plainX(22) + '</button>'
       + '<div class="fset-head" id="fset-drag"><div class="fset-grip" title="Drag to move"></div><h3>Settings</h3></div>'
       + '<div class="fset-body">'
-      + '<div class="fset-filterbar"><input type="search" id="fset-filter" placeholder="Filter settings — type a keyword…" aria-label="Filter settings" name="fset-filter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other"></div>'
+      + '<div class="fset-filterbar"><input type="search" id="fset-filter" placeholder="Filter settings — type a keyword…" aria-label="Filter settings" name="fset-filter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill></div>'
       + '<div class="fset-nomatch" id="fset-nomatch" hidden>No settings match <strong id="fset-nomatch-q"></strong>. <button class="linkbtn" id="fset-clearfilter" type="button">Clear filter</button></div>'
       + '<section class="fset-sec"><h3 class="fset-sec-h">Preferences</h3><div id="fset-settings"></div></section>'
       + '<div class="fset-cols">'
@@ -7636,7 +7636,7 @@ function openPersonaPicker(id){
   m.id = 'persona-picker';
   m.innerHTML = '<div class="pp-backdrop"></div><div class="pp-sheet" role="dialog" aria-label="Choose a persona">'
     + '<div class="pp-head"><h2>Persona</h2><p class="fineprint">Pick the voice that makes you grin.</p></div>'
-    + '<div style="display:flex;align-items:center;gap:8px;margin:12px 16px 0"><input type="search" id="pp-filter" placeholder="Filter personas…" aria-label="Filter personas" autocomplete="off" style="flex:1;margin:0;width:auto" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<div style="display:flex;align-items:center;gap:8px;margin:12px 16px 0"><input type="search" id="pp-filter" placeholder="Filter personas…" aria-label="Filter personas" autocomplete="off" style="flex:1;margin:0;width:auto" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<span id="pp-count" class="fineprint" style="font-size:.75rem;color:var(--muted);white-space:nowrap"></span></div>'
     + '<div class="pp-grid" id="pp-grid"></div>'
     + '<div class="pp-actions"><button class="linkbtn" id="pp-none" type="button">No persona (default voice)</button>'
@@ -7713,7 +7713,7 @@ function openVoicePicker(id){
   m.id = 'persona-picker';
   m.innerHTML = '<div class="pp-backdrop"></div><div class="pp-sheet" role="dialog" aria-label="Choose a voice">'
     + '<div class="pp-head"><h2>Voice</h2><p class="fineprint">Pick the spoken voice for this buddy\\u2019s voice notes.</p></div>'
-    + '<div style="display:flex;align-items:center;gap:8px;margin:12px 16px 0"><input type="search" id="pp-filter" placeholder="Filter the ' + catalog.length + ' voices…" aria-label="Filter voices" autocomplete="off" style="flex:1;margin:0;width:auto" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<div style="display:flex;align-items:center;gap:8px;margin:12px 16px 0"><input type="search" id="pp-filter" placeholder="Filter the ' + catalog.length + ' voices…" aria-label="Filter voices" autocomplete="off" style="flex:1;margin:0;width:auto" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<span id="pp-count" class="fineprint" style="font-size:.75rem;color:var(--muted);white-space:nowrap"></span></div>'
     + '<div class=\"pp-tones\" id=\"pp-tones\"></div>'
     + '<div class="pp-grid" id="pp-grid"></div>'
@@ -8280,7 +8280,7 @@ function renderBuddy(id){
     const addHtml = '<div style="margin-top:8px">'
       + '<button class="linkbtn" id="bp-link-open" type="button">+ Link a buddy</button>'
       + '<div id="bp-link-form" hidden>'
-      + '<input type="text" id="bp-link-input" placeholder="Type a buddy name\u2026" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+      + '<input type="text" id="bp-link-input" placeholder="Type a buddy name\u2026" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
       + '<div class="bp-link-sugg" id="bp-link-sugg"></div>'
       + '<div style="display:flex;gap:10px;margin-top:8px;align-items:center"><button class="linkbtn" id="bp-link-cancel" type="button">Cancel</button>'
       + '<span class="bp-empty" style="margin:0">Pick a suggestion to link.</span></div>'
@@ -8358,7 +8358,7 @@ function renderBuddy(id){
     + '</div>'
     + '<div class="bp-top">'
     + '<span class="bp-icon" id="bp-icon" title="Click to change avatar" style="cursor:pointer">'+'<img class="bp-avatarimg" src="'+escHtml(buddyImageUrl(b))+'" alt="" onerror="this.remove()">'+'<span class="bp-avaemoji">'+escHtml(buddyDisplayIcon(b))+'</span></span>'
-    + '<input class="bp-name" id="bp-name" type="text" spellcheck="false" autocomplete="off" value="'+escHtml(dispName(b))+'" aria-label="Buddy name" autocorrect="off" autocapitalize="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<input class="bp-name" id="bp-name" type="text" spellcheck="false" autocomplete="off" value="'+escHtml(dispName(b))+'" aria-label="Buddy name" autocorrect="off" autocapitalize="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     // Jonny v2 2026-10-21: no pill in the identity row - the name never yields.
     // Status renders as a quiet annotation line under the tagline instead.
     + '<button class="bp-close-x" id="bp-close-x" type="button" title="Close detail \u2014 back to main view" aria-label="Close detail \u2014 back to main view">' + plainX(22) + '</button></div>'
@@ -8390,7 +8390,7 @@ function renderBuddy(id){
     + '<div class="bp-sec" data-field="aka">'
     + attrHead('aka', 'A.K.A.', '<span class="attr-value" id="bp-aka-count">(' + effAka(b).length + ')</span>', '')
     + '<div class="attr-body">' + attrTipLine('Other names for this buddy \u2014 nicknames, aliases, what people actually call them. Searchable.') + '<div id="bp-aka-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>'
-    + '<div style="display:flex;gap:8px"><input type="text" id="bp-aka-input" placeholder="Add a nickname…" aria-label="Add a nickname" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.8125rem;color:var(--text)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<div style="display:flex;gap:8px"><input type="text" id="bp-aka-input" placeholder="Add a nickname…" aria-label="Add a nickname" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.8125rem;color:var(--text)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<button class="linkbtn" id="bp-aka-add" type="button">Add</button></div></div></div>'
     + personaSecHtml(b)
     + voiceSecHtml(b)
@@ -8399,7 +8399,7 @@ function renderBuddy(id){
     + sibSec
     + linkSec
     + '<div class="bp-sec" data-field="homepage"><h3>Homepage URL</h3>'
-    + '<input type="url" id="bp-homepage-url" value="'+escHtml(homepageUrl(b))+'" placeholder="Paste homepage URL here…" style="display:block;width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.8125rem;color:var(--text)" title="The full URL for this buddy\u2019s homepage. Paste a URL and click away to save." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<input type="url" id="bp-homepage-url" value="'+escHtml(homepageUrl(b))+'" placeholder="Paste homepage URL here…" style="display:block;width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.8125rem;color:var(--text)" title="The full URL for this buddy\u2019s homepage. Paste a URL and click away to save." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<div class="hp-actions" style="display:flex;gap:8px;margin-top:8px">'
     + '<button class="linkbtn" id="bp-homepage-copy" title="Copy homepage URL to clipboard">Copy</button>'
     + '<button class="linkbtn" id="bp-homepage-open" title="Open homepage in a new tab">Open</button>'
@@ -10635,7 +10635,7 @@ function renderProjects(){
     + '<div class="proj-search-sentinel" aria-hidden="true"></div>'
     + '<div class="proj-search-sticky"><div class="proj-controls">'
     + '<div class="sb-search-wrap" style="flex:1;min-width:0">'
-    + '<input type="search" id="proj-search" placeholder="Search projects\u2026" aria-label="Search projects" value="'+escHtml(projSearch)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<input type="search" id="proj-search" placeholder="Search projects\u2026" aria-label="Search projects" value="'+escHtml(projSearch)+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<button type="button" id="proj-search-clear" aria-label="Clear search" title="Clear search"'+(projSearch?'':' hidden')+'>\u00d7</button>'
     + '</div>'
     + '<div class="proj-mode-toggle" role="group" aria-label="List layout">'
@@ -12494,7 +12494,7 @@ function openAddBuddyDialog(mode, forId, onCreated){
   m.innerHTML = '<div class="ab-backdrop"></div><div class="ab-box" role="dialog" aria-label="Add buddy">'
     + '<h2>' + title + '</h2>'
     + '<p class="ab-sub">' + sub + '</p>'
-    + '<label>Name</label><input type="text" id="ab-name" placeholder="Buddy name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<label>Name</label><input type="text" id="ab-name" placeholder="Buddy name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<label>Icon</label><div class="ab-icons">' + ADD_ICONS.map((ic,i) => '<button data-ic="'+escHtml(ic)+'" class="'+(i===0?'sel':'')+'">'+escHtml(ic)+'</button>').join('') + '</div>'
     + '<label>Type</label><div class="ab-kinds">' + ADD_KINDS.map((k,i) => '<button data-kind="'+k[0]+'" class="'+(i===0?'sel':'')+'">'+k[1]+'</button>').join('') + '</div>'
     + '<div class="ab-err" id="ab-err"></div>'
@@ -12579,7 +12579,7 @@ function openNewBuddyRequest(prefillName){
     + '<h2>New buddy</h2>'
     + '<div class="nb-body">'
     + '<p class="ab-sub">Tell Astro what you want — the buddy lands in your list right away, and Astro runs the full onboarding (repo, mission doc, side chat, homepage) behind it.</p>'
-    + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<label>Place in tree</label><div class="nb-place" role="tablist" aria-label="Where in the tree">'
     + '<button type="button" data-place="child" class="sel" role="tab" aria-selected="true">Child</button>'
     + '<button type="button" data-place="sibling" role="tab" aria-selected="false">Peer</button>'
@@ -12589,7 +12589,7 @@ function openNewBuddyRequest(prefillName){
     + BUDDIES.filter(x => x && x.id).sort((a,b) => dispName(a).localeCompare(dispName(b))).map(x => '<option value="' + escHtml(x.id) + '">' + escHtml((x.icon || '') + ' ' + dispName(x)) + '</option>').join('')
     + '</select><p class="fineprint" id="nb-place-hint" style="margin-top:6px">As a child of the selected buddy (or top level).</p></div>'
     + '<label>Persona</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin.</p>'
-    + '<input type="search" id="nb-persona-filter" placeholder="Filter personas — try feisty or calm" aria-label="Filter personas" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<input type="search" id="nb-persona-filter" placeholder="Filter personas — try feisty or calm" aria-label="Filter personas" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<p style="margin:0 0 8px"><span id="nb-persona-count" class="fineprint"></span></p>'
     + '<div class="nb-personas" id="nb-personas"></div>'
     + '<label>What should it do?</label><textarea id="nb-purpose" rows="3" placeholder="e.g. Track my car maintenance, remind me about oil changes, and help me plan the restoration."></textarea>'
@@ -12959,7 +12959,7 @@ function openChangeParentDialog(bid, mode){
   m.innerHTML = '<div class="ab-backdrop"></div><div class="ab-box" role="dialog" aria-modal="true" aria-label="' + title + '">'
     + '<h2>' + title + '</h2><p class="ab-sub">' + (addMode ? 'Pick a ' + pv.upS + ' to add for ' : 'Pick a new ' + pv.upS + ' for ') + escHtml(dispName(b)) + '.</p>'
     + '<label for="cp-filter">Filter</label>'
-    + '<input type="text" id="cp-filter" placeholder="Type to filter\u2026" autocomplete="off" style="margin-bottom:10px" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<input type="text" id="cp-filter" placeholder="Type to filter\u2026" autocomplete="off" style="margin-bottom:10px" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<label for="cp-select">' + vocabCap(pv.upS) + '</label>'
     + '<select id="cp-select" size="8" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">'
     + (addMode ? '' : '<option value="">No ' + pv.upS + ' (top level)</option><option value="" disabled>\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</option>')
@@ -13907,7 +13907,7 @@ function openAvatarPicker(bid, anchorEl){
       + '<div class="av-crophint">Drag to position \u2014 the circle is the avatar frame</div>'
       + '<div class="av-cropbtns"><button class="linkbtn" id="avatar-cropcancel" type="button">Cancel</button><button class="linkbtn" id="avatar-cropsave" type="button">Save avatar</button></div></div>'
       + '<div class="av-or">or pick an emoji</div><div id="avatar-grid"></div>'
-      + '<input id="avatar-custom" placeholder="Or paste any emoji" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+      + '<input id="avatar-custom" placeholder="Or paste any emoji" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
       + '<p class="fineprint" style="margin:8px 0 0">Uploaded images live in the dashboard repo (avatars/) and appear on the card, homepage, and favicon.</p>';
     document.body.appendChild(pk);
     document.getElementById('avatar-close').addEventListener('click', () => closeAvatarPicker());
@@ -14718,7 +14718,7 @@ function initFind(){
   const scrim = document.createElement('div'); scrim.id = 'find-scrim';
   const bar = document.createElement('div'); bar.id = 'find-bar';
   bar.innerHTML = '<span class="find-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>'
-    + '<input type="search" id="find-input" placeholder="Find a buddy…" aria-label="Find a buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<input type="search" id="find-input" placeholder="Find a buddy…" aria-label="Find a buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<button type="button" id="find-clear" aria-label="Clear search" title="Clear search" hidden>×</button>'
     + '<button type="button" id="find-close" aria-label="Dismiss find panel" title="Dismiss (esc)">' + plainX(15) + '</button>';
   const menu = document.createElement('div'); menu.id = 'find-menu'; menu.setAttribute('role', 'listbox');
@@ -16512,6 +16512,20 @@ refreshViews();
 renderJournal();
 initTokenPill();
 updateTokenGating();
+/* No-autofill hammer (2026-12-09): Safari/macOS still popped its Passwords
+   menu on plain inputs near the token fields despite the full autocomplete/
+   ignore attribute set, so the treated inputs (data-nofill) also render
+   READONLY — a readonly field never draws a credential suggestion — and
+   the readonly flag is lifted the moment the field takes focus, in the same
+   gesture, so typing works normally; it is restored on blur. */
+document.addEventListener('focusin', function (e) {
+  var t = e.target;
+  if (t && t.matches && t.matches('input[data-nofill]')) t.removeAttribute('readonly');
+});
+document.addEventListener('focusout', function (e) {
+  var t = e.target;
+  if (t && t.matches && t.matches('input[data-nofill]')) t.setAttribute('readonly', '');
+});
 initSearch();
 // Flush any dumps that were queued while offline or token-less (Dave 2026-10-12)
 flushPendingDumps();
@@ -16627,7 +16641,7 @@ flushDumpQueue();
   <div class="sb-search-sticky">
     <div class="sb-search-wrap">
     <input type="search" id="buddy-search" placeholder="Search buddies\u2026" aria-label="Search buddies"
-      title="Search all buddies by name or tagline. Filters the sidebar list as you type. Arrow keys navigate results." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">
+      title="Search all buddies by name or tagline. Filters the sidebar list as you type. Arrow keys navigate results." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>
     <button type="button" id="buddy-search-clear" aria-label="Clear search" title="Clear search" hidden>×</button>
     </div>
   </div>
