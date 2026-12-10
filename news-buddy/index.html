@@ -209,9 +209,19 @@
   .no-thumbs .story-thumb{display:none}
   @media(max-width:640px){.story-thumb{width:104px;height:76px}}
   /* ---------- section refresh ---------- */
-  .sec-refresh{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0}
-  .sec-refresh:hover{border-color:var(--accent);color:var(--accent)}
+  .sec-refresh{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center;transition:transform .35s ease,border-color .2s ease,color .2s ease}
+  .sec-refresh:hover{border-color:var(--accent);color:var(--accent);transform:rotate(40deg)}
+  .sec-refresh:active{transform:scale(.88)}
   .sec-refresh:disabled{opacity:.5;cursor:default}
+  .sec-refresh.spinning{animation:sec-spin .8s linear infinite;opacity:1;color:var(--accent);border-color:var(--accent)}
+  .sec-refresh.landed{animation:sec-settle .45s ease;color:var(--accent);border-color:var(--accent)}
+  @keyframes sec-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes sec-settle{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .sec-refresh{transition:none}
+    .sec-refresh:hover,.sec-refresh:active{transform:none}
+    .sec-refresh.spinning,.sec-refresh.landed{animation:none}
+  }
   /* ---------- settings dialog ---------- */
   .set-sec{padding:14px 16px;border-bottom:1px solid var(--rule)}
   .set-sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
