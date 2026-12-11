@@ -1154,3 +1154,81 @@ window.NBVoice = (function(){
     });
   });
 })();
+
+;
+/* Pull-to-refresh + self-update check — fleet standard (Dave, 2026-11-29 /
+   2026-12-06): every living page ships both. This paper is static, so a pull
+   at the top re-fetches the page itself fresh (cache-busted reload), and the
+   self-update check compares this copy's "Last refreshed" stamp against the
+   served page on load and on foreground return, reloading once when a newer
+   edition is live. Guards: no pull while a dialog is open; the update reload
+   fires at most once per newer edition (sessionStorage). */
+(function(){
+  if (window.__nbFresh) return; window.__nbFresh = true;
+  function norm(s){ return s ? s.replace(/&middot;/g, '·').replace(/\s+/g, ' ').trim() : null; }
+  function stampOf(html){ var m = /Last refreshed[^<]+/.exec(html || ''); return m ? norm(m[0]) : null; }
+  function myStamp(){ return stampOf(document.documentElement.innerHTML); }
+  function freshUrl(){ var u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); return u.toString(); }
+  function reloadFresh(){ location.replace(freshUrl()); }
+
+  /* ---- self-update check ---- */
+  function checkUpdate(){
+    try {
+      var last = +(sessionStorage.getItem('nbUpdAt') || 0);
+      if (Date.now() - last < 60000) return;
+      sessionStorage.setItem('nbUpdAt', Date.now().toString());
+    } catch(e){}
+    fetch(location.pathname, {cache: 'no-store'}).then(function(r){ return r.text(); }).then(function(html){
+      var served = stampOf(html), mine = myStamp();
+      if (!served || !mine || served === mine) return;
+      try {
+        if (sessionStorage.getItem('nbUpdFor') === served) return;
+        sessionStorage.setItem('nbUpdFor', served);
+      } catch(e){}
+      reloadFresh();
+    }).catch(function(){});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkUpdate);
+  else checkUpdate();
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) checkUpdate(); });
+
+  /* ---- pull-to-refresh ---- */
+  var pill = document.createElement('div');
+  pill.id = 'nb-ptr';
+  pill.textContent = 'Pull to refresh';
+  pill.style.cssText = 'position:fixed;top:10px;left:50%;transform:translate(-50%,-60px);z-index:9999;pointer-events:none;background:rgba(24,22,18,.88);color:#f7f1e3;border:1px solid rgba(247,241,227,.35);border-radius:999px;padding:6px 14px;font:13px/1.3 -apple-system,system-ui,sans-serif;opacity:0;transition:opacity .18s ease;';
+  function ensurePill(){ if (!pill.parentNode && document.body) document.body.appendChild(pill); }
+  var startY = null, pull = 0, armed = false;
+  function dialogOpen(){ return !!document.querySelector('dialog[open]'); }
+  document.addEventListener('touchstart', function(e){
+    if (dialogOpen() || window.scrollY > 0 || e.touches.length !== 1) { startY = null; return; }
+    startY = e.touches[0].clientY; pull = 0; armed = false; ensurePill();
+  }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if (startY === null) return;
+    if (window.scrollY > 0) { startY = null; pill.style.opacity = '0'; return; }
+    pull = e.touches[0].clientY - startY;
+    if (pull <= 0) { pill.style.opacity = '0'; return; }
+    if (pull > 8 && e.cancelable) e.preventDefault();
+    var shown = Math.min(pull * 0.5, 64);
+    pill.style.opacity = '1';
+    pill.style.transform = 'translate(-50%,' + (shown - 60) + 'px)';
+    armed = pull > 80;
+    pill.textContent = armed ? 'Release to refresh' : 'Pull to refresh';
+  }, {passive: false});
+  function endPull(){
+    if (startY === null) return;
+    startY = null;
+    if (armed) {
+      pill.textContent = 'Refreshing…';
+      pill.style.transform = 'translate(-50%,0px)';
+      setTimeout(reloadFresh, 250);
+    } else {
+      pill.style.opacity = '0';
+      pill.style.transform = 'translate(-50%,-60px)';
+    }
+    armed = false; pull = 0;
+  }
+  document.addEventListener('touchend', endPull, {passive: true});
+  document.addEventListener('touchcancel', endPull, {passive: true});
+})();
