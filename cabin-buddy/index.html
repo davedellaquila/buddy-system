@@ -293,6 +293,15 @@
   .pm-bar.sel .pm-fill { opacity: 1; outline: 2px solid var(--text); outline-offset: 1px; }
   .pm-lab { font-size: 10px; color: var(--muted); margin-top: 5px; white-space: nowrap; }
   @media (max-width: 560px) { .pm-val { display: none; } .pm-bar { height: 110px; } .pm-chart { height: 158px; } }
+  .ph-chart { display: flex; align-items: flex-end; gap: 3px; height: 168px; }
+  .ph-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .ph-bar { width: 100%; height: 128px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: flex-end; -webkit-tap-highlight-color: transparent; }
+  .ph-fill { width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; opacity: .45; }
+  .ph-bar.peak .ph-fill { opacity: 1; }
+  .ph-col:hover .ph-fill, .ph-bar:focus-visible .ph-fill { opacity: .85; }
+  .ph-bar.sel .ph-fill { opacity: 1; outline: 2px solid var(--text); outline-offset: 1px; }
+  .ph-lab { font-size: 9px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+  @media (max-width: 560px) { .ph-lab { font-size: 8px; } .ph-bar { height: 104px; } .ph-chart { height: 140px; } }
 
   /* ---- maintenance schedule ---- */
   .maint-wrap { overflow-x: auto; margin: 4px 0 10px; }
@@ -340,6 +349,20 @@
     <div class="pm-chart" id="pm-chart"></div>
     <div class="pge-readout" id="pm-readout">Tap or hover a bar for a month's total.</div>
     <p class="pge-legend">Complete calendar months only — the current partial month joins the chart once it closes. Peaks are the winter bookends, with a secondary summer bump.</p>
+  </div>
+
+  <h2>🕐 Hourly profile — the average day <span class="rule"></span></h2>
+  <p>Average load for each hour of the day, from a year of PG&amp;E Green Button interval data (Dec 10, 2025 – Dec 9, 2026 · hourly, then 15-minute from Sep 2026). The 5–8 PM window bars are highlighted.</p>
+  <div class="pge-stats">
+    <div class="pge-stat"><div class="k">5–8 PM window</div><div class="v">4.9 kWh</div><div class="s">average evening · worst 19.4 kWh (Dec 27, 2025)</div></div>
+    <div class="pge-stat"><div class="k">4–9 PM · PG&amp;E peak period</div><div class="v">8.2 kWh</div><div class="s">average evening · worst 24.9 kWh (Dec 27, 2025)</div></div>
+    <div class="pge-stat"><div class="k">Highest demand</div><div class="v">9.2 kW</div><div class="s">15-min spike, Nov 24, 2026, 8:15 AM · highest full hour 7.4 kW</div></div>
+    <div class="pge-stat"><div class="k">Overnight floor</div><div class="v">~1.1 kW</div><div class="s">the cabin never fully sleeps (2–5 AM average)</div></div>
+  </div>
+  <div class="card pge-card">
+    <div class="ph-chart" id="ph-chart"></div>
+    <div class="pge-readout" id="ph-readout">Tap or hover a bar for that hour's average.</div>
+    <p class="pge-legend">Averages across 365 days. The crest is the 8 PM hour (1.77 kW); the sharpest single demands land on winter mornings, not evenings.</p>
   </div>
 
   <h2>This Saturday <span class="rule"></span></h2>
@@ -3110,6 +3133,48 @@ z
     apply();
   }
   fetch('pge-daily-usage.csv', {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function(t){ render(parse(t)); }).catch(function(e){ readout.textContent = 'Could not load the usage data (' + (e.message || e) + ').'; rangeEl.textContent = ''; });
+})();
+</script>
+
+<script>
+(function(){
+  var chart = document.getElementById('ph-chart');
+  if (!chart) return;
+  var readout = document.getElementById('ph-readout');
+  function lab(h){ var hr = h % 12; if (hr === 0) hr = 12; return hr + (h < 12 ? 'a' : 'p'); }
+  function labFull(h){ var hr = h % 12; if (hr === 0) hr = 12; return hr + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function render(text){
+    var pts = [];
+    text.split(/\r?\n/).forEach(function(line, i){
+      if (!line.trim() || i === 0) return;
+      var p = line.split(',');
+      var h = parseInt(p[0], 10), v = parseFloat(p[1]);
+      if (!isNaN(h) && !isNaN(v)) pts.push({h: h, v: v});
+    });
+    if (!pts.length) { readout.textContent = 'No profile rows found in the data file.'; return; }
+    pts.sort(function(a, b){ return a.h - b.h; });
+    var max = pts.reduce(function(a, p){ return p.v > a.v ? p : a; }, pts[0]);
+    var min = pts.reduce(function(a, p){ return p.v < a.v ? p : a; }, pts[0]);
+    pts.forEach(function(p){
+      var col = document.createElement('div'); col.className = 'ph-col';
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'ph-bar' + (p.h >= 17 && p.h < 20 ? ' peak' : '');
+      b.setAttribute('aria-label', labFull(p.h) + ': average ' + p.v.toFixed(2) + ' kilowatts');
+      var fill = document.createElement('div'); fill.className = 'ph-fill'; fill.style.height = Math.max(2, p.v / max.v * 100) + '%';
+      b.appendChild(fill);
+      var l = document.createElement('span'); l.className = 'ph-lab'; l.textContent = lab(p.h);
+      function show(){
+        chart.querySelectorAll('.ph-bar.sel').forEach(function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel');
+        readout.textContent = labFull(p.h) + ' \u2014 ' + p.v.toFixed(2) + ' kW on an average day' + (p === max ? ' \u00b7 the day\u2019s crest' : '') + (p === min ? ' \u00b7 the day\u2019s floor' : '') + (p.h >= 17 && p.h < 20 ? ' \u00b7 inside the 5\u20138 PM window' : '');
+      }
+      b.addEventListener('mouseenter', show); b.addEventListener('click', show); b.addEventListener('focus', show);
+      col.appendChild(b); col.appendChild(l);
+      chart.appendChild(col);
+    });
+    readout.textContent = 'Tap or hover a bar for that hour\u2019s average.';
+  }
+  fetch('pge-hourly-profile.csv', {cache: 'no-store'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(render).catch(function(e){ readout.textContent = 'Could not load the profile data (' + (e.message || e) + ').'; });
 })();
 </script>
 
