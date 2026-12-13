@@ -353,6 +353,9 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 .evdesc{font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .evchip{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-left:8px;color:var(--muted);vertical-align:2px}
 .evmsg{color:var(--muted)}
+.evempty{text-align:center;padding:16px 8px}
+.evempty .escapes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.evempty .escapes button{padding:9px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;min-height:38px}
 .evmore{margin-top:6px;padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:14px;cursor:pointer}
 @media (max-width:560px){.evimg{width:64px;height:64px}}
 /* Full-screen photo viewer (newspaper standard, Nov 22) */
@@ -1798,14 +1801,41 @@ Generated 2026-11-19 · Part of the Buddy System<br>
     if (sw) sw.classList.toggle('has-q', !!qEl.value);
     fillTowns();
     buildHosts();
+    fillWhens();
     fillStats();
     var out = filtered();
     var upcomingTotal = rows.filter(isUpcoming).length;
     countEl.textContent = 'Showing ' + out.length + ' of ' + rows.length + ' published events (' + upcomingTotal + ' upcoming).';
     if (!out.length) {
-      listEl.innerHTML = '<p class="evmsg">No events match — try a different search, town, or date range.</p>';
+      /* Places-standard empty state (Dec 13, 2026): name the filters
+         holding the list back, one-tap escape per filter, and a
+         min-height floor so the host page does not collapse. */
+      var blockers = [], escapes = '';
+      var qv = qEl.value.trim();
+      if (qv) { blockers.push('search \u201c' + qv + '\u201d'); escapes += '<button type="button" data-evempty="q">Clear search</button>'; }
+      if (townEl.value) { blockers.push('town: ' + townEl.value); escapes += '<button type="button" data-evempty="town">All towns</button>'; }
+      if (hostEl.value) { blockers.push('host: ' + hostEl.value); escapes += '<button type="button" data-evempty="host">All hosts</button>'; }
+      if (whenEl.value !== 'upcoming' && !savedOnly) { blockers.push('dates: ' + (WHEN_LABELS_EV[whenEl.value] || whenEl.value)); escapes += '<button type="button" data-evempty="when">All dates</button>'; }
+      if (savedOnly) { blockers.push('saved only'); escapes += '<button type="button" data-evempty="saved">Show all events</button>'; }
+      listEl.innerHTML = '<div class="evempty"><p class="evmsg">No events match \u2014 held back by: ' + esc(blockers.join(' \u00b7 ') || 'the current filters') + '. Lift one and the list comes back:</p><div class="escapes">' + escapes + '<button type="button" data-evempty="all">Clear all filters</button></div></div>';
+      var sw2 = qEl.closest('.evsearch');
+      if (sw2) { var qTop = sw2.getBoundingClientRect().top + window.scrollY; var gTop = listEl.getBoundingClientRect().top + window.scrollY; listEl.style.minHeight = Math.max(0, qTop + window.innerHeight - gTop) + 'px'; }
+      Array.prototype.forEach.call(listEl.querySelectorAll('[data-evempty]'), function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-evempty');
+          if (k === 'q' || k === 'all') qEl.value = '';
+          if (k === 'town' || k === 'all') townEl.value = '';
+          if (k === 'host' || k === 'all') hostEl.value = '';
+          if (k === 'when') whenEl.value = 'all';
+          if (k === 'saved' || k === 'all') savedOnly = false;
+          if (k === 'all') whenEl.value = 'upcoming';
+          showAll = false;
+          render();
+        });
+      });
       return;
     }
+    listEl.style.minHeight = '';
     var shown = showAll ? out : out.slice(0, LIMIT);
     var html = shown.map(card).join('');
     if (out.length > shown.length) {
@@ -1845,6 +1875,32 @@ Generated 2026-11-19 · Part of the Buddy System<br>
     });
   }
 
+  var WHEN_LABELS_EV = { upcoming: 'Upcoming', next30: 'Next 30 days', all: 'All dates', past: 'Past events' };
+  /* Faceted date counts (Places parity, Dec 13, 2026): each option's
+     count respects search / town / host / saved, ignoring the date
+     selection itself - the same treatment the town and host options get. */
+  function fillWhens() {
+    var q = qEl.value.trim().toLowerCase();
+    var town = townEl.value, host = hostEl.value;
+    var counts = { upcoming: 0, next30: 0, all: 0, past: 0 };
+    var horizon = todayStart().getTime() + 30 * 864e5;
+    rows.forEach(function (e) {
+      if (savedOnly && !(e.slug && savedSet[e.slug])) return;
+      if (town && e.town !== town) return;
+      if (host && e.host !== host) return;
+      if (q) { var hay = (e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town).toLowerCase(); if (hay.indexOf(q) === -1) return; }
+      counts.all++;
+      if (!e.start) return;
+      if (isUpcoming(e)) { counts.upcoming++; if (e.start.getTime() <= horizon) counts.next30++; }
+      else counts.past++;
+    });
+    var current = whenEl.value;
+    Array.prototype.forEach.call(whenEl.options, function (o) {
+      o.textContent = (WHEN_LABELS_EV[o.value] || o.value) + ' (' + (counts[o.value] || 0) + ')';
+    });
+    whenEl.value = current;
+  }
+
   function fillTowns() {
     var allCounts = {};
     rows.forEach(function (e) { if (e.town) allCounts[e.town] = (allCounts[e.town] || 0) + 1; });
@@ -1855,7 +1911,7 @@ Generated 2026-11-19 · Part of the Buddy System<br>
     Object.keys(allCounts).sort().forEach(function (t) {
       var opt = document.createElement('option');
       opt.value = t;
-      opt.textContent = counts[t] ? t + ' (' + counts[t] + ')' : t;
+      opt.textContent = t + ' (' + (counts[t] || 0) + ')';
       townEl.appendChild(opt);
     });
     townEl.value = current;
@@ -1872,7 +1928,7 @@ Generated 2026-11-19 · Part of the Buddy System<br>
     Object.keys(allCounts).sort().forEach(function (h) {
       var opt = document.createElement('option');
       opt.value = h;
-      opt.textContent = counts[h] ? h + ' (' + counts[h] + ')' : h;
+      opt.textContent = h + ' (' + (counts[h] || 0) + ')';
       hostEl.appendChild(opt);
     });
     hostEl.value = current;
