@@ -1787,6 +1787,12 @@ Generated 2026-11-19 · Part of the Buddy System<br>
   window.addEventListener('touchmove', onEvMinibarScroll, { passive: true });
   document.getElementById('ev-filtersum').addEventListener('click', function () {
     var box = document.getElementById('ev-filterbox'); if (!box) return;
+    /* Panel tap lands in the search box (Dave, Dec 13, 2026): focus
+       first, inside the tap gesture so iOS raises the keyboard, then
+       glide the filter box up under the homepage topbar as before.
+       preventScroll keeps the focus itself from jumping the page. */
+    var q = document.getElementById('ev-q');
+    if (q) q.focus({ preventScroll: true });
     var tb = document.querySelector('.topbar');
     var y = box.getBoundingClientRect().top + (window.scrollY || 0) - ((tb ? tb.offsetHeight : 48) + 14);
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
