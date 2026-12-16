@@ -60,6 +60,14 @@
   .tally .nums .n{font-weight:700;color:var(--ink)}
   .foot{margin-top:22px;border-top:1px solid var(--border);padding-top:12px;text-align:center;
         color:var(--dim);font-size:12.5px;line-height:1.6}
+  .organizer{margin-top:16px;text-align:center;font-size:13px;color:var(--dim)}
+  .organizer button{background:none;border:1px solid var(--border-strong);color:var(--dim);border-radius:999px;
+                    padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;margin-left:8px;min-height:36px}
+  .organizer button.reset{border-color:#a33b2e;color:#a33b2e}
+  .organizer button.reset.armed{background:#a33b2e;color:#fff}
+  @media (prefers-color-scheme: dark){ .organizer button.reset{border-color:#e08a7d;color:#e08a7d}
+    .organizer button.reset.armed{background:#a33b2e;color:#fff} }
+  .hidden{display:none !important}
   /* ---------- lightbox (newspaper standard) ---------- */
   .lb{position:fixed;inset:0;backgroun);display:none;z-index:100;
       align-items:center;justify-content:center;flex-direction:column}
@@ -95,6 +103,12 @@
     One vote per design per device · Results appear after you vote<br>
     The Fiddletown Gazette · Fiddletown, California
   </div>
+
+  <div class="organizer" id="organizer">
+    <span id="auth-state">Organizer?</span>
+    <button type="button" id="auth-btn">Sign in with Google</button>
+    <button type="button" id="reset-btn" class="reset hidden">Reset votes</button>
+  </div>
 </div>
 
 <div class="lb" id="lb" role="dialog" aria-label="Postcard viewer">
@@ -106,8 +120,11 @@
   <button type="button" class="next" id="lb-next" aria-label="Next design">›</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-var BUILD = '20261216.1922';
+var BUILD = '20261216.1927';
 var DESIGNS = [
   { id: '2a', tag: '2A', name: 'Classic front page', flavor: 'The Gazette front page, postcard-sized — the paper itself is the pitch.', img: 'postcard-2a.png' },
   { id: '2b', tag: '2B', name: 'Story front', flavor: 'A story-led front — one good tale, front and center.', img: 'postcard-2b.png' },
@@ -232,6 +249,92 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') closeLB();
   if (e.key === 'ArrowLeft') document.getElementById('lb-prev').click();
   if (e.key === 'ArrowRight') document.getElementById('lb-next').click();
+});
+
+/* ---------------- organizer sign-in + reset ----------------
+   Google sign-in via Firebase Auth (fiddletown-events). The Reset votes
+   control renders ONLY when the signed-in email equals ADMIN_EMAIL —
+   and the Firestore rules enforce the same email server-side for delete,
+   so the button is a convenience, not the security boundary. The web
+   config values are public client identifiers (they ship in every
+   Firebase web app); the rules are the protection. */
+var ADMIN_EMAIL = 'dave@dellaquila.com';
+var FB_CONFIG = { apiKey: 'AIzaSyCT-Du027bA4qVDN5HMnAc_J1rs_B7K0r8', authDomain: 'fiddletown-events.firebaseapp.com', projectId: 'fiddletown-events', appId: '1:111929275474:web:0db6ca051022105f5d5b8b' };
+var fbAuth = null, fbDb = null;
+try {
+  if (typeof firebase !== 'undefined') {
+    firebase.initializeApp(FB_CONFIG);
+    fbAuth = firebase.auth();
+    fbDb = firebase.firestore();
+  }
+} catch (e) { /* SDK blocked/offline — voting (REST) is unaffected */ }
+
+var authBtn = document.getElementById('auth-btn');
+var resetBtn = document.getElementById('reset-btn');
+var authState = document.getElementById('auth-state');
+var resetArmTimer = null;
+
+function disarmReset() {
+  resetBtn.classList.remove('armed');
+  resetBtn.textContent = 'Reset votes';
+  if (resetArmTimer) { clearTimeout(resetArmTimer); resetArmTimer = null; }
+}
+function syncAuthUI(user) {
+  disarmReset();
+  if (!user) {
+    authState.textContent = 'Organizer?';
+    authBtn.textContent = 'Sign in with Google';
+    authBtn.classList.remove('hidden');
+    resetBtn.classList.add('hidden');
+    return;
+  }
+  authState.textContent = 'Signed in as ' + (user.email || 'organizer');
+  authBtn.textContent = 'Sign out';
+  authBtn.classList.remove('hidden');
+  resetBtn.classList.toggle('hidden', (user.email || '').toLowerCase() !== ADMIN_EMAIL);
+}
+if (fbAuth) {
+  fbAuth.onAuthStateChanged(syncAuthUI);
+} else {
+  authState.textContent = 'Organizer sign-in is unavailable offline.';
+  authBtn.classList.add('hidden');
+}
+authBtn.addEventListener('click', function () {
+  if (!fbAuth) return;
+  hideNotice();
+  if (fbAuth.currentUser) { fbAuth.signOut(); return; }
+  fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (err) {
+    showNotice('Sign-in didn’t complete (' + (err && err.code ? err.code : 'unknown error') + '). If this keeps happening, the Gazette needs to enable Google sign-in for this page in the Firebase console.');
+  });
+});
+resetBtn.addEventListener('click', function () {
+  if (!fbDb) return;
+  if (!resetBtn.classList.contains('armed')) {
+    resetBtn.classList.add('armed');
+    resetBtn.textContent = 'Tap again to confirm — zeroes all four counters';
+    resetArmTimer = setTimeout(disarmReset, 4500);
+    return;
+  }
+  disarmReset();
+  resetBtn.disabled = true;
+  resetBtn.textContent = 'Resetting…';
+  fbDb.collection('postcardVotes').get().then(function (snap) {
+    var batch = fbDb.batch();
+    snap.forEach(function (doc) { batch.delete(doc.ref); });
+    return batch.commit();
+  }).then(function () {
+    store.voted = [];
+    saveStore();
+    tallies = null;
+    return fetchTallies().catch(function () { tallies = null; });
+  }).then(function () {
+    resetBtn.disabled = false;
+    render();
+    showNotice('Votes reset — the board is at zero, and this device’s picks were cleared too.');
+  }).catch(function (err) {
+    resetBtn.disabled = false;
+    showNotice('Reset didn’t go through (' + (err && err.code ? err.code : 'unknown error') + '). The counters are unchanged.');
+  });
 });
 
 /* ---------------- init + self-update ---------------- */
