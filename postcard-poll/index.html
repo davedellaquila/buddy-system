@@ -107,7 +107,7 @@
 </div>
 
 <script>
-var BUILD = '20261216.1920';
+var BUILD = '20261216.1922';
 var DESIGNS = [
   { id: '2a', tag: '2A', name: 'Classic front page', flavor: 'The Gazette front page, postcard-sized — the paper itself is the pitch.', img: 'postcard-2a.png' },
   { id: '2b', tag: '2B', name: 'Story front', flavor: 'A story-led front — one good tale, front and center.', img: 'postcard-2b.png' },
@@ -135,7 +135,7 @@ function render() {
     var c = tallies ? (tallies[d.id] || 0) : 0;
     var pct = total ? Math.round(100 * c / total) : 0;
     h += '<article class="card">' +
-      '<img src="' + d.img + '" alt="Postcard design ' + d.tag + ' — ' + esc(d.name) + '" data-lb="' + i + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '">' +
+      '<img src="' + d.img + '?v=' + BUILD + '" alt="Postcard design ' + d.tag + ' — ' + esc(d.name) + '" data-lb="' + i + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '">' +
       '<div class="body"><div class="row"><span class="tag">' + d.tag + '</span><span class="name">' + esc(d.name) + '</span></div>' +
       '<div class="flavor">' + esc(d.flavor) + '</div>' +
       (voted
@@ -219,7 +219,7 @@ function openLB(i) {
 function closeLB() { document.getElementById('lb').classList.remove('open'); }
 function syncLB() {
   var d = DESIGNS[lbIdx];
-  document.getElementById('lb-img').src = d.img;
+  document.getElementById('lb-img').src = d.img + '?v=' + BUILD;
   document.getElementById('lb-cap').textContent = d.tag + ' — ' + d.name;
   document.getElementById('lb-count').textContent = (lbIdx + 1) + ' of ' + DESIGNS.length;
 }
