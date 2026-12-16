@@ -63,7 +63,7 @@
 
   /* ---------- sticky filter bar ---------- */
   .filterbar{position:sticky;top:0;z-index:50;background:var(--surface);border:1px solid var(--border);
-             border-radius:var(--radius);margin-top:14px;overflow:hidden}
+             border-radius:var(--radius);margin-top:10px;overflow:hidden}
   .summary{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;font-size:12.5px;color:var(--dim);cursor:pointer}
   .summary .lbl{font-weight:700}
   .sum-chip{background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px;font-weight:600}
@@ -77,8 +77,7 @@
   .selrow .n{font-weight:800;color:var(--gold)}
   .selrow .go{background:var(--gold);color:#fff;border:none;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px}
   .selrow .clear{margin-left:auto;color:var(--gold);font-weight:700;background:none;border:none;font-size:13.5px}
-  .panel{border-top:1px solid var(--border);padding:12px 14px 12px}
-  .filterbar.min .panel{display:none}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-top:14px;padding:12px 14px 12px}
   .searchwrap{position:relative}
   .searchwrap input{width:100%;font-size:16px;padding:10px 42px 10px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--ink)}
   .group{margin-top:11px}
@@ -142,7 +141,7 @@
          padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:99;max-width:92vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media print{
-    .appbar .backbtn,.addbox,.filterbar,.shopactions,.toast{display:none !important}
+    .appbar .backbtn,.addbox,.panel,.filterbar,.shopactions,.toast{display:none !important}
     body{background:#fff}
   }
 </style>
@@ -176,22 +175,22 @@
       </div>
     </div>
 
-    <div class="filterbar" id="filterbar">
-      <div class="summary" id="summary" role="button" tabindex="0" aria-label="Filters summary — tap to open the filters"></div>
-      <div class="selrow" id="selrow"></div>
-      <div class="panel" id="panel">
-        <div class="searchwrap">
-          <input id="search-input" type="text" autocomplete="off" placeholder="Search recipes — try 'teriyaki'" aria-label="Search recipes">
-          <button type="button" class="xbtn" id="search-clear" aria-label="Clear the search" hidden>✕</button>
-        </div>
-        <div class="group"><div class="glbl">Tried</div><div class="pills" id="pills-tried"></div></div>
-        <div class="group"><div class="glbl">Protein</div><div class="pills" id="pills-protein"></div></div>
-        <div class="group"><div class="glbl">Source</div><div class="pills" id="pills-source"></div></div>
+    <div class="panel" id="panel">
+      <div class="searchwrap">
+        <input id="search-input" type="text" autocomplete="off" placeholder="Search recipes — try 'teriyaki'" aria-label="Search recipes">
+        <button type="button" class="xbtn" id="search-clear" aria-label="Clear the search" hidden>✕</button>
       </div>
+      <div class="group"><div class="glbl">Tried</div><div class="pills" id="pills-tried"></div></div>
+      <div class="group"><div class="glbl">Protein</div><div class="pills" id="pills-protein"></div></div>
+      <div class="group"><div class="glbl">Source</div><div class="pills" id="pills-source"></div></div>
+    </div>
+
+    <div class="filterbar" id="filterbar">
+      <div class="summary" id="summary" role="button" tabindex="0" aria-label="Filters summary — tap to go to the filters"></div>
+      <div class="selrow" id="selrow"></div>
     </div>
 
     <div class="list" id="list"><div class="loadnote">Loading your recipes…</div></div>
-    <div id="endspacer" aria-hidden="true" style="height:0"></div>
   </div>
 
   <!-- ======================= SHOPPING VIEW ======================= -->
@@ -217,7 +216,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261216.1725';
+var BUILD = '20261216.1730';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -311,7 +310,7 @@ function summaryHTML() {
   return '<span class="lbl">Showing</span>' + chips +
     '<span class="cnt">· ' + vis + ' of ' + RECIPES.length + '</span>' +
     (anyFilter() ? '<button type="button" class="showall" id="summary-showall">Show everything</button>' : '') +
-    '<span class="chev" id="summary-chev">▾</span>';
+    '<span class="chev" id="summary-chev">▴</span>';
 }
 function pillHTML(group, value, label, count, pressed) {
   return '<button type="button" class="pill' + (count === 0 && !pressed ? ' zero' : '') + '" data-pill="' + group + '" data-value="' + esc(value) + '" aria-pressed="' + pressed + '">' +
@@ -664,38 +663,21 @@ document.getElementById('shop-copy').addEventListener('click', async function ()
     ta.remove();
   }
 });
-/* Sticky bar: collapse the panel once scrolled past it; tapping the summary
-   reopens + focuses search. The collapse is height-neutral, but the
-   compensation lives at the END of the document (#endspacer, after the
-   list): the document's scroll height never changes, so the scroll position
-   can't feed back into the toggle (the short-page oscillation bug), AND no
-   blank band ever sits between the stuck bar and the list (the in-flow
-   filler attempt put the compensation right under the bar — Dave's
-   screenshot, Dec 16). Hysteresis band 140–240 keeps the boundary quiet. */
-var filterbar = document.getElementById('filterbar');
-function setMin(min) {
-  var isMin = filterbar.classList.contains('min');
-  if (min === isMin) return;
-  if (min) {
-    var panelH = document.getElementById('panel').offsetHeight;
-    filterbar.classList.add('min');
-    document.getElementById('endspacer').style.height = panelH + 'px';
-  } else {
-    filterbar.classList.remove('min');
-    document.getElementById('endspacer').style.height = '0px';
-  }
-  var chev = document.getElementById('summary-chev');
-  if (chev) chev.textContent = min ? '▸' : '▾';
-}
-function syncMin() {
-  if (window.scrollY > 240) setMin(true);
-  else if (window.scrollY < 140) setMin(false);
-}
-window.addEventListener('scroll', syncMin, { passive: true });
-window.addEventListener('resize', function () { if (filterbar.classList.contains('min')) setMin(false); });
+/* Bar architecture — the Places pattern (settled Dec 16 after two failed
+   attempts): the filter PANEL is plain in-flow content; it scrolls away and
+   is NEVER display-toggled. The SUMMARY bar is a separate sticky element
+   whose height never changes; it sticks at top:0 once reached and stays,
+   in both scroll directions. There are no scroll-driven state changes at
+   all, so scrolling can cause ZERO layout shift — a card's screen position
+   moves by exactly the scroll delta, never against it, never by a jump.
+   (The failed attempts toggled the panel inside the sticky container: the
+   container's own height change shifted everything below it ~331px in one
+   frame and the scroll clamp dragged scrollY with it — Dave's jumping
+   cards. No spacer placement can fix a height change inside the sticky
+   element.) Tapping the summary goes to the top, where the panel lives,
+   and focuses search. The Show everything button stopPropagation()s, so it
+   never triggers this. */
 document.getElementById('summary').addEventListener('click', function () {
-  if (!filterbar.classList.contains('min')) return;
-  setMin(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(function () { document.getElementById('search-input').focus({ preventScroll: true }); }, 250);
 });
