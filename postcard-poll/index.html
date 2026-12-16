@@ -107,6 +107,7 @@
   <div class="organizer" id="organizer">
     <span id="auth-state" data-ba-state>Organizer?</span>
     <button type="button" id="auth-btn" data-ba-auth>Sign in with Google</button>
+    <button type="button" id="peek-btn" data-ba-admin style="display:none">Show results</button>
     <button type="button" id="reset-btn" class="reset" data-ba-admin style="display:none">Reset votes</button>
   </div>
 </div>
@@ -125,7 +126,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../s/buddy-admin.js?v=1"></script>
 <script>
-var BUILD = '20261216.1954';
+var BUILD = '20261216.2012';
 var DESIGNS = [
   { id: '2a', tag: '2A', name: 'Classic front page', flavor: 'The Gazette front page, postcard-sized — the paper itself is the pitch.', img: 'postcard-2a.png' },
   { id: '2b', tag: '2B', name: 'Story front', flavor: 'A story-led front — one good tale, front and center.', img: 'postcard-2b.png' },
@@ -163,7 +164,7 @@ function render() {
       (voted
         ? '<button type="button" class="votebtn" disabled>✓ Your pick</button>'
         : '<button type="button" class="votebtn" data-vote="' + d.id + '">Vote for ' + d.tag + '</button>') +
-      '<div class="tally' + (anyVoted() ? ' show' : '') + '">' +
+      '<div class="tally' + ((anyVoted() || peek) ? ' show' : '') + '">' +
         (tallies
           ? '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>' +
             '<div class="nums"><span class="n">' + c + (c === 1 ? ' vote' : ' votes') + '</span><span>' + pct + '%</span></div>'
@@ -266,6 +267,20 @@ document.addEventListener('keydown', function (e) {
 var resetBtn = document.getElementById('reset-btn');
 var resetArmTimer = null;
 
+/* Admin peek: Show results reveals the board WITHOUT voting — a
+   view-only flag, never persisted and never touching store.voted.
+   Signing out (or losing admin) hides the board again. */
+var peek = false;
+var peekBtn = document.getElementById('peek-btn');
+peekBtn.addEventListener('click', function () {
+  if (peek) { peek = false; peekBtn.textContent = 'Show results'; render(); return; }
+  var show = function () { peek = true; peekBtn.textContent = 'Hide results'; render(); };
+  if (tallies) { show(); return; }
+  peekBtn.disabled = true;
+  fetchTallies().then(function () { peekBtn.disabled = false; show(); })
+    .catch(function () { peekBtn.disabled = false; showNotice('Couldn’t load the results just now — the board is unchanged.'); });
+});
+
 function disarmReset() {
   resetBtn.classList.remove('armed');
   resetBtn.textContent = 'Reset votes';
@@ -312,7 +327,10 @@ if (typeof BuddyAdmin !== 'undefined') {
       document.getElementById('auth-state').textContent = 'Organizer sign-in is unavailable offline.';
       document.getElementById('auth-btn').classList.add('hidden');
     },
-    onChange: function () { disarmReset(); }
+    onChange: function (user, isAdmin) {
+      disarmReset();
+      if (!isAdmin && peek) { peek = false; peekBtn.textContent = 'Show results'; render(); }
+    }
   });
 }
 render();
