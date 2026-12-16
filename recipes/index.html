@@ -217,7 +217,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261216.1722';
+var BUILD = '20261216.1725';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -497,9 +497,14 @@ function buildShoppingLines() {
       entries.forEach(function (e) { if (seen.indexOf(e.recipe.shortTitle) === -1) seen.push(e.recipe.shortTitle); });
       line.src = seen.join(' · ');
     } else {
-      line.what = entries.map(function (e) { return e.ing.shopText || e.ing.text || e.ing.note || 'no amount given'; }).join(' + ');
+      var parts = [];
+      entries.forEach(function (e) {
+        var p = e.ing.shopText || e.ing.text || e.ing.note || 'no amount given';
+        if (parts.indexOf(p) === -1) parts.push(p);
+      });
+      line.what = parts.join(' + ');
       if (formsDiffer) {
-        line.src = entries.map(function (e) { return e.recipe.shortTitle + ' (' + (e.ing.form || 'plain') + ')'; }).join(' · ') + ' — two forms, one line';
+        line.src = entries.map(function (e) { return e.recipe.shortTitle + ' (' + (e.ing.form || 'plain') + ')'; }).join(' · ') + ' — ' + (entries.length === 2 ? 'two' : entries.length) + ' forms, one line';
       } else {
         var seen2 = [];
         entries.forEach(function (e) { if (seen2.indexOf(e.recipe.shortTitle) === -1) seen2.push(e.recipe.shortTitle); });
