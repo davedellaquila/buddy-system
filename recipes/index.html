@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dave's Recipes</title>
+<meta name="description" content="Dave's personal recipe collection — internet finds to cook solo, with tried tracking and a combined shopping list.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f4f6f1; --surface:#ffffff; --surface-2:#eef2ea; --ink:#1c2a1f; --dim:#57685a;
+    --border:#d8dfd3; --border-strong:#c9d4c4; --accent:#2e5c3e; --accent-soft:#dcead9;
+    --gold:#8a6d2f; --gold-soft:#f3ead2; --gold-border:#e3d5ae; --danger:#8a3b2e; --star:#d9a514;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10150f; --surface:#1a241b; --surface-2:#212d22; --ink:#e9f0e7; --dim:#a9bba9;
+      --border:#334335; --border-strong:#41543f; --accent:#86c193; --accent-soft:#2a3d2c;
+      --gold:#d9b96a; --gold-soft:#38301c; --gold-border:#5a4d2a; --danger:#e39a8a; --star:#e8bc45;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:0 14px 60px}
+  a{color:var(--accent)}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none !important}
+
+  /* ---------- app bar ---------- */
+  .appbar{background:var(--accent);color:#fff;border-radius:0 0 20px 20px;padding:18px 18px 14px;margin:0 -14px}
+  @media (prefers-color-scheme: dark){ .appbar{color:#0f1510} }
+  .appbar h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:26px;margin:0}
+  .appbar .sub{font-size:13px;opacity:.88;margin-top:3px}
+
+  /* ---------- add a recipe ---------- */
+  .addbox{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-top:14px}
+  .addbox .lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+  .addbox .row{display:flex;gap:8px}
+  .addwrap{position:relative;flex:1;min-width:0}
+  .addwrap input{width:100%;font-size:16px;padding:11px 42px 11px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--ink)}
+  .xbtn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:27px;height:27px;border-radius:50%;
+        border:1.5px solid var(--dim);background:var(--surface);color:var(--dim);font-size:12px;line-height:1;
+        display:flex;align-items:center;justify-content:center;padding:0}
+  .addbtn{flex:none;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px}
+  @media (prefers-color-scheme: dark){ .addbtn{color:#0f1510} }
+  .addmsg{font-size:13.5px;margin-top:9px;line-height:1.5;display:none}
+  .addmsg.show{display:block}
+  .addmsg.ok{color:var(--accent)}
+  .addmsg.err{color:var(--danger)}
+  .signinrow{display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;font-size:13.5px;color:var(--dim);line-height:1.5}
+  .signinrow.show{display:block}
+  .signinrow .row2{display:flex;gap:8px;margin-top:7px}
+  .signinrow input{flex:1;min-width:0;font-size:16px;padding:9px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--ink)}
+  .signinrow button{flex:none;background:var(--surface);border:1.5px solid var(--accent);color:var(--accent);border-radius:10px;padding:9px 13px;font-weight:700;font-size:13.5px}
+
+  /* ---------- sticky filter bar ---------- */
+  .filterbar{position:sticky;top:0;z-index:50;background:var(--surface);border:1px solid var(--border);
+             border-radius:var(--radius);margin-top:14px;overflow:hidden}
+  .summary{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;font-size:12.5px;color:var(--dim);cursor:pointer}
+  .summary .lbl{font-weight:700}
+  .sum-chip{background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px;font-weight:600}
+  @media (prefers-color-scheme: dark){ .sum-chip{color:#0f1510} }
+  .summary .cnt{white-space:nowrap}
+  .summary .showall{margin-left:auto;color:var(--accent);font-weight:700;background:none;border:none;font-size:12.5px;padding:2px 0}
+  .summary .chev{margin-left:auto;font-size:15px;font-weight:700;color:var(--dim)}
+  .summary .showall + .chev{margin-left:0}
+  .selrow{display:none;align-items:center;gap:10px;background:var(--gold-soft);border-top:1px solid var(--gold-border);padding:9px 14px;font-size:14px}
+  .selrow.show{display:flex}
+  .selrow .n{font-weight:800;color:var(--gold)}
+  .selrow .go{background:var(--gold);color:#fff;border:none;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px}
+  .selrow .clear{margin-left:auto;color:var(--gold);font-weight:700;background:none;border:none;font-size:13.5px}
+  .panel{border-top:1px solid var(--border);padding:12px 14px 12px}
+  .filterbar.min .panel{display:none}
+  .searchwrap{position:relative}
+  .searchwrap input{width:100%;font-size:16px;padding:10px 42px 10px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--ink)}
+  .group{margin-top:11px}
+  .group .glbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);border-radius:999px;
+        padding:6px 11px;font-size:13.5px;font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:34px}
+  .pill .bdg{background:var(--accent-soft);color:var(--accent);border-radius:999px;font-size:11.5px;padding:0 6px;font-weight:700}
+  .pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{color:#0f1510} }
+  .pill[aria-pressed="true"] .bdg{background:rgba(255,255,255,.25);color:inherit}
+  .pill.zero{opacity:.55}
+
+  /* ---------- cards ---------- */
+  .list{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:0 1px 2px rgba(28,42,31,.05)}
+  .card.selected{border:2px solid var(--gold);padding:13px}
+  .card img.photo{width:100%;border-radius:10px;margin-bottom:10px;display:block}
+  .card .top{display:flex;gap:9px;align-items:flex-start}
+  .sel{flex:none;width:27px;height:27px;border-radius:8px;border:2px solid var(--border-strong);margin-top:1px;
+       display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:800;background:var(--surface);padding:0}
+  .sel.on{background:var(--gold);border-color:var(--gold)}
+  .card h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:19px;margin:0;line-height:1.25;flex:1}
+  .star{flex:none;font-size:22px;color:var(--border-strong);line-height:1;padding:2px;background:none;border:none}
+  .star.on{color:var(--star)}
+  .meta{font-size:12.5px;color:var(--dim);margin-top:4px}
+  .meta a{color:var(--accent);font-weight:600;text-decoration:none}
+  .idea{font-size:14.5px;margin:7px 0 0;line-height:1.45}
+  .expander{margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
+  .expander .head{background:none;border:none;color:var(--accent);font-size:13.5px;font-weight:700;padding:0}
+  .expander .body{margin-top:4px}
+  .expander h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:11px 0 4px}
+  .expander ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+  .expander p{font-size:14px;line-height:1.55;margin:4px 0}
+  .expander .note{font-size:13px;color:var(--dim);font-style:italic}
+  .triedrow{display:flex;align-items:center;gap:10px;margin-top:12px;border-top:1px solid var(--border);padding-top:11px;flex-wrap:wrap}
+  .tried-btn{border:1.5px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:700;font-size:14px;border-radius:999px;padding:8px 16px;min-height:40px}
+  .tried-btn.done{background:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .tried-btn.done{color:#0f1510} }
+  .last-tried{font-size:13px;color:var(--dim)}
+  .last-tried strong{color:var(--accent)}
+  .untry{margin-left:auto;font-size:13px;color:var(--danger);font-weight:600;background:none;border:none}
+  .empty{background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:22px 16px;text-align:center;color:var(--dim);font-size:14.5px;line-height:1.55}
+  .empty button{margin-top:10px;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px}
+  @media (prefers-color-scheme: dark){ .empty button{color:#0f1510} }
+  .loadnote{font-size:13px;color:var(--dim);text-align:center;padding:18px 0}
+
+  /* ---------- shopping list view ---------- */
+  .backbtn{background:none;border:none;color:#fff;font-size:13.5px;font-weight:600;padding:0;opacity:.92}
+  .shopactions{display:flex;gap:8px;margin-top:14px}
+  .shopactions button{border:1.5px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;min-height:40px}
+  .shop h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:18px 0 7px}
+  .sitem{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:7px;width:100%;text-align:left}
+  .tick{flex:none;width:25px;height:25px;border-radius:7px;border:2px solid var(--border-strong);margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;font-weight:800}
+  .tick.on{background:var(--accent);border-color:var(--accent)}
+  .sitem .what{font-size:15px;line-height:1.35;color:var(--ink)}
+  .sitem .src{font-size:12px;color:var(--dim);margin-top:1px}
+  .sitem.done .what{color:var(--dim);text-decoration:line-through}
+  .shopnote{font-size:12.5px;color:var(--dim);font-style:italic;margin-top:14px;line-height:1.55}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+         padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:99;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media print{
+    .appbar .backbtn,.addbox,.filterbar,.shopactions,.toast{display:none !important}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======================= RECIPES VIEW ======================= -->
+  <div id="recipesview">
+    <div class="appbar">
+      <h1>🍳 Dave's Recipes</h1>
+      <div class="sub" id="appsub">Internet finds to cook solo</div>
+    </div>
+
+    <div class="addbox">
+      <div class="lbl">Add a recipe</div>
+      <div class="row">
+        <div class="addwrap">
+          <input id="add-input" type="url" inputmode="url" autocomplete="off" placeholder="Paste a link — Facebook reel, recipe site, video…" aria-label="Paste a recipe link">
+          <button type="button" class="xbtn" id="add-clear" aria-label="Clear the link" hidden>✕</button>
+        </div>
+        <button type="button" class="addbtn" id="add-btn">Add</button>
+      </div>
+      <div class="addmsg" id="add-msg" role="status"></div>
+      <div class="signinrow" id="signin-row">
+        <span id="signin-copy">To send links to Astro from this device, sign in once — you'll get an email with a one-tap link, and anything you've added sends itself when you're back.</span>
+        <div class="row2">
+          <input id="signin-email" type="email" autocomplete="email" value="dave@dellaquila.com" aria-label="Email for the sign-in link">
+          <button type="button" id="signin-btn">Email me a sign-in link</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="filterbar" id="filterbar">
+      <div class="summary" id="summary" role="button" tabindex="0" aria-label="Filters summary — tap to open the filters"></div>
+      <div class="selrow" id="selrow"></div>
+      <div class="panel" id="panel">
+        <div class="searchwrap">
+          <input id="search-input" type="text" autocomplete="off" placeholder="Search recipes — try 'teriyaki'" aria-label="Search recipes">
+          <button type="button" class="xbtn" id="search-clear" aria-label="Clear the search" hidden>✕</button>
+        </div>
+        <div class="group"><div class="glbl">Tried</div><div class="pills" id="pills-tried"></div></div>
+        <div class="group"><div class="glbl">Protein</div><div class="pills" id="pills-protein"></div></div>
+        <div class="group"><div class="glbl">Source</div><div class="pills" id="pills-source"></div></div>
+      </div>
+    </div>
+
+    <div class="list" id="list"><div class="loadnote">Loading your recipes…</div></div>
+  </div>
+
+  <!-- ======================= SHOPPING VIEW ======================= -->
+  <div id="shopview" class="hidden">
+    <div class="appbar">
+      <button type="button" class="backbtn" id="shop-back">‹ Recipes</button>
+      <h1>🛒 Shopping list</h1>
+      <div class="sub" id="shop-sub"></div>
+    </div>
+    <div class="shopactions">
+      <button type="button" id="shop-copy">⧉ Copy list</button>
+      <button type="button" id="shop-print">🖨 Print</button>
+    </div>
+    <div class="shop" id="shop-body"></div>
+    <p class="shopnote">Same ingredient merges to one line; amounts sum where they combine cleanly, and where they don't, the line still appears once with each form noted — nothing is dropped. Tick-offs live on this device only.</p>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/buddy-system/s/buddy-write.js"></script>
+<script>
+'use strict';
+var BUILD = '20261216.1700';
+var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
+var LS_KEY = 'davesRecipes.v1';
+var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
+var PROTEIN_LABEL = { chicken: 'Chicken', pork: 'Pork', beef: 'Beef', seafood: 'Seafood', vegetarian: 'Vegetarian', other: 'Other' };
+var GROUP_ORDER = ['meat', 'produce', 'dairy', 'pantry', 'other'];
+var GROUP_LABEL = { meat: 'Meat', produce: 'Produce', dairy: 'Dairy', pantry: 'Pantry & sauces', other: 'Other' };
+
+var RECIPES = [];
+var filters = { tried: 'all', fav: false, protein: 'all', source: 'all', text: '' };
+var store = loadStore();
+
+function loadStore() {
+  try {
+    var s = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    return { tried: s.tried || {}, fav: s.fav || [], sel: s.sel || [], ticks: s.ticks || {}, open: s.open || [], queue: s.queue || [] };
+  } catch (e) { return { tried: {}, fav: [], sel: [], ticks: {}, open: [], queue: [] }; }
+}
+function saveStore() { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function todayLocal() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  var p = iso.split('-');
+  var d = new Date(+p[0], +p[1] - 1, +p[2]);
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+/* ---------------- matching + faceted counts ---------------- */
+function isTried(r) { return !!store.tried[r.id]; }
+function isFav(r) { return store.fav.indexOf(r.id) !== -1; }
+function matchesText(r) {
+  var q = filters.text.trim().toLowerCase();
+  if (!q) return true;
+  var hay = [r.title, r.idea, r.source.name, r.protein,
+    (r.ingredients || []).map(function (i) { return i.name; }).join(' '),
+    (r.method || []).join(' ')].join(' ').toLowerCase();
+  return hay.indexOf(q) !== -1;
+}
+function matchesTried(r) {
+  if (filters.tried === 'tried') return isTried(r);
+  if (filters.tried === 'notyet') return !isTried(r);
+  return true;
+}
+function matchesFav(r) { return !filters.fav || isFav(r); }
+function matchesProtein(r) { return filters.protein === 'all' || r.protein === filters.protein; }
+function matchesSource(r) { return filters.source === 'all' || r.source.name === filters.source; }
+function countWhere(skip) {
+  return RECIPES.filter(function (r) {
+    if (skip !== 'text' && !matchesText(r)) return false;
+    if (skip !== 'tried' && !matchesTried(r)) return false;
+    if (skip !== 'fav' && !matchesFav(r)) return false;
+    if (skip !== 'protein' && !matchesProtein(r)) return false;
+    if (skip !== 'source' && !matchesSource(r)) return false;
+    return true;
+  }).length;
+}
+function visibleRecipes() {
+  return RECIPES.filter(function (r) {
+    return matchesText(r) && matchesTried(r) && matchesFav(r) && matchesProtein(r) && matchesSource(r);
+  });
+}
+function anyFilter() {
+  return filters.tried !== 'all' || filters.fav || filters.protein !== 'all' || filters.source !== 'all' || !!filters.text.trim();
+}
+function clearAllFilters() {
+  filters = { tried: 'all', fav: false, protein: 'all', source: 'all', text: '' };
+  var inp = document.getElementById('search-input');
+  inp.value = '';
+  document.getElementById('search-clear').hidden = true;
+}
+
+/* ---------------- rendering ---------------- */
+function summaryHTML() {
+  var vis = visibleRecipes().length;
+  var chips = '';
+  if (filters.text.trim()) chips += '<span class="sum-chip">&lsquo;' + esc(filters.text.trim()) + '&rsquo;</span>';
+  if (filters.tried === 'tried') chips += '<span class="sum-chip">Tried</span>';
+  if (filters.tried === 'notyet') chips += '<span class="sum-chip">Not yet tried</span>';
+  if (filters.fav) chips += '<span class="sum-chip">★ Saved</span>';
+  if (filters.protein !== 'all') chips += '<span class="sum-chip">' + esc(PROTEIN_LABEL[filters.protein] || filters.protein) + '</span>';
+  if (filters.source !== 'all') chips += '<span class="sum-chip">' + esc(filters.source) + '</span>';
+  return '<span class="lbl">Showing</span>' + chips +
+    '<span class="cnt">· ' + vis + ' of ' + RECIPES.length + '</span>' +
+    (anyFilter() ? '<button type="button" class="showall" id="summary-showall">Show everything</button>' : '') +
+    '<span class="chev" id="summary-chev">▾</span>';
+}
+function pillHTML(group, value, label, count, pressed) {
+  return '<button type="button" class="pill' + (count === 0 && !pressed ? ' zero' : '') + '" data-pill="' + group + '" data-value="' + esc(value) + '" aria-pressed="' + pressed + '">' +
+    esc(label) + ' <span class="bdg">' + count + '</span></button>';
+}
+function renderPills() {
+  /* Tried group (counts skip the tried + fav dimensions for its own pills) */
+  var tAll = RECIPES.filter(function (r) { return matchesText(r) && matchesProtein(r) && matchesSource(r) && matchesFav(r); });
+  var tTried = tAll.filter(isTried).length;
+  var favCount = RECIPES.filter(function (r) { return matchesText(r) && matchesProtein(r) && matchesSource(r) && matchesTried(r) && isFav(r); }).length;
+  document.getElementById('pills-tried').innerHTML =
+    pillHTML('tried', 'all', 'All', tAll.length, filters.tried === 'all') +
+    pillHTML('tried', 'tried', 'Tried', tTried, filters.tried === 'tried') +
+    pillHTML('tried', 'notyet', 'Not yet', tAll.length - tTried, filters.tried === 'notyet') +
+    pillHTML('fav', 'fav', '★ Saved', favCount, filters.fav);
+  /* Protein group */
+  var pBase = RECIPES.filter(function (r) { return matchesText(r) && matchesTried(r) && matchesFav(r) && matchesSource(r); });
+  var pHTML = pillHTML('protein', 'all', 'All', pBase.length, filters.protein === 'all');
+  PROTEINS.forEach(function (p) {
+    var n = pBase.filter(function (r) { return r.protein === p; }).length;
+    var exists = RECIPES.some(function (r) { return r.protein === p; });
+    if (exists) pHTML += pillHTML('protein', p, PROTEIN_LABEL[p], n, filters.protein === p);
+  });
+  document.getElementById('pills-protein').innerHTML = pHTML;
+  /* Source group */
+  var sBase = RECIPES.filter(function (r) { return matchesText(r) && matchesTried(r) && matchesFav(r) && matchesProtein(r); });
+  var sources = [];
+  RECIPES.forEach(function (r) { if (sources.indexOf(r.source.name) === -1) sources.push(r.source.name); });
+  sources.sort();
+  var sHTML = pillHTML('source', 'all', 'All', sBase.length, filters.source === 'all');
+  sources.forEach(function (s) {
+    var n = sBase.filter(function (r) { return r.source.name === s; }).length;
+    sHTML += pillHTML('source', s, s, n, filters.source === s);
+  });
+  document.getElementById('pills-source').innerHTML = sHTML;
+  document.querySelectorAll('[data-pill]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = b.getAttribute('data-pill'), v = b.getAttribute('data-value');
+      if (g === 'tried') filters.tried = (filters.tried === v || v === 'all') ? 'all' : v;
+      else if (g === 'fav') filters.fav = !filters.fav;
+      else if (g === 'protein') filters.protein = (filters.protein === v || v === 'all') ? 'all' : v;
+      else if (g === 'source') filters.source = (filters.source === v || v === 'all') ? 'all' : v;
+      render();
+    });
+  });
+}
+function cardHTML(r) {
+  var tried = isTried(r), fav = isFav(r), sel = store.sel.indexOf(r.id) !== -1, open = store.open.indexOf(r.id) !== -1;
+  var h = '<article class="card' + (sel ? ' selected' : '') + '" data-card="' + esc(r.id) + '">';
+  if (r.photo) h += '<img class="photo" src="' + esc(r.photo) + '" alt="">';
+  h += '<div class="top"><button type="button" class="sel' + (sel ? ' on' : '') + '" data-act="sel" aria-pressed="' + sel + '" aria-label="Select for the shopping list">' + (sel ? '✓' : '') + '</button>' +
+    '<h2>' + esc(r.title) + '</h2>' +
+    '<button type="button" class="star' + (fav ? ' on' : '') + '" data-act="fav" aria-pressed="' + fav + '" aria-label="Favorite">★</button></div>';
+  h += '<div class="meta"><a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + esc(r.source.name) + '</a> · ' + esc(r.source.kind) + ' · Added ' + fmtDate(r.added) + '</div>';
+  h += '<p class="idea">' + esc(r.idea) + '</p>';
+  h += '<div class="expander"><button type="button" class="head" data-act="expand" aria-expanded="' + open + '">Ingredients &amp; method ' + (open ? '▾' : '▸') + '</button>';
+  if (open) {
+    h += '<div class="body"><h3>Ingredients</h3><ul>' +
+      r.ingredients.map(function (i) { return '<li>' + esc(i.name) + (i.text ? ' — ' + esc(i.text) : '') + (i.note && !i.text ? ' (' + esc(i.note) + ')' : '') + '</li>'; }).join('') +
+      '</ul><h3>Method</h3>' +
+      r.method.map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') +
+      (r.amountsNote ? '<p class="note">' + esc(r.amountsNote) + '</p>' : '') +
+      '</div>';
+  }
+  h += '</div>';
+  h += '<div class="triedrow"><button type="button" class="tried-btn' + (tried ? ' done' : '') + '" data-act="tried">' + (tried ? '✓ Tried it' : 'Tried it') + '</button>' +
+    (tried ? '<span class="last-tried">Last tried · <strong>' + fmtDate(store.tried[r.id]) + '</strong></span><button type="button" class="untry" data-act="untry">Un-try</button>'
+           : '<span class="last-tried">Not tried yet</span>') +
+    '</div>';
+  h += '</article>';
+  return h;
+}
+function blockerNames() {
+  var names = [];
+  if (filters.text.trim()) names.push('search &lsquo;' + esc(filters.text.trim()) + '&rsquo;');
+  if (filters.tried === 'tried') names.push('Tried');
+  if (filters.tried === 'notyet') names.push('Not yet tried');
+  if (filters.fav) names.push('★ Saved');
+  if (filters.protein !== 'all') names.push(PROTEIN_LABEL[filters.protein] || filters.protein);
+  if (filters.source !== 'all') names.push(filters.source);
+  return names;
+}
+function renderList() {
+  var vis = visibleRecipes();
+  var el = document.getElementById('list');
+  if (!vis.length) {
+    el.innerHTML = '<div class="empty">No recipes match ' + (blockerNames().length ? blockerNames().join(' + ') : 'those filters') + '.<br>' +
+      '<button type="button" id="empty-showall">Show everything</button></div>';
+    document.getElementById('empty-showall').addEventListener('click', function () { clearAllFilters(); render(); });
+    return;
+  }
+  el.innerHTML = vis.map(cardHTML).join('');
+  el.querySelectorAll('[data-card]').forEach(function (card) {
+    var id = card.getAttribute('data-card');
+    card.querySelectorAll('[data-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-act');
+        if (act === 'sel') {
+          var i = store.sel.indexOf(id);
+          if (i === -1) store.sel.push(id); else store.sel.splice(i, 1);
+        } else if (act === 'fav') {
+          var j = store.fav.indexOf(id);
+          if (j === -1) store.fav.push(id); else store.fav.splice(j, 1);
+        } else if (act === 'tried') {
+          store.tried[id] = todayLocal();
+          toast('Marked tried · ' + fmtDate(store.tried[id]));
+        } else if (act === 'untry') {
+          delete store.tried[id];
+        } else if (act === 'expand') {
+          var k = store.open.indexOf(id);
+          if (k === -1) store.open.push(id); else store.open.splice(k, 1);
+        }
+        saveStore();
+        render();
+      });
+    });
+  });
+}
+function renderSelRow() {
+  var row = document.getElementById('selrow');
+  var n = store.sel.length;
+  if (!n) { row.className = 'selrow'; row.innerHTML = ''; return; }
+  row.className = 'selrow show';
+  row.innerHTML = '<span class="n">✓ ' + n + ' selected</span>' +
+    '<button type="button" class="go" id="sel-go">🛒 Shopping list</button>' +
+    '<button type="button" class="clear" id="sel-clear">Clear</button>';
+  document.getElementById('sel-go').addEventListener('click', showShop);
+  document.getElementById('sel-clear').addEventListener('click', function () { store.sel = []; saveStore(); render(); });
+}
+function render() {
+  document.getElementById('summary').innerHTML = summaryHTML();
+  var sa = document.getElementById('summary-showall');
+  if (sa) sa.addEventListener('click', function (e) { e.stopPropagation(); clearAllFilters(); render(); });
+  renderSelRow();
+  renderPills();
+  renderList();
+  document.getElementById('appsub').textContent = 'Internet finds to cook solo · ' + RECIPES.length + (RECIPES.length === 1 ? ' recipe' : ' recipes');
+}
+
+/* ---------------- shopping list ---------------- */
+function fmtQty(q) {
+  var whole = Math.floor(q), frac = Math.round((q - whole) * 100) / 100;
+  var f = frac === 0.5 ? '½' : frac === 0.25 ? '¼' : frac === 0.75 ? '¾' : '';
+  if (f) return (whole ? whole : '') + f;
+  return String(Math.round(q * 10) / 10);
+}
+function unitLabel(unit, qty) {
+  if (unit === 'clove') return qty === 1 ? 'clove' : 'cloves';
+  if (unit === 'can') return qty === 1 ? 'can' : 'cans';
+  return unit;
+}
+function buildShoppingLines() {
+  var byKey = {};
+  var order = [];
+  store.sel.forEach(function (id) {
+    var r = RECIPES.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    (r.ingredients || []).forEach(function (ing) {
+      var key = ing.mergeKey || ing.name.toLowerCase();
+      if (!byKey[key]) { byKey[key] = { key: key, entries: [] }; order.push(key); }
+      byKey[key].entries.push({ ing: ing, recipe: r });
+    });
+  });
+  var lines = [];
+  order.forEach(function (key) {
+    var entries = byKey[key].entries;
+    var names = entries.map(function (e) { return e.ing.name; });
+    var displayName = names.slice().sort(function (a, b) { return a.length - b.length; })[0];
+    var group = entries[0].ing.group || 'other';
+    var srcIds = entries.map(function (e) { return e.recipe.id; }).sort().join('+');
+    var line = { key: key + '|' + srcIds, name: displayName, group: group };
+    var forms = entries.map(function (e) { return e.ing.form || ''; });
+    var formsDiffer = entries.length > 1 && forms.some(function (f) { return f !== forms[0]; });
+    var canSum = entries.length > 1 && !formsDiffer && entries.every(function (e) { return e.ing.qty != null && e.ing.unit === entries[0].ing.unit; });
+    if (entries.length === 1) {
+      var ing = entries[0].ing;
+      line.what = ing.text ? ing.text : (ing.note ? ing.note + ', no amount given' : 'no amount given');
+      line.src = entries[0].recipe.shortTitle;
+    } else if (canSum) {
+      var total = entries.reduce(function (s, e) { return s + e.ing.qty; }, 0);
+      line.what = fmtQty(total) + ' ' + unitLabel(entries[0].ing.unit, total);
+      var seen = [];
+      entries.forEach(function (e) { if (seen.indexOf(e.recipe.shortTitle) === -1) seen.push(e.recipe.shortTitle); });
+      line.src = seen.join(' · ');
+    } else {
+      line.what = entries.map(function (e) { return e.ing.shopText || e.ing.text || e.ing.note || 'no amount given'; }).join(' + ');
+      if (formsDiffer) {
+        line.src = entries.map(function (e) { return e.recipe.shortTitle + ' (' + (e.ing.form || 'plain') + ')'; }).join(' · ') + ' — two forms, one line';
+      } else {
+        var seen2 = [];
+        entries.forEach(function (e) { if (seen2.indexOf(e.recipe.shortTitle) === -1) seen2.push(e.recipe.shortTitle); });
+        line.src = seen2.join(' · ');
+      }
+    }
+    lines.push(line);
+  });
+  lines.sort(function (a, b) {
+    var g = GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group);
+    return g !== 0 ? g : a.name.localeCompare(b.name);
+  });
+  return lines;
+}
+function showShop() {
+  var sel = store.sel.map(function (id) { return RECIPES.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+  if (!sel.length) return;
+  document.getElementById('shop-sub').textContent = 'From ' + sel.length + (sel.length === 1 ? ' recipe' : ' recipes') + ' · ' + sel.map(function (r) { return r.title; }).join(' + ');
+  var lines = buildShoppingLines();
+  var h = '', curGroup = null;
+  lines.forEach(function (l) {
+    if (l.group !== curGroup) { curGroup = l.group; h += '<h3>' + esc(GROUP_LABEL[curGroup] || 'Other') + '</h3>'; }
+    var on = !!store.ticks[l.key];
+    h += '<button type="button" class="sitem' + (on ? ' done' : '') + '" data-tick="' + esc(l.key) + '" aria-pressed="' + on + '">' +
+      '<span class="tick' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span>' +
+      '<span><span class="what"><b>' + esc(l.name) + '</b> — ' + esc(l.what) + '</span>' +
+      '<span class="src" style="display:block">' + esc(l.src) + '</span></span></button>';
+  });
+  document.getElementById('shop-body').innerHTML = h || '<p class="shopnote">Nothing selected.</p>';
+  document.querySelectorAll('[data-tick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-tick');
+      if (store.ticks[k]) delete store.ticks[k]; else store.ticks[k] = true;
+      saveStore();
+      showShop();
+    });
+  });
+  document.getElementById('recipesview').classList.add('hidden');
+  document.getElementById('shopview').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function showRecipes() {
+  document.getElementById('shopview').classList.add('hidden');
+  document.getElementById('recipesview').classList.remove('hidden');
+}
+function shopText() {
+  var sel = store.sel.map(function (id) { return RECIPES.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+  var lines = buildShoppingLines();
+  var out = ['Shopping list — from ' + sel.map(function (r) { return r.title; }).join(' + '), ''];
+  var cur = null;
+  lines.forEach(function (l) {
+    if (l.group !== cur) { cur = l.group; out.push((GROUP_LABEL[cur] || 'Other').toUpperCase()); }
+    out.push((store.ticks[l.key] ? '☑ ' : '☐ ') + l.name + ' — ' + l.what + ' (' + l.src + ')');
+  });
+  return out.join('\n');
+}
+
+/* ---------------- add a recipe (BuddyWrite ingest) ---------------- */
+function b64Encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64Decode(b64) { return decodeURIComponent(escape(atob(String(b64).replace(/\s/g, '')))); }
+function addMsg(kind, html) {
+  var m = document.getElementById('add-msg');
+  m.className = 'addmsg show ' + kind;
+  m.innerHTML = html;
+}
+async function sendLinkToAstro(url) {
+  var entry = '\n## LINK — ' + new Date().toISOString() + '\n' + url + '\n';
+  var current = null, content = '';
+  try { current = await BuddyWrite.call(API_INGEST_PATH, 'GET'); } catch (e) { current = null; }
+  if (current && current.content) content = b64Decode(current.content);
+  if (!content) content = '# Recipe links for Astro\n\nLinks Dave pastes into the Add-a-recipe box on Dave\u2019s Recipes land here. Astro extracts each recipe into recipes.json, then checks the box.\n';
+  var body = { message: 'Recipe link from Dave\u2019s Recipes page', content: b64Encode(content + entry) };
+  if (current && current.sha) body.sha = current.sha;
+  await BuddyWrite.call(API_INGEST_PATH, 'PUT', body);
+}
+function queueLink(url) {
+  if (store.queue.indexOf(url) === -1) store.queue.push(url);
+  saveStore();
+}
+async function flushQueue() {
+  if (!store.queue.length) return;
+  if (typeof BuddyWrite === 'undefined' || BuddyWrite.status() !== 'signed-in') return;
+  var sent = 0;
+  while (store.queue.length) {
+    try { await sendLinkToAstro(store.queue[0]); store.queue.shift(); sent++; saveStore(); }
+    catch (e) { break; }
+  }
+  if (sent) addMsg('ok', '✓ Sent — Astro will pull the recipe from the link and add it here. If a link can\u2019t be read, you\u2019ll hear back — it\u2019s never just dropped.');
+}
+async function submitLink() {
+  var inp = document.getElementById('add-input');
+  var url = inp.value.trim();
+  if (!url) { addMsg('err', 'Paste a link first — a Facebook reel, a recipe page, a video.'); return; }
+  try { var u = new URL(url); if (!/^https?:$/.test(u.protocol)) throw new Error('x'); }
+  catch (e) { addMsg('err', 'That doesn\u2019t look like a link — paste the full URL.'); return; }
+  if (typeof BuddyWrite !== 'undefined' && BuddyWrite.status() === 'signed-in') {
+    addMsg('ok', 'Sending…');
+    try {
+      await sendLinkToAstro(url);
+      inp.value = '';
+      document.getElementById('add-clear').hidden = true;
+      addMsg('ok', '✓ Sent — Astro will pull the recipe from the link and add it here. If a link can\u2019t be read, you\u2019ll hear back — it\u2019s never just dropped.');
+      return;
+    } catch (e) { /* fall through to queue */ }
+  }
+  queueLink(url);
+  inp.value = '';
+  document.getElementById('add-clear').hidden = true;
+  addMsg('ok', 'Saved on this device — it sends itself once you\u2019re signed in (one-time, below). Nothing is lost.');
+  document.getElementById('signin-row').classList.add('show');
+}
+
+/* ---------------- events ---------------- */
+document.getElementById('search-input').addEventListener('input', function () {
+  filters.text = this.value;
+  document.getElementById('search-clear').hidden = !this.value;
+  render();
+});
+document.getElementById('search-clear').addEventListener('click', function () {
+  var inp = document.getElementById('search-input');
+  inp.value = '';
+  filters.text = '';
+  this.hidden = true;
+  render();
+  inp.focus();
+});
+document.getElementById('add-input').addEventListener('input', function () {
+  document.getElementById('add-clear').hidden = !this.value;
+});
+document.getElementById('add-clear').addEventListener('click', function () {
+  var inp = document.getElementById('add-input');
+  inp.value = '';
+  this.hidden = true;
+  inp.focus();
+});
+document.getElementById('add-btn').addEventListener('click', submitLink);
+document.getElementById('add-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLink(); });
+document.getElementById('signin-btn').addEventListener('click', async function () {
+  var email = document.getElementById('signin-email').value.trim();
+  if (!email) return;
+  try {
+    await BuddyWrite.signIn(email);
+    addMsg('ok', 'Sign-in link sent — check your email, tap the link, and you\u2019ll land back here signed in. Anything you\u2019ve added will send itself.');
+  } catch (e) {
+    addMsg('err', 'Couldn\u2019t send the sign-in link just now — your link is saved on this device; try again in a bit.');
+  }
+});
+document.getElementById('shop-back').addEventListener('click', showRecipes);
+document.getElementById('shop-print').addEventListener('click', function () { window.print(); });
+document.getElementById('shop-copy').addEventListener('click', async function () {
+  var text = shopText();
+  try { await navigator.clipboard.writeText(text); toast('Shopping list copied'); }
+  catch (e) {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Shopping list copied'); } catch (e2) { toast('Copy didn\u2019t work here — use Print instead'); }
+    ta.remove();
+  }
+});
+/* sticky bar: collapse the panel once scrolled past it; tapping the summary reopens + focuses search */
+var filterbar = document.getElementById('filterbar');
+function syncMin() {
+  var min = window.scrollY > 190;
+  filterbar.classList.toggle('min', min);
+  var chev = document.getElementById('summary-chev');
+  if (chev) chev.textContent = min ? '▸' : '▾';
+}
+window.addEventListener('scroll', syncMin, { passive: true });
+document.getElementById('summary').addEventListener('click', function () {
+  if (!filterbar.classList.contains('min')) return;
+  filterbar.classList.remove('min');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(function () { document.getElementById('search-input').focus({ preventScroll: true }); }, 250);
+});
+
+/* ---------------- self-update check ---------------- */
+function checkForUpdate() {
+  fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(function (txt) {
+    if (!txt) return;
+    var served = txt.trim();
+    if (served && served !== BUILD) {
+      try {
+        if (sessionStorage.getItem('recipesReloadedFor') === served) return;
+        sessionStorage.setItem('recipesReloadedFor', served);
+      } catch (e) {}
+      var url = new URL(window.location.href);
+      url.searchParams.set('v', served);
+      window.location.replace(url.toString());
+    }
+  }).catch(function () {});
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) checkForUpdate(); });
+
+/* ---------------- init ---------------- */
+fetch('recipes.json', { cache: 'no-store' }).then(function (r) {
+  if (!r.ok) throw new Error('feed ' + r.status);
+  return r.json();
+}).then(function (data) {
+  RECIPES = data.recipes || [];
+  render();
+  syncMin();
+}).catch(function () {
+  document.getElementById('list').innerHTML = '<div class="empty">Couldn\u2019t load the recipe feed just now.<br><button type="button" onclick="window.location.reload()">Retry</button></div>';
+});
+checkForUpdate();
+if (typeof BuddyWrite !== 'undefined') {
+  BuddyWrite.init().then(function () {
+    if (BuddyWrite.status() === 'signed-in') {
+      document.getElementById('signin-row').classList.remove('show');
+      flushQueue();
+    } else if (store.queue.length) {
+      document.getElementById('signin-row').classList.add('show');
+    }
+  }).catch(function () {});
+}
+</script>
+</body>
+</html>
