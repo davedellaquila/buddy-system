@@ -1,3 +1,6 @@
 # Recipe links for Astro
 
 Links Dave pastes into the Add-a-recipe box on Dave's Recipes land here. Astro extracts each recipe into recipes.json, then checks the box.
+
+## LINK — 2026-12-16T17:16:55.462Z
+https://www.facebook.com/reel/1554920823136453
