@@ -189,6 +189,7 @@
         <div class="group"><div class="glbl">Source</div><div class="pills" id="pills-source"></div></div>
       </div>
     </div>
+    <div id="barfiller" aria-hidden="true" style="height:0"></div>
 
     <div class="list" id="list"><div class="loadnote">Loading your recipes…</div></div>
   </div>
@@ -216,7 +217,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261216.1700';
+var BUILD = '20261216.1711';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -658,18 +659,36 @@ document.getElementById('shop-copy').addEventListener('click', async function ()
     ta.remove();
   }
 });
-/* sticky bar: collapse the panel once scrolled past it; tapping the summary reopens + focuses search */
+/* Sticky bar: collapse the panel once scrolled past it; tapping the summary
+   reopens + focuses search. The collapse is height-neutral: #barfiller grows
+   by exactly the panel's height as the panel hides, so the document's
+   scroll height never changes and the scroll position can't feed back into
+   the toggle (the short-page oscillation bug, Dec 16). Hysteresis band
+   140–240 keeps the boundary quiet. */
 var filterbar = document.getElementById('filterbar');
-function syncMin() {
-  var min = window.scrollY > 190;
-  filterbar.classList.toggle('min', min);
+function setMin(min) {
+  var isMin = filterbar.classList.contains('min');
+  if (min === isMin) return;
+  if (min) {
+    var panelH = document.getElementById('panel').offsetHeight;
+    filterbar.classList.add('min');
+    document.getElementById('barfiller').style.height = panelH + 'px';
+  } else {
+    filterbar.classList.remove('min');
+    document.getElementById('barfiller').style.height = '0px';
+  }
   var chev = document.getElementById('summary-chev');
   if (chev) chev.textContent = min ? '▸' : '▾';
 }
+function syncMin() {
+  if (window.scrollY > 240) setMin(true);
+  else if (window.scrollY < 140) setMin(false);
+}
 window.addEventListener('scroll', syncMin, { passive: true });
+window.addEventListener('resize', function () { if (filterbar.classList.contains('min')) setMin(false); });
 document.getElementById('summary').addEventListener('click', function () {
   if (!filterbar.classList.contains('min')) return;
-  filterbar.classList.remove('min');
+  setMin(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
   setTimeout(function () { document.getElementById('search-input').focus({ preventScroll: true }); }, 250);
 });
