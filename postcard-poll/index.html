@@ -105,9 +105,9 @@
   </div>
 
   <div class="organizer" id="organizer">
-    <span id="auth-state">Organizer?</span>
-    <button type="button" id="auth-btn">Sign in with Google</button>
-    <button type="button" id="reset-btn" class="reset hidden">Reset votes</button>
+    <span id="auth-state" data-ba-state>Organizer?</span>
+    <button type="button" id="auth-btn" data-ba-auth>Sign in with Google</button>
+    <button type="button" id="reset-btn" class="reset" data-ba-admin style="display:none">Reset votes</button>
   </div>
 </div>
 
@@ -123,8 +123,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../s/buddy-admin.js?v=1"></script>
 <script>
-var BUILD = '20261216.1927';
+var BUILD = '20261216.1932';
 var DESIGNS = [
   { id: '2a', tag: '2A', name: 'Classic front page', flavor: 'The Gazette front page, postcard-sized — the paper itself is the pitch.', img: 'postcard-2a.png' },
   { id: '2b', tag: '2B', name: 'Story front', flavor: 'A story-led front — one good tale, front and center.', img: 'postcard-2b.png' },
@@ -252,26 +253,13 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------------- organizer sign-in + reset ----------------
-   Google sign-in via Firebase Auth (fiddletown-events). The Reset votes
-   control renders ONLY when the signed-in email equals ADMIN_EMAIL —
-   and the Firestore rules enforce the same email server-side for delete,
-   so the button is a convenience, not the security boundary. The web
-   config values are public client identifiers (they ship in every
-   Firebase web app); the rules are the protection. */
-var ADMIN_EMAIL = 'dave@dellaquila.com';
-var FB_CONFIG = { apiKey: 'AIzaSyCT-Du027bA4qVDN5HMnAc_J1rs_B7K0r8', authDomain: 'fiddletown-events.firebaseapp.com', projectId: 'fiddletown-events', appId: '1:111929275474:web:0db6ca051022105f5d5b8b' };
-var fbAuth = null, fbDb = null;
-try {
-  if (typeof firebase !== 'undefined') {
-    firebase.initializeApp(FB_CONFIG);
-    fbAuth = firebase.auth();
-    fbDb = firebase.firestore();
-  }
-} catch (e) { /* SDK blocked/offline — voting (REST) is unaffected */ }
-
-var authBtn = document.getElementById('auth-btn');
+   Sign-in state and the admin reveal come from the shared BuddyAdmin
+   component (../s/buddy-admin.js — the pattern is documented in
+   s/buddy-admin.md). This page contributes only the Reset votes
+   behavior: the button carries data-ba-admin, so the component shows
+   it solely to the admin account, and the Firestore rules enforce
+   the same email server-side for delete. */
 var resetBtn = document.getElementById('reset-btn');
-var authState = document.getElementById('auth-state');
 var resetArmTimer = null;
 
 function disarmReset() {
@@ -279,36 +267,9 @@ function disarmReset() {
   resetBtn.textContent = 'Reset votes';
   if (resetArmTimer) { clearTimeout(resetArmTimer); resetArmTimer = null; }
 }
-function syncAuthUI(user) {
-  disarmReset();
-  if (!user) {
-    authState.textContent = 'Organizer?';
-    authBtn.textContent = 'Sign in with Google';
-    authBtn.classList.remove('hidden');
-    resetBtn.classList.add('hidden');
-    return;
-  }
-  authState.textContent = 'Signed in as ' + (user.email || 'organizer');
-  authBtn.textContent = 'Sign out';
-  authBtn.classList.remove('hidden');
-  resetBtn.classList.toggle('hidden', (user.email || '').toLowerCase() !== ADMIN_EMAIL);
-}
-if (fbAuth) {
-  fbAuth.onAuthStateChanged(syncAuthUI);
-} else {
-  authState.textContent = 'Organizer sign-in is unavailable offline.';
-  authBtn.classList.add('hidden');
-}
-authBtn.addEventListener('click', function () {
-  if (!fbAuth) return;
-  hideNotice();
-  if (fbAuth.currentUser) { fbAuth.signOut(); return; }
-  fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (err) {
-    showNotice('Sign-in didn’t complete (' + (err && err.code ? err.code : 'unknown error') + '). If this keeps happening, the Gazette needs to enable Google sign-in for this page in the Firebase console.');
-  });
-});
 resetBtn.addEventListener('click', function () {
-  if (!fbDb) return;
+  if (typeof firebase === 'undefined' || !firebase.firestore) return;
+  var fbDb = firebase.firestore();
   if (!resetBtn.classList.contains('armed')) {
     resetBtn.classList.add('armed');
     resetBtn.textContent = 'Tap again to confirm — zeroes all four counters';
@@ -338,6 +299,18 @@ resetBtn.addEventListener('click', function () {
 });
 
 /* ---------------- init + self-update ---------------- */
+if (typeof BuddyAdmin !== 'undefined') {
+  BuddyAdmin.init({
+    onError: function (err) {
+      showNotice('Sign-in didn’t complete (' + (err && err.code ? err.code : 'unknown error') + '). If this keeps happening, the Gazette needs to enable Google sign-in for this page in the Firebase console.');
+    },
+    onUnavailable: function () {
+      document.getElementById('auth-state').textContent = 'Organizer sign-in is unavailable offline.';
+      document.getElementById('auth-btn').classList.add('hidden');
+    },
+    onChange: function () { disarmReset(); }
+  });
+}
 render();
 if (anyVoted()) fetchTallies().then(render).catch(function () { tallies = null; render(); });
 
