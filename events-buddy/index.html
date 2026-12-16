@@ -1503,6 +1503,8 @@ Generated 2026-11-19 · Part of the Buddy System<br>
 })();
 </script>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 (function () {
   // ===== Events data layer =====
@@ -1512,10 +1514,31 @@ Generated 2026-11-19 · Part of the Buddy System<br>
   // rows only), kept while the API is being proven; remove it once the
   // API has been live and stable.
   var API_BASE = 'https://api.fiddletowngazette.com/v1';
-  var FEED_URL = 'https://ydftcebaftngcdjvxrgl.supabase.co/rest/v1/events'
-    + '?select=name,slug,start_date,start_time,end_date,end_time,location,host_org,website_url,image_url,description,short_description,source_url,source_label'
-    + '&status=eq.published&order=start_date.asc&limit=1000';
-  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlkZnRjZWJhZnRuZ2NkanZ4cmdsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA1NDA5NDcsImV4cCI6MjA3NjExNjk0N30.8AlcsUMJSxBlua-ehaGLAn69bbORoMBdjM--MSxxXF0';
+  /* ---------- Events from Firestore (migration cutover, Dec 15, 2026) ----------
+     Supabase -> Firebase: published events are read from Firestore with
+     the anonymous query the security rules require (status published,
+     deleted_at null). The web config's apiKey is public by design; the
+     rules are what protect the data. */
+  var FIREBASE_CONFIG = { apiKey: 'AIzaSyCT-Du027bA4qVDN5HMnAc_J1rs_B7K0r8', authDomain: 'fiddletown-events.firebaseapp.com', projectId: 'fiddletown-events' };
+  var _fdb = null;
+  function eventsDb(){
+    if(_fdb) return _fdb;
+    if(!window.firebase) throw new Error('firebase sdk missing');
+    var app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+    _fdb = firebase.firestore(app);
+    return _fdb;
+  }
+  function fetchEvents(){
+    return Promise.resolve().then(function(){
+      return eventsDb().collection('events')
+        .where('status', '==', 'published').where('deleted_at', '==', null)
+        .get({ source: 'server' });
+    }).then(function(snap){
+      var out = [];
+      snap.forEach(function(d){ var r = d.data(); r.id = d.id; out.push(r); });
+      return out;
+    });
+  }
   // Canonical town list + derivation - identical in the public viewer, this
   // homepage, the prepared API viewer, and the API Worker: the postal city
   // (", Town, CA") wins; else the first known-towns substring match;
@@ -1997,8 +2020,7 @@ Generated 2026-11-19 · Part of the Buddy System<br>
         applyRoute();
       })
       .catch(function () {
-        return fetch(FEED_URL, { cache: 'no-store', headers: { 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY } })
-          .then(function (res) { if (!res.ok) throw new Error('feed ' + res.status); return res.json(); })
+        return fetchEvents()
           .then(function (data) {
             rows = data.map(normalize);
             fillTowns();
