@@ -25,3 +25,6 @@ https://www.facebook.com/reel/1184272834135114
 
 ## LINK ✓ — 2026-12-17T00:34:51.000Z — extracted as "Sticky Glazed BBQ Pork Ribs" (recipes.json, 2026-12-16; submitted via Astro — full recipe from the first comment's link, yummy.viralopen.com; matches the reel)
 https://www.facebook.com/reel/2299834017465732
+
+## LINK ✓ — 2026-12-17T00:41:06.000Z — extracted as "Slow Cooker Coca-Cola BBQ Chicken Wings" (recipes.json, 2026-12-16; submitted via Astro — post billed them as Honey Garlic BBQ wings, the linked recipe is Coca-Cola BBQ wings; added under the real name at Dave's direction)
+https://www.facebook.com/photo.php?fbid=122131328145459054
