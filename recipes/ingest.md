@@ -16,3 +16,6 @@ https://www.facebook.com/reel/2819665868429270
 
 ## LINK ✓ — 2026-12-17T00:22:17.000Z — extracted as "Crockpot Barbecue Ribs" (recipes.json, 2026-12-16; submitted via Astro — full recipe from the first comment's link, ineskohl.info)
 https://www.facebook.com/reel/1532843505346070
+
+## LINK ✓ — 2026-12-17T00:28:38.000Z — extracted as "Slow Cooker BBQ Beef Short Ribs" (recipes.json, 2026-12-16; submitted via Astro — reel billed it as brisket, the linked recipe is short ribs; added as short ribs at Dave's direction)
+https://www.facebook.com/reel/4719494935041336
