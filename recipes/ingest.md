@@ -31,3 +31,9 @@ https://www.facebook.com/photo.php?fbid=122131328145459054
 
 ## LINK ✓ — 2026-12-17T00:51:13.000Z — extracted as "Lemon Braised Chicken Thighs" (recipes.json, 2026-12-16; submitted via Astro — written recipe at playswellwithbutter.com, matches the post)
 https://facebook.com/100063594549507/posts/pfbid0KkK1bYmT295k7PWMAU5DihJRLzM3YWCjPsda3TqPvMzZKGDiQDWAnGeKNKuZHooLl/
+
+## LINK ✓ — 2026-12-17T12:18:00.000Z — extracted as "Slow Cooker 3-Ingredient BBQ Country Style Ribs" (recipes.json, 2026-12-17; submitted via Astro — full recipe from the comment's link, yummyolivia.com / Taste Trek; verified matching the reel at Dave's request)
+https://www.facebook.com/reel/29907314912225530
+
+## LINK ✓ — 2026-12-17T12:18:00.000Z — extracted as "Slow Cooker Honey BBQ Ribs" (recipes.json, 2026-12-17; submitted via Astro — full recipe from the caption's link, recipes.alwadifa.link; verified matching the reel)
+https://www.facebook.com/reel/1538774904754029
