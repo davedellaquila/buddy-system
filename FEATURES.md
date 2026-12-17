@@ -134,6 +134,12 @@ Build: `build.py` generates `index.html` from `buddies.json` + `plans.json`.
 
 ## Sidebar
 
+- **Cmd-F focuses the search (Dave 2026-12-16)** — Cmd-F (macOS) /
+  Ctrl-F (Windows) focuses the sidebar buddy search (opening the
+  sidebar first when collapsed) and selects its existing text,
+  instead of the browser's native find — the fleet standing rule
+  for every app with a text filter. The older  shortcut keeps
+  working the same way.
 - **Visitor count pill (Dave 2026-11-15)** — the sidebar brand line
   carries a one-line pill, "N visitors · M today", filled live from
   Analytics Buddy's visitor-counter Worker (the total also rides the

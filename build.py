@@ -11555,6 +11555,15 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
+  // Cmd+F (Mac) or Ctrl+F focuses the buddy search instead of the
+  // browser's native find — fleet standing rule (Dave 2026-12-16).
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F')) {
+    e.preventDefault();
+    if (!isSidebarOpen()) setSidebarOpen(true);
+    const bs = document.getElementById('buddy-search');
+    if (bs) requestAnimationFrame(() => { bs.focus(); bs.select(); });
+    return;
+  }
   // Cmd+, (Mac) or Ctrl+, toggles Settings
   if ((e.metaKey || e.ctrlKey) && e.key === ',') {
     e.preventDefault();
