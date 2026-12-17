@@ -867,18 +867,37 @@
 
   function vol(){ return parseFloat(volEl.value)/100; }
 
-  // Preload one element per sound so the first tap is instant.
-  var pool = {};
-  Object.keys(FILES).forEach(function(name){
-    var a = new Audio();
-    a.preload = "auto";
-    a.src = FILES[name];
-    pool[name] = a;
-  });
-  // iOS warm-up: load every clip on the first touch anywhere.
-  document.addEventListener("pointerdown", function(){
-    Object.keys(pool).forEach(function(k){ try{ pool[k].load(); }catch(e){} });
-  }, { once:true });
+  /* ---------- preload: decode every clip up front ----------
+     The clips ride inside the page as data URIs, so there is nothing to
+     fetch — the first-tap lag was the browser decoding the MP3 when a
+     fresh Audio element first played. Decode everything into WebAudio
+     buffers at load instead, so the first tap on any pad is instant.
+     Any clip whose buffer is not ready yet falls back to a plain Audio
+     element, exactly as the page played before. */
+  var BUFFERS = {};
+  var actx = null;
+  try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ actx = null; }
+  function dataUriBytes(uri){
+    var bin = atob(uri.slice(uri.indexOf(",") + 1));
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  if(actx){
+    Object.keys(FILES).forEach(function(name){
+      try{
+        actx.decodeAudioData(dataUriBytes(FILES[name]).buffer,
+          function(buf){ BUFFERS[name] = buf; },
+          function(){ /* decode failed — the fallback path serves this clip */ });
+      }catch(e){ /* fallback path serves this clip */ }
+    });
+    // Autoplay policy: the context starts suspended. Resume it silently
+    // on the first pointer-down anywhere; a buffer source started by the
+    // tap that follows sounds the moment the context runs.
+    document.addEventListener("pointerdown", function(){
+      if(actx && actx.state !== "running" && actx.resume) actx.resume();
+    });
+  }
 
   /* ---------- confetti (winner, fanfare, cheers) ---------- */
   var cvs = document.getElementById("confetti"), c2 = cvs.getContext("2d"), parts = [], raf = null;
@@ -910,14 +929,35 @@
   /* ---------- playback ---------- */
   var nowEl = document.getElementById("nowPlaying");
   function play(name, btn){
-    var a = new Audio(FILES[name]); // fresh element per tap, so taps layer like a real crowd
-    a.volume = vol();
-    live.push(a);
-    a.addEventListener("ended", function(){
-      var i = live.indexOf(a); if(i>=0) live.splice(i,1);
-    });
-    var p = a.play();
-    if(p && p.catch) p.catch(function(){});
+    var started = false;
+    if(actx && BUFFERS[name]){
+      try{
+        if(actx.state !== "running" && actx.resume) actx.resume();
+        var src = actx.createBufferSource(); // fresh source per tap, so taps layer like a real crowd
+        src.buffer = BUFFERS[name];
+        var g = actx.createGain();
+        g.gain.value = vol();
+        src.connect(g); g.connect(actx.destination);
+        var entry = { src: src, gain: g };
+        live.push(entry);
+        src.onended = function(){
+          var i = live.indexOf(entry); if(i>=0) live.splice(i,1);
+          try{ src.disconnect(); g.disconnect(); }catch(e){}
+        };
+        src.start();
+        started = true;
+      }catch(e){ started = false; }
+    }
+    if(!started){
+      var a = new Audio(FILES[name]); // fallback while a clip is still decoding
+      a.volume = vol();
+      live.push(a);
+      a.addEventListener("ended", function(){
+        var i = live.indexOf(a); if(i>=0) live.splice(i,1);
+      });
+      var p = a.play();
+      if(p && p.catch) p.catch(function(){});
+    }
 
     if(name === "winner" || name === "fanfare" || name === "cheers" || name === "tada" || name === "fireworks") confettiBurst();
     nowEl.querySelector("span").textContent = "♪ Now playing: " + (labels[name]||name);
@@ -933,10 +973,10 @@
     btn.addEventListener("click", function(){ play(btn.getAttribute("data-sound"), btn); });
   });
   volEl.addEventListener("input", function(){
-    live.forEach(function(a){ a.volume = vol(); });
+    live.forEach(function(a){ if(a.gain) a.gain.gain.value = vol(); else a.volume = vol(); });
   });
   document.getElementById("stopBtn").addEventListener("click", function(){
-    live.slice().forEach(function(a){ try{ a.pause(); a.currentTime = 0; }catch(e){} });
+    live.slice().forEach(function(a){ try{ if(a.src) a.src.stop(); else { a.pause(); a.currentTime = 0; } }catch(e){} });
     live = [];
     document.querySelectorAll(".pad.playing").forEach(function(b){ b.classList.remove("playing"); });
     nowEl.classList.remove("on");
