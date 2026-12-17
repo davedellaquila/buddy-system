@@ -10,3 +10,6 @@ https://www.facebook.com/reel/1208377488183178
 
 ## LINK ✓ — 2026-12-16T23:21:43.000Z — extracted as "Slow Cooker Grape Jelly Meatballs" (recipes.json, 2026-12-16)
 https://www.facebook.com/reel/4477096679172443
+
+## LINK ✓ — 2026-12-17T00:19:16.000Z — extracted as "Slow Cooker Beef Brisket" (recipes.json, 2026-12-16; submitted via Astro — full recipe in the reel's caption)
+https://www.facebook.com/reel/2819665868429270
