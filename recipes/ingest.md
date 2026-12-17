@@ -22,3 +22,6 @@ https://www.facebook.com/reel/4719494935041336
 
 ## LINK ✓ — 2026-12-17T00:32:04.000Z — extracted as "Oven Baked 4-Ingredient Chicken Hawaii" (recipes.json, 2026-12-16; submitted via Astro — reel shows a pineapple-juice thigh bake, the linked recipe is this ham-and-mozzarella breast bake; added as-is at Dave's direction)
 https://www.facebook.com/reel/1184272834135114
+
+## LINK ✓ — 2026-12-17T00:34:51.000Z — extracted as "Sticky Glazed BBQ Pork Ribs" (recipes.json, 2026-12-16; submitted via Astro — full recipe from the first comment's link, yummy.viralopen.com; matches the reel)
+https://www.facebook.com/reel/2299834017465732
