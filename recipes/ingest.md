@@ -28,3 +28,6 @@ https://www.facebook.com/reel/2299834017465732
 
 ## LINK ✓ — 2026-12-17T00:41:06.000Z — extracted as "Slow Cooker Coca-Cola BBQ Chicken Wings" (recipes.json, 2026-12-16; submitted via Astro — post billed them as Honey Garlic BBQ wings, the linked recipe is Coca-Cola BBQ wings; added under the real name at Dave's direction)
 https://www.facebook.com/photo.php?fbid=122131328145459054
+
+## LINK ✓ — 2026-12-17T00:51:13.000Z — extracted as "Lemon Braised Chicken Thighs" (recipes.json, 2026-12-16; submitted via Astro — written recipe at playswellwithbutter.com, matches the post)
+https://facebook.com/100063594549507/posts/pfbid0KkK1bYmT295k7PWMAU5DihJRLzM3YWCjPsda3TqPvMzZKGDiQDWAnGeKNKuZHooLl/
