@@ -13,3 +13,6 @@ https://www.facebook.com/reel/4477096679172443
 
 ## LINK ✓ — 2026-12-17T00:19:16.000Z — extracted as "Slow Cooker Beef Brisket" (recipes.json, 2026-12-16; submitted via Astro — full recipe in the reel's caption)
 https://www.facebook.com/reel/2819665868429270
+
+## LINK ✓ — 2026-12-17T00:22:17.000Z — extracted as "Crockpot Barbecue Ribs" (recipes.json, 2026-12-16; submitted via Astro — full recipe from the first comment's link, ineskohl.info)
+https://www.facebook.com/reel/1532843505346070
