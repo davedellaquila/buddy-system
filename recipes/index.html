@@ -218,7 +218,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261217.1218';
+var BUILD = '20261218.0018';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -661,6 +661,21 @@ document.getElementById('search-clear').addEventListener('click', function () {
   this.hidden = true;
   render();
   inp.focus();
+});
+/* Enter in the text filter lands on the results (fleet rule, Dave
+   2026-12-17): scroll so the top of the results sits just under the
+   sticky summary bar — the page's filter-change landing. Typing itself
+   never scrolls, and neither does the search ✕; Enter is the deliberate
+   trigger. */
+function landOnResults() {
+  var bar = document.getElementById('summary');
+  var list = document.getElementById('list');
+  if (!list) return;
+  var y = list.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+}
+document.getElementById('search-input').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); landOnResults(); }
 });
 document.getElementById('add-input').addEventListener('input', function () {
   document.getElementById('add-clear').hidden = !this.value;
