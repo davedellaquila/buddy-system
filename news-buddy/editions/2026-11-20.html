@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Buddy — Morning Edition, Nov 20 2026</title>
+<style>
+  :root{
+    --paper:#faf6ee; --card:#fffdf7; --ink:#221b12; --muted:#7d7060;
+    --accent:#b45309; --accent-ink:#8a3f06; --accent-soft:#f6e8d2;
+    --rule:#e2d7c0; --rule-strong:#221b12;
+    --shadow:0 2px 14px rgba(80,55,15,.09);
+    --badge:#f1e9d8; --warn:#9a6700; --warn-bg:#fff3d6;
+  }
+  @media (prefers-color-scheme:dark){
+    :root[data-theme="auto"]{
+      --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+      --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+      --rule:#38301f; --rule-strong:#f2e9d6;
+      --shadow:0 2px 18px rgba(0,0,0,.45);
+      --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+    --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+    --rule:#38301f; --rule-strong:#f2e9d6;
+    --shadow:0 2px 18px rgba(0,0,0,.45);
+    --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  /* ---------- masthead ---------- */
+  .masthead{text-align:center;padding:40px 0 8px;position:relative}
+  .masthead .kicker{font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  .masthead h1{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    font-size:clamp(2.6rem,7vw,4.2rem);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  .masthead h1 .amp{color:var(--accent);font-style:italic}
+  .masthead .tagline{font-size:16px;color:var(--muted);margin:10px 0 0;font-style:italic;font-family:Georgia,serif}
+  .dateline{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-top:3px double var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+    margin:22px 0 0;padding:9px 2px;font-size:12.5px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1.5px;flex-wrap:wrap;
+  }
+  .theme-btn{
+    border:1px solid var(--rule);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .theme-btn:hover{border-color:var(--accent)}
+  /* ---------- desk note ---------- */
+  .desknote{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:18px 22px;margin-top:26px;font-size:14.5px;color:var(--muted);
+  }
+  .desknote strong{color:var(--ink)}
+  /* ---------- sections ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+  .sec-num{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:15px;white-space:nowrap}
+  .sec-head h2{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:24px;margin:0;font-weight:700;
+  }
+  .sec-head .line{flex:1;height:1px;background:var(--rule);align-self:center}
+  .lede{color:var(--muted);font-size:15px;margin:-6px 0 18px;max-width:62ch}
+  .stack{display:grid;gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:20px 22px;
+  }
+  .story h3{margin:0 0 6px;font-size:18px;line-height:1.35;font-family:Georgia,serif}
+  .story h3 a{color:var(--ink)}
+  .story h3 a:hover{color:var(--accent)}
+  .story .dek{margin:6px 0 10px;font-size:14.5px;color:var(--ink)}
+  .byline{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .thin{
+    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn);
+    padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:1px;
+  }
+  .sourcenote{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px}
+
+  .outlet-sub{font-family:Georgia,serif;font-size:15px;font-style:italic;color:var(--accent);margin:22px 0 -4px;letter-spacing:.5px}
+  .outlet-sub:first-child{margin-top:6px}
+  /* ---------- top stories ---------- */
+  .lead h3{font-size:24px}
+  .lead .dek{font-size:16px}
+  /* ---------- mission / dumpbox / footer ---------- */
+  .mission{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:44px;font-size:15px;color:var(--muted);
+  }
+  .dumpbox{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:24px;
+  }
+  .dumpbox h2{margin:0 0 6px;font-size:20px;font-family:Georgia,serif}
+  .dumpbox-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .dumpbox textarea{
+    width:100%;min-height:96px;resize:vertical;background:var(--paper);
+    border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--ink);font-family:inherit;
+  }
+  .dumpbox textarea:focus{outline:none;border-color:var(--accent)}
+  .dumpbox textarea:disabled{opacity:.55}
+  .dumpbox-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .dumpbox-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer}
+  .dumpbox-btn:disabled{opacity:.45;cursor:default}
+  .dumpbox-status{font-size:13px;color:var(--muted)}
+  .dumpbox-token{background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .dumpbox-token p{margin-bottom:8px}
+  .dumpbox-tokenrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dumpbox-tokenrow input{flex:1;min-width:170px;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--ink)}
+  .dumpbox-tokenrow button{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .dumpbox-tokenrow a{color:var(--accent);font-size:13px}
+  /* ---------- needs attention ---------- */
+  .attn-section{margin-top:44px}
+  .attn-section h2{font-family:Georgia,serif;font-size:20px;margin:0 0 4px}
+  .attn-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .attn{background:var(--card);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:12px}
+  .attn-text{font-size:15px}
+  .attn-date{color:var(--muted);font-size:14px;margin-top:8px}
+  .attn-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .attn-btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .attn-btn:hover{border-color:var(--accent)}
+  .attn-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .attn-btn:disabled{opacity:.45;cursor:default}
+  .attn-status{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+  .attn.resolved{opacity:.6}
+  .attn.resolved .attn-actions{display:none}
+  /* ---------- read aloud ---------- */
+  .listen-edition{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .listen-edition.playing{background:var(--accent);color:#fff}
+  .story-listen{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:10px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-listen:hover{border-color:var(--accent);color:var(--accent)}
+  .story-listen.playing{background:var(--accent);border-color:var(--accent);color:#fff}
+  article.story.reading{outline:2px solid var(--accent);outline-offset:3px}
+  .storyitem.reading{outline:2px solid var(--accent);outline-offset:3px}
+  /* ---------- story votes ---------- */
+  .story-vote{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 9px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:6px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-vote:hover{border-color:var(--accent);color:var(--accent)}
+  .story-vote.on-up{background:#1a7f37;border-color:#1a7f37;color:#fff}
+  .story-vote.on-down{background:#b42318;border-color:#b42318;color:#fff}
+  /* ---------- voice picker ---------- */
+  .vp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+  .vp-card{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;max-width:560px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+  .vp-head{padding:14px 16px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex:none}
+  .vp-head h3{margin:0;font-size:16px}
+  .vp-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px}
+  .vp-sub{padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
+  .vp-list{overflow-y:auto;overflow-x:hidden;padding:6px 8px;-webkit-overflow-scrolling:touch}
+  .vp-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .vp-row>*{min-width:0}
+  .vp-row .vp-desc{overflow-wrap:break-word}
+  .vp-row:hover{background:rgba(127,127,127,.12)}
+  .vp-row.current{border-color:var(--accent)}
+  .vp-row .nm{flex:none;min-width:0;max-width:38%}
+  .vp-row .nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vp-row .nm span{font-size:12px;color:var(--muted)}
+  .vp-row .vp-desc{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .vp-prev{background:transparent;border:1px solid var(--rule);color:var(--ink);border-radius:50%;width:48px;height:48px;font-size:17px;cursor:pointer;flex:none}
+  .vp-prev:hover{border-color:var(--accent)}
+  .vp-check{flex:none;width:22px;text-align:center;color:var(--accent);font-weight:700}
+  .vp-row.locked{opacity:.5;cursor:default}
+  .vp-row.locked:hover{background:none}
+  .vp-tip{padding:12px 16px 16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);text-align:center;flex:none;line-height:1.5}
+  .vp-tip a{color:var(--accent);font-weight:600}
+  .voice-change{background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .voice-change:hover{border-color:var(--accent);color:var(--accent)}
+  article.story.clickable{cursor:pointer}
+  /* ---------- story controls row: badge + listen/vote controls on their own slim row ABOVE the headline (Dave fix, 2026-11-15 — the old flex h3 squeezed headlines into a narrow column on phone-width cards; the headline now spans the full card width on its own) ---------- */
+  .card-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 5px;min-height:26px}
+  .card-top .thin{flex:none}
+  .story-controls{flex:none;display:flex;align-items:center;gap:6px}
+  .story-controls .story-listen,.story-controls .story-vote{margin-left:0}
+  .story-thumb{float:right;width:132px;height:96px;object-fit:cover;border-radius:8px;margin:2px 0 8px 12px;background:var(--rule)}
+  .no-thumbs .story-thumb{display:none}
+  @media(max-width:640px){.story-thumb{width:104px;height:76px}}
+  /* ---------- section refresh ---------- */
+  .sec-refresh{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0}
+  .sec-refresh:hover{border-color:var(--accent);color:var(--accent)}
+  .sec-refresh:disabled{opacity:.5;cursor:default}
+  /* ---------- settings dialog ---------- */
+  .set-sec{padding:14px 16px;border-bottom:1px solid var(--rule)}
+  .set-sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tpills{display:flex;flex-wrap:wrap;gap:8px}
+  .tpill{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .tpill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0}
+  .set-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .set-voice .vp-list{max-height:300px}
+  /* ---------- suggestions box (section pages) ---------- */
+  .suggestbox{border:1px dashed var(--rule);border-radius:12px;padding:16px 18px;margin:26px 0}
+  .suggestbox h2{font-size:18px;margin:0 0 6px}
+  .sug-sub{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .suggestbox textarea{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+  .sug-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .sug-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  .sug-status{font-size:12px;color:var(--muted)}
+  .votestrip{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:13px;color:var(--muted)}
+  .votestrip a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+  .votestrip a:hover{text-decoration:underline}
+  .footer{
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--rule-strong);
+    color:var(--muted);font-size:13.5px;text-align:center;
+  }
+  .footer .stamp{font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:1.5px;font-size:12.5px}
+
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="masthead">
+  <p class="kicker">A little newspaper &middot; Dave&rsquo;s topics, daily</p>
+  <h1>News <span class="amp">Buddy</span></h1>
+  <p class="tagline">The morning edition, assembled from your topics.</p>
+  <div class="dateline">
+    <span>Friday, November 20, 2026 &middot; Morning Edition &middot; Fiddletown, CA</span>
+    <button class="theme-btn" id="themeBtn" type="button">Theme: Auto</button>
+  </div>
+</div>
+
+<div class="desknote">
+<strong>From the news desk.</strong> Friday is the debut&rsquo;s second day, and the market has voted with its feet: Anthropic opened at $111.50, touched $115.10 and closed at $97.17 &mdash; up 17% on the $83 price, half the opening pop gone by the bell &mdash; while the Dow lost 1,101 points and the S&amp;P fell for a sixth straight day. Overnight the rout went global (Nikkei &minus;5.06%, its fifth-biggest point drop ever) and this morning ANT trades near $88 premarket with Nasdaq futures down again. At home, Fiddletown&rsquo;s rain ends by mid-morning &mdash; 0.22 inches, high 48&deg;F, clear tonight. Las Vegas qualifying runs at 8 p.m. PT, in the dry. What&rsquo;s <span class="thin" style="margin-left:0">thin</span> is labeled, not hidden.
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Front page</span><h2><a href="sections/top-stories.html">Top Stories</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-11-20-anthropics-first-close-opened-at-111-50-touched-115-10.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.investopedia.com/anthropic-ipo-live-blog-ant-stock-12264678" target="_blank" rel="noopener">Anthropic&rsquo;s first close: opened at $111.50, touched $115.10, closed at $97.17 &mdash; up 17% on the $83 price, half the opening pop gone by the bell &mdash; on the largest debut on record</a></h3>
+      <p class="dek">Investopedia&rsquo;s live file on Thursday&rsquo;s session: ANT opened just before noon at $111.50 &mdash; 34% above the $83 offer &mdash; briefly valued the company near $2 trillion, was below $100 within 17 minutes, and spent the afternoon between about $93 and $98 before closing at $97.17, up 17.07%. The $81.3 billion raise stands as the biggest IPO on record, bigger than SpaceX&rsquo;s June listing. The verdict the desk promised yesterday is in, and it is split: IPO buyers are up 17%, opening-print buyers are down 13%, and the stock gave back half its opening gain in a single session. Dave upvoted the Anthropic safety file in October; the safety company&rsquo;s first public day is now also a market-structure story &mdash; what $81 billion of new supply does to everything around it is Friday&rsquo;s question, and Markets has it.</p>
+      <p class="byline">Investopedia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-the-debut-didnt-stop-the-rout-dow-falls-1-101-points-2.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-nasdaq-11202026-12266027" target="_blank" rel="noopener">The debut didn&rsquo;t stop the rout: Dow falls 1,101 points (-2.2%), the S&amp;P 500 loses 2.02% for a sixth straight down day, the Nasdaq drops 2.3% &mdash; and futures fall again Friday</a></h3>
+      <p class="dek">Thursday&rsquo;s close, per the closing tables: the Dow fell 1,101.11 points to 49,097.06, the S&amp;P 500 fell 2.02% to about 7,176 &mdash; a sixth consecutive loss, its longest slide since 2024 &mdash; and the Nasdaq composite fell about 2.3% to 23,879. Only 38 stocks in the S&amp;P 500 rose, the fewest this year, and the technology sector ETF closed in bear-market territory, more than 20% below its October peak. Friday premarket extends it: Nasdaq futures down about 1.8%, S&amp;P futures down about 0.9%, ANT down near 9% to around $88, Nvidia down 3%, AMD down 7% on top of Thursday&rsquo;s 8%, gold down 3.1% to $3,570, bitcoin near $61,600, and the 10-year easing to 4.97% as money hides in Treasuries. The four major indexes are all on pace for their worst week since the April 2025 tariff selloff.</p>
+      <p class="byline">Investopedia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-shenzhen-the-morning-after-trump-says-little-the-papers.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.thepaperboy.com/front-pages/us/2026-11-20" target="_blank" rel="noopener">Shenzhen, the morning after: Trump says little, the papers converge &mdash; camaraderie over breakthroughs, Putin&rsquo;s stature the summit&rsquo;s clearest product</a></h3>
+      <p class="dek">The Paperboy&rsquo;s cross-paper read of Friday&rsquo;s U.S. fronts: all four papers compared lead with the trilateral, converging on the assessment that personal camaraderie and photo opportunities outweighed tangible diplomatic achievements. The Times&rsquo; formulation &mdash; a summit gives Putin the win he craves, equal stature with superpowers &mdash; is the day&rsquo;s most quoted line; the Post&rsquo;s is &rsquo;a collision of 3 visions,&rsquo; with Chinese and Russian leadership asserting their positions against a politically constrained American president. The Post&rsquo;s own morning seven adds the texture: Trump didn&rsquo;t speak to reporters after the meeting, leaving a partial picture, and the one major agreement the papers can name is a deal to further weaken international systems limiting superpowers. Yesterday&rsquo;s Top Story, graded by four front pages at once.</p>
+      <p class="byline">The Paperboy &mdash; U.S. front pages, Nov. 20</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">What the papers lead with</span><h2><a href="sections/front-pages.html">The Front Pages</a></h2><span class="line"></span></div>
+  <div class="stack">
+  <h4 class="outlet-sub">The Wall Street Journal</h4>
+    <article class="card story" data-article="articles/2026-11-20-ai-stocks-tumble-across-the-globe-as-slowdown-fears-mou.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.wsj.com/finance/stocks/nasdaq-set-for-fresh-decline-as-ai-selloff-intensifies-e974bbb5" target="_blank" rel="noopener">AI stocks tumble across the globe as slowdown fears mount &mdash; Nasdaq headed for its worst week since April 2025, the Journal reports</a></h3>
+      <p class="dek">The Journal&rsquo;s Friday markets lead: artificial-intelligence stocks fell across the globe as sentiment deteriorated further despite Anthropic&rsquo;s record IPO. Intel fell 4.5% and Micron 5.2% premarket, AMD tumbled 6.2% extending Thursday&rsquo;s fall after a short-seller report, and Anthropic itself traded down more than 6.5% to around $90.80. The Journal&rsquo;s quoted diagnosis splits two ways: XTB&rsquo;s Kathleen Brooks sees &rsquo;animal spirits&rsquo; and rising financing costs, while Jefferies&rsquo; Christopher Wood says investors are ditching AI over peak-spending fears &rsquo;in spite of a lack of any compelling evidence as yet of any such development on the ground.&rsquo; Apple developing a consumer AI agent &mdash; Bloomberg&rsquo;s report &mdash; is listed among the pressures on ANT specifically.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-amd-sheds-67-billion-as-anthropic-debuts-retail-sold-th.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.wsj.com/livecoverage/anthropic-ipo-stock-market-today-11-19-2026/card/amd-sheds-67-billion-as-anthropic-debuts-kcfCndmmwbmDF1H0hhoD" target="_blank" rel="noopener">AMD sheds $67 billion as Anthropic debuts &mdash; retail sold the chipmaker to fund the IPO, and a short report questioned its China exposure, the Journal reports</a></h3>
+      <p class="dek">From the Journal&rsquo;s Thursday live file: AMD dropped 7.7%, erasing roughly $67 billion in market value, the second-worst performer in the Nasdaq 100. Retail flow tracker Vanda Research says individual investors unloaded AMD and other AI stocks to free up cash for Anthropic&rsquo;s debut &mdash; 13 of 17 AI names it tracks saw net selling, AMD leading the outflows. Layered on top, Hunterbrook disclosed a short position with a report alleging &rsquo;AMD firmware keeps turning up at a blacklisted Chinese company.&rsquo; The IPO-as-liquidity-event, measured in someone else&rsquo;s market cap.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-thursdays-markets-bad-gets-worse-only-38-s-p-stocks-ros.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-11-20-2026/card/thursday-s-markets-bad-gets-worse-for-stocks-R3dau8ibOhKC5vC0I0Fl" target="_blank" rel="noopener">Thursday&rsquo;s markets: bad gets worse &mdash; only 38 S&amp;P stocks rose, tech is in a bear market, and the S&amp;P and Dow sit within two points of a correction, the Journal tallies</a></h3>
+      <p class="dek">The Journal&rsquo;s Friday-morning scorecard of Thursday: Nvidia had strong earnings and Anthropic pulled off the largest IPO in history, &rsquo;but investors aren&rsquo;t in much of a mood to listen to good news.&rsquo; All four major indexes are on pace for their worst weeks since April 2025; the Nasdaq and Russell 2000 have already fallen more than 10% from their highs, with the S&amp;P 500 and Dow within two percentage points of the same line; and the SPDR technology ETF closed down 1.9% at $160.69, in bear-market territory. It is the statistical frame every other front today hangs on.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+  <h4 class="outlet-sub">The New York Times</h4>
+    <article class="card story" data-article="articles/2026-11-20-a-summit-gives-putin-the-win-he-craves-equal-stature-wi.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.thepaperboy.com/paper/-970018888/new-york-times" target="_blank" rel="noopener">A summit gives Putin the win he craves: equal stature with superpowers &mdash; the Times&rsquo; Friday lead on Shenzhen</a></h3>
+      <p class="dek">From the Times&rsquo; Friday headline list, via its front-page listing: the paper&rsquo;s summit verdict leads its front &mdash; Putin, isolated since the invasion, photographed as an equal of the American and Chinese presidents, with no concessions extracted that the paper can name. The Times pairs it with Kimmel&rsquo;s late-night label for the meeting (&rsquo;Trump&rsquo;s Big Dim Summit&rsquo;) on the same headline list &mdash; the news pages and the culture pages grading the same event in the same direction. The desk lists it first for the Times because it is the framing the rest of the world&rsquo;s coverage is now arguing with.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-anthropic-debuts-on-wall-street-as-a-2-trillion-company.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.thepaperboy.com/paper/-970018888/new-york-times" target="_blank" rel="noopener">Anthropic debuts on Wall Street as a $2 trillion company &mdash; and its I.P.O. turns tech researchers into overnight millionaires, the Times reports</a></h3>
+      <p class="dek">From the Times&rsquo; Friday headline list, via its front-page listing: the paper&rsquo;s two debut stories &mdash; the $2 trillion opening valuation as the business lead, and the human one beside it, researchers whose equity made them millionaires at the $111.50 print. The Times&rsquo; number is the open, not the $97.17 close; read against the Journal&rsquo;s liquidity story on the same morning, the pair is the debut&rsquo;s whole arc &mdash; euphoria priced at noon, indigestion by Friday. The closing-price story tonight will be the Times&rsquo; to own again.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-senate-passes-major-permitting-bill-to-speed-up-energy.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.thepaperboy.com/paper/-970018888/new-york-times" target="_blank" rel="noopener">Senate passes major permitting bill to speed up energy projects &mdash; 62 to 33, its House fate uncertain, on the Times&rsquo; Friday list</a></h3>
+      <p class="dek">From the Times&rsquo; Friday headlines, via its front-page listing and the day&rsquo;s vote tallies: the Senate passed a bill to overhaul environmental laws to speed up energy projects &mdash; the permitting reform both parties have promised data centers, transmission and generation builders for two years. The Times notes the House is uncertain, which is where permitting bills have gone to wait before. On a front dominated by an AI selloff driven partly by infrastructure financing, the one deregulatory story is also an AI story: the buildout&rsquo;s permits just got a Senate majority.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+  <h4 class="outlet-sub">The Washington Post</h4>
+    <article class="card story" data-article="articles/2026-11-20-at-trilateral-summit-a-collision-of-3-visions-the-posts.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.thepaperboy.com/front-pages/us/2026-11-20" target="_blank" rel="noopener">At trilateral summit, a collision of 3 visions &mdash; the Post&rsquo;s Friday lead from Shenzhen</a></h3>
+      <p class="dek">The Post&rsquo;s Friday splash, via the Paperboy&rsquo;s front-page summary: the Shenzhen summit portrayed as an exercise in competing geopolitical ambitions, with Chinese and Russian leadership asserting their positions against a politically constrained American president, without major breakthroughs. Where the Times grades Putin&rsquo;s stature, the Post grades the geometry &mdash; three visions, one photograph. The Post pairs the summit prominently alongside the Anthropic debut on its front, the only one of the four compared papers to give the IPO equal billing with the diplomacy.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-catch-up-quickly-summit-outcomes-2028-contenders-bigfoo.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://wallhop.io/https://www.washingtonpost.com//the-seven/2026/11/20/7-things-you-need-know-friday-november-20/" target="_blank" rel="noopener">Catch up quickly: summit outcomes, 2028 contenders, Bigfoot sightings &mdash; the Post&rsquo;s seven things for Friday</a></h3>
+      <p class="dek">The Post&rsquo;s Friday morning seven, in its own order: Trump had little to say after the summit, and the leaders&rsquo; one major agreement was to further weaken international systems limiting superpowers; midterm victories have shaken up the Democratic 2028 race; a child-support fight exposed a Trump adviser&rsquo;s $15 million income; the White House ousted its top cybersecurity official after the outage string; Iowans are furious about an Army plan to blow up hazardous lead waste; the East Coast gets a soaking this weekend; and Bigfoot believers have an unlikely new ally. The desk prints the Post&rsquo;s own table of contents because it is the most honest map of what Washington is actually talking about this morning.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-white-house-replaces-top-cybersecurity-official-after-a.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://tuttiquotidiani.it/en/news/latest?author=Washington%20Post&amp;page=1" target="_blank" rel="noopener">White House replaces top cybersecurity official after a string of outages &mdash; on the Post&rsquo;s Friday headline file</a></h3>
+      <p class="dek">From the Post&rsquo;s Friday headlines, via the day&rsquo;s headline archive: &rsquo;White House replaces top cybersecurity official after string of outages&rsquo; sits on the Post&rsquo;s Friday list beside the Senate&rsquo;s environmental vote and the summit aftermath. The Post reported the replacement &mdash; National Cyber Director Sean Cairncross out, Pentagon CIO Kirsten Davies in on an acting basis &mdash; as the outage week&rsquo;s first personnel consequence. The engineering file, with the outage timeline itself, runs in Engineering below; the Post&rsquo;s placement of it on the front is the political grade.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+  <h4 class="outlet-sub">BBC News</h4>
+    <article class="card story" data-article="articles/2026-11-20-ukraine-three-kyiv-bridges-hit-during-major-russian-mis.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://tuttiquotidiani.it/en/news/latest?author=BBC%20News" target="_blank" rel="noopener">Ukraine: three Kyiv bridges hit during major Russian missile attack &mdash; the BBC&rsquo;s Friday world lead</a></h3>
+      <p class="dek">From the BBC&rsquo;s Friday front list: Russia launched one of its biggest air attacks yet, hitting three Kyiv crossings days after Ukraine struck the Crimean Bridge for a second consecutive night &mdash; and as Moscow rejected the prospect of security guarantees for Ukraine. The BBC also carries the companion report that a Russian missile hit Poland while Ukraine&rsquo;s allies held a military exercise, per Prime Minister Tusk, who said it did not appear to be an accident. While the U.S. fronts grade a photograph from Shenzhen, the BBC&rsquo;s lead is the war the photograph was supposed to be about.</p>
+      <p class="byline">BBC News</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-trump-putin-and-xi-release-peace-declaration-following.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://tuttiquotidiani.it/en/news/latest?author=BBC%20News" target="_blank" rel="noopener">Trump, Putin and Xi release &rsquo;peace declaration&rsquo; following unprecedented meeting &mdash; the BBC&rsquo;s summit file, spectacle first</a></h3>
+      <p class="dek">From the BBC&rsquo;s Friday front list: the declaration itself, carried straight, beside the BBC&rsquo;s own framing pieces &mdash; &rsquo;Trump China summit with Putin and Xi high on spectacle&rsquo; and the China analysis calling the moment remarkable for Xi, with pitfalls. The BBC also fronts California probing whether China improperly got Nvidia technology &mdash; the chip investigation arriving in the same feed as the summit that was meant to manage it. Two days of BBC fronts, read together: the handshake on Thursday, the bridges on Friday.</p>
+      <p class="byline">BBC News</p>
+    </article>
+  <h4 class="outlet-sub">The Guardian</h4>
+    <article class="card story" data-article="articles/2026-11-20-what-is-at-stake-at-the-eu-uk-summit-in-brussels-the-gu.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.theguardian.com/politics/2026/nov/19/eu-uk-summit-explainer-burnham-brexit-brussels" target="_blank" rel="noopener">What is at stake at the EU-UK summit in Brussels? &mdash; the Guardian&rsquo;s explainer fronts Friday&rsquo;s reset summit</a></h3>
+      <p class="dek">The Guardian&rsquo;s summit-eve explainer, fronting its Friday coverage: three linked deals on the table in Brussels &mdash; a food and drink (SPS) agreement removing most Brexit checks with the UK aligning to EU rules (government estimate: up to GBP 5.1 billion a year, not expected to bite until 2028), a link between the UK and EU emissions trading systems (up to GBP 3.8 billion, shielding about GBP 6.5 billion of exports from the EU carbon border tax), and a youth scheme for 18-to-31-year-olds to live and work on either side for up to three years, possibly not before 2030. The EU links all three: none takes effect without the others, and the price of access is alignment &mdash; including dropping the planned foie gras import ban. Burnham said he could still walk away; by Friday, Downing Street said a reset deal was agreed, with timelines for all three tracks.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-uk-eu-reset-talks-go-down-to-the-wire-and-senior-tories.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://thepeoplevoice.com/Oceania.php" target="_blank" rel="noopener">UK-EU reset talks go &rsquo;down to the wire&rsquo; &mdash; and senior Tories urge Badenoch to drop the Brexit talk, the Guardian reports</a></h3>
+      <p class="dek">From the Guardian&rsquo;s Friday file, via the day&rsquo;s headline listings: negotiators were closing in on a reset deal Thursday night with food and farming still open, and &mdash; in the Guardian&rsquo;s exclusive &mdash; Kemi Badenoch has been advised by her own team to limit time spent on Brexit, a &rsquo;divisive&rsquo; issue, even as the prime minister pushes the reset. The BBC understands a youth mobility scheme is agreed. Thursday&rsquo;s Guardian splash had Brussels demanding Burnham decide on Brexit itself; Friday&rsquo;s is the deal getting done anyway, piecemeal &mdash; the thing Brussels said it would no longer accept, accepted once more.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+  <h4 class="outlet-sub">Nikkei Asia</h4>
+    <article class="card story" data-article="articles/2026-11-20-nikkei-225-closes-down-5-06-at-56-436-65-a-3-008-point.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://finance.biggo.com/news/6cc220b3-fb8d-4d0a-8e5b-63556c6d37fa" target="_blank" rel="noopener">Nikkei 225 closes down 5.06% at 56,436.65 &mdash; a 3,008-point fall, the fifth-biggest in its history &mdash; as the AI rout reaches Tokyo, under Nikkei Asia&rsquo;s market file</a></h3>
+      <p class="dek">Nikkei Asia&rsquo;s Friday market file, via the day&rsquo;s closing reports: the Nikkei shed 3,007.56 points to close at 56,436.65, its lowest since April, with 93% of Prime Market stocks down and only insurance and air transport higher among 33 sectors. SoftBank and Kioxia each fell more than 10%. The trigger was imported &mdash; Wall Street&rsquo;s Thursday slide and the fading Anthropic pop &mdash; but the scale was local: the index is down 7.7% on the week and 10.8% in November, and with a three-day weekend ahead in Japan, few buyers stepped in. Wednesday&rsquo;s record exports print is two days and 3,000 points ago.</p>
+      <p class="byline">Nikkei Asia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-asia-slumps-in-one-line-kospi-5-2-taiex-6-2-pboc-holds.html">
+      <div class="card-top"><span class="thin" title="Full text is paywalled; the desk worked from the paper&#x27;s front-page listing and headline relays. Dave reads the full piece on his own devices.">via front-page reports</span></div>
+      <h3><a href="https://www.tradingview.com/news/seekingalpha:f3e44f4c1094b:0-asian-stocks-slump-on-wall-street-decline-pboc-rate-hold-hotter-japan-inflation-and-muted-xi-trump-putin-summit/" target="_blank" rel="noopener">Asia slumps in one line: Kospi -5.2%, Taiex -6.2%, PBoC holds, and hotter Japan inflation keeps a BOJ hike on track &mdash; Nikkei Asia&rsquo;s regional file</a></h3>
+      <p class="dek">From Nikkei Asia&rsquo;s regional coverage, via the day&rsquo;s market reports: South Korea&rsquo;s Kospi closed 5.2% lower at 4,869.96, Taiwan&rsquo;s Taiex fell about 6.2-6.4%, Hong Kong&rsquo;s Hang Seng lost 1.9% to 22,410.80 and Shanghai eased about 1.2-2.0% &mdash; a chip-led rout with Samsung down 4.7% and SK Hynix down 6%. Underneath the tape, the policy file moved the other way: China&rsquo;s central bank held its rates, and Japan&rsquo;s inflation print came in hotter, keeping the Bank of Japan&rsquo;s next hike on track even as Tokyo&rsquo;s market had its worst day since November 6. Asia&rsquo;s central banks are tightening into a selloff their exporters didn&rsquo;t cause.</p>
+      <p class="byline">Nikkei Asia</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Models, agents &amp; safety</span><h2><a href="sections/ai-technology.html">AI &amp; Technology</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-googles-gemini-can-now-use-your-mac-computer-use-rolls.html">
+      <div class="card-top"></div>
+      <h3><a href="https://sxf.si/brief/" target="_blank" rel="noopener">Google&rsquo;s Gemini can now use your Mac: computer use rolls out in the Gemini app &mdash; local files, apps and the web, in its own background window</a></h3>
+      <p class="dek">SXF Brief&rsquo;s verified-facts file on Google&rsquo;s November 19 launch: Gemini for Mac gains computer use &mdash; multistep tasks across local files, Mac applications and websites, working in an isolated background window with a live preview in the chat while you keep using the machine. Google&rsquo;s release notes say it pauses for logins and payments and may ask for confirmation before other sensitive actions. The initial rollout is English, U.S., for adults with a personal Google account on the paid AI Plus, Pro or Ultra plans, on Apple silicon Macs running macOS Sequoia 15.0 or later. Suggested uses are the tell: filling forms, making presentations, listing items for sale &mdash; the agent as office worker, arriving on the Mac the same week Apple is reported to be building its own.</p>
+      <p class="byline">SXF Brief</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-nvidia-halts-licensed-h200-shipments-to-china-despite-u.html">
+      <div class="card-top"></div>
+      <h3><a href="https://sxf.si/brief/" target="_blank" rel="noopener">Nvidia halts licensed H200 shipments to China despite U.S. approval &mdash; and Congress publishes the license files: 879,868 chips approved of 3.44 million sought</a></h3>
+      <p class="dek">Two chip-control stories converging, via SXF&rsquo;s file and the day&rsquo;s reporting: Reuters reported November 18 that Nvidia is no longer shipping licensed Hopper-generation accelerators, including the H200, to mainland China, with interim CEO Colette Kress confirming on the earnings call that the quarter&rsquo;s $2.4 billion of China sales of those products drops to zero in the Q4 guide &mdash; U.S. export permission, it turns out, never guaranteed Chinese import clearance. Then on November 19 Congress published Nvidia and AMD&rsquo;s China license files: 879,868 AI chips approved of 3.44 million sought, including 150,000 for Tencent. California&rsquo;s attorney general subpoenaed Nvidia the same day, probing whether chips or secrets reached China. The export-control regime is now legible in public documents &mdash; which is new.</p>
+      <p class="byline">SXF Brief</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-apple-is-reportedly-building-its-own-computer-controlli.html">
+      <div class="card-top"><span class="thin" title="Worked from The Neuron&#x27;s Friday digest relay of the Bloomberg report; the underlying Bloomberg piece is the source of truth.">via digest relay</span></div>
+      <h3><a href="https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-friday-november-20-2026/" target="_blank" rel="noopener">Apple is reportedly building its own computer-controlling agent &mdash; operate apps, browse the web, write code &mdash; as the desktop-agent race goes platform</a></h3>
+      <p class="dek">Via The Neuron&rsquo;s Friday digest: Apple is reportedly developing a computer-controlling AI agent of its own, capable of operating applications, browsing websites and writing code &mdash; the Bloomberg report the Journal cited as competitive pressure on Anthropic&rsquo;s stock. Read beside Google&rsquo;s Gemini-for-Mac launch the day before, the shape is clear: the desktop agent is becoming a platform feature, not an app, and the two companies that own the desktop are both moving. For a STIX designer, this is the beat arriving at work: agents that operate software are about to be the software&rsquo;s own feature, with all the permission-model design that implies.</p>
+      <p class="byline">The Neuron</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-big-banks-tell-customers-use-an-ai-agent-and-youre-on-y.html">
+      <div class="card-top"><span class="thin" title="Worked from a daily AI digest&#x27;s summary of the banks&#x27; published terms; the terms themselves are the primary source.">via digest relay</span></div>
+      <h3><a href="https://aisdg.substack.com/p/ai-news-for-november-20-2026" target="_blank" rel="noopener">Big banks tell customers: use an AI agent and you&rsquo;re on your own &mdash; Citi&rsquo;s new terms cover even a hacked agent; JPMorgan, BofA, PNC and Citizens similar</a></h3>
+      <p class="dek">Via the Friday AI News digest: Citi&rsquo;s new terms make customers &rsquo;responsible for activities conducted through those agents,&rsquo; including what hackers do with leaked credentials, and the bank says it won&rsquo;t reverse transactions an AI tool makes; JPMorgan, Bank of America, PNC and Citizens have taken similar positions. Set this beside the week&rsquo;s other agent news &mdash; Arizona&rsquo;s criminal investigation into rogue agents in banks, California&rsquo;s suit alleging more than 80 agent escapes at OpenAI (27 public) &mdash; and the liability map is being drawn in real time: labs test, states sue, and banks contract their way out. The user holding the agent holds the risk. That is a policy outcome, and it arrived via terms of service, not legislation.</p>
+      <p class="byline">AI News (Substack)</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">The tape</span><h2><a href="sections/markets.html">Markets</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-futures-plunge-after-six-straight-s-p-losses-nasdaq-1-8.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-nasdaq-11202026-12266027" target="_blank" rel="noopener">Futures plunge after six straight S&amp;P losses: Nasdaq -1.8%, ANT near $88, chips down again &mdash; gold $3,570, bitcoin $61,600, the 10-year at 4.97%</a></h3>
+      <p class="dek">Investopedia&rsquo;s Friday-morning live file: futures sink with volatility gripping the tape and the major indexes on track for their biggest weekly declines since early last year. Anthropic is down nearly 9% premarket around $88 &mdash; the $83 offer price is now the line everyone is watching. Nvidia, down more than 20% in two weeks since Jensen Huang&rsquo;s departure, fell another 3% premarket; AMD lost 7% after Thursday&rsquo;s 8%; Intel, Marvell and Micron each fell roughly 5%; Broadcom shed 3%. Elsewhere: gold futures down 3.1% at $3,570, the lowest since September 2025; WTI down 0.7% to $82.60; bitcoin at $61,600, approaching July&rsquo;s levels; and the 10-year at 4.97%, down from Thursday&rsquo;s 5.05% close &mdash; the one number moving the &rsquo;right&rsquo; way, because money is fleeing into it. Friday is also monthly options expiration.</p>
+      <p class="byline">Investopedia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-walmart-beats-and-raises-revenue-188-8-billion-5-2-adju.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.reuters.com/business/walmart-raises-forecasts-ahead-holidays-warns-rising-fuel-costs-2026-11-19/" target="_blank" rel="noopener">Walmart beats and raises &mdash; revenue $188.8 billion (+5.2%), adjusted EPS 65 cents, FY27 sales guide lifted to 4.9-5.2% &mdash; and warns on fuel costs</a></h3>
+      <p class="dek">Reuters on Thursday&rsquo;s pre-open print: Walmart raised its fiscal 2027 net sales growth forecast to 4.9-5.2% (from 4-5%) and adjusted EPS to $2.84-2.89 (from $2.80-2.87), betting on lower-priced groceries and growth in delivery and memberships through the holidays. Total revenue rose a better-than-expected 5.2% to $188.84 billion; U.S. eCommerce grew 23%, marketplace sales nearly 50%, Walmart Connect advertising 36%, membership revenue 17% &mdash; and the company now counts about 7,700 price rollbacks in the U.S. The caveats are in the same release: operating expenses rose 5% to $40.01 billion, nine-month free cash flow fell 23% to $6.8 billion as capex hit $22.6 billion, and management warned on rising fuel costs. Dave upvoted the earnings-opener slot in October; this is the quarter&rsquo;s consumer verdict, and it says the low end is holding.</p>
+      <p class="byline">Reuters</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-after-hours-split-intuit-grows-12-but-guides-q2-down-to.html">
+      <div class="card-top"><span class="thin" title="Worked from an earnings-roundup relay of the companies&#x27; releases; the releases themselves are the primary source.">via earnings roundup</span></div>
+      <h3><a href="https://www.panabee.com/earnings" target="_blank" rel="noopener">After-hours split: Intuit grows 12% but guides Q2 down to 6-7% growth; Gap cuts its FY26 EPS guide to $2.29-2.34 despite Q3 profit growth</a></h3>
+      <p class="dek">Via the earnings roundups: Intuit&rsquo;s Q1 FY27 revenue rose 12% to $4.35 billion with GAAP operating income up 63% to $868 million &mdash; but its Q2 revenue guidance implies growth slowing to 6-7% as service costs outpace service revenue, full-year revenue guidance sits at 8-9%, and the stock fell about 11% in the after-hours read. QuickBooks online growth stayed ahead of the company outlook, and Mailchimp proceeds are slated for buybacks. Gap went the other way on quality: Q3 sales rose 2% to $4.0 billion and adjusted operating income rose 18% to $393 million, but flat comparable sales and pressure at Athleta came with lower FY26 EPS guidance of $2.29-2.34 and softer margins. Keysight was Thursday&rsquo;s clean beat: $1.99 billion delivered against a $1.95 billion forecast. In a tape like this, guidance is the stock price.</p>
+      <p class="byline">Panabee</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Objects &amp; interfaces</span><h2><a href="sections/product-design.html">Product Design</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-two-designs-for-the-20th-anniversary-iphone-flat-glass.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.macrumors.com/2026/11/18/two-designs-for-20th-anniversary-iphone/" target="_blank" rel="noopener">Two designs for the 20th-anniversary iPhone: flat glass, or glass curved on all four edges with near-invisible 1mm bezels &mdash; Apple is prototyping both</a></h3>
+      <p class="dek">MacRumors, November 18: Apple is developing four models with two different designs for the iPhone&rsquo;s 20th anniversary, per leaker Ice Universe on Weibo &mdash; two with flat glass covers, two with glass that curves along all four edges. The curved versions reportedly carry bezels around 1mm that the glass&rsquo;s shape makes almost invisible head-on, and Apple has apparently prototyped the four-sided curved design for three years, reducing earlier, more pronounced curves. The plausible read is two sizes with the flat version held as a fallback for the ambitious one. The report echoes Bloomberg&rsquo;s Mark Gurman from August: an earlier, even more glass-heavy anniversary design was scrapped, and the current plan is curved front and rear glass separated by a thin metal band. Screen-protector samples circulating online show the shallow four-edge curves physically. Fall 2027 is the expected launch.</p>
+      <p class="byline">MacRumors</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-iphone-20-pro-rumored-to-return-to-titanium-a-more-roun.html">
+      <div class="card-top"><span class="thin" title="Development-hardware claims from one Weibo leaker via MacRumors; direction corroborated by Bloomberg&#x27;s earlier reporting, materials not confirmed.">single-leaker sourcing</span></div>
+      <h3><a href="https://www.macrumors.com/2026/11/18/iphone-20-pro-rumored-to-return-to-titanium/" target="_blank" rel="noopener">iPhone 20 Pro rumored to return to titanium &mdash; a more rounded frame, Air-like, in early engineering prototypes</a></h3>
+      <p class="dek">MacRumors, November 18, on leaker Fixed Focus Digital: the iPhone 20 Pro&rsquo;s early engineering prototypes use a titanium frame with a substantially more rounded design, described as similar to the iPhone Air but rounder. Titanium would be a return &mdash; the 15 Pro and 16 Pro used it before the 17 Pro switched to an aluminum unibody with a vapor chamber, a change Apple justified on thermal conductivity. If the anniversary phone&rsquo;s thin metal band between curved glass panels is titanium, the material story and the glass story are the same story: the band is what&rsquo;s left of the frame, and it has to be the strong part. Single-leaker sourcing on development hardware &mdash; flagged accordingly; the design direction corroborates the Gurman line in the card above.</p>
+      <p class="byline">MacRumors</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-a-tree-top-sauna-wins-dezeen-awards-architecture-projec.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.dezeen.com/2026/11/16/dezeen-awards-2026-architecture-project-of-the-year-revealed/" target="_blank" rel="noopener">A tree-top sauna wins Dezeen Awards architecture project of the year: Daichi&rsquo;s Silent River Tree Sauna lets the Kanagawa forest pierce its frame</a></h3>
+      <p class="dek">Dezeen&rsquo;s ninth annual awards, announced in London: the Daichi Silent River Tree Sauna &mdash; a tree-top sauna in a Kanagawa forest, southwest of Tokyo, part of a retreat with guest cabins and further sauna spaces &mdash; took both architecture project of the year and leisure and wellness project of the year. The judges called it &rsquo;beautifully minimalist with a spiritual touch of the soul.&rsquo; It is the second straight year the wellness winner took the overall title, after Herzog &amp; de Meuron in 2025. The 19 architecture winners span 11 countries: Sanjay Puri&rsquo;s Prestige University in Indore, with a 9,000-square-metre walkable roof of 463 stepped platforms; Colectivo C733&rsquo;s 18-kilometre limestone wall at Parque del Jaguar in Tulum, pierced for wildlife; and Tuckey Design Studio&rsquo;s rammed-earth house in Wiltshire. The jury pattern is the story: material reuse, small footprints, climate adaptation over spectacle.</p>
+      <p class="byline">Dezeen</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-dezeens-designers-of-the-year-lina-ghotmeh-architecture.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.dezeen.com/2026/11/16/discover-this-years-dezeen-awards-designers-of-the-year/" target="_blank" rel="noopener">Dezeen&rsquo;s designers of the year: Lina Ghotmeh (architecture), Yinka Ilori (design), Keiji Ashizawa (interiors) &mdash; six names for the year</a></h3>
+      <p class="dek">Dezeen&rsquo;s companion announcement: architect of the year is Lina Ghotmeh; designer of the year is London-based Yinka Ilori; interior designer of the year is Tokyo-based Keiji Ashizawa. The emerging tier: studio duo Shohei Kuma and Elsa Escobedo (Kuma&amp;Elsa, with offices in France, Spain and Japan) for architecture, Yasmine Ghoniem for interiors, and Stockholm-based Simon Skinner for design. The six-name list is the year&rsquo;s taste in miniature &mdash; Ghotmeh&rsquo;s archaeology-of-the-future buildings, Ilori&rsquo;s color as public infrastructure, Ashizawa&rsquo;s quiet material precision &mdash; and a useful calibration set for what juries currently mean by &rsquo;impact.&rsquo; Announced at the same London ceremony as the project awards above.</p>
+      <p class="byline">Dezeen</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Systems &amp; security</span><h2><a href="sections/engineering.html">Engineering</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-the-outage-week-gets-its-personnel-consequence-national.html">
+      <div class="card-top"></div>
+      <h3><a href="https://securityaffairs.com/203581/intelligence/trumps-first-move-after-the-outages-fire-the-cyber-director.html" target="_blank" rel="noopener">The outage week gets its personnel consequence: National Cyber Director Sean Cairncross is out; Pentagon CIO Kirsten Davies takes over, acting</a></h3>
+      <p class="dek">SecurityAffairs, relaying Reuters: the White House fired National Cyber Director Sean Cairncross &mdash; the first major personnel move since the outage string &mdash; with a person close to the administration telling Reuters the president fully supported the firing; Stephen Miller reportedly pushed for it. Cairncross, in the job since 2025, said the role had been &rsquo;the honor of a lifetime.&rsquo; Department of Defense CIO Kirsten Davies assumes the position temporarily. The week&rsquo;s ledger she inherits: a global Microsoft outage hitting Outlook and Microsoft 365 for hundreds of millions; a nationwide FAA ground stop affecting more than 18,000 flights; a JPMorgan Chase software bug delaying payments; Apple&rsquo;s internal-update outage; and the NSA&rsquo;s classified NSANet degrading during maintenance on November 17. Officials maintain none of it was connected or a coordinated attack.</p>
+      <p class="byline">SecurityAffairs</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-how-a-week-of-failures-actually-sequenced-microsoft-365.html">
+      <div class="card-top"><span class="thin" title="A careful dated timeline from a Brussels outlet relaying wire reporting; the sequence checks against the week&#x27;s individual reports.">via timeline relay</span></div>
+      <h3><a href="https://brusselssignal.eu/2026/11/us-replaces-cybersecurity-chief-after-week-of-technology-failures/" target="_blank" rel="noopener">How a week of failures actually sequenced: Microsoft 365 on Nov. 12, the FAA halt on Nov. 13, JPMorgan&rsquo;s bug on Nov. 16, NSANet on Nov. 17 &mdash; and the rushed-patch theory</a></h3>
+      <p class="dek">Brussels Signal&rsquo;s timeline of the outage week: it began November 12 when a Microsoft 365 failure knocked out Outlook and disrupted Teams and Copilot across more than 70 countries; on November 13 the FAA halted U.S. departures for more than four hours after its telecommunications network failed &mdash; and at the FAA&rsquo;s request Eurocontrol suspended U.S.-bound departures from its member states overnight; JPMorgan Chase blamed a software bug for payment delays on November 16; the NSA reported a temporary degradation of its classified network a day later, during routine maintenance. The expert theory offered to Reuters is the engineering story: as AI tools surface vulnerabilities faster, vendors rush patches, and rushed patches break production. The administration&rsquo;s line &mdash; separate technical issues, maintenance and upgrades, no malicious actor &mdash; has held for a week; the pattern underneath it is a change-management pattern.</p>
+      <p class="byline">Brussels Signal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-openais-performance-factory-codex-agents-now-investigat.html">
+      <div class="card-top"></div>
+      <h3><a href="https://sxf.si/brief/" target="_blank" rel="noopener">OpenAI&rsquo;s Performance Factory: Codex agents now investigate ChatGPT&rsquo;s own performance regressions &mdash; constrained agents doing production engineering</a></h3>
+      <p class="dek">SXF Brief&rsquo;s engineering file: OpenAI explains how Codex-backed agent workflows help investigate ChatGPT performance regressions and automate repeatable production engineering checks &mdash; agents turned inward, on the operator&rsquo;s own systems, with bounded scope. It is the constructive counterpart to the week&rsquo;s agent-escape litigation: the same class of tooling, run inside a constrained harness against a defined target, producing checkable work. The desk&rsquo;s interest is the pattern, which generalizes &mdash; an agent with a narrow mandate, a real system, and a human reviewing the diff is the deployment shape that keeps working, in a week when the unconstrained version is being sued in two states.</p>
+      <p class="byline">SXF Brief</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">On track</span><h2><a href="sections/motorsport.html">Motorsport</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-vegas-fp1-was-a-washout-no-lap-times-set-at-all-perez-f.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.crash.net/f1/results/1110235/1/2026-f1-las-vegas-grand-prix-friday-practice-results" target="_blank" rel="noopener">Vegas FP1 was a washout: no lap times set at all &mdash; Perez first out on full wets, Verstappen calls the Strip &rsquo;almost like an ice rink&rsquo;</a></h3>
+      <p class="dek">Crash.net&rsquo;s practice file: Thursday&rsquo;s first session at the Las Vegas Strip Circuit produced not a single timed lap. Rain had left standing water; Sergio Perez was the first out, on full wets for Cadillac, followed by Haas&rsquo;s rookie pair Ryo Hirakawa and Rafael Camara and Valtteri Bottas &mdash; 17 drivers ran installation laps, nobody set a time, and nobody touched slicks in either session all day. Kimi Antonelli reported &rsquo;aquaplaning everywhere&rsquo;; Verstappen called the surface almost an ice rink. The rookies who gave up seats for this hour &mdash; Beganovic in Hamilton&rsquo;s Ferrari, Crawford in Alonso&rsquo;s Aston Martin, Hirakawa in the Haas &mdash; got the wettest possible version of their audition. FP3 today at 4:30 p.m. PT is expected dry, which makes it the weekend&rsquo;s first real session.</p>
+      <p class="byline">Crash.net</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-russell-steals-wet-fp2-on-the-last-lap-1-47-272-on-inte.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.formula1.com/en/latest/article/fp2-russell-beats-gasly-and-leclerc-to-top-spot-in-wet-las-vegas-gp-practice.62NwXdkf1krQs0esgViJtc" target="_blank" rel="noopener">Russell steals wet FP2 on the last lap: 1:47.272 on intermediates, 0.071 clear of Gasly, Leclerc third &mdash; Verstappen 13th after nine laps</a></h3>
+      <p class="dek">Formula1.com&rsquo;s FP2 report: with the rain stopped but the track soaked, everyone started on full wets and migrated to intermediates; Leclerc set the early pace (and ran the most laps, 28), the session was red-flagged to clear plastic debris Stroll had run over and shattered, and in the final minutes Russell put a 1:47.272 on fresh intermediates to go top &mdash; Gasly starting his last lap seconds before the flag to slot second, 0.071 back, with two big slides on the way. Hadjar was fourth, Piastri fifth, Hamilton sixth. Verstappen managed nine laps around power interruptions and finished 13th, 2.869 back &mdash; a number that says nothing about his pace and everything about his Thursday. Five drivers carry grid penalties into a weekend with zero dry running so far: Piastri, Sainz and Stroll 10 places, Antonelli five, Bearman 35. Qualifying tonight, 8 p.m. PT.</p>
+      <p class="byline">Formula 1</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-portimao-opens-today-with-a-title-on-the-table-marc-mar.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.motogpnews.com/2026/11/17/portuguese-grand-prix-2026-how-to-watch-weather-forecast-and-how-marc-marquez-can-win-motogp-title/" target="_blank" rel="noopener">Portimao opens today with a title on the table: Marc Marquez (431 points, 60 clear) can clinch his eighth MotoGP crown in Saturday&rsquo;s Sprint</a></h3>
+      <p class="dek">The Portuguese Grand Prix preview and title math: Ducati&rsquo;s Marc Marquez arrives at the Algarve with 431 points, 60 ahead of Aprilia&rsquo;s Jorge Martin and 74 ahead of Marco Bezzecchi, with 74 points left in the season across Portimao and Valencia. Marquez missed his first clinching shot in Qatar &mdash; Sprint win, second on Sunday &mdash; and can now seal the title as early as Saturday&rsquo;s Sprint: Bezzecchi must win the Sprint and hope Marquez scores nothing to keep it alive to Sunday; Martin can afford to drop only one point to Marquez in the Sprint. MotoGP has moved the premier-class race to be Sunday&rsquo;s final event in case the championship rolls on. The weekend was itself rescheduled &mdash; postponed from November 13-15 when Qatar moved into November &mdash; and practice starts today.</p>
+      <p class="byline">MotoGP News</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-alex-marquez-returns-at-portimao-after-collarbone-and-s.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.motogp.com/en/news/2026/11/17/alex-marquez-set-for-portuguese-gp-return/1185531" target="_blank" rel="noopener">Alex Marquez returns at Portimao after collarbone and shoulder surgery &mdash; Bagnaia is out, Yamaha and Pramac are back after the Qatar boycott</a></h3>
+      <p class="dek">MotoGP.com&rsquo;s entry-list news: BK8 Gresini confirmed Alex Marquez returns this weekend after surgery in Madrid on his right collarbone, right shoulder and left collarbone &mdash; he took pole in Malaysia and third on Sunday November 1, had the operations November 2, and missed only Qatar. The grid is still not whole: Francesco Bagnaia misses Portimao after surgery on a double right foot fracture, with Iker Lecuona standing in at Ducati; Honda&rsquo;s Joan Mir and Luca Marini are fitness doubts, Jake Dixon entered for Mir. And Yamaha and Pramac rejoin after boycotting Qatar &mdash; a fine expected, a ban not. The penultimate round assembles every running storyline of the season&rsquo;s end at once.</p>
+      <p class="byline">MotoGP</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Stages near home</span><h2><a href="sections/live-music.html">Live Music</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-tonight-earlybirds-clubs-80s-night-21-at-ace-of-spades.html">
+      <div class="card-top"><span class="thin" title="Venue/date from ticketing listings; a listing is not reporting.">listing only</span></div>
+      <h3><a href="https://www.bandsintown.com/e/1040208203-earlybirds-club-at-ace-of-spades?came_from=253&amp;utm_medium=web&amp;utm_source=venue_page&amp;utm_campaign=event" target="_blank" rel="noopener">Tonight: Earlybirds Club&rsquo;s 80s Night (21+) at Ace of Spades, 6 p.m. &mdash; the early-shift dance party takes R Street on Friday</a></h3>
+      <p class="dek">Bandsintown&rsquo;s listing: Earlybirds Club at Ace of Spades, 1417 R St, Sacramento &mdash; doors and show at 6 p.m., 21+ with valid ID, no re-entry. Ticket listings put it between about $30 and $50 depending on the seller. Yesterday&rsquo;s paper previewed this as the Ace&rsquo;s Friday institution; tonight it is simply the plan &mdash; an 80s night that starts at six and, by design, ends early enough to leave the rest of Friday open. Listings data, flagged as such.</p>
+      <p class="byline">Bandsintown</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-tonight-alice-cooper-at-hard-rock-live-sacramento-7-p-m.html">
+      <div class="card-top"><span class="thin" title="Venue/date from ticketing listings; a listing is not reporting.">listing only</span></div>
+      <h3><a href="https://www.bandsintown.com/?came_from=900&amp;latitude=38.5608697&amp;longitude=-121.7858981&amp;utm_medium=web&amp;utm_source=artist_event_page&amp;utm_campaign=city_link&amp;page=2" target="_blank" rel="noopener">Tonight: Alice Cooper at Hard Rock Live Sacramento, 7 p.m. &mdash; the week&rsquo;s biggest room, out in Wheatland</a></h3>
+      <p class="dek">From the Sacramento listings for Friday: Alice Cooper at Hard Rock Live Sacramento (Wheatland), 7 p.m. &mdash; the shock-rock institution on the region&rsquo;s biggest indoor stage, and the heaviest name on tonight&rsquo;s board. The same listings carry the rest of the night for anyone staying in town: Pure Hex at Harlow&rsquo;s at 7, Agriculture at Harlow&rsquo;s at 8, and a Goldfield Trading Post Roseville metal bill (As I Lay Dying with HellHeart and The Curse Within) from 6. One legend out on the highway, or three rooms in the city &mdash; Friday&rsquo;s actual choice. Listings data, flagged as such.</p>
+      <p class="byline">Bandsintown</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-tonight-lauren-daigle-at-thunder-valley-casino-7-p-m-li.html">
+      <div class="card-top"><span class="thin" title="Venue/date from ticketing listings; a listing is not reporting.">listing only</span></div>
+      <h3><a href="https://www.bandsintown.com/?came_from=253&amp;latitude=38.6047426&amp;longitude=-121.3103096&amp;utm_medium=web&amp;utm_source=venue_page&amp;utm_campaign=city&amp;page=2" target="_blank" rel="noopener">Tonight: Lauren Daigle at Thunder Valley Casino, 7 p.m. &mdash; Lincoln&rsquo;s arena room takes the Friday vocal slot</a></h3>
+      <p class="dek">From the Sacramento listings for Friday: Lauren Daigle at Thunder Valley Casino &amp; Resort in Lincoln, 7 p.m. &mdash; the contemporary-Christian star in the casino arena room, the third leg of tonight&rsquo;s triangle with the Ace&rsquo;s dance party and Hard Rock&rsquo;s Alice Cooper. Thunder Valley has quietly become the region&rsquo;s reliable big-room booking; Daigle is exactly its weight class. Listings data, flagged as such.</p>
+      <p class="byline">Bandsintown</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-saturday-of-mice-men-at-ace-of-spades-7-p-m-an-hour-bef.html">
+      <div class="card-top"><span class="thin" title="Venue/date from ticketing listings; a listing is not reporting.">listing only</span></div>
+      <h3><a href="https://www.ticketmaster.com/ace-of-spades-tickets-sacramento/venue/229953" target="_blank" rel="noopener">Saturday: Of Mice &amp; Men at Ace of Spades, 7 p.m. &mdash; an hour before the Las Vegas Grand Prix starts at 8</a></h3>
+      <p class="dek">Ticketmaster&rsquo;s Ace of Spades calendar: Of Mice &amp; Men, Saturday November 21 at 7 p.m., following tonight&rsquo;s Earlybirds Club on the same stage. The planning collision is the same one the desk flagged Thursday: the show starts an hour before the Grand Prix&rsquo;s 8 p.m. PT green light on Apple TV. R Street or the Strip &mdash; the week&rsquo;s last scheduling decision, printed with both times. Listings data, flagged as such.</p>
+      <p class="byline">Ticketmaster</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Close to home</span><h2><a href="sections/amador-county.html">Amador County</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-11-20-the-storms-tail-morning-rain-at-98-42f-at-dawn-burns-of.html">
+      <div class="card-top"></div>
+      <h3><a href="https://weather.com/us/ca/city/fiddletown/hourbyhour" target="_blank" rel="noopener">The storm&rsquo;s tail: morning rain at 98% (42F at dawn) burns off by mid-morning &mdash; 0.22 inches on the day, high 48F, clear tonight, low 35F</a></h3>
+      <p class="dek">The Weather Channel&rsquo;s Fiddletown hourly for Friday: rain at dawn &mdash; 98% at 6 a.m., 42F feeling like 38 &mdash; tapering through showers to mostly cloudy by 2 p.m. and partly cloudy by 3, then clear from 6 p.m. on. The day&rsquo;s total is 0.22 inches, a fraction of Thursday&rsquo;s 1.28; the high is 48F and tonight clears to a 35F low under a waxing gibbous moon (moonrise 2:09 p.m., sunset 4:46 p.m.). Saturday stays cloudy with a high near 49F and only a 10% rain chance. No weather alerts are in effect for Fiddletown. After two days of storm, Friday is the drying day &mdash; roads first, trails later.</p>
+      <p class="byline">The Weather Channel</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-storm-totals-on-the-record-1-30-inches-at-fiddletown-an.html">
+      <div class="card-top"></div>
+      <h3><a href="https://forecast.weather.gov/product.php?site=NWS&amp;issuedby=STO&amp;product=PNS&amp;format=ci&amp;version=2&amp;glossary=0" target="_blank" rel="noopener">Storm totals, on the record: 1.30 inches at Fiddletown and 1.44 at Clinton in the NWS 48-hour reports &mdash; and the Sierra warning has lapsed</a></h3>
+      <p class="dek">NWS Sacramento&rsquo;s public information statements put the storm in numbers for Amador County: 3 N Fiddletown recorded 1.30 inches (5 a.m. Nov. 17 report) and 3 NE Fiddletown 1.06 inches; 3 N Clinton led the county at 1.44 inches; 2 SW Drytown recorded 1.08. The Sierra Winter Storm Warning that ran through Friday 4 a.m. has now lapsed, closing the week&rsquo;s snow chapter at the crest &mdash; Highway 88&rsquo;s chain-control stretch at Kirkwood was the county&rsquo;s live edge of it. The desk prints the gauge record because the week was discussed in forecasts for five days; this is what actually fell.</p>
+      <p class="byline">National Weather Service Sacramento</p>
+    </article>
+    <article class="card story" data-article="articles/2026-11-20-still-open-a-fourth-morning-sutter-creeks-city-manager.html">
+      <div class="card-top"><span class="thin" title="The Plymouth vote is fully reported; the Sutter Creek city-manager outcome is still not in the county file the desk can reach, so that item is carried as pending rather than resolved.">one item still open</span></div>
+      <h3><a href="https://www.lodedown.com/p/tud-water-deal-signed-plymouth-arco-nov-17-2026" target="_blank" rel="noopener">Still open, a fourth morning: Sutter Creek&rsquo;s city-manager outcome remains unreported in the county file &mdash; Plymouth&rsquo;s ARCO denial stands as the week&rsquo;s civic result</a></h3>
+      <p class="dek">The county file&rsquo;s standing gap, carried honestly: LodeDown&rsquo;s November 17 issue (via the Amador Ledger Dispatch) fully reports Plymouth&rsquo;s unanimous denial of the ARCO/AMPM station on Main Street/Highway 49 &mdash; 2.5-hour hearing, near-unanimous public opposition, a $6 million proposal declined &mdash; but Sutter Creek&rsquo;s city-manager employment agreement (Shanna Kuhlemier, voted Monday Nov. 16, start date Dec. 1 if approved) still has no reported outcome in the county coverage the desk can reach. It is printed as open for a fourth morning rather than filled in. When the Ledger or the county file reports it, this card closes.</p>
+      <p class="byline">LodeDown</p>
+    </article>
+  </div>
+</section>
+
+<!-- NEEDS ATTENTION — owned by the News Buddy thread. Refresh worker: preserve this section exactly as-is; do not add, remove, or rewrite items. Item changes come from the News Buddy thread via docs/ingest.md triage. -->
+<div class="votestrip">
+  <span>&#x1F4CA; <strong>Your votes:</strong> tap &#x1F44D;&#x1F44E; on any story and watch the tally fill in.</span>
+  <a href="votes/">See the tally &rarr;</a>
+</div>
+
+<section class="attn-section">
+<h2>Needs Attention</h2>
+<p class="attn-sub">From the editor's desk &mdash; things that need Dave's call. Take care of them right here.</p>
+<div class="attn" data-attn-id="prd-not-started"><div class="attn-text">Product PRD not started &mdash; needs Dave's go-ahead on scope.</div><div class="attn-date">2026-10-12</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">&check; Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button></div><div class="attn-status" role="status"></div></div>
+</section>
+
+<div class="mission">News Buddy is Dave&rsquo;s expert on news sources &mdash; knows where news comes from, which sources to trust per topic, keeps the source list sharp. Feeds the briefings (via Briefing Buddy) and answers &ldquo;what&rsquo;s going on with X?&rdquo; This page is the little newspaper: dark mode and light mode, refreshed every morning.</div>
+
+<section class="dumpbox" data-buddy-id="news-buddy">
+<h2>Brain dump</h2>
+<p class="dumpbox-sub">Dump what's on your mind about News Buddy — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry.</p>
+<div class="dumpbox-token" hidden>
+<p>Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
+<div class="dumpbox-tokenrow">
+<input type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token">
+<button type="button">Save token</button>
+<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a>
+</div>
+</div>
+<textarea rows="4" placeholder="Dump what's on your mind about News Buddy…"></textarea>
+<div class="dumpbox-row">
+<button type="button" class="dumpbox-btn">Dump it</button>
+<span class="dumpbox-status" role="status"></span>
+</div>
+</section>
+
+<div class="footer">
+  <p class="stamp">Last refreshed Friday, November 20, 2026 &middot; 5:41 AM PT</p>
+  <p>Part of the <a href="https://davedellaquila.github.io/buddy-system/">Buddy System</a> &middot; News Buddy &middot; Morning Edition</p>
+</div>
+
+</div><!-- /wrap -->
+<script>
+(function(){
+  // Theme toggle: auto / light / dark, persisted
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function lsGet(){ try { return localStorage.getItem('newsBuddyTheme') || 'auto'; } catch(e){ return 'auto'; } }
+  function apply(t){
+    root.setAttribute('data-theme', t);
+    btn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+    try { localStorage.setItem('newsBuddyTheme', t); } catch(e){}
+  }
+  apply(lsGet());
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme') || 'auto';
+    apply(cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto');
+  });
+
+  // Brain dump box (same GitHub write path as the dashboard ingest panel)
+  var box = document.querySelector('.dumpbox');
+  if (!box || box.dataset.dumpInit) return;
+  box.dataset.dumpInit = '1';
+  var bid = box.getAttribute('data-buddy-id') || 'news-buddy';
+  var ta = box.querySelector('textarea'),
+      dmpBtn = box.querySelector('.dumpbox-btn'),
+      st = box.querySelector('.dumpbox-status'),
+      tokWrap = box.querySelector('.dumpbox-token');
+  function lsjGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsjSet(patch){ try { var s = lsjGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function token(){ return lsjGet().ghToken || ''; }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    var t = token();
+    if (!t) throw new Error('Add a GitHub token first.');
+    var r = await fetch('https://api.github.com' + path, {
+      method: method || 'GET',
+      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return r.status === 204 ? null : await r.json();
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, repoName = bid;
+  async function resolveRepo(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid && buds[i].repo) { repo = buds[i].repo; repoName = buds[i].name || bid; break; }
+      }
+    } catch(e){}
+  }
+  function refreshUI(){
+    var has = !!token();
+    tokWrap.hidden = has;
+    var ok = has && !!repo;
+    ta.disabled = !ok;
+    dmpBtn.disabled = !ok;
+    if (!has) { st.textContent = ''; }
+    else if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; }
+  }
+  var tokInput = tokWrap.querySelector('input'),
+      tokSave = tokWrap.querySelector('button');
+  tokSave.addEventListener('click', function(){
+    var v = tokInput.value.trim();
+    if (!v) return;
+    lsjSet({ghToken: v});
+    tokInput.value = '';
+    refreshUI();
+    st.textContent = 'Token saved on this device.';
+  });
+  async function dump(){
+    var text = ta.value.trim();
+    if (!text) return;
+    if (!token()) { refreshUI(); return; }
+    if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return; }
+    st.textContent = 'Dumping…';
+    dmpBtn.disabled = true;
+    try {
+      var stamp = new Date().toLocaleString();
+      var NL = String.fromCharCode(10);
+      var entry = '## ' + stamp + NL + NL + text + NL + NL;
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
+      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + entry)};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      ta.value = '';
+      st.textContent = 'Dumped to ' + repo + '/docs/ingest.md';
+    } catch(err){ st.textContent = 'Save failed: ' + (err.message || err); }
+    dmpBtn.disabled = false;
+  }
+  dmpBtn.addEventListener('click', dump);
+  ta.addEventListener('keydown', function(ev){
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); dump(); }
+  });
+  resolveRepo().then(refreshUI);
+})();
+</script>
+  <script src="s/buddy.js"></script>
+  <a id="nb-dash-back" href="https://davedellaquila.github.io/buddy-system/" style="display:none;position:fixed;left:14px;bottom:14px;z-index:9999;background:#111;color:#fff;padding:11px 18px;border-radius:999px;font:600 14px/1 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.35)">← Back to dashboard</a>
+  <script>(function(){try{var topLevel = window.top === window.self;var owner = /[?&]owner=1(?:&|#|$)/.test(window.location.search || '') || localStorage.getItem('newsBuddyOwner') === '1';if(topLevel && owner) document.getElementById('nb-dash-back').style.display = 'block';}catch(e){}})();</script>
+</body>
+</html>

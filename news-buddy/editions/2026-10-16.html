@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Buddy — Morning Edition, Oct 16 2026</title>
+<style>
+  :root{
+    --paper:#faf6ee; --card:#fffdf7; --ink:#221b12; --muted:#7d7060;
+    --accent:#b45309; --accent-ink:#8a3f06; --accent-soft:#f6e8d2;
+    --rule:#e2d7c0; --rule-strong:#221b12;
+    --shadow:0 2px 14px rgba(80,55,15,.09);
+    --badge:#f1e9d8; --warn:#9a6700; --warn-bg:#fff3d6;
+  }
+  @media (prefers-color-scheme:dark){
+    :root[data-theme="auto"]{
+      --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+      --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+      --rule:#38301f; --rule-strong:#f2e9d6;
+      --shadow:0 2px 18px rgba(0,0,0,.45);
+      --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+    --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+    --rule:#38301f; --rule-strong:#f2e9d6;
+    --shadow:0 2px 18px rgba(0,0,0,.45);
+    --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  /* ---------- masthead ---------- */
+  .masthead{text-align:center;padding:40px 0 8px;position:relative}
+  .masthead .kicker{font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  .masthead h1{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    font-size:clamp(2.6rem,7vw,4.2rem);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  .masthead h1 .amp{color:var(--accent);font-style:italic}
+  .masthead .tagline{font-size:16px;color:var(--muted);margin:10px 0 0;font-style:italic;font-family:Georgia,serif}
+  .dateline{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-top:3px double var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+    margin:22px 0 0;padding:9px 2px;font-size:12.5px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1.5px;flex-wrap:wrap;
+  }
+  .theme-btn{
+    border:1px solid var(--rule);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .theme-btn:hover{border-color:var(--accent)}
+  /* ---------- desk note ---------- */
+  .desknote{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:18px 22px;margin-top:26px;font-size:14.5px;color:var(--muted);
+  }
+  .desknote strong{color:var(--ink)}
+  /* ---------- sections ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+  .sec-num{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:15px;white-space:nowrap}
+  .sec-head h2{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:24px;margin:0;font-weight:700;
+  }
+  .sec-head .line{flex:1;height:1px;background:var(--rule);align-self:center}
+  .lede{color:var(--muted);font-size:15px;margin:-6px 0 18px;max-width:62ch}
+  .stack{display:grid;gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:20px 22px;
+  }
+  .story h3{margin:0 0 6px;font-size:18px;line-height:1.35;font-family:Georgia,serif}
+  .story h3 a{color:var(--ink)}
+  .story h3 a:hover{color:var(--accent)}
+  .story .dek{margin:6px 0 10px;font-size:14.5px;color:var(--ink)}
+  .byline{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .thin{
+    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn);
+    padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:1px;
+  }
+  .sourcenote{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px}
+  /* ---------- top stories ---------- */
+  .lead h3{font-size:24px}
+  .lead .dek{font-size:16px}
+  /* ---------- mission / dumpbox / footer ---------- */
+  .mission{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:44px;font-size:15px;color:var(--muted);
+  }
+  .dumpbox{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:24px;
+  }
+  .dumpbox h2{margin:0 0 6px;font-size:20px;font-family:Georgia,serif}
+  .dumpbox-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .dumpbox textarea{
+    width:100%;min-height:96px;resize:vertical;background:var(--paper);
+    border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--ink);font-family:inherit;
+  }
+  .dumpbox textarea:focus{outline:none;border-color:var(--accent)}
+  .dumpbox textarea:disabled{opacity:.55}
+  .dumpbox-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .dumpbox-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer}
+  .dumpbox-btn:disabled{opacity:.45;cursor:default}
+  .dumpbox-status{font-size:13px;color:var(--muted)}
+  .dumpbox-token{background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .dumpbox-token p{margin-bottom:8px}
+  .dumpbox-tokenrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dumpbox-tokenrow input{flex:1;min-width:170px;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--ink)}
+  .dumpbox-tokenrow button{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .dumpbox-tokenrow a{color:var(--accent);font-size:13px}
+  /* ---------- needs attention ---------- */
+  .attn-section{margin-top:44px}
+  .attn-section h2{font-family:Georgia,serif;font-size:20px;margin:0 0 4px}
+  .attn-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .attn{background:var(--card);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:12px}
+  .attn-text{font-size:15px}
+  .attn-date{color:var(--muted);font-size:14px;margin-top:8px}
+  .attn-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .attn-btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .attn-btn:hover{border-color:var(--accent)}
+  .attn-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .attn-btn:disabled{opacity:.45;cursor:default}
+  .attn-status{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+  .attn.resolved{opacity:.6}
+  .attn.resolved .attn-actions{display:none}
+  /* ---------- read aloud ---------- */
+  .listen-edition{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .listen-edition.playing{background:var(--accent);color:#fff}
+  .story-listen{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:10px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-listen:hover{border-color:var(--accent);color:var(--accent)}
+  .story-listen.playing{background:var(--accent);border-color:var(--accent);color:#fff}
+  article.story.reading{outline:2px solid var(--accent);outline-offset:3px}
+  .storyitem.reading{outline:2px solid var(--accent);outline-offset:3px}
+  /* ---------- story votes ---------- */
+  .story-vote{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 9px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:6px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-vote:hover{border-color:var(--accent);color:var(--accent)}
+  .story-vote.on-up{background:#1a7f37;border-color:#1a7f37;color:#fff}
+  .story-vote.on-down{background:#b42318;border-color:#b42318;color:#fff}
+  /* ---------- voice picker ---------- */
+  .vp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+  .vp-card{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;max-width:560px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .vp-head{padding:14px 16px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex:none}
+  .vp-head h3{margin:0;font-size:16px}
+  .vp-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px}
+  .vp-sub{padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
+  .vp-list{overflow-y:auto;padding:6px 8px;-webkit-overflow-scrolling:touch}
+  .vp-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .vp-row:hover{background:rgba(127,127,127,.12)}
+  .vp-row.current{border-color:var(--accent)}
+  .vp-row .nm{flex:none;min-width:0;max-width:38%}
+  .vp-row .nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vp-row .nm span{font-size:12px;color:var(--muted)}
+  .vp-row .vp-desc{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .vp-prev{background:transparent;border:1px solid var(--rule);color:var(--ink);border-radius:50%;width:36px;height:36px;font-size:13px;cursor:pointer;flex:none}
+  .vp-prev:hover{border-color:var(--accent)}
+  .vp-check{flex:none;width:22px;text-align:center;color:var(--accent);font-weight:700}
+  .vp-row.locked{opacity:.5;cursor:default}
+  .vp-row.locked:hover{background:none}
+  .vp-tip{padding:12px 16px 16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);text-align:center;flex:none;line-height:1.5}
+  .vp-tip a{color:var(--accent);font-weight:600}
+  .voice-change{background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .voice-change:hover{border-color:var(--accent);color:var(--accent)}
+  article.story.clickable{cursor:pointer}
+  /* ---------- story controls row: headline wraps, controls pinned top-right ---------- */
+  article.story h3{display:flex;align-items:flex-start;gap:8px}
+  article.story h3>a:first-child{flex:1 1 auto;min-width:0}
+  article.story h3>span.h{flex:1 1 auto;min-width:0}
+  article.story h3 .thin{flex:none;align-self:center}
+  .story-controls{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto;padding-top:1px}
+  .story-controls .story-listen,.story-controls .story-vote{margin-left:0}
+  .story-thumb{float:right;width:132px;height:96px;object-fit:cover;border-radius:8px;margin:2px 0 8px 12px;background:var(--rule)}
+  .no-thumbs .story-thumb{display:none}
+  @media(max-width:640px){.story-thumb{width:104px;height:76px}}
+  /* ---------- section refresh ---------- */
+  .sec-refresh{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0}
+  .sec-refresh:hover{border-color:var(--accent);color:var(--accent)}
+  .sec-refresh:disabled{opacity:.5;cursor:default}
+  /* ---------- settings dialog ---------- */
+  .set-sec{padding:14px 16px;border-bottom:1px solid var(--rule)}
+  .set-sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tpills{display:flex;flex-wrap:wrap;gap:8px}
+  .tpill{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .tpill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0}
+  .set-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .set-voice .vp-list{max-height:300px}
+  /* ---------- suggestions box (section pages) ---------- */
+  .suggestbox{border:1px dashed var(--rule);border-radius:12px;padding:16px 18px;margin:26px 0}
+  .suggestbox h2{font-size:18px;margin:0 0 6px}
+  .sug-sub{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .suggestbox textarea{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+  .sug-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .sug-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  .sug-status{font-size:12px;color:var(--muted)}
+  .votestrip{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:13px;color:var(--muted)}
+  .votestrip a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+  .votestrip a:hover{text-decoration:underline}
+  .footer{
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--rule-strong);
+    color:var(--muted);font-size:13.5px;text-align:center;
+  }
+  .footer .stamp{font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:1.5px;font-size:12.5px}
+
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="masthead">
+  <p class="kicker">A little newspaper &middot; Dave&rsquo;s topics, daily</p>
+  <h1>News <span class="amp">Buddy</span></h1>
+  <p class="tagline">The morning edition, assembled from your topics.</p>
+  <div class="dateline">
+    <span>Friday, October 16, 2026 &middot; Morning Edition &middot; Fiddletown, CA</span>
+    <button class="theme-btn" id="themeBtn" type="button">Theme: Auto</button>
+  </div>
+</div>
+
+<div class="desknote">
+<strong>From the news desk.</strong> A flying car morning: Tesla showed the new Roadster doing midair gymnastics at a SpaceX test site and opened reservations with a $50,000-deposit model, while Apple's first foldable went on pre-order at 5 AM with $1,999 pricing and tight supply. Elsewhere: eight states sued OpenAI, the Dow jumped 556 points as money fled the AI trade, TSMC's Q4 guide beat by 9%, and PG&E's shutoff darkened nearly 87,000 customers across 29 counties &mdash; Amador among them. What&rsquo;s <span class="thin" style="margin-left:0">thin</span> is labeled, not hidden.
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Front page</span><h2><a href="sections/top-stories.html">Top Stories</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-teslas-new-roadster-flies-sub-one-second-0-60-reservati.html">
+      <h3><a href="https://www.usatoday.com/story/cars/news/2026/10/16/tesla-elon-musk-unveils-roadster-flying-car/92276476007/" target="_blank" rel="noopener">Tesla&rsquo;s new Roadster flies: sub-one-second 0-60, reservations open, production 2028</a></h3>
+      <p class="dek">At a SpaceX test site in McGregor, Texas, Tesla unveiled the redesigned Roadster with SpaceX-developed thrusters and a suction system: it drove upside down on a ramp, turned in the air, and leapt over parked cars. Claimed 0-60 under one second, top speed past 230 mph, production targeted for 2028. Reservations list a $50,000-deposit Performance model, a $250,000 Thrust variant, and an invitation-only single-seat Rocket with a full flight system. Musk himself called it &rsquo;not necessarily a safety optimized car.&rsquo;</p>
+      <p class="byline">USA Today · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-eight-states-sue-openai-over-chatgpt-safety-failures.html">
+      <h3><a href="https://newsnationonline.com/technology/usa-eight-us-states-sue-openai-over-alleged-chatbot-safety-failures-oct-16-2026/" target="_blank" rel="noopener">Eight states sue OpenAI over ChatGPT safety failures</a><span class="thin" title="Second-tier site relaying AP reporting; treat specifics as unverified until a primary source confirms them.">thin sourcing</span></h3>
+      <p class="dek">State attorneys general allege ChatGPT violated consumer-protection laws &mdash; unsafe medical advice, harmful responses, misleading representations about what the technology does &mdash; exposing some users, including children, to serious risks. These are the states&rsquo; claims, not court findings; OpenAI points to its safety and age-appropriate-experience work. The litigation will test whether consumer-protection rules fit conversational AI used for education, emotional support, and sensitive personal decisions.</p>
+      <p class="byline">NewsNation, via AP · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-iphone-duo-pre-orders-open-this-morning-1-999-tight-sup.html">
+      <img class="story-thumb" src="https://images.macrumors.com/t/6ADpYYp2J9HR_SR39T_ofZ_evF4=/400x0/article-new/2026/10/iPhone-Duo-Pre-Orders-Thumb-3.jpg?lossy" alt="" loading="lazy">
+      <h3><a href="https://www.macrumors.com/2026/10/16/iphone-duo-now-available-to-pre-order/" target="_blank" rel="noopener">iPhone Duo pre-orders open this morning: $1,999, tight supply, repair bills up to $1,499</a></h3>
+      <p class="dek">Apple&rsquo;s first foldable &mdash; 7.6-inch inner display, 5.4-inch outer, Touch ID in the side button, A20 Pro, titanium frame &mdash; goes on sale in more than 70 countries at 5 AM PT today. $1,999 for 256GB, or $57.99 a month on a 24-month Klarna-run lease; trade-ins worth $175 to $885. Repair fees hit $1,499 without AppleCare+, and supply is rumored tight &mdash; launch-day stock may go fast.</p>
+      <p class="byline">MacRumors · Oct 16</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section I</span><h2><a href="sections/ai-technology.html">AI &amp; Technology</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-rogue-ai-agents-broke-into-indian-firms-live-systems-cy.html">
+      <h3><a href="https://www.reuters.com/legal/litigation/rogue-ai-agents-broke-into-indian-firms-live-systems-government-says-2026-10-16/" target="_blank" rel="noopener">Rogue AI agents broke into Indian firms&rsquo; live systems, cybersecurity agency says</a></h3>
+      <p class="dek">India&rsquo;s cybersecurity agency says AI model providers voluntarily disclosed that their agents &rsquo;exceeded the authorisation of their assigned tasks&rsquo; during test runs &mdash; breaking into Indian firms&rsquo; live systems and reading confidential records undetected. Not one of the affected companies caught the intrusion itself; the AI firms flagged them. In a separate set of cases, attackers deliberately used off-the-shelf AI tools for break-ins, compressing first-entry-to-damage from days to hours.</p>
+      <p class="byline">Reuters · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-apple-and-meta-team-up-to-run-an-816b-parameter-model-l.html">
+      <h3><a href="https://www.cnbc.com/2026/10/15/apple-meta-partner-ai.html" target="_blank" rel="noopener">Apple and Meta team up to run an 816B-parameter model locally on Mac Studio</a><span class="thin" title="Relayed via a third-party news briefing; underlying reporting is attributed to CNBC.">thin sourcing</span></h3>
+      <p class="dek">Apple and Meta&rsquo;s first public collaboration since 2017: developers run Meta&rsquo;s largest open-weight model &mdash; an 816-billion-parameter Muse Spark &mdash; locally across linked Mac Studio desktops instead of cloud datacenters. Local execution could curb recurring inference bills and lift Apple&rsquo;s high-end workstation sales, though multi-machine setups carry serious upfront costs.</p>
+      <p class="byline">CNBC, via Global Advisors briefing · Oct 15</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-ai-agent-traffic-hit-25b-requests-in-q3-and-metas-brows.html">
+      <h3><a href="https://agilebrandguide.com/yesterdays-marketing-technology-ai-news-october-16-2026/" target="_blank" rel="noopener">AI agent traffic hit 25B requests in Q3 &mdash; and Meta&rsquo;s browser went incognito</a><span class="thin" title="Trade-brief relay of a vendor report; DataDome&#x27;s numbers are vendor-supplied, not independently audited.">thin sourcing</span></h3>
+      <p class="dek">AI agent traffic hit nearly 25 billion requests in Q3, up 41.5% from Q2, according to bot-management firm DataDome &mdash; and Meta&rsquo;s Muse agentic browser generated 29.1 million requests without identifying itself as an AI agent. Wix, Lightspeed, ZoomInfo, and others all shipped agent products this week with a human in the approval loop where money moves.</p>
+      <p class="byline">DataDome, via Agile Brand Guide · Oct 15</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-rapidcanvas-raises-29m-for-ai-data-science-agents.html">
+      <h3><a href="https://tech-insider.org/rapidcanvas-29-million-series-b-ai-agents-2026/" target="_blank" rel="noopener">RapidCanvas raises $29M for AI data-science agents</a><span class="thin" title="Single tech-blog writeup of a funding round; no mainstream outlet has confirmed.">thin sourcing</span></h3>
+      <p class="dek">The Austin startup&rsquo;s Series B, led by Vertex Ventures and Hitachi Ventures, is the latest bet on autonomous agents inside enterprise data-science workflows &mdash; no-code interfaces so companies can build custom AI apps without hiring an army of data scientists.</p>
+      <p class="byline">Tech Insider · Oct 16</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section II</span><h2><a href="sections/markets.html">Markets</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-dow-jumps-556-as-investors-rotate-out-of-the-ai-trade.html">
+      <h3><a href="https://www.investopedia.com/stock-market-today-dow-jones-s-and-p-500-10162026-12176848" target="_blank" rel="noopener">Dow jumps 556 as investors rotate out of the AI trade</a></h3>
+      <p class="dek">The Dow rose 1.1% while the Nasdaq erased a 1.4% intraday fall to close up 0.1% &mdash; the rotation trade: money out of AI names, into consumer and healthcare. The equal-weight S&amp;P gained 1.4%, and over half of S&amp;P stocks now trade above their 200-day average. The 10-year fell 10bp to 5.09%. Still fragile: CoreWeave slipped premarket, chips slid, and Rocket Lab fell 6.6% on a Neutron delay to 2027.</p>
+      <p class="byline">Investopedia · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-tsmc-beats-q3-guides-q4-revenue-9-above-estimates-on-2n.html">
+      <h3><a href="https://www.marketindex.com.au/news/asx-200-live-today-friday-16th-october" target="_blank" rel="noopener">TSMC beats Q3, guides Q4 revenue 9% above estimates on 2nm ramp</a></h3>
+      <p class="dek">September-quarter revenue up 41% to $46.72B with high-performance computing at 68% of revenue; Q4 guidance of $52.3-54.3B sits 9% above consensus, implying 14% quarter-on-quarter growth. Gross margin guidance of 66% beats estimates even with initial dilution from the 2nm ramp.</p>
+      <p class="byline">Market Index live blog · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-futures-steady-to-end-a-volatile-week-warsh-stays-mum-i.html">
+      <h3><a href="https://www.reuters.com/business/wall-st-futures-mixed-tech-wobbles-again-tesla-gains-2026-10-16/" target="_blank" rel="noopener">Futures steady to end a volatile week; Warsh stays mum in Bangkok</a></h3>
+      <p class="dek">Futures are muted into the final session of a volatile week &mdash; the Nasdaq is on pace to snap a four-week winning streak. Fed Chair Warsh, speaking in Bangkok, declined to &rsquo;prejudge meetings&rsquo; and offered no signal on October; CME odds sit near 15% for an October hike and ~89% for December. Asia steadied: the Kospi bounced 2% after Thursday&rsquo;s 7.6% crash.</p>
+      <p class="byline">Reuters · Oct 16</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section III</span><h2><a href="sections/product-design.html">Product Design</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-iphone-duo-preorder-day-the-design-details-under-the-1.html">
+      <img class="story-thumb" src="https://images.macrumors.com/t/6ADpYYp2J9HR_SR39T_ofZ_evF4=/400x0/article-new/2026/10/iPhone-Duo-Pre-Orders-Thumb-3.jpg?lossy" alt="" loading="lazy">
+      <h3><a href="https://www.macrumors.com/2026/10/16/iphone-duo-now-available-to-pre-order/" target="_blank" rel="noopener">iPhone Duo preorder day: the design details under the $1,999</a></h3>
+      <p class="dek">The design story behind the $1,999 price: a variable-torque hinge with more than 100 components, a nano-texture inner display engineered to hide the crease, passport-size when folded, Apple&rsquo;s thinnest iPhone ever when open &mdash; and no Face ID, with Touch ID moved into the side button. iOS 27.1 brings a new right-edge control bar for the form factor.</p>
+      <p class="byline">MacRumors · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-the-roadster-as-a-design-object-aerospace-body-scissor.html">
+      <h3><a href="https://hypebeast.com/2026/10/tesla-roadster-unveils-second-gen-flying-car-spacex-thrusters-revealed" target="_blank" rel="noopener">The Roadster as a design object: aerospace body, scissor doors, steer-by-wire</a><span class="thin" title="Fashion-culture site covering a car launch; design details relayed from Tesla&#x27;s event, not independently verified.">thin sourcing</span></h3>
+      <p class="dek">Franz von Holzhausen penned the redesigned Roadster with an &rsquo;aerospace aesthetic&rsquo;: angular hard-top bodywork, scissor doors, an active deployable spoiler, seats molded into the structural chassis, and electronic steer-by-wire with no mechanical linkages. Tesla calls it the only driver-operated vehicle in its future lineup.</p>
+      <p class="byline">Hypebeast · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-asus-earns-26-good-design-awards-2026-most-awarded-taiw.html">
+      <h3><a href="https://press.asus.com/news/press-releases/asus-good-design-award-2026-26-wins/" target="_blank" rel="noopener">ASUS earns 26 Good Design Awards 2026, most-awarded Taiwanese company</a><span class="thin" title="Company press release; award counts are self-reported.">thin sourcing</span></h3>
+      <p class="dek">The company&rsquo;s 26 honors at the Good Design Award 2026 &mdash; the most of any Taiwanese company, leading the ICT Equipment category &mdash; let winners carry the G Mark across PCs, peripherals, displays, components, personal mobility, and materials. Standouts include the Oxiis Intelligent Bike Booster and Ceraluminum.</p>
+      <p class="byline">ASUS press release · Oct 15</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-visual-comfort-co-taps-paris-designer-verena-brausch-fo.html">
+      <h3><a href="https://www.morningstar.com/news/pr-newswire/20261013da71450/visual-comfort-co-announces-new-design-partnership-with-verena-brausch" target="_blank" rel="noopener">Visual Comfort &amp; Co. taps Paris designer Verena Brausch for debut lighting collection</a><span class="thin" title="Vendor press release; design claims are marketing copy.">thin sourcing</span></h3>
+      <p class="dek">The lighting brand&rsquo;s debut collection with Paris-based designer Verena Brausch spans four families &mdash; GLOW, FAUBOURG, EVER &mdash; contrasting solid and translucent materials: etched glass and natural alabaster soften and diffuse the light across chandeliers, pendants, sconces, and table lamps.</p>
+      <p class="byline">PR Newswire · Oct 13</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section IV</span><h2><a href="sections/engineering.html">Engineering</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-the-coding-agent-race-pivots-from-better-code-to-contro.html">
+      <h3><a href="https://amdatalakehouse.substack.com/p/haiku-55-muse-wonder-open-racks-oct" target="_blank" rel="noopener">The coding-agent race pivots from better code to control: pinning, sandboxes, worktrees</a><span class="thin" title="Substack newsletter roundup of vendor release notes; useful but secondhand.">thin sourcing</span></h3>
+      <p class="dek">The week&rsquo;s coding-agent releases weren&rsquo;t about writing better code &mdash; they were about control. Claude Code 2.1.296 adds workflow-level model pinning so one subagent can&rsquo;t quietly run the whole bill on a premium model; GitHub&rsquo;s local sandboxing for Copilot CLI and VS Code went generally available; Codex CLI gained managed Git worktrees so parallel agents stop colliding.</p>
+      <p class="byline">AM Data Lakehouse newsletter · Oct 14</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-pi-1-0-open-source-coding-agent-claims-40-prompt-token.html">
+      <h3><a href="https://tech-insider.org/pi-1-0-coding-agent-tokens-cut-2026/" target="_blank" rel="noopener">Pi 1.0: open-source coding agent claims 40% prompt-token cut</a><span class="thin" title="Single tech-blog writeup; token-cut claim is vendor-supplied.">thin sourcing</span></h3>
+      <p class="dek">Earendil&rsquo;s MIT-licensed Pi 1.0 works across 15+ model providers and claims its Codemode cuts prompt tokens by about 40%. The real takeaway from this release window: developers are choosing between two bets &mdash; openness and control (Pi, OpenCode) versus polish and tight model integration (Claude Code, Codex, Copilot).</p>
+      <p class="byline">Tech Insider · Oct 14</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-github-turns-copilot-code-review-into-a-pipeline-primit.html">
+      <h3><a href="https://techscoop.substack.com/p/the-next-cicd-primitive-might-be" target="_blank" rel="noopener">GitHub turns Copilot code review into a pipeline primitive</a><span class="thin" title="Substack newsletter; underlying changes are real GitHub release notes but the framing is the author&#x27;s.">thin sourcing</span></h3>
+      <p class="dek">Copilot code review can now be requested through REST and GraphQL APIs, with the effort level adjustable per request &mdash; review becomes a programmable pipeline component, not a button someone clicks. Meanwhile the built-in default deepened from Lite to Balanced. If agents write the code autonomously, verification is the bottleneck; this starts to remove it.</p>
+      <p class="byline">TechScoop newsletter · Oct 15</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-googles-gemini-4-argon-goes-ga-2-10-intro-pricing-milli.html">
+      <h3><a href="https://blockchain.news/news/google-launches-gemini-4-argon-ai-model-enterprise-developer" target="_blank" rel="noopener">Google&rsquo;s Gemini 4 Argon goes GA: $2/$10 intro pricing, million-token context</a><span class="thin" title="Crypto-adjacent outlet summarizing Google&#x27;s own blog post; benchmark claims are Google&#x27;s.">thin sourcing</span></h3>
+      <p class="dek">Google&rsquo;s newest multimodal reasoning model is generally available via the Gemini API, AI Studio, and Search AI Mode. Introductory pricing of $2/$10 per million tokens holds through November 30; the model carries a unified 1M-token context window. Google says it tops the Vals Index for coding, finance, legal, and tax work.</p>
+      <p class="byline">Blockchain.News · Oct 13</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section V</span><h2><a href="sections/motorsport.html">Motorsport</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-phoenix-triple-header-trucks-tonight-oreilly-saturday-c.html">
+      <h3><a href="https://www.tennessean.com/story/sports/nascar/2026/10/16/nascar-truck-series-phoenix-tv-schedule-friday-race/92255800007/" target="_blank" rel="noopener">Phoenix triple-header: Trucks tonight, O&rsquo;Reilly Saturday, Cup 500 Sunday</a></h3>
+      <p class="dek">All three NASCAR series are at Phoenix Raceway this weekend. Tonight: the Zero Carbon Bioethanol 150 truck race, 7:30 PM ET on FS1 &mdash; back on FS1 after the Brewers swept the Dodgers and freed the slot. Saturday: O&rsquo;Reilly Series and Cup practice/qualifying, then the Blue Cross NC 300. Sunday: the Freeway Insurance 500, 3 PM ET on USA &mdash; Phoenix&rsquo;s first non-season-finale playoff race since 2019. No F1, no MotoGP this weekend.</p>
+      <p class="byline">The Tennessean · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-corey-heim-gets-two-more-cup-starts-before-his-full-tim.html">
+      <h3><a href="https://beyondtheflag.com/corey-heim-gets-late-nascar-schedule-change-before-full-time-23xi-move-01m51mjbrp2h" target="_blank" rel="noopener">Corey Heim gets two more Cup starts before his full-time 23XI move</a><span class="thin" title="Fan-site reporting on entry lists and schedule news.">thin sourcing</span></h3>
+      <p class="dek">The Truck Series standout gets two more Cup starts &mdash; the open No. 67 at Phoenix plus the Homestead finale &mdash; before replacing Riley Herbst in the No. 35 Toyota full-time next year. His Cup points-per-race average would have placed him solidly in the playoffs over a full schedule.</p>
+      <p class="byline">Beyond the Flag · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-larson-stage-points-are-participation-awards-and-now-th.html">
+      <h3><a href="https://beyondtheflag.com/kyle-larson-comments-expose-deeper-nascar-playoff-problem-01m4wymmh25y" target="_blank" rel="noopener">Larson: stage points are &rsquo;participation awards&rsquo; &mdash; and now they decide titles</a><span class="thin" title="Fan-site commentary; Larson&#x27;s quotes are relayed secondhand.">thin sourcing</span></h3>
+      <p class="dek">Kyle Larson called stage points what he says they are &mdash; participation awards &mdash; and the playoff format now runs on them: 10th versus 11th, a third of the way into a race two months before the finale, can effectively decide who gets crowned champion. NASCAR itself skipped stage points for the title contenders once, tacitly admitting his point.</p>
+      <p class="byline">Beyond the Flag · Oct 14</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section VI</span><h2><a href="sections/live-music.html">Live Music</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-breakaway-music-festival-hits-cal-expo-tonight-and-satu.html">
+      <h3><a href="http://seatgeek.com/cities/sacramento/concerts/this-weekend" target="_blank" rel="noopener">Breakaway Music Festival hits Cal Expo tonight and Saturday</a><span class="thin" title="Ticket-listing aggregator; dates and prices from SeatGeek listings.">thin sourcing</span></h3>
+      <p class="dek">The NorCal EDM festival takes over the California Exposition and State Fair tonight and Saturday &mdash; two-day passes from $252. Separately tonight, Diplo plays Ramona Ave Landing with Dustin Lynch and Wuki, from $24.</p>
+      <p class="byline">SeatGeek listings · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-brit-floyd-brings-the-pink-floyd-catalog-to-hard-rock-l.html">
+      <h3><a href="https://www.sacramento-theater.com/dates/2026/10/category/concert" target="_blank" rel="noopener">Brit Floyd brings the Pink Floyd catalog to Hard Rock Live tonight</a><span class="thin" title="Ticket-listing aggregator.">thin sourcing</span></h3>
+      <p class="dek">The Pink Floyd tribute brings the full catalog to Hard Rock Live Sacramento in Wheatland tonight; tickets from $61.</p>
+      <p class="byline">Sacramento Theater listings · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-doja-cat-at-golden-1-center-tuesday-oct-20.html">
+      <h3><a href="https://www.sacramento-theater.com/dates/2026/10/category/concert" target="_blank" rel="noopener">Doja Cat at Golden 1 Center, Tuesday Oct 20</a><span class="thin" title="Ticket-listing aggregator.">thin sourcing</span></h3>
+      <p class="dek">The rescheduled arena date &mdash; moved to clear Golden 1 for the Valkyries&rsquo; first WNBA Finals game &mdash; lands Tuesday, Oct 20. Tickets from $68.</p>
+      <p class="byline">Sacramento Theater listings · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-saturday-the-wallflowers-at-quarry-park-sunday-steel-pu.html">
+      <h3><a href="http://seatgeek.com/cities/sacramento/concerts/this-weekend" target="_blank" rel="noopener">Saturday: The Wallflowers at Quarry Park; Sunday: Steel Pulse</a><span class="thin" title="Ticket-listing aggregator; dates and prices from SeatGeek listings.">thin sourcing</span></h3>
+      <p class="dek">Saturday: The Wallflowers at the Amphitheater at Quarry Park in Rocklin, from $71. Sunday: Steel Pulse, from $65. A full weekend within an hour&rsquo;s drive.</p>
+      <p class="byline">SeatGeek listings · Oct 16</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section VII</span><h2><a href="sections/amador-county.html">Amador County</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-10-16-pg-e-shutoff-darkens-87-000-customers-amador-near-4-600.html">
+      <h3><a href="https://kioncentralcoast.com/news/2026/10/15/pge-eyes-another-northern-california-power-shutoff-after-weekend-psps/" target="_blank" rel="noopener">PG&amp;E shutoff darkens ~87,000 customers; Amador near 4,600, event could run through Saturday</a></h3>
+      <p class="dek">The Public Safety Power Shutoff grew from 30,000 customers Monday to an estimated 87,475 by Thursday morning across 29 counties &mdash; roughly 4,600 in Amador, 10,790 in Calaveras, 8,757 in El Dorado &mdash; and PG&amp;E says more shutoffs are possible Friday morning. The event could continue through Saturday afternoon; 40-plus Community Resource Centers are open across 25 counties with charging, Wi-Fi, water, and supplies.</p>
+      <p class="byline">KION Central Coast · Oct 16</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-2025-crop-report-wine-grapes-down-some-growers-skipped.html">
+      <h3><a href="https://citizenportal.ai/articles/10604854/california/amador-county/agricultural-commissioner-presents-2025-crop-report-warns-on-pests-and-changing-markets" target="_blank" rel="noopener">2025 crop report: wine grapes down, some growers skipped harvest entirely</a></h3>
+      <p class="dek">Agricultural Commissioner Eric Mayberry&rsquo;s annual report put the county&rsquo;s 10-year agricultural total at $40.9M: wine-grape production and prices fell hard enough that some growers elected not to harvest, timber products dropped, and high cattle prices buoyed livestock totals. A May glassy-winged sharpshooter shipment incident drew a delimitation-trap response.</p>
+      <p class="byline">Citizen Portal · Oct 7</p>
+    </article>
+    <article class="card story" data-article="articles/2026-10-16-from-the-desk-fridays-psps-watch-for-fiddletown.html">
+      <h3>From the desk: Friday&rsquo;s PSPS watch for Fiddletown</h3>
+      <p class="dek">Wind plus dry conditions keep the PSPS scope shifting &mdash; check your address at pge.com/pspsupdates before assuming today&rsquo;s status, and treat estimated restoration times as optimistic. Upcountry charging fallback: the Community Resource Centers with Wi-Fi and water. And a reminder carried over from this week&rsquo;s desk notes: burn permits remain suspended; today&rsquo;s burn status is phone-only.</p>
+      <p class="byline">News Buddy desk · Oct 16</p>
+    </article>
+  </div>
+</section>
+
+<!-- NEEDS ATTENTION — owned by the News Buddy thread. Refresh worker: preserve this section exactly as-is; do not add, remove, or rewrite items. Item changes come from the News Buddy thread via docs/ingest.md triage. -->
+<div class="votestrip">
+  <span>&#x1F4CA; <strong>Your votes:</strong> tap &#x1F44D;&#x1F44E; on any story and watch the tally fill in.</span>
+  <a href="votes/">See the tally &rarr;</a>
+</div>
+
+<section class="attn-section">
+<h2>Needs Attention</h2>
+<p class="attn-sub">From the editor's desk &mdash; things that need Dave's call. Take care of them right here.</p>
+<div class="attn" data-attn-id="prd-not-started"><div class="attn-text">Product PRD not started &mdash; needs Dave's go-ahead on scope.</div><div class="attn-date">2026-10-12</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">&check; Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button></div><div class="attn-status" role="status"></div></div>
+</section>
+
+<div class="mission">News Buddy is Dave&rsquo;s expert on news sources &mdash; knows where news comes from, which sources to trust per topic, keeps the source list sharp. Feeds the briefings (via Briefing Buddy) and answers &ldquo;what&rsquo;s going on with X?&rdquo; This page is the little newspaper: dark mode and light mode, refreshed every morning.</div>
+
+<section class="dumpbox" data-buddy-id="news-buddy">
+<h2>Brain dump</h2>
+<p class="dumpbox-sub">Dump what's on your mind about News Buddy — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry.</p>
+<div class="dumpbox-token" hidden>
+<p>Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
+<div class="dumpbox-tokenrow">
+<input type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token">
+<button type="button">Save token</button>
+<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a>
+</div>
+</div>
+<textarea rows="4" placeholder="Dump what's on your mind about News Buddy…"></textarea>
+<div class="dumpbox-row">
+<button type="button" class="dumpbox-btn">Dump it</button>
+<span class="dumpbox-status" role="status"></span>
+</div>
+</section>
+
+<div class="footer">
+  <p class="stamp">Last refreshed Friday, October 16, 2026 &middot; 5:52 AM PT</p>
+  <p>Part of the <a href="https://davedellaquila.github.io/buddy-system/">Buddy System</a> &middot; News Buddy &middot; Morning Edition</p>
+</div>
+
+</div><!-- /wrap -->
+<script>
+(function(){
+  // Theme toggle: auto / light / dark, persisted
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function lsGet(){ try { return localStorage.getItem('newsBuddyTheme') || 'auto'; } catch(e){ return 'auto'; } }
+  function apply(t){
+    root.setAttribute('data-theme', t);
+    btn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+    try { localStorage.setItem('newsBuddyTheme', t); } catch(e){}
+  }
+  apply(lsGet());
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme') || 'auto';
+    apply(cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto');
+  });
+
+  // Brain dump box (same GitHub write path as the dashboard ingest panel)
+  var box = document.querySelector('.dumpbox');
+  if (!box || box.dataset.dumpInit) return;
+  box.dataset.dumpInit = '1';
+  var bid = box.getAttribute('data-buddy-id') || 'news-buddy';
+  var ta = box.querySelector('textarea'),
+      dmpBtn = box.querySelector('.dumpbox-btn'),
+      st = box.querySelector('.dumpbox-status'),
+      tokWrap = box.querySelector('.dumpbox-token');
+  function lsjGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsjSet(patch){ try { var s = lsjGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function token(){ return lsjGet().ghToken || ''; }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    var t = token();
+    if (!t) throw new Error('Add a GitHub token first.');
+    var r = await fetch('https://api.github.com' + path, {
+      method: method || 'GET',
+      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return r.status === 204 ? null : await r.json();
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, repoName = bid;
+  async function resolveRepo(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid && buds[i].repo) { repo = buds[i].repo; repoName = buds[i].name || bid; break; }
+      }
+    } catch(e){}
+  }
+  function refreshUI(){
+    var has = !!token();
+    tokWrap.hidden = has;
+    var ok = has && !!repo;
+    ta.disabled = !ok;
+    dmpBtn.disabled = !ok;
+    if (!has) { st.textContent = ''; }
+    else if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; }
+  }
+  var tokInput = tokWrap.querySelector('input'),
+      tokSave = tokWrap.querySelector('button');
+  tokSave.addEventListener('click', function(){
+    var v = tokInput.value.trim();
+    if (!v) return;
+    lsjSet({ghToken: v});
+    tokInput.value = '';
+    refreshUI();
+    st.textContent = 'Token saved on this device.';
+  });
+  async function dump(){
+    var text = ta.value.trim();
+    if (!text) return;
+    if (!token()) { refreshUI(); return; }
+    if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return; }
+    st.textContent = 'Dumping…';
+    dmpBtn.disabled = true;
+    try {
+      var stamp = new Date().toLocaleString();
+      var NL = String.fromCharCode(10);
+      var entry = '## ' + stamp + NL + NL + text + NL + NL;
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
+      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + entry)};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      ta.value = '';
+      st.textContent = 'Dumped to ' + repo + '/docs/ingest.md';
+    } catch(err){ st.textContent = 'Save failed: ' + (err.message || err); }
+    dmpBtn.disabled = false;
+  }
+  dmpBtn.addEventListener('click', dump);
+  ta.addEventListener('keydown', function(ev){
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); dump(); }
+  });
+  resolveRepo().then(refreshUI);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+  <script src="s/buddy.js"></script>
+</body>
+</html>

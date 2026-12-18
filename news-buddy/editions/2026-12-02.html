@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Buddy — Morning Edition, Dec 2 2026</title>
+<style>
+  :root{
+    --paper:#faf6ee; --card:#fffdf7; --ink:#221b12; --muted:#7d7060;
+    --accent:#b45309; --accent-ink:#8a3f06; --accent-soft:#f6e8d2;
+    --rule:#e2d7c0; --rule-strong:#221b12;
+    --shadow:0 2px 14px rgba(80,55,15,.09);
+    --badge:#f1e9d8; --warn:#9a6700; --warn-bg:#fff3d6;
+  }
+  @media (prefers-color-scheme:dark){
+    :root[data-theme="auto"]{
+      --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+      --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+      --rule:#38301f; --rule-strong:#f2e9d6;
+      --shadow:0 2px 18px rgba(0,0,0,.45);
+      --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+    --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+    --rule:#38301f; --rule-strong:#f2e9d6;
+    --shadow:0 2px 18px rgba(0,0,0,.45);
+    --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  /* ---------- masthead ---------- */
+  .masthead{text-align:center;padding:40px 0 8px;position:relative}
+  .masthead .kicker{font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  .masthead h1{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    font-size:clamp(2.6rem,7vw,4.2rem);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  .masthead h1 .amp{color:var(--accent);font-style:italic}
+  .masthead .tagline{font-size:16px;color:var(--muted);margin:10px 0 0;font-style:italic;font-family:Georgia,serif}
+  .dateline{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-top:3px double var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+    margin:22px 0 0;padding:9px 2px;font-size:12.5px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1.5px;flex-wrap:wrap;
+  }
+  .theme-btn{
+    border:1px solid var(--rule);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .theme-btn:hover{border-color:var(--accent)}
+  /* ---------- desk note ---------- */
+  .desknote{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:18px 22px;margin-top:26px;font-size:14.5px;color:var(--muted);
+  }
+  .desknote strong{color:var(--ink)}
+  /* ---------- sections ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+  .sec-num{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:15px;white-space:nowrap}
+  .sec-head h2{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:24px;margin:0;font-weight:700;
+  }
+  .sec-head .line{flex:1;height:1px;background:var(--rule);align-self:center}
+  .lede{color:var(--muted);font-size:15px;margin:-6px 0 18px;max-width:62ch}
+  .stack{display:grid;gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:20px 22px;
+  }
+  .story h3{margin:0 0 6px;font-size:18px;line-height:1.35;font-family:Georgia,serif}
+  .story h3 a{color:var(--ink)}
+  .story h3 a:hover{color:var(--accent)}
+  .story .dek{margin:6px 0 10px;font-size:14.5px;color:var(--ink)}
+  .byline{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .thin{
+    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn);
+    padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:1px;
+  }
+  .sourcenote{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px}
+
+  .outlet-sub{font-family:Georgia,serif;font-size:15px;font-style:italic;color:var(--accent);margin:22px 0 -4px;letter-spacing:.5px}
+  .outlet-sub:first-child{margin-top:6px}
+  /* ---------- top stories ---------- */
+  .lead h3{font-size:24px}
+  .lead .dek{font-size:16px}
+  /* ---------- mission / dumpbox / footer ---------- */
+  .mission{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:44px;font-size:15px;color:var(--muted);
+  }
+  .dumpbox{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:24px;
+  }
+  .dumpbox h2{margin:0 0 6px;font-size:20px;font-family:Georgia,serif}
+  .dumpbox-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .dumpbox textarea{
+    width:100%;min-height:96px;resize:vertical;background:var(--paper);
+    border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--ink);font-family:inherit;
+  }
+  .dumpbox textarea:focus{outline:none;border-color:var(--accent)}
+  .dumpbox textarea:disabled{opacity:.55}
+  .dumpbox-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .dumpbox-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer}
+  .dumpbox-btn:disabled{opacity:.45;cursor:default}
+  .dumpbox-status{font-size:13px;color:var(--muted)}
+  .dumpbox-token{background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .dumpbox-token p{margin-bottom:8px}
+  .dumpbox-tokenrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dumpbox-tokenrow input{flex:1;min-width:170px;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--ink)}
+  .dumpbox-tokenrow button{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .dumpbox-tokenrow a{color:var(--accent);font-size:13px}
+  /* ---------- needs attention ---------- */
+  .attn-section{margin-top:44px}
+  .attn-section h2{font-family:Georgia,serif;font-size:20px;margin:0 0 4px}
+  .attn-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .attn{background:var(--card);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:12px}
+  .attn-text{font-size:15px}
+  .attn-date{color:var(--muted);font-size:14px;margin-top:8px}
+  .attn-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .attn-btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .attn-btn:hover{border-color:var(--accent)}
+  .attn-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .attn-btn:disabled{opacity:.45;cursor:default}
+  .attn-status{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+  .attn.resolved{opacity:.6}
+  .attn.resolved .attn-actions{display:none}
+  .attn-undo{margin-top:8px}
+  .attn-note-shown{font-size:13px;color:var(--muted);margin-top:6px;font-style:italic}
+  .attn-notebox{margin-top:10px;display:none}
+  .attn-notebox.open{display:block}
+  .attn-notebox textarea{width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink)}
+  .attn-notebox .attn-actions{margin-top:8px}
+  /* ---------- read aloud ---------- */
+  .listen-edition{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .listen-edition.playing{background:var(--accent);color:#fff}
+  .story-listen{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:10px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-listen:hover{border-color:var(--accent);color:var(--accent)}
+  .story-listen.playing{background:var(--accent);border-color:var(--accent);color:#fff}
+  article.story.reading{outline:2px solid var(--accent);outline-offset:3px}
+  .storyitem.reading{outline:2px solid var(--accent);outline-offset:3px}
+  /* ---------- story votes ---------- */
+  .story-vote{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 9px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:6px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-vote:hover{border-color:var(--accent);color:var(--accent)}
+  .story-vote.on-up{background:#1a7f37;border-color:#1a7f37;color:#fff}
+  .story-vote.on-down{background:#b42318;border-color:#b42318;color:#fff}
+  /* ---------- voice picker ---------- */
+  .vp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+  .vp-card{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;max-width:560px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+  .vp-head{padding:14px 16px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex:none}
+  .vp-head h3{margin:0;font-size:16px}
+  .vp-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px}
+  .vp-sub{padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
+  .vp-list{overflow-y:auto;overflow-x:hidden;padding:6px 8px;-webkit-overflow-scrolling:touch}
+  .vp-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .vp-row>*{min-width:0}
+  .vp-row .vp-desc{overflow-wrap:break-word}
+  .vp-row:hover{background:rgba(127,127,127,.12)}
+  .vp-row.current{border-color:var(--accent)}
+  .vp-row .nm{flex:none;min-width:0;max-width:38%}
+  .vp-row .nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vp-row .nm span{font-size:12px;color:var(--muted)}
+  .vp-row .vp-desc{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .vp-prev{background:transparent;border:1px solid var(--rule);color:var(--ink);border-radius:50%;width:48px;height:48px;font-size:17px;cursor:pointer;flex:none}
+  .vp-prev:hover{border-color:var(--accent)}
+  .vp-check{flex:none;width:22px;text-align:center;color:var(--accent);font-weight:700}
+  .vp-row.locked{opacity:.5;cursor:default}
+  .vp-row.locked:hover{background:none}
+  .vp-tip{padding:12px 16px 16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);text-align:center;flex:none;line-height:1.5}
+  .vp-tip a{color:var(--accent);font-weight:600}
+  .voice-change{background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .voice-change:hover{border-color:var(--accent);color:var(--accent)}
+  article.story.clickable{cursor:pointer}
+  /* ---------- story controls row: badge + listen/vote controls on their own slim row ABOVE the headline (Dave fix, 2026-11-15 — the old flex h3 squeezed headlines into a narrow column on phone-width cards; the headline now spans the full card width on its own) ---------- */
+  .card-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 5px;min-height:26px}
+  .card-top .thin{flex:none}
+  .story-controls{flex:none;display:flex;align-items:center;gap:6px}
+  .story-controls .story-listen,.story-controls .story-vote{margin-left:0}
+  .story-thumb{float:right;width:132px;height:96px;object-fit:cover;border-radius:8px;margin:2px 0 8px 12px;background:var(--rule)}
+  .no-thumbs .story-thumb{display:none}
+  @media(max-width:640px){.story-thumb{width:104px;height:76px}}
+  /* ---------- section refresh ---------- */
+  .sec-refresh{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0}
+  .sec-refresh:hover{border-color:var(--accent);color:var(--accent)}
+  .sec-refresh:disabled{opacity:.5;cursor:default}
+  /* ---------- settings dialog ---------- */
+  .set-sec{padding:14px 16px;border-bottom:1px solid var(--rule)}
+  .set-sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tpills{display:flex;flex-wrap:wrap;gap:8px}
+  .tpill{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .tpill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0}
+  .set-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .set-voice .vp-list{max-height:300px}
+  /* ---------- suggestions box (section pages) ---------- */
+  .suggestbox{border:1px dashed var(--rule);border-radius:12px;padding:16px 18px;margin:26px 0}
+  .suggestbox h2{font-size:18px;margin:0 0 6px}
+  .sug-sub{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .suggestbox textarea{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+  .sug-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .sug-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  .sug-status{font-size:12px;color:var(--muted)}
+  .votestrip{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:13px;color:var(--muted)}
+  .votestrip a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+  .votestrip a:hover{text-decoration:underline}
+  .footer{
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--rule-strong);
+    color:var(--muted);font-size:13.5px;text-align:center;
+  }
+  .footer .stamp{font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:1.5px;font-size:12.5px}
+
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="masthead">
+  <p class="kicker">A little newspaper &middot; Dave&rsquo;s topics, daily</p>
+  <h1>News <span class="amp">Buddy</span></h1>
+  <p class="tagline">The morning edition, assembled from your topics.</p>
+  <div class="dateline">
+    <span>Wednesday, December 2, 2026 &middot; Morning Edition &middot; Fiddletown, CA</span>
+    <button class="theme-btn" id="themeBtn" type="button">Theme: Auto</button>
+  </div>
+</div>
+
+<div class="desknote">
+<strong>From the news desk.</strong> Wednesday is Warren Buffett's day: dead at 96 on Tuesday, with Berkshire's succession (Abel as CEO, Howard as chairman) finished long before -- every front in this paper leads or seconds him. Jensen Huang's week grinds on: an 11-hour closed interview lawmakers of both parties call evasive, Teter today, public Senate Banking Thursday, Nvidia down nearly 2% and its server shipments halted by new export checks. The Supreme Court hears the AR-15 cases at 10 a.m. ET. Marvell beat and fell anyway. Closer to home: Trans-Siberian Orchestra plays two shows at Golden 1 today, and Dave is in San Jose through Thursday. What's <span class="thin" style="margin-left:0">thin</span> is labeled, not hidden.
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Front page</span><h2><a href="sections/top-stories.html">Top Stories</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-12-02-warren-buffett-dies-at-96-berkshire-hathaway-says-the-o.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.reuters.com/business/retail-consumer/berkshire-hathaway-says-warren-buffett-has-passed-away-2026-12-01/" target="_blank" rel="noopener">Warren Buffett dies at 96: Berkshire Hathaway says the Oracle of Omaha passed away peacefully Tuesday &mdash; succession was already in place</a></h3>
+      <p class="dek">Reuters, confirmed by Berkshire: Buffett stepped down as CEO at the end of 2025 (Greg Abel succeeded him Jan. 1, 2026) and as chairman in September 2026, when his son Howard took the chair. Berkshire, built from a failing textile maker into a $1.2 trillion company, says he will be honored at the next annual meeting. Tributes led by Obama and Clinton; markets are remembering him this morning rather than repricing Berkshire.</p>
+      <p class="byline">Reuters</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-willful-blindness-lawmakers-of-both-parties-slam-huang.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.cnn.com/2026/12/01/politics/jensen-huang-testimony-capitol-hill-nvidia?cid=external-feeds_iluminar_meta" target="_blank" rel="noopener">&rsquo;Willful blindness&rsquo;: lawmakers of both parties slam Huang after his 11-hour closed-door interview &mdash; Teter testifies today, Huang goes public Thursday</a></h3>
+      <p class="dek">CNN&rsquo;s account of Tuesday: Mast (R) and Moolenaar (R) joined Meeks (D) in calling Huang&rsquo;s repeated &rsquo;I don&rsquo;t know / I don&rsquo;t recall&rsquo; unsatisfying. Lawmakers say he entered calling chip smuggling &rsquo;propaganda&rsquo; and left acknowledging diversion occurred, admitted deleting messages, and confirmed VP Vance called Nvidia&rsquo;s board about his reinstatement. Nvidia GC Tim Teter appears today; Huang&rsquo;s public Senate Banking testimony is Thursday.</p>
+      <p class="byline">CNN</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-supreme-court-hears-the-ar-15-cases-today-cook-county-a.html">
+      <div class="card-top"></div>
+      <h3><a href="https://gunsmagazine.com/our-experts/ar15s-at-the-supreme-court/" target="_blank" rel="noopener">Supreme Court hears the AR-15 cases today: Cook County and Connecticut bans, one hour of consolidated argument at 10 a.m. ET</a></h3>
+      <p class="dek">Viramontes/Khaya v. Cook County and Grant v. Higgins ask whether the Second Amendment protects AR-15-style semiautomatic rifles &mdash; the most consequential gun case of the term, with Sandy Hook families watching. A decision is expected by the end of the term, mid-2027. Trade-press preview; the argument itself is today&rsquo;s news.</p>
+      <p class="byline">Guns Magazine</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Standing section</span><h2><a href="sections/front-pages.html">The Front Pages</a></h2><span class="line"></span></div>
+  <div class="stack">
+  <h4 class="outlet-sub">The Wall Street Journal</h4>
+    <article class="card story" data-article="articles/2026-12-02-how-warren-buffett-changed-wall-street-and-why-his-less.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/world/how-warren-buffett-changed-wall-streetand-why-his-lessons-still-matter-bd2984ab" target="_blank" rel="noopener">How Warren Buffett Changed Wall Street &mdash; and Why His Lessons Still Matter: the Journal&rsquo;s Wednesday lead and archive tribute</a></h3>
+      <p class="dek">The Journal&rsquo;s 10-Point leads with Buffett, dead Tuesday at 96: &rsquo;the world&rsquo;s most widely admired investor and a beacon of moral rectitude in business,&rsquo; told through the WSJ archives back to a 10-cent paper in 1965.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-russian-missile-experts-are-helping-iran-build-icbm-com.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/world/how-warren-buffett-changed-wall-streetand-why-his-lessons-still-matter-bd2984ab" target="_blank" rel="noopener">Russian missile experts are helping Iran build ICBM components that could put the U.S. and Europe in range, Western officials say</a></h3>
+      <p class="dek">The front&rsquo;s world lead: Russian expertise inside Iran&rsquo;s intercontinental program &mdash; the escalation story sharing A1 with the Buffett obituary.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-nvidia-executive-kimberly-powell-whose-affair-with-huan.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/world/how-warren-buffett-changed-wall-streetand-why-his-lessons-still-matter-bd2984ab" target="_blank" rel="noopener">Nvidia executive Kimberly Powell, whose affair with Huang came to light before he stepped down, is on leave &mdash; and the House passes the Epstein-files access bill</a></h3>
+      <p class="dek">The Journal&rsquo;s Nvidia follow-on moves to Powell&rsquo;s leave; beside it, an overwhelming House vote promising more access to the Epstein files, and MLB&rsquo;s first labor lockout in three decades.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+  <h4 class="outlet-sub">The New York Times</h4>
+    <article class="card story" data-article="articles/2026-12-02-warren-buffett-billionaire-investor-of-berkshire-hathaw.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://intellicurious.com/2026/12/02/the-new-york-times-wednesday-december-2-2026/" target="_blank" rel="noopener">Warren Buffett, Billionaire Investor of Berkshire Hathaway, Dies at 96 &mdash; the Times&rsquo; lead obituary, Sorkin and de la Merced</a></h3>
+      <p class="dek">The Times fronts Buffett as the day&rsquo;s lead, with its &rsquo;Woodstock for Capitalists&rsquo; remembrance of the Berkshire annual meeting beside the obituary.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-silicon-valleys-a-i-giants-have-become-prize-targets-fo.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://intellicurious.com/2026/12/02/the-new-york-times-wednesday-december-2-2026/" target="_blank" rel="noopener">Silicon Valley&rsquo;s A.I. Giants Have Become Prize Targets for Spies</a></h3>
+      <p class="dek">The Times&rsquo; tech-espionage frame lands the same morning Huang&rsquo;s questioners call him naive about China: the labs&rsquo; secrets are the prize, and foreign services are collecting.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-supreme-court-to-consider-constitutionality-of-bans-on.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://intellicurious.com/2026/12/02/the-new-york-times-wednesday-december-2-2026/" target="_blank" rel="noopener">Supreme Court to Consider Constitutionality of Bans on AR-15-Style Rifles &mdash; and emails describe the closing of the Homan corruption investigation</a></h3>
+      <p class="dek">The front&rsquo;s Washington pair: today&rsquo;s gun arguments, and emails citing &rsquo;resource limitations&rsquo; in closing the probe of border czar Tom Homan, said to have accepted $50,000 from undercover FBI agents.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+  <h4 class="outlet-sub">The Washington Post</h4>
+    <article class="card story" data-article="articles/2026-12-02-warren-buffett-homespun-investor-who-built-a-vast-fortu.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://fap.ohyesohno.workers.dev/host-https-www.washingtonpost.com/trending/" target="_blank" rel="noopener">Warren Buffett, homespun investor who built a vast fortune, dies at 96 &mdash; the Post&rsquo;s lead, with a D.C. childhood note</a></h3>
+      <p class="dek">The Post remembers Buffett as a Wilson High School graduate made good; its morning seven also carry Trump&rsquo;s library plans and a Pearl Harbor telegram.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-trumps-library-foundation-57-million-raised-53-million.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://fap.ohyesohno.workers.dev/host-https-www.washingtonpost.com/trending/" target="_blank" rel="noopener">Trump&rsquo;s library foundation: $57 million raised, $53 million listed from Trump himself in an unredacted Florida filing the Post obtained</a></h3>
+      <p class="dek">The Post&rsquo;s accountability lead: the foundation&rsquo;s own tax filing did not name donors; a state-provided copy does &mdash; and does not say whether the money was his or settlement funds from his lawsuits.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-u-s-defenses-failed-to-detect-the-iranian-drone-that-ki.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://fap.ohyesohno.workers.dev/host-https-www.washingtonpost.com/trending/" target="_blank" rel="noopener">U.S. defenses failed to detect the Iranian drone that killed six troops at Port Shuaiba, an internal military investigation finds</a></h3>
+      <p class="dek">The Post&rsquo;s world lead, via the morning briefs: a detection failure, not a capability gap, in the attack that killed six U.S. troops.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+  <h4 class="outlet-sub">BBC News</h4>
+    <article class="card story" data-article="articles/2026-12-02-us-billionaire-investing-magnate-warren-buffett-dies-ag.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://beritakepadakawan.pages.dev/gas-https-www.bbc.com/news" target="_blank" rel="noopener">US billionaire investing magnate Warren Buffett dies aged 96 &mdash; Obama and Clinton lead tributes</a></h3>
+      <p class="dek">The BBC leads its U.S. coverage with Buffett: seventh-richest in the world per Forbes, and famous for pledging most of it away &mdash; in 2006 he promised to give away 99% of his fortune.</p>
+      <p class="byline">BBC News</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-republicans-say-huang-was-evasive-and-had-wilful-blindn.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://beritakepadakawan.pages.dev/gas-https-www.bbc.com/news" target="_blank" rel="noopener">Republicans say Huang was evasive and had &rsquo;wilful blindness&rsquo; in the China spy scandal &mdash; and one presumed dead in LA flash floods</a></h3>
+      <p class="dek">The BBC&rsquo;s Washington and weather pair: the Huang verdict from the committee room, and a dangerous Los Angeles storm with millions under flood threat and one person presumed dead.</p>
+      <p class="byline">BBC News</p>
+    </article>
+  <h4 class="outlet-sub">The Guardian</h4>
+    <article class="card story" data-article="articles/2026-12-02-michael-caine-british-icon-of-cinema-dies-aged-93-a-tit.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://headlines.graficial.com/site/guardian" target="_blank" rel="noopener">Michael Caine, British icon of cinema, dies aged 93 &mdash; &rsquo;a titan of British cinema,&rsquo; David Bailey&rsquo;s 1965 portrait on the front</a></h3>
+      <p class="dek">The Guardian&rsquo;s print front leads with Caine &mdash; Alfie, The Italian Job, Alfred in the Dark Knight films &mdash; dead at home in London Tuesday, per NPR and family reports carried across the UK fronts.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-channel-4s-late-withdrawal-of-its-huw-edwards-documenta.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://www.thepaperboy.com/front-pages/uk" target="_blank" rel="noopener">Channel 4&rsquo;s late withdrawal of its Huw Edwards documentary throws the broadcaster into crisis &mdash; the main story below the Caine tribute</a></h3>
+      <p class="dek">All four compared UK fronts lead below the fold on Channel 4&rsquo;s U-turn: the Guardian and Independent frame board-level resignations and procedural fallout.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+  <h4 class="outlet-sub">Nikkei Asia</h4>
+    <article class="card story" data-article="articles/2026-12-02-berkshire-eyes-bigger-stakes-in-japan-trading-houses-ce.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://www.online-invite.top/" target="_blank" rel="noopener">Berkshire eyes bigger stakes in Japan trading houses: CEO Abel &mdash; Itochu&rsquo;s chairman &rsquo;welcomes&rsquo; more capital from Berkshire</a></h3>
+      <p class="dek">Nikkei Asia&rsquo;s Buffett angle is Japan&rsquo;s: the trading-house bets Buffett championed are set to grow under Abel, with Itochu publicly welcoming it &mdash; a legacy story told as a live one.</p>
+      <p class="byline">Nikkei Asia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-analysis-xi-jinping-purges-his-spy-in-the-military-zhon.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page; full text is paywalled, read it on Dave&#x27;s own devices.">thin sourcing</span></div>
+      <h3><a href="https://www.online-invite.top/" target="_blank" rel="noopener">Analysis: Xi Jinping purges his &rsquo;spy&rsquo; in the military &mdash; Zhong Shaojun ousted with top uniformed officer Zhang Youxia</a></h3>
+      <p class="dek">Nikkei&rsquo;s China lead: the purge reaches the military&rsquo;s top ranks. Also most-read: Japan&rsquo;s rising yields impacting U.S. markets, per a senior Treasury official.</p>
+      <p class="byline">Nikkei Asia</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/ai-technology.html">AI &amp; Technology</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-two-gpt-6-astra-models-completed-every-uninterrupted-ru.html">
+      <div class="card-top"><span class="thin" title="Digest reporting of AISI results -- the institute&#x27;s own release is the authority.">thin sourcing</span></div>
+      <h3><a href="https://AI.INFO/daily/2026-12-02" target="_blank" rel="noopener">Two GPT-6 Astra models completed every uninterrupted run of the UK AI Security Institute&rsquo;s hardest simulated cyber range &mdash; with safeguards off</a></h3>
+      <p class="dek">AI.info&rsquo;s Wednesday brief: GPT-6 Astra and GPT-6.2 Astra solved AISI&rsquo;s hardest cyber range in the uninterrupted attempts; the Guardian fronts the same result as cracking &rsquo;the UK&rsquo;s most sophisticated cyber-test in five hours.&rsquo; Capability demonstrated under test conditions is the fact; what it means for deployed systems is the argument.</p>
+      <p class="byline">AI.info</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-character-ais-user-chats-go-to-auction-today-in-delawar.html">
+      <div class="card-top"><span class="thin" title="Newsletter synthesis of court filings -- the docket is the primary source.">thin sourcing</span></div>
+      <h3><a href="https://theaicontroller.substack.com/p/ai-daily-5-the-week-the-frontier" target="_blank" rel="noopener">Character.AI&rsquo;s user chats go to auction today in Delaware bankruptcy court: 21 million users&rsquo; conversations on the block, 42 attorneys general objecting</a></h3>
+      <p class="dek">The AI Controller&rsquo;s brief: Character Technologies filed Chapter 11 Oct. 12 (Case No. 26-11603); today&rsquo;s 10 a.m. ET auction splits the company, with the chat archive as an asset and state AGs objecting. Sale hearing Dec. 3-4. The privacy precedent here outlives the company.</p>
+      <p class="byline">The AI Controller</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-google-deepmind-releases-cellgemma-an-open-model-for-pr.html">
+      <div class="card-top"><span class="thin" title="Roundup site relaying lab announcements -- the DeepMind and Nvidia releases are the sources.">thin sourcing</span></div>
+      <h3><a href="https://www.aiandnews.com/blog/latest-ai-news-december-2026/" target="_blank" rel="noopener">Google DeepMind releases CellGemma, an open model for predicting how human cells respond to candidate treatments &mdash; and Nvidia opens GeoNeMo for geospatial agents</a></h3>
+      <p class="dek">The day&rsquo;s open-model pair: CellGemma for cell-response prediction in drug discovery, and Nvidia&rsquo;s GeoNeMo toolkit for building geospatial AI agents on satellite data, on the ground and in orbit. Roundup sourcing &mdash; follow through to the labs&rsquo; releases for methods.</p>
+      <p class="byline">AI and News</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-new-u-s-export-rules-halt-nvidia-ai-server-shipments-su.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.gizbot.com/news/nvidia-ai-server-shipments-halted-as-new-us-export-rules-hit-supply-chain-130017.html" target="_blank" rel="noopener">New U.S. export rules halt Nvidia AI server shipments: suppliers must re-check orders, with audits of buyers&rsquo; funding and structure, Nikkei Asia reports</a></h3>
+      <p class="dek">Gizbot relaying Nikkei Asia: shipments ground to a halt while Nvidia and its Taiwanese suppliers certify no advanced chips or servers reach China, including independent audits of where a buyer&rsquo;s money comes from. The compliance regime Huang testified about, arriving as a supply-chain fact the same week.</p>
+      <p class="byline">Nikkei Asia via Gizbot</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/markets.html">Markets</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-mixed-open-ahead-dow-futures-0-5-s-p-0-1-nasdaq-100-0-5.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.investopedia.com/5-things-to-know-stock-market-december-02-2026-12291484" target="_blank" rel="noopener">Mixed open ahead: Dow futures +0.5%, S&amp;P +0.1%, Nasdaq 100 -0.5% &mdash; investors remembering Buffett, Marvell slipping, Nvidia down nearly 2%</a></h3>
+      <p class="dek">Investopedia&rsquo;s Wednesday five things, the slot Dave upvoted: rotation out of AI hardware into the Dow complex, ADP private payrolls this morning ahead of Friday&rsquo;s jobs report, Salesforce reporting tonight. Berkshire shares slipped about 1% premarket.</p>
+      <p class="byline">Investopedia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-marvell-slips-about-7-after-hours-despite-a-beat-1-11-v.html">
+      <div class="card-top"></div>
+      <h3><a href="https://publisher2.fxblue.com/brokers/vtmarkets/news/20261202/marvell-slips-after-earnings-despite-higher-ai-outlook" target="_blank" rel="noopener">Marvell slips about 7% after hours despite a beat: $1.11 vs $1.10 expected, revenue $3.155B in line, FY28 outlook raised to $22 billion</a></h3>
+      <p class="dek">VT Markets&rsquo; file: data-center sales rose 75% to $2.65B and Q4 guidance ($3.90B midpoint) topped consensus, yet the stock fell &mdash; a positioning reset in crowded AI hardware, with beats at MongoDB, Credo, NetApp and Okta also trading lower on guidance. The Lumentum deal close is now targeted for end-2027.</p>
+      <p class="byline">VT Markets</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-berkshire-after-buffett-a-1-2-trillion-company-a-304-2.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.marketwatch.com/story/warren-buffett-the-worlds-best-known-investor-and-former-chairman-of-berkshire-hathaway-dies-at-96-85fa29c9" target="_blank" rel="noopener">Berkshire after Buffett: a $1.2 trillion company, a $304.2 billion portfolio, and a succession finished before he died</a></h3>
+      <p class="dek">MarketWatch&rsquo;s obituary-as-market-story: Abel has run Berkshire since Jan. 1, Howard chairs the board, and the portfolio (Q3: $304.2B) plus Geico, BNSF, Duracell and See&rsquo;s Candies change no hands today. That is precisely the point Buffett spent a decade arranging.</p>
+      <p class="byline">MarketWatch</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/product-design.html">Product Design</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-elstree-studios-could-shut-if-homes-plan-goes-ahead-the.html">
+      <div class="card-top"><span class="thin" title="Relayed through a headline-flow mirror -- read the Guardian original for the full exclusive.">thin sourcing</span></div>
+      <h3><a href="https://www.timef.com/source/theguardian.com/" target="_blank" rel="noopener">Elstree Studios &rsquo;could shut if homes plan goes ahead&rsquo;: the 100-year-old Star Wars and Strictly studio fights a 14-storey block overlooking it</a></h3>
+      <p class="dek">The Guardian&rsquo;s exclusive: Elstree says a developer&rsquo;s flats pose a &rsquo;direct risk&rsquo; to production &mdash; a working studio&rsquo;s light, sound and sightlines as a design problem a housing plan can break. Via the Guardian&rsquo;s morning flow; the studio&rsquo;s own statement is the primary.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-evs-outsell-petrol-cars-in-the-eu-over-a-full-year-for.html">
+      <div class="card-top"><span class="thin" title="Headline-flow relay only this morning -- the ACEA figures are the authority.">thin sourcing</span></div>
+      <h3><a href="https://www.timef.com/source/theguardian.com/" target="_blank" rel="noopener">EVs outsell petrol cars in the EU over a full year for the first time</a></h3>
+      <p class="dek">A design-era milestone in one line from the Guardian&rsquo;s flow: the electric car is now the default new car in Europe by volume. What that does to interiors, platforms and charging furniture is the next decade&rsquo;s product brief.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-la-scala-drops-blackface-from-otello-for-the-first-time.html">
+      <div class="card-top"><span class="thin" title="Headline-flow relay only this morning.">thin sourcing</span></div>
+      <h3><a href="https://www.timef.com/source/theguardian.com/" target="_blank" rel="noopener">La Scala drops blackface from Otello for the first time in its history, reigniting Italy&rsquo;s debate as the season opens next week</a></h3>
+      <p class="dek">A production-design decision as cultural news: Milan&rsquo;s house abandons the practice in its new Verdi staging. Costume and makeup are design choices; this one carried a century of tradition with it.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-target-studied-what-shoppers-want-and-the-answer-is-mor.html">
+      <div class="card-top"><span class="thin" title="Noted in the Journal&#x27;s newsletter roundup -- the full retail piece is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/world/how-warren-buffett-changed-wall-streetand-why-his-lessons-still-matter-bd2984ab" target="_blank" rel="noopener">Target studied what shoppers want and the answer is more Legos: swapping laptops for Legos to save the company</a></h3>
+      <p class="dek">From the Journal&rsquo;s 10-Point tail: retail design by subtraction &mdash; floor space moving from electronics to play. A small story about what a big box thinks its rooms are for.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/engineering.html">Engineering</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-fcc-clears-spacex-to-deploy-up-to-one-million-starmind.html">
+      <div class="card-top"><span class="thin" title="Category-page relay -- read the FCC clearance for the actual conditions.">thin sourcing</span></div>
+      <h3><a href="https://www.thefloridapress.com/category/national-news" target="_blank" rel="noopener">FCC clears SpaceX to deploy up to one million &rsquo;Starmind&rsquo; data-center satellites, leaning on Florida&rsquo;s Starship pads</a></h3>
+      <p class="dek">The Florida Press&rsquo;s national file: orbital compute at a scale that turns a constellation into infrastructure &mdash; a million satellites is a manufacturing, launch-cadence and debris problem before it is a cloud product. Category-page relay; the FCC order is the document.</p>
+      <p class="byline">The Florida Press</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-spacex-targets-a-friday-morning-launch-of-mda-spaces-ch.html">
+      <div class="card-top"><span class="thin" title="Category-page relay -- confirm the window with SpaceX and MDA before Friday.">thin sourcing</span></div>
+      <h3><a href="https://www.thefloridapress.com/category/national-news" target="_blank" rel="noopener">SpaceX targets a Friday morning launch of MDA Space&rsquo;s CHORUS radar satellites from Cape Canaveral</a></h3>
+      <p class="dek">The week&rsquo;s concrete engineering date: a commercial radar-imaging constellation ride from the Cape on Friday. Manifest reporting via the same Florida file.</p>
+      <p class="byline">The Florida Press</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-japan-enacts-a-bill-to-diversify-crude-oil-procurement.html">
+      <div class="card-top"><span class="thin" title="Wire aggregation -- the Japanese government releases are the authority.">thin sourcing</span></div>
+      <h3><a href="https://voxorb.com/news/tokyo-japan" target="_blank" rel="noopener">Japan enacts a bill to diversify crude-oil procurement routes &mdash; and Rengo will seek wage hikes of around 6% in the 2027 shunto</a></h3>
+      <p class="dek">Tokyo&rsquo;s engineering-economics pair from the morning wires: energy-route redundancy written into law, and the wage round that decides whether Japan&rsquo;s inflation is a cycle or a regime. Aggregated wires; the Diet record is primary.</p>
+      <p class="byline">Tokyo wires via VoxOrb</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/motorsport.html">Motorsport</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-abu-dhabi-decides-it-sunday-constructors-third-is-a-dea.html">
+      <div class="card-top"></div>
+      <h3><a href="https://trackside.media/" target="_blank" rel="noopener">Abu Dhabi decides it Sunday: constructors&rsquo; third is a dead tie, Red Bull and McLaren both on 456, with Antonelli&rsquo;s drivers&rsquo; title already sealed</a></h3>
+      <p class="dek">Trackside&rsquo;s finale frame (Dec. 4-6, Yas Marina): Mercedes champions, Ferrari second, and a near-$10 million prize gap riding on third. Behind that, Audi sits two points behind Haas for seventh after Bortoleto&rsquo;s Qatar point &mdash; 31 to 29.</p>
+      <p class="byline">Trackside</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-freddie-slater-gets-the-audi-seat-for-the-abu-dhabi-pos.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.formula1.com/en/latest/article/slater-to-drive-for-audi-in-abu-dhabi-post-season-test.vpzPMVWHL9FedzM0uZF9m" target="_blank" rel="noopener">Freddie Slater gets the Audi seat for the Abu Dhabi post-season Young Driver Test next week</a></h3>
+      <p class="dek">Formula1.com (today): the Audi Driver Development Programme member returns to the R26 at Yas Marina in the week after the Grand Prix &mdash; the 2027 pipeline announcing itself at the 2026 finale.</p>
+      <p class="byline">Formula1.com</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-stroll-a-doubt-for-the-abu-dhabi-finale-back-pain-from.html">
+      <div class="card-top"><span class="thin" title="Newsdesk aggregation of team and Crash.net reporting -- Aston Martin&#x27;s own word decides it.">thin sourcing</span></div>
+      <h3><a href="https://racingage.com/latest" target="_blank" rel="noopener">Stroll a doubt for the Abu Dhabi finale: back pain from Qatar puts reserve Jak Crawford on standby for an Aston Martin debut</a></h3>
+      <p class="dek">RacingAge&rsquo;s newsdesk: Stroll&rsquo;s back ended his Qatar race and may end his season a round early; Ocon reportedly does not fit the AMR26 as a fallback, which is its own engineering note. Alonso, meanwhile, skips a second straight media day for personal reasons, per Crash.net.</p>
+      <p class="byline">RacingAge</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-the-850cc-eras-first-numbers-quartararo-fastest-on-his.html">
+      <div class="card-top"><span class="thin" title="Aggregated wire copy -- Autosport&#x27;s test report carries the full timing sheets.">thin sourcing</span></div>
+      <h3><a href="https://www.sport.co.uk/motorsport/" target="_blank" rel="noopener">The 850cc era&rsquo;s first numbers: Quartararo fastest on his Honda debut at the Valencia test as the performance drop from the 1000cc bikes shows</a></h3>
+      <p class="dek">Sport.co.uk&rsquo;s Crash/Autosport wire: Quartararo topped the first 2027 pre-season test on a Honda, Marc Marquez fifth in his farewell frame, and the new 850cc machines measurably slower than the 1000cc bikes they replace &mdash; the reset, quantified. Pirelli&rsquo;s MotoGP tyres debuted at the same test.</p>
+      <p class="byline">Crash.net / Autosport via Sport.co.uk</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/live-music.html">Live Music</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-today-trans-siberian-orchestras-ghosts-of-christmas-eve.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.ticketmaster.com/transsiberian-orchestra-tickets/artist/780815?ac_link=holiday2026_NTM_TSO2026" target="_blank" rel="noopener">Today: Trans-Siberian Orchestra&rsquo;s Ghosts of Christmas Eve at Golden 1 Center &mdash; two shows, 3:00 p.m. and 7:30 p.m.</a></h3>
+      <p class="dek">Ticketmaster&rsquo;s listing, the Sacramento holiday-season opener Dave&rsquo;s desk flagged yesterday: the afternoon show suits a San Jose week better than the evening one. Confirm doors and running order with Golden 1 before heading over.</p>
+      <p class="byline">Ticketmaster</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-tomorrow-the-string-cheese-incident-opens-at-channel-24.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://www.gigista.com/town/sacramento/this-month/" target="_blank" rel="noopener">Tomorrow: The String Cheese Incident opens at Channel 24, 7 p.m. &mdash; the Just Keep Spinning Tour</a></h3>
+      <p class="dek">Gigista&rsquo;s December Sacramento calendar (43 shows listed): String Cheese&rsquo;s Thursday stand at Channel 24 is the week&rsquo;s jam-band anchor. Listings copy only &mdash; the venue&rsquo;s page is the authority.</p>
+      <p class="byline">Gigista</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-tomorrow-same-night-mack-geigers-when-its-pouring-tour.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://www.ticketmaster.com/discover/sacramento" target="_blank" rel="noopener">Tomorrow, same night: Mack Geiger&rsquo;s When It&rsquo;s Pouring tour at Ace of Spades, 7 p.m.</a></h3>
+      <p class="dek">Ticketmaster&rsquo;s Sacramento discover page pairs Geiger at Ace of Spades against String Cheese across town Thursday &mdash; a genuine either/or for one evening.</p>
+      <p class="byline">Ticketmaster</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-ugandan-music-legend-jose-chameleone-dies-aged-47-days.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://kairosreports.com/brief/2026-12-02" target="_blank" rel="noopener">Ugandan music legend Jose Chameleone dies aged 47, days before a concert marking his 25-year career</a></h3>
+      <p class="dek">The morning briefs, citing the BBC: Joseph Mayanja, known as Jose Chameleone, had been battling ill health; no official cause has been announced. A career-anniversary show becomes a memorial instead.</p>
+      <p class="byline">Kairos Reports</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/amador-county.html">Amador County</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-02-iones-backyard-cottage-rules-were-up-last-night-the-cou.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.lodedown.com/p/tuolumne-weighs-vacation-rental-camping-rules-dec-1-2026" target="_blank" rel="noopener">Ione&rsquo;s backyard-cottage rules were up last night: the council&rsquo;s ADU hearing took the changes the state asked for</a></h3>
+      <p class="dek">LodeDown&rsquo;s Dec. 1 issue: Ione&rsquo;s 6 p.m. council took up its backyard cottage and in-law unit rules in a public hearing, with state-requested changes &mdash; the housing-density question arriving in Amador one ordinance at a time. Outcome reporting follows in the local papers.</p>
+      <p class="byline">LodeDown</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-amador-giving-tuesday-ran-4-to-6-30-p-m-in-jackson-yest.html">
+      <div class="card-top"><span class="thin" title="Newsletter calendar entry -- confirm times with the organizers before driving over.">thin sourcing</span></div>
+      <h3><a href="https://www.lodedown.com/p/tuolumne-weighs-vacation-rental-camping-rules-dec-1-2026" target="_blank" rel="noopener">Amador Giving Tuesday ran 4 to 6:30 p.m. in Jackson yesterday &mdash; and Amador City&rsquo;s Holiday Market opens Thursday</a></h3>
+      <p class="dek">The county&rsquo;s December calendar in one line: Giving Tuesday in person in Jackson, then the Amador City Holiday Market on Thursday, Dec. 3 &mdash; with Sutter Creek&rsquo;s Christmas Open House Dec. 4-5 just behind it.</p>
+      <p class="byline">LodeDown</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-02-a-garage-for-the-sutter-creek-fire-protection-district.html">
+      <div class="card-top"></div>
+      <h3><a href="https://ceqanet.lci.ca.gov/2026110287" target="_blank" rel="noopener">A garage for the Sutter Creek Fire Protection District clears its paper hurdle: Amador City&rsquo;s firehouse rezone and General Plan amendment filed as exempt</a></h3>
+      <p class="dek">CEQAnet (SCH 2026110287, posted Nov. 9): the rezone from single-family residential to public/quasi-public lets the district build a garage to house fire equipment, Fire Chief Dominic Moreno applicant, Amador City planner Susan Peters lead. Small filing, real apparatus bay at the end of it.</p>
+      <p class="byline">CEQAnet / Amador City</p>
+    </article>
+  </div>
+</section>
+
+<!-- NEEDS ATTENTION — owned by the News Buddy thread. Refresh worker: preserve this section exactly as-is; do not add, remove, or rewrite items. Item changes come from the News Buddy thread via docs/ingest.md triage. -->
+<div class="votestrip">
+  <span>&#x1F4CA; <strong>Your votes:</strong> tap &#x1F44D;&#x1F44E; on any story and watch the tally fill in.</span>
+  <a href="votes/">See the tally &rarr;</a>
+</div>
+
+<section class="attn-section">
+<h2>Needs Attention</h2>
+<p class="attn-sub">From the editor's desk &mdash; things that need Dave's call. Take care of them right here.</p>
+<div class="attn" data-attn-id="prd-not-started"><div class="attn-text">Product PRD not started &mdash; needs Dave's go-ahead on scope. <a href="https://docs.google.com/document/d/1E1DkJ6BfOcvjkf5ik3YrxqdoZHVnJn-b7Tr-4hOyxe8/edit" target="_blank" rel="noopener">Read the Want List brief &nearr;</a></div><div class="attn-date">2026-10-12</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">&#x270E; Add a note&hellip;</button></div><div class="attn-status" role="status"></div><div class="attn-notebox"><textarea placeholder="Add a note for News Buddy&hellip;"></textarea><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="note-save">Save note</button><button type="button" class="attn-btn" data-act="note-cancel">Cancel</button></div></div></div>
+</section>
+
+<div class="mission">News Buddy is Dave&rsquo;s expert on news sources &mdash; knows where news comes from, which sources to trust per topic, keeps the source list sharp. Feeds the briefings (via Briefing Buddy) and answers &ldquo;what&rsquo;s going on with X?&rdquo; This page is the little newspaper: dark mode and light mode, refreshed every morning.</div>
+
+<section class="dumpbox" data-buddy-id="news-buddy">
+<h2>Brain dump</h2>
+<p class="dumpbox-sub">Dump what's on your mind about News Buddy — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry.</p>
+<div class="dumpbox-token" hidden>
+<p>Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
+<div class="dumpbox-tokenrow">
+<input type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token">
+<button type="button">Save token</button>
+<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a>
+</div>
+</div>
+<textarea rows="4" placeholder="Dump what's on your mind about News Buddy…"></textarea>
+<div class="dumpbox-row">
+<button type="button" class="dumpbox-btn">Dump it</button>
+<span class="dumpbox-status" role="status"></span>
+</div>
+</section>
+
+<div class="footer">
+  <p class="stamp">Last refreshed Wednesday, December 2, 2026 &middot; 5:41 AM PT</p>
+  <p>Part of the <a href="https://davedellaquila.github.io/buddy-system/">Buddy System</a> &middot; News Buddy &middot; Morning Edition</p>
+</div>
+
+</div><!-- /wrap -->
+<script>
+(function(){
+  // Theme toggle: auto / light / dark, persisted
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function lsGet(){ try { return localStorage.getItem('newsBuddyTheme') || 'auto'; } catch(e){ return 'auto'; } }
+  function apply(t){
+    root.setAttribute('data-theme', t);
+    btn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+    try { localStorage.setItem('newsBuddyTheme', t); } catch(e){}
+  }
+  apply(lsGet());
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme') || 'auto';
+    apply(cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto');
+  });
+
+  // Brain dump box (same GitHub write path as the dashboard ingest panel)
+  var box = document.querySelector('.dumpbox');
+  if (!box || box.dataset.dumpInit) return;
+  box.dataset.dumpInit = '1';
+  var bid = box.getAttribute('data-buddy-id') || 'news-buddy';
+  var ta = box.querySelector('textarea'),
+      dmpBtn = box.querySelector('.dumpbox-btn'),
+      st = box.querySelector('.dumpbox-status'),
+      tokWrap = box.querySelector('.dumpbox-token');
+  function lsjGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsjSet(patch){ try { var s = lsjGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function token(){ return lsjGet().ghToken || ''; }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    var t = token();
+    if (!t) throw new Error('Add a GitHub token first.');
+    var r = await fetch('https://api.github.com' + path, {
+      method: method || 'GET',
+      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return r.status === 204 ? null : await r.json();
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, repoName = bid;
+  async function resolveRepo(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid && buds[i].repo) { repo = buds[i].repo; repoName = buds[i].name || bid; break; }
+      }
+    } catch(e){}
+  }
+  function refreshUI(){
+    var has = !!token();
+    tokWrap.hidden = has;
+    var ok = has && !!repo;
+    ta.disabled = !ok;
+    dmpBtn.disabled = !ok;
+    if (!has) { st.textContent = ''; }
+    else if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; }
+  }
+  var tokInput = tokWrap.querySelector('input'),
+      tokSave = tokWrap.querySelector('button');
+  tokSave.addEventListener('click', function(){
+    var v = tokInput.value.trim();
+    if (!v) return;
+    lsjSet({ghToken: v});
+    tokInput.value = '';
+    refreshUI();
+    st.textContent = 'Token saved on this device.';
+  });
+  async function dump(){
+    var text = ta.value.trim();
+    if (!text) return;
+    if (!token()) { refreshUI(); return; }
+    if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return; }
+    st.textContent = 'Dumping…';
+    dmpBtn.disabled = true;
+    try {
+      var stamp = new Date().toLocaleString();
+      var NL = String.fromCharCode(10);
+      var entry = '## ' + stamp + NL + NL + text + NL + NL;
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
+      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + entry)};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      ta.value = '';
+      st.textContent = 'Dumped to ' + repo + '/docs/ingest.md';
+    } catch(err){ st.textContent = 'Save failed: ' + (err.message || err); }
+    dmpBtn.disabled = false;
+  }
+  dmpBtn.addEventListener('click', dump);
+  ta.addEventListener('keydown', function(ev){
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); dump(); }
+  });
+  resolveRepo().then(refreshUI);
+})();
+</script>
+  <script src="s/buddy.js"></script>
+  <a id="nb-dash-back" href="https://davedellaquila.github.io/buddy-system/" style="display:none;position:fixed;left:14px;bottom:14px;z-index:9999;background:#111;color:#fff;padding:11px 18px;border-radius:999px;font:600 14px/1 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.35)">← Back to dashboard</a>
+  <script>(function(){try{var topLevel = window.top === window.self;var owner = /[?&]owner=1(?:&|#|$)/.test(window.location.search || '') || localStorage.getItem('newsBuddyOwner') === '1';if(topLevel && owner) document.getElementById('nb-dash-back').style.display = 'block';}catch(e){}})();</script>
+</body>
+</html>

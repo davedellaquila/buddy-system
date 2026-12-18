@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>News Buddy — Morning Edition, Dec 14 2026</title>
+<style>
+  :root{
+    --paper:#faf6ee; --card:#fffdf7; --ink:#221b12; --muted:#7d7060;
+    --accent:#b45309; --accent-ink:#8a3f06; --accent-soft:#f6e8d2;
+    --rule:#e2d7c0; --rule-strong:#221b12;
+    --shadow:0 2px 14px rgba(80,55,15,.09);
+    --badge:#f1e9d8; --warn:#9a6700; --warn-bg:#fff3d6;
+  }
+  @media (prefers-color-scheme:dark){
+    :root[data-theme="auto"]{
+      --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+      --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+      --rule:#38301f; --rule-strong:#f2e9d6;
+      --shadow:0 2px 18px rgba(0,0,0,.45);
+      --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131009; --card:#1e1912; --ink:#f2e9d6; --muted:#a79a82;
+    --accent:#f0a83e; --accent-ink:#f5bd67; --accent-soft:#33270f;
+    --rule:#38301f; --rule-strong:#f2e9d6;
+    --shadow:0 2px 18px rgba(0,0,0,.45);
+    --badge:#2b2314; --warn:#f0b429; --warn-bg:#3d2e00;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 64px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  /* ---------- masthead ---------- */
+  .masthead{text-align:center;padding:40px 0 8px;position:relative}
+  .masthead .kicker{font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  .masthead h1{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    font-size:clamp(2.6rem,7vw,4.2rem);font-weight:700;margin:0;line-height:1.05;letter-spacing:-.01em;
+  }
+  .masthead h1 .amp{color:var(--accent);font-style:italic}
+  .masthead .tagline{font-size:16px;color:var(--muted);margin:10px 0 0;font-style:italic;font-family:Georgia,serif}
+  .dateline{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-top:3px double var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+    margin:22px 0 0;padding:9px 2px;font-size:12.5px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1.5px;flex-wrap:wrap;
+  }
+  .theme-btn{
+    border:1px solid var(--rule);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .theme-btn:hover{border-color:var(--accent)}
+  /* ---------- desk note ---------- */
+  .desknote{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:18px 22px;margin-top:26px;font-size:14.5px;color:var(--muted);
+  }
+  .desknote strong{color:var(--ink)}
+  /* ---------- sections ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+  .sec-num{font-family:Georgia,serif;font-style:italic;color:var(--accent);font-size:15px;white-space:nowrap}
+  .sec-head h2{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    font-size:24px;margin:0;font-weight:700;
+  }
+  .sec-head .line{flex:1;height:1px;background:var(--rule);align-self:center}
+  .lede{color:var(--muted);font-size:15px;margin:-6px 0 18px;max-width:62ch}
+  .stack{display:grid;gap:14px}
+  .card{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    box-shadow:var(--shadow);padding:20px 22px;
+  }
+  .story h3{margin:0 0 6px;font-size:18px;line-height:1.35;font-family:Georgia,serif}
+  .story h3 a{color:var(--ink)}
+  .story h3 a:hover{color:var(--accent)}
+  .story .dek{margin:6px 0 10px;font-size:14.5px;color:var(--ink)}
+  .byline{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .thin{
+    display:inline-block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn);
+    padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:1px;
+  }
+  .sourcenote{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px}
+
+  .outlet-sub{font-family:Georgia,serif;font-size:15px;font-style:italic;color:var(--accent);margin:22px 0 -4px;letter-spacing:.5px}
+  .outlet-sub:first-child{margin-top:6px}
+  .reddit-stamp{color:var(--muted);font-size:13.5px;margin:-8px 0 4px}
+  .reddit-sub{font-family:Georgia,serif;font-size:15px;font-style:italic;color:var(--accent);margin:18px 0 2px;letter-spacing:.5px}
+  .reddit-list{list-style:none;margin:0;padding:0}
+  .reddit-list li{padding:8px 0;border-bottom:1px solid var(--rule)}
+  .reddit-list li:last-child{border-bottom:none}
+  .reddit-list a{color:var(--ink);text-decoration:none;font-weight:600}
+  .reddit-list a:hover{color:var(--accent);text-decoration:underline}
+  .reddit-meta{color:var(--muted);font-size:13px;white-space:nowrap}
+  .reddit-note{color:var(--muted);font-size:13px;margin-top:12px}
+  .reddit-note a{color:var(--accent)}
+  /* ---------- top stories ---------- */
+  .lead h3{font-size:24px}
+  .lead .dek{font-size:16px}
+  /* ---------- mission / dumpbox / footer ---------- */
+  .mission{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:44px;font-size:15px;color:var(--muted);
+  }
+  .dumpbox{
+    background:var(--card);border:1px solid var(--rule);border-radius:12px;
+    padding:20px 22px;margin-top:24px;
+  }
+  .dumpbox h2{margin:0 0 6px;font-size:20px;font-family:Georgia,serif}
+  .dumpbox-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .dumpbox textarea{
+    width:100%;min-height:96px;resize:vertical;background:var(--paper);
+    border:2px solid var(--muted, var(--dim, #8a8a8a));border-radius:8px;padding:10px 12px;font-size:16px;color:var(--ink);font-family:inherit;
+  }
+  .dumpbox textarea:focus{outline:none;border-color:var(--accent)}
+  .dumpbox textarea:disabled{opacity:.55}
+  .dumpbox-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+  .dumpbox-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer}
+  .dumpbox-btn:disabled{opacity:.45;cursor:default}
+  .dumpbox-status{font-size:13px;color:var(--muted)}
+  .dumpbox-token{background:var(--paper);border:1px dashed var(--rule);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  .dumpbox-token p{margin-bottom:8px}
+  .dumpbox-tokenrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dumpbox-tokenrow input{flex:1;min-width:170px;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:16px;color:var(--ink)}
+  .dumpbox-tokenrow button{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .dumpbox-tokenrow a{color:var(--accent);font-size:13px}
+  /* ---------- needs attention ---------- */
+  .attn-section{margin-top:44px}
+  .attn-section h2{font-family:Georgia,serif;font-size:20px;margin:0 0 4px}
+  .attn-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .attn{background:var(--card);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:12px}
+  .attn-text{font-size:15px}
+  .attn-date{color:var(--muted);font-size:14px;margin-top:8px}
+  .attn-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .attn-btn{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .attn-btn:hover{border-color:var(--accent)}
+  .attn-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .attn-btn:disabled{opacity:.45;cursor:default}
+  .attn-status{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+  .attn.resolved{opacity:.6}
+  .attn.resolved .attn-actions{display:none}
+  .attn-undo{margin-top:8px}
+  .attn-note-shown{font-size:13px;color:var(--muted);margin-top:6px;font-style:italic}
+  .attn-notebox{margin-top:10px;display:none}
+  .attn-notebox.open{display:block}
+  .attn-notebox textarea{width:100%;box-sizing:border-box;min-height:54px;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink)}
+  .attn-notebox .attn-actions{margin-top:8px}
+  /* ---------- read aloud ---------- */
+  .listen-edition{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .listen-edition.playing{background:var(--accent);color:#fff}
+  .story-listen{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 10px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:10px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-listen:hover{border-color:var(--accent);color:var(--accent)}
+  .story-listen.playing{background:var(--accent);border-color:var(--accent);color:#fff}
+  article.story.reading{outline:2px solid var(--accent);outline-offset:3px}
+  .storyitem.reading{outline:2px solid var(--accent);outline-offset:3px}
+  /* ---------- story votes ---------- */
+  .story-vote{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:20px;padding:2px 9px;font-size:12px;line-height:1.6;cursor:pointer;margin-left:6px;vertical-align:middle;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+  .story-vote:hover{border-color:var(--accent);color:var(--accent)}
+  .story-vote.on-up{background:#1a7f37;border-color:#1a7f37;color:#fff}
+  .story-vote.on-down{background:#b42318;border-color:#b42318;color:#fff}
+  /* ---------- voice picker ---------- */
+  .vp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+  .vp-card{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;max-width:560px;width:100%;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+  .vp-head{padding:14px 16px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex:none}
+  .vp-head h3{margin:0;font-size:16px}
+  .vp-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);padding:4px 8px}
+  .vp-sub{padding:10px 16px 2px;font-size:12px;color:var(--muted);flex:none}
+  .vp-list{overflow-y:auto;overflow-x:hidden;padding:6px 8px;-webkit-overflow-scrolling:touch}
+  .vp-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .vp-row>*{min-width:0}
+  .vp-row .vp-desc{overflow-wrap:break-word}
+  .vp-row:hover{background:rgba(127,127,127,.12)}
+  .vp-row.current{border-color:var(--accent)}
+  .vp-row .nm{flex:none;min-width:0;max-width:38%}
+  .vp-row .nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vp-row .nm span{font-size:12px;color:var(--muted)}
+  .vp-row .vp-desc{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .vp-prev{background:transparent;border:1px solid var(--rule);color:var(--ink);border-radius:50%;width:48px;height:48px;font-size:17px;cursor:pointer;flex:none}
+  .vp-prev:hover{border-color:var(--accent)}
+  .vp-check{flex:none;width:22px;text-align:center;color:var(--accent);font-weight:700}
+  .vp-row.locked{opacity:.5;cursor:default}
+  .vp-row.locked:hover{background:none}
+  .vp-tip{padding:12px 16px 16px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);text-align:center;flex:none;line-height:1.5}
+  .vp-tip a{color:var(--accent);font-weight:600}
+  .voice-change{background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:8px}
+  .voice-change:hover{border-color:var(--accent);color:var(--accent)}
+  article.story.clickable{cursor:pointer}
+  /* ---------- story controls row: badge + listen/vote controls on their own slim row ABOVE the headline (Layout fix, 2026-11-15 — the old flex h3 squeezed headlines into a narrow column on phone-width cards; the headline now spans the full card width on its own) ---------- */
+  .card-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 5px;min-height:26px}
+  .card-top .thin{flex:none}
+  .story-controls{flex:none;display:flex;align-items:center;gap:6px}
+  .story-controls .story-listen,.story-controls .story-vote{margin-left:0}
+  .story-thumb{float:right;width:132px;height:96px;object-fit:cover;border-radius:8px;margin:2px 0 8px 12px;background:var(--rule)}
+  .no-thumbs .story-thumb{display:none}
+  @media(max-width:640px){.story-thumb{width:104px;height:76px}}
+  /* ---------- section refresh ---------- */
+  .sec-refresh{background:transparent;border:1px solid var(--rule);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center;transition:transform .35s ease,border-color .2s ease,color .2s ease}
+  .sec-refresh:hover{border-color:var(--accent);color:var(--accent);transform:rotate(40deg)}
+  .sec-refresh:active{transform:scale(.88)}
+  .sec-refresh:disabled{opacity:.5;cursor:default}
+  .sec-refresh.spinning{animation:sec-spin .8s linear infinite;opacity:1;color:var(--accent);border-color:var(--accent)}
+  .sec-refresh.landed{animation:sec-settle .45s ease;color:var(--accent);border-color:var(--accent)}
+  @keyframes sec-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes sec-settle{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .sec-refresh{transition:none}
+    .sec-refresh:hover,.sec-refresh:active{transform:none}
+    .sec-refresh.spinning,.sec-refresh.landed{animation:none}
+  }
+  /* ---------- settings dialog ---------- */
+  .set-sec{padding:14px 16px;border-bottom:1px solid var(--rule)}
+  .set-sec h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tpills{display:flex;flex-wrap:wrap;gap:8px}
+  .tpill{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .tpill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0}
+  .set-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .set-voice .vp-list{max-height:300px}
+  /* ---------- suggestions box (section pages) ---------- */
+  .suggestbox{border:1px dashed var(--rule);border-radius:12px;padding:16px 18px;margin:26px 0}
+  .suggestbox h2{font-size:18px;margin:0 0 6px}
+  .sug-sub{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .suggestbox textarea{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);padding:10px;font-size:14px;font-family:inherit;resize:vertical}
+  .sug-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .sug-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  .sug-status{font-size:12px;color:var(--muted)}
+  .votestrip{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:13px;color:var(--muted)}
+  .votestrip a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+  .votestrip a:hover{text-decoration:underline}
+  .footer{
+    margin-top:48px;padding-top:24px;border-top:1px solid var(--rule-strong);
+    color:var(--muted);font-size:13.5px;text-align:center;
+  }
+  .footer .stamp{font-weight:600;color:var(--ink);text-transform:uppercase;letter-spacing:1.5px;font-size:12.5px}
+
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  
+  .sec-head h2 a{color:inherit;text-decoration:none;border-bottom:2px solid transparent}
+  .sec-head h2 a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .mini-mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:3px double var(--ink);margin-bottom:8px;flex-wrap:wrap}
+  .mini-mast a.brand{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+  .mini-mast .ed{font-size:12px;color:var(--muted)}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+  .kicker a{color:var(--accent);text-decoration:none}
+  .detail h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.01em}
+  .detail h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:22px 0 6px}
+  .detail p.body{font-size:16px;line-height:1.65;margin:0 0 12px;max-width:68ch}
+  .sourcebox{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:18px 0;max-width:68ch}
+  .sourcebox p{font-size:14px;line-height:1.6;margin:6px 0}
+  .sourcebox .flag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#fde68a;color:#7c2d12;border-radius:4px;padding:2px 8px;margin-bottom:4px}
+  .read-original{display:inline-block;margin:10px 0;padding:10px 20px;background:var(--accent);color:#fff !important;border-radius:8px;font-weight:700;text-decoration:none;font-size:15px}
+  .related{margin-top:28px;border-top:1px solid var(--rule);padding-top:14px}
+  .related h4.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+  .related ul{list-style:none;margin:0;padding:0}
+  .related li{margin:0 0 10px;font-size:15px;line-height:1.45}
+  .related a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .related a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .backfoot{margin:30px 0 40px;font-size:14px}
+  .backfoot a{color:var(--accent);text-decoration:none;font-weight:600}
+  .secpage .storyitem{border-bottom:1px solid var(--rule);padding:16px 0}
+  .secpage .storyitem h3{font-size:20px;margin:0 0 6px;line-height:1.3}
+  .secpage .storyitem h3 a{color:var(--ink);text-decoration:none}
+  .secpage .storyitem h3 a:hover{color:var(--accent)}
+  .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
+
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="masthead">
+  <p class="kicker">A little newspaper &middot; Dave&rsquo;s topics, daily</p>
+  <h1>News <span class="amp">Buddy</span></h1>
+  <p class="tagline">The morning edition, assembled from your topics.</p>
+  <div class="dateline">
+    <span>Monday, December 14, 2026 &middot; Morning Edition &middot; Fiddletown, CA</span>
+    <button class="theme-btn" id="themeBtn" type="button">Theme: Auto</button>
+  </div>
+</div>
+
+<div class="desknote">
+<strong>From the news desk.</strong> Monday's paper leads on loss and assembly: a magnitude 5.8 earthquake in Gansu has killed at least 61, with rescuers digging in snow, and the G-20 opens in Miami with Xi in the room, Putin on a screen and Kyiv outside it, while Iran and CENTCOM trade incompatible claims about Hormuz. Inside: three OpenAI executives walk to Anthropic, futures rebound into a three-central-bank week, the Ive device slips to 2027, Nvidia's filing discloses a grand jury subpoena, and Ferrari needs a team principal. What's <span class="thin" style="margin-left:0">thin</span> is labeled, not hidden.
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Front page</span><h2><a href="sections/top-stories.html">Top Stories</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story lead" data-article="articles/2026-12-14-a-magnitude-5-8-earthquake-in-gansu-kills-at-least-61-r.html">
+      <div class="card-top"></div>
+      <h3><a href="https://usnewsamerica.com/the-morning-briefing-monday-december-14-2026/" target="_blank" rel="noopener">A magnitude 5.8 earthquake in Gansu kills at least 61: rescue teams search snow-covered rubble in Huining county as the toll rises</a></h3>
+      <p class="dek">The Monday briefing record, from Xinhua and state reports: the quake struck Huining county in Baiyin at 5:13 AM local time, killing at least 61 &mdash; 59 in Gansu and two in Ningxia &mdash; with roughly 90 to more than 100 injured and more than 6,300 houses damaged. Rescue work continued overnight in freezing, snowy conditions, and the counts are still moving.</p>
+      <p class="byline">US News America</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-g-20-opens-in-miami-leaders-gather-at-trump-nationa.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.justsecurity.org/178661/early-edition-december-14-2026/" target="_blank" rel="noopener">The G-20 opens in Miami: leaders gather at Trump National Doral for two days on trade and the wars in Ukraine and Iran, with expectations deliberately low</a></h3>
+      <p class="dek">Just Security&rsquo;s Early Edition frames the summit that anchors the week: Xi Jinping attends in person, Putin joins by video, Ukraine has no seat, and Britain takes the chair next year. The weekend&rsquo;s sherpa work produced no expectation of major deals &mdash; the meeting itself, and the bilaterals on its edges, are the event.</p>
+      <p class="byline">Just Security</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-iran-says-it-struck-a-u-s-drone-center-in-kuwait-and-th.html">
+      <div class="card-top"><span class="thin" title="Multi-source news-collection summary (Bota) of attributed military claims from both sides; the underlying events are contested and unverified on the ground.">thin sourcing</span></div>
+      <h3><a href="https://bota.news/edition/2026-12-14" target="_blank" rel="noopener">Iran says it struck a U.S. drone center in Kuwait and that tankers hit mines in Hormuz &mdash; CENTCOM says no ships were hit and the transit routes remain clear</a></h3>
+      <p class="dek">Bota&rsquo;s Monday edition collects the competing claims: the IRGC said it attacked a radio command-and-control center at Ali Al Salem Air Base and that five tankers struck naval mines; U.S. Central Command said no ships were hit and that the strait&rsquo;s primary routes were cleared earlier this year and remain clear. Saudi Arabia&rsquo;s defense minister, meeting the president Sunday, urged de-escalation.</p>
+      <p class="byline">Bota</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Standing section</span><h2><a href="sections/front-pages.html">The Front Pages</a></h2><span class="line"></span></div>
+  <div class="stack">
+  <h4 class="outlet-sub">The Wall Street Journal</h4>
+    <article class="card story" data-article="articles/2026-12-14-as-world-leaders-descend-on-south-florida-for-the-g-20.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/finance/investing/a-market-downturn-could-change-the-math-for-new-retirees-4e458975" target="_blank" rel="noopener">As world leaders descend on South Florida for the G-20 summit, many are keeping expectations low for breakthroughs</a></h3>
+      <p class="dek">The Journal&rsquo;s Monday 10-Point leads with the summit&rsquo;s own mood: a two-day meeting in Doral where the bilaterals matter more than the communique, on the paper&rsquo;s own account of its front page.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-cyber-thieves-made-off-with-more-than-3-million-in-publ.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/finance/investing/a-market-downturn-could-change-the-math-for-new-retirees-4e458975" target="_blank" rel="noopener">Cyber thieves made off with more than $3 million in public funds by duping officials in Spotswood, N.J. &mdash; and residents are stuck with the tab</a></h3>
+      <p class="dek">The Journal&rsquo;s second front story is a small-borough fraud with a general lesson: a blue-collar borough&rsquo;s officials were duped, the money is gone, and the bill lands on the taxpayers who had no part in it.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-effort-to-remove-lisa-cook-from-the-federal-reserve.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://www.wsj.com/finance/investing/a-market-downturn-could-change-the-math-for-new-retirees-4e458975" target="_blank" rel="noopener">The effort to remove Lisa Cook from the Federal Reserve Board moves to the White House, where a committee of appointees holds a hearing on grounds to fire her</a></h3>
+      <p class="dek">The Journal&rsquo;s third front item: a 16-month effort to remove a sitting Fed governor reaches a hearing venue inside the executive branch itself &mdash; a Fed-independence story told as a personnel proceeding.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+  <h4 class="outlet-sub">The New York Times</h4>
+    <article class="card story" data-article="articles/2026-12-14-reward-for-ousting-maduro-oil-riches-the-times-print-fr.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://nytimes.pressreader.com/the-new-york-times" target="_blank" rel="noopener">Reward for ousting Maduro: oil riches &mdash; the Times&rsquo; print front leads on what Venezuela&rsquo;s transition is being priced in</a></h3>
+      <p class="dek">The replica edition&rsquo;s lead headline: the post-Maduro contest is being described, in the paper&rsquo;s framing, in terms of oil &mdash; who controls it, and what it buys.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-ice-claims-the-lead-in-investigating-its-own-shootings.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://nytimes.pressreader.com/the-new-york-times" target="_blank" rel="noopener">ICE claims the lead in investigating its own shootings, reducing the FBI&rsquo;s role</a></h3>
+      <p class="dek">The Times&rsquo; second print-front story: the immigration agency asserts primary jurisdiction over investigations of its own officers&rsquo; shootings &mdash; an oversight-structure story, stated in one headline.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-presidential-race-is-so-open-everybody-is-testing-t.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://nytimes.pressreader.com/the-new-york-times" target="_blank" rel="noopener">The presidential race is so open, &rsquo;everybody is testing&rsquo; the waters</a></h3>
+      <p class="dek">The Times&rsquo; third front item carries Sunday&rsquo;s analysis forward into the print edition: no heir apparent in either party, and a field of testers where a shortlist would normally be.</p>
+      <p class="byline">The New York Times</p>
+    </article>
+  <h4 class="outlet-sub">The Washington Post</h4>
+    <article class="card story" data-article="articles/2026-12-14-the-2028-presidential-primary-is-looking-very-male-few.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://helixnews.one/source/washington-post" target="_blank" rel="noopener">The 2028 presidential primary is looking very male: few women are seriously looking at running</a></h3>
+      <p class="dek">The Post&rsquo;s latest-headlines feed leads with the gender shape of the coming primary: with prominent names declining or undecided, the Democratic field taking form is largely male &mdash; a barrier story the paper pairs with a companion analysis.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-trump-and-schumer-know-how-to-talk-smack-they-also-know.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://helixnews.one/source/washington-post" target="_blank" rel="noopener">Trump and Schumer know how to talk smack. They also know how to make a deal.</a></h3>
+      <p class="dek">The Post&rsquo;s second front item is a divided-government forecast in one line: colleagues of both men think the two New Yorkers will find a way to get things done, whatever the public rhetoric.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-democrats-pick-philadelphia-as-host-city-for-the-2028-n.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://helixnews.one/source/washington-post" target="_blank" rel="noopener">Democrats pick Philadelphia as host city for the 2028 national convention, August 7-10, 2028</a></h3>
+      <p class="dek">The Post&rsquo;s third front story: the DNC&rsquo;s Sunday announcement fixes the next cycle&rsquo;s geography early &mdash; the convention city chosen before the field is.</p>
+      <p class="byline">The Washington Post</p>
+    </article>
+  <h4 class="outlet-sub">BBC News</h4>
+    <article class="card story" data-article="articles/2026-12-14-uk-accuses-russia-of-a-cyber-attack-on-its-energy-secto.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://niuz.app/outlet/bbc" target="_blank" rel="noopener">UK accuses Russia of a cyber-attack on its energy sector, but Moscow says the claims are &rsquo;groundless&rsquo;</a></h3>
+      <p class="dek">The BBC&rsquo;s homepage lead: Britain attributes a June attack on its energy sector to Russia&rsquo;s FSB and sanctions its Centre 16 unit; Moscow denies it. The attribution, made as the prime minister travelled to the G-20, is the story.</p>
+      <p class="byline">BBC News</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-scores-killed-as-an-earthquake-strikes-a-mountainous-ch.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://niuz.app/outlet/bbc" target="_blank" rel="noopener">Scores killed as an earthquake strikes a mountainous Chinese region</a></h3>
+      <p class="dek">The BBC&rsquo;s second front story is the Gansu quake from the scene: rescue teams working in snowy conditions after the magnitude 5.8 shock, with the toll still being counted.</p>
+      <p class="byline">BBC News</p>
+    </article>
+  <h4 class="outlet-sub">The Guardian</h4>
+    <article class="card story" data-article="articles/2026-12-14-g20-leaders-warn-tech-ceos-of-the-ai-threat-as-putin-pr.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://blinknews.org/news/g20-leaders-warn-tech-ceos-of-ai-threat-as-putin-prepares-to-address-miami-summit-first-thing" target="_blank" rel="noopener">G20 leaders warn tech CEOs of the AI threat as Putin prepares to address the Miami summit</a></h3>
+      <p class="dek">The Guardian&rsquo;s First Thing newsletter leads Monday: leaders from Australia, Canada, Germany and Mexico met top tech CEOs and called on them to help governments resist cyber-attacks supercharged by frontier models.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-uk-accuses-russia-of-launching-a-major-cyber-attack-on.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://www.analystmarkets.com/news/310001/uk-accuses-russia-of-launching-major-cyber-attack-on-energy-sector" target="_blank" rel="noopener">UK accuses Russia of launching a major cyber-attack on its energy sector &mdash; the first known strike of its kind against Britain</a></h3>
+      <p class="dek">The Guardian&rsquo;s own front story, relayed: sanctions on FSB Centre 16 for the June targeting, a promised robust response, and an explainer on how the unit escalated its campaign against the UK.</p>
+      <p class="byline">The Guardian</p>
+    </article>
+  <h4 class="outlet-sub">Nikkei Asia</h4>
+    <article class="card story" data-article="articles/2026-12-14-japans-tankan-hits-a-35-year-high-large-manufacturers-a.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://www.dhqp.uk/posts/2026-12-14-trend-japan-tankan-35-year-high-g7-central-bank-super-week" target="_blank" rel="noopener">Japan&rsquo;s Tankan hits a 35-year high: large manufacturers at +27, the seventh straight quarterly rise, clearing the way for Friday&rsquo;s rate decision</a></h3>
+      <p class="dek">Nikkei Asia&rsquo;s Tokyo thread, via the day&rsquo;s market summaries: sentiment at its highest since May 1991, capex plans at 11.4%, and the Nikkei 225 up about 1.9% on the print.</p>
+      <p class="byline">Nikkei Asia</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-asia-stocks-rally-into-a-week-of-rate-decisions-the-ban.html">
+      <div class="card-top"><span class="thin" title="Front-page listing only -- headline and dek from the paper&#x27;s public front page or a headline-feed mirror; full text is paywalled.">thin sourcing</span></div>
+      <h3><a href="https://wdsm710.com/2026/12/13/asia-stocks-bounce-eyes-on-central-banks-and-nvidia/" target="_blank" rel="noopener">Asia stocks rally into a week of rate decisions: the Bank of Japan expected to lift its policy rate to 1.5%, its highest since 1995</a></h3>
+      <p class="dek">The Reuters Asia wrap carried on Nikkei Asia&rsquo;s front thread: a Wall Street bounce, chipmakers recovering, and three central banks &mdash; the ECB, the Bank of England and the Bank of Japan &mdash; expected to raise rates within days.</p>
+      <p class="byline">Nikkei Asia</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/ai-technology.html">AI &amp; Technology</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-three-senior-openai-executives-defect-to-anthropic-and.html">
+      <div class="card-top"></div>
+      <h3><a href="https://tbb.ceo/ai/daily/2026-12-14" target="_blank" rel="noopener">Three senior OpenAI executives defect to Anthropic &mdash; and Amodei, on 60 Minutes, says frontier training is &rsquo;more like growing a plant than designing a bridge&rsquo;</a></h3>
+      <p class="dek">TBB&rsquo;s Monday daily: Adam Fry, Hunter Lightman and Dor Levi moved from OpenAI to Anthropic in the most concentrated talent migration between frontier labs in years, while the Sunday-night interview put the risk case &mdash; a Model 7 with covert capabilities, the automated R&amp;D rating raised from low to uncertain &mdash; in front of a broadcast audience.</p>
+      <p class="byline">TBB</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-gpt-6-3-astra-at-an-unchanged-api-price-and-twelve-open.html">
+      <div class="card-top"><span class="thin" title="Aggregator top-10 (AI Podium) relaying the lab&#x27;s releases; the math claims are unreviewed and the benchmark framing is the publisher&#x27;s.">thin sourcing</span></div>
+      <h3><a href="https://ai-podium.com/ai-news-top-10-14-december-2026/" target="_blank" rel="noopener">GPT-6.3 Astra, at an unchanged API price &mdash; and twelve OpenAI manuscripts claiming solutions to long-standing math problems, some with Lean-verified proofs</a></h3>
+      <p class="dek">AI Podium&rsquo;s Monday top 10: Astra is the new flagship for coding, visual design and professional work, and Saturday&rsquo;s math release includes a claimed proof of the extended Riemann hypothesis for number fields. The claims are the lab&rsquo;s own; independent verification is the story to watch.</p>
+      <p class="byline">AI Podium</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-anthropic-joins-the-nasdaq-100-on-december-21-a-month-a.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.informarket.org/ai-speedrun-openai-releases-gpt-6-3-astra-delays-hardware-debut-anthropic-joins-nasdaq-100-ceo-takes-aim-at-huang-and-zuckerberg/" target="_blank" rel="noopener">Anthropic joins the Nasdaq-100 on December 21, a month after its IPO &mdash; CoreWeave drops out &mdash; as Tuesday&rsquo;s 303-million-share lockup expiry hangs over the stock</a></h3>
+      <p class="dek">InforMarket&rsquo;s Speedrun: accelerated index inclusion through the annual reconstitution, announced December 11, against a lockup opening that could release roughly $35-37 billion in eligible shares. Index membership and insider supply arrive in the same week.</p>
+      <p class="byline">InforMarket</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-metas-overnight-outage-is-over-instagram-facebook-and-w.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.androidpolice.com/meta-outage-takes-down-whatsapp-instagram-facebook-worldwide/" target="_blank" rel="noopener">Meta&rsquo;s overnight outage is over: Instagram, Facebook and WhatsApp went down worldwide for about three and a half hours, business tools included, cause undisclosed</a></h3>
+      <p class="dek">Android Police&rsquo;s running file: reports spiked shortly before midnight ET Sunday &mdash; about 34,000 U.S. Instagram reports at the peak &mdash; and Ads Manager, the Marketing API and the WhatsApp Business Platform were disrupted alongside the consumer apps. Meta marked the services resolved; it has not said what failed.</p>
+      <p class="byline">Android Police</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/markets.html">Markets</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-futures-rise-to-start-a-central-bank-week-dow-futures-u.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.wsj.com/finance/stocks/u-s-futures-rise-ahead-of-busy-week-for-central-bank-rate-decisions-7689aa38" target="_blank" rel="noopener">Futures rise to start a central-bank week: Dow futures up about 0.2-0.55% after the index&rsquo;s worst week since November 20, with PPI Tuesday and three rate decisions to come</a></h3>
+      <p class="dek">The Journal&rsquo;s Monday markets lead: a modest rebound bid after a week the Dow lost 3.5%, the dollar steady near a 21-month high at 105.5, gold softer on hike expectations, and Brent up about 0.9% to $85.60. The Bank of England and ECB decide Thursday, the Bank of Japan Friday &mdash; all expected to hike 25 basis points.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-stocks-to-watch-astrazeneca-nears-a-10-5-billion-plus-d.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-14-2026/card/stocks-to-watch-astrazeneca-anthropic-trump-media-1SKwTnD3TpFxFVZfGSpW" target="_blank" rel="noopener">Stocks to watch: AstraZeneca nears a $10.5 billion-plus deal for Rhythm, Anthropic slips before Tuesday&rsquo;s lockup expiry, SoftBank climbs 6% in Tokyo &mdash; and Oracle reports after the bell</a></h3>
+      <p class="dek">The Journal&rsquo;s live-coverage card: Rhythm up about 3.5% premarket on the reported $130-a-share talks, Trump Media shareholders voting today on the TAE Technologies fusion merger, and Oracle&rsquo;s print tonight as the week&rsquo;s first test of the AI trade.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-hot-growth-stocks-are-officially-in-the-bargain-bin-the.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.wsj.com/finance/stocks/your-hot-growth-stocks-are-officially-in-the-bargain-bin-70260416" target="_blank" rel="noopener">Hot growth stocks are officially in the bargain bin: the AI selloff has repriced the trade, and Oracle &mdash; the smallest hyperscaler, with the shakiest credit &mdash; is down by half this year</a></h3>
+      <p class="dek">Markets A.M.&rsquo;s framing for Monday: what looked like momentum a month ago now screens as value, which cuts both ways &mdash; the discount is the opportunity and the diagnosis at once. Tonight&rsquo;s Oracle numbers are the first evidence either way.</p>
+      <p class="byline">The Wall Street Journal</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/product-design.html">Product Design</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-openai-will-not-show-its-jony-ive-device-this-year-the.html">
+      <div class="card-top"></div>
+      <h3><a href="https://thethreshold.media/blog/openai-device-reveal-delayed-2027-what-we-know" target="_blank" rel="noopener">OpenAI will not show its Jony Ive device this year: the reveal slips to 2027, with the design finished since July and no reason given</a></h3>
+      <p class="dek">The Threshold&rsquo;s account of the December 11 confirmation to Fortune: a screenless, puck-sized speaker built around the Dots assistant, per Bloomberg&rsquo;s reporting, at a likely price above $300. A November court filing says a supplier walked away fearing the loss of Apple&rsquo;s business &mdash; the design is done; the supply chain is the product problem.</p>
+      <p class="byline">The Threshold</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-ive-device-timeline-in-full-a-6-5-billion-acquisiti.html">
+      <div class="card-top"><span class="thin" title="Timeline synthesis (AI Tools This Week) of Fortune and Bloomberg reporting and court filings; form-factor and price details are single-sourced reporting, not company-confirmed.">thin sourcing</span></div>
+      <h3><a href="https://aitoolsthisweek.com/openai-device-release-date" target="_blank" rel="noopener">The Ive device timeline, in full: a $6.5 billion acquisition in May 2025, a February filing barring shipment before the end of February 2027, and now no reveal in 2026</a></h3>
+      <p class="dek">AI Tools This Week&rsquo;s checked timeline separates the confirmed from the rumored: Ive leads the design, the name will not be io, and everything about form and price beyond the Bloomberg description remains unconfirmed by the company.</p>
+      <p class="byline">AI Tools This Week</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-homeview-27-3-lets-rival-ais-move-in-chatgpt-claude-and.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.martincid.com/technology-sv/apple-homeview-27-3-chatgpt-claude-gemini-smart-display/" target="_blank" rel="noopener">HomeView 27.3 lets rival AIs move in: ChatGPT, Claude and Gemini appear on the Siri display&rsquo;s home screen as voice apps, borrowed from the paired iPhone</a></h3>
+      <p class="dek">Martin Cid Magazine on the December 10 update: no app store on the device &mdash; CarPlay-category voice apps on an iPhone running iOS 27.3 appear automatically, voice-only and tap-to-start. Siri keeps the wake word, the locks and the scenes; the rivals get a seat on the screen.</p>
+      <p class="byline">Martin Cid Magazine</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-design-read-on-homeview-27-3-an-admission-carefully.html">
+      <div class="card-top"><span class="thin" title="Single-outlet analysis (ByteJurnal) of the release notes and hands-on reports; the feature facts track the vendor&#x27;s notes, the interpretation is the outlet&#x27;s.">thin sourcing</span></div>
+      <h3><a href="https://bytejurnal.com/apple-homeview-now-runs-chatgpt-claude-and-gemini-siri-keeps-the-wake-word/" target="_blank" rel="noopener">The design read on HomeView 27.3: an admission, carefully fenced &mdash; rivals get the kitchen, the platform keeps the keys to the house</a></h3>
+      <p class="dek">ByteJurnal&rsquo;s analysis: no new platform, no native apps, no wake word, no home control for the guests &mdash; an existing CarPlay sandbox extended, with the iPhone as gatekeeper. Plus Soundscapes, a tap-to-talk Siri icon, multi-accessory commands, and the door-lock fix reviewers had flagged since launch.</p>
+      <p class="byline">ByteJurnal</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/engineering.html">Engineering</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-nvidias-late-10-q-discloses-a-federal-grand-jury-subpoe.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.saasiq.ai/post/nvidia-s-late-filing-discloses-a-grand-jury-subpoena-broadcom-raises-its-ai-forecast-and-the-fed-ra" target="_blank" rel="noopener">Nvidia&rsquo;s late 10-Q discloses a federal grand jury subpoena over Megaspeed, investigations by the SEC, Justice and Commerce &mdash; and a review of export-controlled deliveries to Taiwan</a></h3>
+      <p class="dek">SaaS IQ on the December 9 filing: the company says it has produced documents and is cooperating, stopped shipping H200 chips to China in November, and filed on the last day of its extension. The summary notes it has not read the filing itself and reports differ on details &mdash; the filing is the primary.</p>
+      <p class="byline">SaaS IQ</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-gpu-that-cannot-be-resold-nvidia-will-supply-comple.html">
+      <div class="card-top"></div>
+      <h3><a href="https://pulsegrid.media/article/nvidia-end-to-end-compliance-model-gpu-diversion" target="_blank" rel="noopener">The GPU that cannot be resold: Nvidia will supply complete, company-owned Vera Rubin systems to regional clouds &mdash; end users disclosed, licenses checked, racks inspected</a></h3>
+      <p class="dek">PulseGrid on the December 10 House Intelligence testimony: ownership retained for the systems&rsquo; whole useful life, with Fleet Intelligence identity-and-location checks and periodic physical inspection. The anti-diversion architecture the Megaspeed affair forced also redraws who controls AI compute.</p>
+      <p class="byline">PulseGrid Media</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-cyberattacks-widen-unemployment-systems-in-at-least-17.html">
+      <div class="card-top"><span class="thin" title="Tracking compilation (BusinessLine) of incident reports from multiple outlets; several individual incidents are single-sourced and unconfirmed by the affected organizations.">thin sourcing</span></div>
+      <h3><a href="https://www.thehindubusinessline.com/info-tech/from-origin-to-uk-atomic-tracking-cyberattacks-and-outages/article71812657.ece/amp/" target="_blank" rel="noopener">Cyberattacks widen: unemployment systems in at least 17 U.S. states, a UK nuclear fusion lab, and Zurich Insurance customer data reportedly on sale</a></h3>
+      <p class="dek">The Hindu BusinessLine&rsquo;s tracking file collects the weekend&rsquo;s incident reports, with the Post&rsquo;s reporting behind the state-systems count. Individually unconfirmed in several cases; the pattern &mdash; public systems and research labs in the same week &mdash; is the engineering story.</p>
+      <p class="byline">The Hindu BusinessLine</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/motorsport.html">Motorsport</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-fred-vasseur-resigns-as-ferrari-team-principal-with-imm.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.formula1.com/en/latest/article/ferrari-announce-shock-resignation-of-vasseur-as-team-principal.6sDbGd3CnEIpptINL4jMUw" target="_blank" rel="noopener">Fred Vasseur resigns as Ferrari team principal with immediate effect, for personal reasons &mdash; CEO Benedetto Vigna takes interim charge</a></h3>
+      <p class="dek">The official announcement, a week after the Abu Dhabi finale: four years at the helm end after a season finishing second to Mercedes, managing the Leclerc-Hamilton intra-team battle. The search for a successor, internal and external, is to finish before the 2027 season starts.</p>
+      <p class="byline">Formula1.com</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-vasseur-record-eight-wins-13-poles-and-51-podiums-t.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.the-race.com/formula-1/vasseur-resigns-as-ferrari-team-principal/" target="_blank" rel="noopener">The Vasseur record: eight wins, 13 poles and 51 podiums, two runner-up constructors&rsquo; finishes &mdash; and the Hamilton signing as the tenure&rsquo;s defining bet</a></h3>
+      <p class="dek">The Race&rsquo;s account: the 58-year-old had run the team since 2023 and signed a new deal meant to run through next year. He recruited Hamilton, whom he had known since the driver&rsquo;s Formula 3 days &mdash; the relationship and the results now pass to whoever comes next.</p>
+      <p class="byline">The Race</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-who-next-at-maranello-deputy-principal-jerome-dambrosio.html">
+      <div class="card-top"><span class="thin" title="Specialist-outlet succession speculation (PlanetF1 and wire reports); the candidates are reported, not confirmed by the team.">thin sourcing</span></div>
+      <h3><a href="https://www.planetf1.com/news/fred-vasseur-quits-ferrari" target="_blank" rel="noopener">Who next at Maranello: deputy principal Jerome d&rsquo;Ambrosio and WEC boss Antonello Coletta lead the internal list</a></h3>
+      <p class="dek">PlanetF1 on the succession: Vigna, a physicist with no prior racing management, oversees the winter while the process runs. Coletta&rsquo;s endurance program &mdash; Le Mans winners &mdash; is the internal credential with silverware attached.</p>
+      <p class="byline">PlanetF1</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-ferraris-vacancy-leads-the-bbcs-sport-front-vasseur-res.html">
+      <div class="card-top"><span class="thin" title="Reader-index relay (My News Reader) of the BBC&#x27;s sport front; the resignation itself is confirmed by the team&#x27;s statement in the lead card.">thin sourcing</span></div>
+      <h3><a href="https://mynewsreader.aplusz.app/en/a/84634" target="_blank" rel="noopener">Ferrari&rsquo;s vacancy leads the BBC&rsquo;s sport front: &rsquo;Vasseur resigns as Ferrari team boss after a difficult season&rsquo;</a></h3>
+      <p class="dek">The BBC&rsquo;s Monday sport coverage, via the day&rsquo;s reader index: the resignation sits atop the sport agenda alongside the Man City financial-rules appeal opening in London &mdash; the off-season&rsquo;s first major story is a management one.</p>
+      <p class="byline">BBC News</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/live-music.html">Live Music</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-deen-castronovo-journeys-drummer-for-two-decades-dies-a.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://www.azcentral.com/story/entertainment/music/2026/12/13/journey-drummer-deen-castronovo-dies-scottsdale/93217673007/" target="_blank" rel="noopener">Deen Castronovo, Journey&rsquo;s drummer for two decades, dies at 62 &mdash; four days after stepping down to focus on his health</a></h3>
+      <p class="dek">The Arizona Republic: Castronovo collapsed after a private event at Scottsdale Stadium on December 12; police found no signs of foul play and the medical examiner will determine the cause. He had left the farewell tour in November after on-stage medical emergencies, and announced his departure December 9.</p>
+      <p class="byline">The Arizona Republic</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-olivia-rodrigos-unraveled-tour-takes-golden-1-center-fo.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://songkick.com/metro-areas/14039-us-sacramento" target="_blank" rel="noopener">Olivia Rodrigo&rsquo;s Unraveled Tour takes Golden 1 Center for two nights, Tuesday and Wednesday, 7 PM</a></h3>
+      <p class="dek">Songkick&rsquo;s Sacramento index: the week&rsquo;s arena anchor, two midweek nights downtown, with Devon Again supporting. Pedro the Lion plays an Undertow show the same two nights across town.</p>
+      <p class="byline">Songkick</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-tonight-and-tuesday-in-the-small-rooms-pedro-the-lions.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://caldiscovery.com/sacramento-ca/this-week-music.html" target="_blank" rel="noopener">Tonight and Tuesday in the small rooms: Pedro the Lion&rsquo;s Undertow shows, and Dogs Barking with Media Jeweler at Demo on Tuesday</a></h3>
+      <p class="dek">CalDiscovery&rsquo;s week page: the intimate end of the calendar while the arena loads in &mdash; an Undertow living-room-format run Monday and Tuesday, and a four-band Demo bill Tuesday night.</p>
+      <p class="byline">CalDiscovery</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-the-weekend-rooms-emo-nite-at-ace-of-spades-friday-goth.html">
+      <div class="card-top"><span class="thin" title="Listings-aggregator entry only -- confirm time, lineup and tickets with the venue before heading out.">thin sourcing</span></div>
+      <h3><a href="https://www.ticketmaster.com/discover/sacramento?categoryId=KZFzniwnSyZfZ7v7nJ&amp;date=thismonth&amp;tt_scene=anchor_view" target="_blank" rel="noopener">The weekend rooms: Emo Nite at Ace of Spades Friday, Gothicumbia at Harlow&rsquo;s Friday, and Set Your Goals at Ace of Spades Saturday</a></h3>
+      <p class="dek">The ticketing index for the week&rsquo;s back half: two Friday rooms a mile apart, then the Mutiny anniversary bill Saturday at 1417 R Street &mdash; the club calendar carrying the week after the arena nights end.</p>
+      <p class="byline">Ticketmaster</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">Section front</span><h2><a href="sections/amador-county.html">Amador County</a></h2><span class="line"></span></div>
+  <div class="stack">
+    <article class="card story" data-article="articles/2026-12-14-the-weekend-ahead-in-amador-december-18-20-live-music-f.html">
+      <div class="card-top"></div>
+      <h3><a href="https://www.explore-amador.com/blog/december-in-amador-county-2026" target="_blank" rel="noopener">The weekend ahead in Amador, December 18-20: Live Music Fridays at Rombauer, Sherlock Holmes in Jackson, Cars and Coffee, and Wreaths Across America at Sunset View</a></h3>
+      <p class="dek">Explore Amador&rsquo;s month guide for the coming weekend: the Jason Weeks Duo in Plymouth Friday at 11 AM, Holmes on stage Friday evening and Saturday afternoon in Jackson, Cars and Coffee at 8 AM Saturday, the wreaths ceremony at 9 AM, and Sunday&rsquo;s flea market at the Italian Picnic Grounds and the Volcano Farmers Market. The guide&rsquo;s standing advice: call and confirm event hours.</p>
+      <p class="byline">Explore Amador</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-amador-citys-police-question-carries-into-the-new-year.html">
+      <div class="card-top"><span class="thin" title="Single-outlet local reporting (LodeDown) of the council file; no second local source carried the terms in this run.">thin sourcing</span></div>
+      <h3><a href="https://www.lodedown.com/p/amador-city-police-deal-tuolumne-rental-dec-8-2026" target="_blank" rel="noopener">Amador City&rsquo;s police question carries into the new year: the Sutter Creek deal &mdash; $85,000 in year one, replacing a Sheriff&rsquo;s Office contract dating to 2004 &mdash; still waits on dispatch approval</a></h3>
+      <p class="dek">LodeDown&rsquo;s December 8 issue, the fullest account of the proposal: 911 dispatch billed separately at county cost, later raises tied to Sutter Creek officers&rsquo; labor contract, and approval conditioned on written county and sheriff sign-off for a July 1, 2027 switch &mdash; the condition the council&rsquo;s later deferral turned on.</p>
+      <p class="byline">LodeDown</p>
+    </article>
+    <article class="card story" data-article="articles/2026-12-14-sutter-creek-seats-its-new-council-mayla-swift-burgess.html">
+      <div class="card-top"><span class="thin" title="Single-outlet local summary (Your Local News) of the council meeting; no corroborating outlet in this run.">thin sourcing</span></div>
+      <h3><a href="https://yourlocal.news/news/amador-county-ca/2026-12-09/" target="_blank" rel="noopener">Sutter Creek seats its new council: Mayla Swift-Burgess and Aaron Linker sworn in, Gunselman and Sierk re-elected mayor and vice mayor, next meeting January 4</a></h3>
+      <p class="dek">Your Local News on the December 7 meeting, the council&rsquo;s last of 2026: the new members seated, leadership confirmed by unanimous vote, and the January 4, 2027 meeting set &mdash; the body that will be on the other side of the Amador City police question when it returns.</p>
+      <p class="byline">Your Local News</p>
+    </article>
+  </div>
+</section>
+
+<!-- TOP-OF-REDDIT:START -->
+<section class="sec-reddit" id="top-of-reddit">
+  <div class="sec-head"><h2>🔴 Top of Reddit</h2><span class="line"></span></div>
+  <p class="reddit-stamp">As run in the morning briefing &mdash; Sat Dec 12, 2026</p>
+  <h4 class="reddit-sub">From your interests</h4>
+  <ul class="reddit-list">
+    <li><a href="https://www.reddit.com/r/apple/comments/1yirc95/iphone_21_could_feature_a_privacy_island_to_hide/" target="_blank" rel="noopener">iPhone 21 Could Feature a &lsquo;Privacy Island&rsquo; to Hide On-Screen Content</a> <span class="reddit-meta">r/apple &middot; 568 upvotes</span></li>
+    <li><a href="https://www.reddit.com/r/apple/comments/1yicxlr/iphone_air_3_reportedly_missing_from_apples_2028/" target="_blank" rel="noopener">iPhone Air 3 Reportedly Missing From Apple&rsquo;s 2028 Roadmap</a> <span class="reddit-meta">r/apple &middot; 522 upvotes</span></li>
+    <li><a href="https://www.reddit.com/r/cars/comments/1yiio7m/company_behind_960hp_jensen_interceptor_revival/" target="_blank" rel="noopener">Company behind 960-HP Jensen Interceptor Revival Changes Name to &ldquo;Potato Shed Limited,&rdquo; Then Files for Bankruptcy</a> <span class="reddit-meta">r/cars &middot; 459 upvotes</span></li>
+  </ul>
+  <h4 class="reddit-sub">From the front page</h4>
+  <ul class="reddit-list">
+    <li><a href="https://www.reddit.com/r/cats/comments/1yid3l3/weirdest_cat_position_on_your_phone/" target="_blank" rel="noopener">Weirdest cat position on your phone</a> <span class="reddit-meta">r/cats &middot; 74K upvotes</span></li>
+    <li><a href="https://www.reddit.com/r/BeAmazed/comments/1yihwlv/a_real_up_house_is_flying_in_california_right_now/" target="_blank" rel="noopener">A real &ldquo;Up&rdquo; house is flying in California right now</a> <span class="reddit-meta">r/BeAmazed &middot; 54K upvotes</span></li>
+    <li><a href="https://www.reddit.com/r/interesting/comments/1yimwya/that_would_be_ridiculous/" target="_blank" rel="noopener">That would be ridiculous!</a> <span class="reddit-meta">r/interesting &middot; 49K upvotes</span></li>
+  </ul>
+  <p class="reddit-note">Source: <a href="https://davedellaquila.github.io/buddy-system/briefing-buddy/#top-of-reddit">Briefing Buddy&rsquo;s Top of Reddit</a> &mdash; the same segment that runs in the briefings, mirrored here from the one canonical block.</p>
+</section>
+<!-- TOP-OF-REDDIT:END -->
+
+<!-- NEEDS ATTENTION — owned by the News Buddy thread. Refresh worker: preserve this section exactly as-is; do not add, remove, or rewrite items. Item changes come from the News Buddy thread via docs/ingest.md triage. -->
+<div class="votestrip">
+  <span>&#x1F4CA; <strong>Your votes:</strong> tap &#x1F44D;&#x1F44E; on any story and watch the tally fill in.</span>
+  <a href="votes/">See the tally &rarr;</a>
+</div>
+
+<section class="attn-section">
+<h2>Needs Attention</h2>
+<p class="attn-sub">From the editor's desk &mdash; things that need Dave's call. Take care of them right here.</p>
+<div class="attn" data-attn-id="prd-not-started"><div class="attn-text">Product PRD not started &mdash; needs Dave's go-ahead on scope. <a href="https://docs.google.com/document/d/1E1DkJ6BfOcvjkf5ik3YrxqdoZHVnJn-b7Tr-4hOyxe8/edit" target="_blank" rel="noopener">Read the Want List brief &nearr;</a></div><div class="attn-date">2026-10-12</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">&#x270E; Add a note&hellip;</button></div><div class="attn-status" role="status"></div><div class="attn-notebox"><textarea placeholder="Add a note for News Buddy&hellip;"></textarea><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="note-save">Save note</button><button type="button" class="attn-btn" data-act="note-cancel">Cancel</button></div></div></div>
+</section>
+
+<div class="mission">News Buddy is Dave&rsquo;s expert on news sources &mdash; knows where news comes from, which sources to trust per topic, keeps the source list sharp. Feeds the briefings (via Briefing Buddy) and answers &ldquo;what&rsquo;s going on with X?&rdquo; This page is the little newspaper: dark mode and light mode, refreshed every morning.</div>
+
+<section class="dumpbox" data-buddy-id="news-buddy">
+<h2>Brain dump</h2>
+<p class="dumpbox-sub">Dump what's on your mind about News Buddy — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry.</p>
+<div class="dumpbox-token" hidden>
+<p>Sign in to unlock dumping. We email you a one-tap sign-in link — no password, and it stays on this device only.</p>
+<div class="dumpbox-tokenrow">
+<input type="email" placeholder="Email for the sign-in link" aria-label="Email for the sign-in link">
+<button type="button">Email me a sign-in link</button>
+</div>
+</div>
+<textarea rows="4" placeholder="Dump what's on your mind about News Buddy…"></textarea>
+<div class="dumpbox-row">
+<button type="button" class="dumpbox-btn">Dump it</button>
+<span class="dumpbox-status" role="status"></span>
+</div>
+</section>
+
+<div class="footer">
+  <p class="stamp">Last refreshed Monday, December 14, 2026 &middot; 5:52 AM PT</p>
+  <p>Part of the <a href="https://davedellaquila.github.io/buddy-system/">Buddy System</a> &middot; News Buddy &middot; Morning Edition</p>
+</div>
+
+</div><!-- /wrap -->
+<script>
+(function(){
+  // Theme toggle: auto / light / dark, persisted
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function lsGet(){ try { return localStorage.getItem('newsBuddyTheme') || 'auto'; } catch(e){ return 'auto'; } }
+  function apply(t){
+    root.setAttribute('data-theme', t);
+    btn.textContent = 'Theme: ' + t.charAt(0).toUpperCase() + t.slice(1);
+    try { localStorage.setItem('newsBuddyTheme', t); } catch(e){}
+  }
+  apply(lsGet());
+  btn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme') || 'auto';
+    apply(cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto');
+  });
+
+  /* BuddyWrite boot — pilot migration (2026-12-09): same block as the top
+     of s/buddy.js; whichever runs first installs window.__nbwBoot. */
+  (function(){
+    if (window.__nbwBoot) return;
+    var libUrl = 'https://davedellaquila.github.io/buddy-system/s/buddy-write.js';
+    var libP = null, authP = null;
+    function loadLib(){
+      if (window.BuddyWrite) return Promise.resolve(window.BuddyWrite);
+      if (libP) return libP;
+      libP = new Promise(function(res, rej){
+        var s = document.createElement('script');
+        s.src = libUrl;
+        s.onload = function(){ if (window.BuddyWrite) res(window.BuddyWrite); else rej(new Error('Sign-in library failed to load.')); };
+        s.onerror = function(){ rej(new Error('Sign-in library failed to load.')); };
+        document.head.appendChild(s);
+      });
+      return libP;
+    }
+    function auth(){
+      if (!authP) authP = loadLib().then(function(bw){ return bw.init(); }).catch(function(e){ return {status: 'error', error: e}; });
+      return authP;
+    }
+    window.__nbwBoot = {
+      call: function(path, method, body){
+        return loadLib().then(function(bw){ return auth().then(function(){ return bw.call(path, method, body); }); });
+      },
+      signedIn: function(){ return auth().then(function(r){ return !!(r && r.status === 'signed-in'); }); },
+      signIn: function(email){ return loadLib().then(function(bw){ return bw.signIn(email); }); }
+    };
+    auth();
+  })();
+
+  // Brain dump box (BuddyWrite write path — server-side token, email-link sign-in)
+  var box = document.querySelector('.dumpbox');
+  if (!box || box.dataset.dumpInit) return;
+  box.dataset.dumpInit = '1';
+  var bid = box.getAttribute('data-buddy-id') || 'news-buddy';
+  var ta = box.querySelector('textarea'),
+      dmpBtn = box.querySelector('.dumpbox-btn'),
+      st = box.querySelector('.dumpbox-status'),
+      tokWrap = box.querySelector('.dumpbox-token');
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    return window.__nbwBoot.call(path, method, body);
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, repoName = bid;
+  async function resolveRepo(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid && buds[i].repo) { repo = buds[i].repo; repoName = buds[i].name || bid; break; }
+      }
+    } catch(e){}
+  }
+  async function refreshUI(){
+    var has = await window.__nbwBoot.signedIn();
+    tokWrap.hidden = has;
+    var ok = has && !!repo;
+    ta.disabled = !ok;
+    dmpBtn.disabled = !ok;
+    if (!has) { st.textContent = ''; }
+    else if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; }
+  }
+  var tokInput = tokWrap.querySelector('input'),
+      tokSave = tokWrap.querySelector('button');
+  try { tokInput.value = localStorage.getItem('buddyWrite.emailForSignIn') || ''; } catch(e){}
+  tokSave.addEventListener('click', async function(){
+    var v = tokInput.value.trim();
+    if (!v) { st.textContent = 'Type your email above first.'; return; }
+    tokSave.disabled = true;
+    st.textContent = 'Sending the sign-in link…';
+    try {
+      await window.__nbwBoot.signIn(v);
+      st.textContent = 'Link sent — check your email and tap it; you will land right back here, signed in.';
+    } catch(err){ st.textContent = 'Could not send the link: ' + (err.message || err); }
+    tokSave.disabled = false;
+  });
+  async function dump(){
+    var text = ta.value.trim();
+    if (!text) return;
+    if (!await window.__nbwBoot.signedIn()) { refreshUI(); st.textContent = 'Sign in above first — your words stay right here in the box.'; return; }
+    if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return; }
+    st.textContent = 'Dumping…';
+    dmpBtn.disabled = true;
+    try {
+      var stamp = new Date().toLocaleString();
+      var NL = String.fromCharCode(10);
+      var entry = '## ' + stamp + NL + NL + text + NL + NL;
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
+      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + entry)};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      ta.value = '';
+      st.textContent = 'Dumped to ' + repo + '/docs/ingest.md';
+    } catch(err){ st.textContent = 'Save failed: ' + (err.message || err); }
+    dmpBtn.disabled = false;
+  }
+  dmpBtn.addEventListener('click', dump);
+  ta.addEventListener('keydown', function(ev){
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { ev.preventDefault(); dump(); }
+  });
+  resolveRepo().then(refreshUI);
+  window.__nbwBoot.signedIn().then(refreshUI);
+})();
+</script>
+  <script src="s/buddy.js"></script>
+  <a id="nb-dash-back" href="https://davedellaquila.github.io/buddy-system/" style="display:none;position:fixed;left:14px;bottom:14px;z-index:9999;background:#111;color:#fff;padding:11px 18px;border-radius:999px;font:600 14px/1 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.35)">← Back to dashboard</a>
+  <script>(function(){try{var topLevel = window.top === window.self;var owner = /[?&]owner=1(?:&|#|$)/.test(window.location.search || '') || localStorage.getItem('newsBuddyOwner') === '1';if(topLevel && owner) document.getElementById('nb-dash-back').style.display = 'block';}catch(e){}})();</script>
+</body>
+</html>
