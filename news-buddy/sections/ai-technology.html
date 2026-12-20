@@ -306,11 +306,35 @@
   .secpage .lede{font-size:16px;line-height:1.65;color:var(--ink);max-width:70ch;margin:10px 0 6px}
 
   </style>
+<script id="fsctl-boot">/* Text-size control (Dave, Dec 19, 2026 — the Gazette house pattern, ported):
+   apply the reader's saved level before first paint. Three levels; level 0 is the paper's
+   normal size and the default; a saved level above the max clamps to level 2. */
+try{var n=parseInt(localStorage.getItem('nb-font-size'),10);if(!(n>=0))n=0;if(n>2)n=2;document.documentElement.classList.add('fs-'+n);}catch(e){document.documentElement.classList.add('fs-0');}</script>
+<style id="fsctl-style">
+/* Text-size control (Dave, Dec 19, 2026): three reader-chosen levels, level 0 = the paper's
+   normal size (the floor and the default), climbing +.08 a level — the Gazette ladder's three
+   smallest steps. The paper's type is set in px throughout, so levels scale the whole page
+   with CSS zoom on <html>; the choice persists per reader in localStorage ('nb-font-size',
+   News Buddy's own key, independent of the Gazette's). Standing element — preserve in every
+   rebuild; build-pages.py lifts these marked blocks into the section and article pages. */
+html.fs-0{zoom:1}html.fs-1{zoom:1.08}html.fs-2{zoom:1.16}
+html{-webkit-text-size-adjust:none;text-size-adjust:none}
+.fsctl{display:flex;align-items:center;gap:7px;flex:none}
+.fs-btn{background:none;border:none;color:var(--ink);cursor:pointer;font-family:Georgia,serif;font-weight:700;line-height:1;padding:4px 2px;-webkit-tap-highlight-color:transparent}
+.fs-btn.fs-down{font-size:11px}
+.fs-btn.fs-up{font-size:18px}
+.fs-btn[disabled]{opacity:.3;cursor:default}
+.fs-dots{display:flex;gap:5px}
+.fs-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted,#7d7060);background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fs-dot.on{background:var(--accent);border-color:var(--accent)}
+@media (max-width:640px){.fsctl{gap:5px}.fs-dot{width:8px;height:8px}}
+</style>
 </head>
 <body>
 <header class="mini-mast">
   <a class="brand" href="../index.html">📰 The Morning Edition</a>
   <span class="ed">Saturday, December 19, 2026</span>
+  <div class="fsctl" role="group" aria-label="Text size"><button type="button" class="fs-btn fs-down" id="fs-down" aria-label="Smaller text">A</button><span class="fs-dots"><button type="button" class="fs-dot" data-lvl="0" aria-label="Text size level 1 of 3" aria-pressed="false"></button><button type="button" class="fs-dot" data-lvl="1" aria-label="Text size level 2 of 3" aria-pressed="false"></button><button type="button" class="fs-dot" data-lvl="2" aria-label="Text size level 3 of 3" aria-pressed="false"></button></span><button type="button" class="fs-btn fs-up" id="fs-up" aria-label="Larger text">A</button></div>
   <button id="themeBtn" class="voice-change" style="margin-left:0">Theme: Auto</button>
 </header>
 <main class="detail secpage" style="max-width:860px;margin:0 auto;padding:0 20px">
@@ -370,5 +394,25 @@
 })();
 </script>
 <script src="../s/buddy.js"></script>
+<script id="fsctl-script">
+/* Text-size control behavior (Dave, Dec 19, 2026): small A steps down, big A steps up, the
+   three dots show the level and jump straight to it. Level persists per reader in
+   localStorage ('nb-font-size'). */
+(function(){
+  var KEY='nb-font-size', lvl=0;
+  try{var n=parseInt(localStorage.getItem(KEY),10); if(n>=0) lvl=Math.min(n,2);}catch(e){}
+  var root=document.documentElement;
+  var dots=[].slice.call(document.querySelectorAll('.fs-dot'));
+  var down=document.getElementById('fs-down'), up=document.getElementById('fs-up');
+  function apply(){ for(var i=0;i<3;i++) root.classList.remove('fs-'+i); root.classList.add('fs-'+lvl);
+    dots.forEach(function(d,i){ d.classList.toggle('on', i<=lvl); d.setAttribute('aria-pressed', i===lvl?'true':'false'); });
+    if(down) down.disabled=(lvl===0); if(up) up.disabled=(lvl===2);
+    try{localStorage.setItem(KEY,String(lvl));}catch(e){} }
+  if(down) down.addEventListener('click',function(){ if(lvl>0){lvl--; apply();} });
+  if(up) up.addEventListener('click',function(){ if(lvl<2){lvl++; apply();} });
+  dots.forEach(function(d,i){ d.addEventListener('click',function(){ lvl=i; apply(); }); });
+  apply();
+})();
+</script>
 </body>
 </html>
