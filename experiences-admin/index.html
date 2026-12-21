@@ -264,6 +264,7 @@ function render() {
         (stale ? '<span class="chip stale">⏰ ' + esc(staleNote(r)) + '</span>' : '') +
       '</div>' +
       (r.short_description ? '<p>' + esc(r.short_description) + '</p>' : '') +
+      (r.what_to_expect ? '<div style="border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:8px 0"><p class="meta" style="margin:0 0 2px"><strong>What to expect</strong></p><p style="margin:0">' + esc(r.what_to_expect) + '</p></div>' : '') +
       (r.experience_url ? '<p class="meta">🔗 <a href="' + esc(r.experience_url) + '" target="_blank" rel="noopener">Provider page for this experience</a> · ' + esc(r.experience_url.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</p>' : '') +
       '<p class="meta">' +
         (r.provider_name ? esc(r.provider_name) + ' · ' : '') +
@@ -300,6 +301,7 @@ var FIELDS = [
   ['place_id', 'Places place_id', 'text'],
   ['area', 'Area (free text, until linked)', 'text'],
   ['short_description', 'Short description (written for a giver)', 'textarea'],
+  ['what_to_expect', 'What to expect (one paragraph: what the experience is and what it feels like — not availability or logistics)', 'textarea'],
   ['provider_name', 'Provider name', 'text'],
   ['provider_contact', 'Provider contact', 'text'],
   ['provider_stripe_id', 'Provider Stripe ID', 'text'],
@@ -383,7 +385,7 @@ function collectRecord(base) {
   // The create-checklist: every schema key is always written, and
   // deleted_at is present-and-null for a live record (Places lesson).
   var rec = {
-    experience_id: '', place_id: '', title: '', short_description: '', category: 'taste',
+    experience_id: '', place_id: '', title: '', short_description: '', what_to_expect: '', category: 'taste',
     status: 'candidate', provider_name: '', provider_contact: '', provider_stripe_id: '', experience_url: '',
     price_cents: null, price_note: '', duration: '', group_min: null, group_max: null,
     whats_included: '', whats_not: '', booking_lead_days: null, valid_months: '',
@@ -512,7 +514,7 @@ document.getElementById('fillgaps-btn').addEventListener('click', function () {
       var live = state.records.find(function (x) { return x.experience_id === s.experience_id; });
       if (!live) return;
       var patch = {};
-      ['experience_url', 'short_description'].forEach(function (k) {
+      ['experience_url', 'short_description', 'what_to_expect'].forEach(function (k) {
         if ((!live[k]) && s[k]) patch[k] = s[k];
       });
       if (Object.keys(patch).length) {
