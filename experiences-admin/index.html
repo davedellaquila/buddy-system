@@ -254,6 +254,7 @@ function render() {
         '<span class="chip status-' + esc(r.status) + '">' + esc(r.status) + '</span>' +
         '<span class="chip">' + esc(CAT_LABEL[r.category] || r.category) + '</span>' +
         (r.deleted_at ? '<span class="chip deleted">deleted ' + esc(r.deleted_at) + '</span>' : '') +
+        (r.parked ? '<span class="chip stale">⏸ parked</span>' : '') +
         (stale ? '<span class="chip stale">⏰ ' + esc(staleNote(r)) + '</span>' : '') +
       '</div>' +
       '<p class="meta">' +
@@ -268,6 +269,7 @@ function render() {
         (r.outreach_owner ? ' · owner: ' + esc(r.outreach_owner) : '') +
         ((r.open_questions || []).length ? ' · ⚠ ' + r.open_questions.length + ' open question' + (r.open_questions.length > 1 ? 's' : '') + ' before confirmed' : '') + '</p>' : '') +
       (r.registry_fit_note ? '<p class="meta"><em>' + esc(r.registry_fit_note) + '</em></p>' : '') +
+      (r.parked_ruling ? '<p class="meta">⏸ <em>' + esc(r.parked_ruling) + '</em></p>' : '') +
       '<div class="rowbtns">' +
         '<button data-edit="' + esc(r.experience_id) + '">Edit</button>' +
         '<button data-verify="' + esc(r.experience_id) + '">✓ Verify today</button>' +
@@ -315,9 +317,11 @@ var FIELDS = [
   ['open_questions', 'Open questions (one per line — what stands between vetted and confirmed)', 'lines'],
   ['outreach_status', 'Outreach status', 'outreach_status'],
   ['outreach_owner', 'Outreach owner', 'outreach_owner'],
-  ['registry_fit_note', 'Registry fit note (the honest caveat — shown on the card)', 'textarea']
+  ['registry_fit_note', 'Registry fit note (the honest caveat — shown on the card)', 'textarea'],
+  ['parked', 'Parked (out of the active pipeline by ruling)', 'checkbox'],
+  ['parked_ruling', 'Parked ruling (who ruled it, when, why — shown on the card)', 'textarea']
 ];
-var OUTREACH_STATUSES = ['', 'not-started', 'draft-ready', 'held', 'sent', 'replied'];
+var OUTREACH_STATUSES = ['', 'not-started', 'draft-ready', 'held', 'held-parked', 'sent', 'replied'];
 var OUTREACH_OWNERS = ['', 'dave', 'registry-buddy-draft'];
 
 function fieldInput(f, r) {
@@ -341,7 +345,7 @@ function fieldInput(f, r) {
   if (kind === 'lines') return '<textarea id="f-' + key + '">' + esc((v || []).join('\n')) + '</textarea>';
   if (kind === 'textarea') return '<textarea id="f-' + key + '">' + esc(v || '') + '</textarea>';
   if (kind === 'list') return '<input type="text" id="f-' + key + '" value="' + esc((v || []).join(', ')) + '">';
-  if (kind === 'checkbox') return '<input type="checkbox" id="f-' + key + '"' + ((r == null || v) ? ' checked' : '') + ' style="width:22px;height:22px">';
+  if (kind === 'checkbox') return '<input type="checkbox" id="f-' + key + '"' + (((key === 'fundable' && r == null) || !!v) ? ' checked' : '') + ' style="width:22px;height:22px">';
   if (kind === 'number') return '<input type="number" id="f-' + key + '" value="' + (v == null ? '' : v) + '">';
   return '<input type="text" id="f-' + key + '" value="' + esc(v || '') + '"' +
     (key === 'experience_id' && !state.creating ? ' readonly' : '') + '>';
@@ -378,7 +382,7 @@ function collectRecord(base) {
     source: '', last_verified_at: null, verified_by: '', deleted_at: null,
     area: '', price_tier: '', readiness: '',
     vetting_evidence: [], open_questions: [], outreach_status: '', outreach_owner: '',
-    registry_fit_note: ''
+    registry_fit_note: '', parked: false, parked_ruling: ''
   };
   if (base) Object.keys(rec).forEach(function (k) { if (base[k] !== undefined) rec[k] = base[k]; });
   FIELDS.forEach(function (f) {
