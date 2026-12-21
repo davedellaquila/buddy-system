@@ -94,6 +94,12 @@
       <p class="meta" id="seed-status"></p>
     </div>
 
+    <div id="repair-bar" class="banner hidden">
+      <strong>Vetted description repair.</strong> <span id="repair-copy"></span> This replaces <em>only</em> the one-line description on those listings — every other field and record is untouched.
+      <div class="rowbtns"><button id="repair-btn" class="primary">Replace with the authored one-liners</button></div>
+      <p class="meta" id="repair-status"></p>
+    </div>
+
     <div id="fillgaps-bar" class="banner hidden">
       <strong>Catalog file updates.</strong> Fill only the empty description / provider-link fields from the catalog file — it never overwrites anything already on a listing.
       <div class="rowbtns"><button id="fillgaps-btn">Fill gaps from the catalog file</button></div>
@@ -532,10 +538,58 @@ document.getElementById('fillgaps-btn').addEventListener('click', function () {
       ? 'Filled ' + fields + ' empty field' + (fields > 1 ? 's' : '') + ' across ' + counts.length + ' listing' + (counts.length > 1 ? 's' : '') + '. Nothing already filled was touched.'
       : 'No gaps — every description and provider link in the catalog file is already on its listing.';
     btn.disabled = false;
-    render();
+    render(); checkRepair();
   }).catch(function (err) {
     btn.disabled = false;
     status.textContent = 'Fill failed: ' + (err && err.code || err) + ' — nothing was changed.';
+  });
+});
+
+/* ---------------- vetted description repair ----------------
+   One-off, targeted: Dave's first Fill-gaps ran against a catalog
+   whose vetted short_descriptions were still the whats_included
+   logistics lines. This replaces ONLY short_description on the 7
+   vetted records with the authored one-liners from seed.json, and
+   only while a live value actually differs. It retires itself once
+   the records match. */
+var VETTED7 = ['knight-foundry-tour', 'kennedy-mine-tour-panning', 'railtown-1897-steam-day', 'columbia-shp-gold-rush-day', 'grover-hot-springs-alpine-day', 'rail-explorers-amador', 'sierra-rep-theatre-dinner'];
+var repairPending = [];
+function checkRepair() {
+  if (!state.user || !state.records.length) return;
+  fetch('seed.json').then(function (r) { return r.json(); }).then(function (data) {
+    var seedById = {};
+    data.experiences.forEach(function (s) { seedById[s.experience_id] = s; });
+    repairPending = VETTED7.filter(function (id) {
+      var live = state.records.find(function (x) { return x.experience_id === id; });
+      return live && seedById[id] && seedById[id].short_description && live.short_description !== seedById[id].short_description;
+    }).map(function (id) { return { id: id, text: seedById[id].short_description }; });
+    var bar = document.getElementById('repair-bar');
+    if (repairPending.length) {
+      document.getElementById('repair-copy').textContent = repairPending.length + ' of the 7 vetted listings still carry the old "what\'s included" logistics text as their description; Registry Buddy\'s authored one-liners are ready.';
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
+  }).catch(function () { /* the repair is an offer, not a blocker — stay quiet */ });
+}
+document.getElementById('repair-btn').addEventListener('click', function () {
+  var btn = this, status = document.getElementById('repair-status');
+  btn.disabled = true; status.textContent = 'Replacing…';
+  var jobs = repairPending.map(function (p) {
+    return coll().doc(p.id).update({ short_description: p.text, updated_at: todayLocal() }).then(function () {
+      var live = state.records.find(function (x) { return x.experience_id === p.id; });
+      if (live) live.short_description = p.text;
+      return 1;
+    });
+  });
+  Promise.all(jobs).then(function (counts) {
+    var n = counts.reduce(function (a, b) { return a + b; }, 0);
+    status.textContent = 'Replaced ' + n + ' description' + (n === 1 ? '' : 's') + ' — only the one-line description changed on those listings.';
+    btn.disabled = false;
+    render(); checkRepair();
+  }).catch(function (err) {
+    btn.disabled = false;
+    status.textContent = 'Repair failed partway: ' + (err && err.code || err) + ' — re-check the listings before retrying.';
   });
 });
 
@@ -589,7 +643,7 @@ function load() {
   return coll().get().then(function (snap) {
     state.records = snap.docs.map(function (d) { return d.data(); });
     state.loaded = true; state.loadError = null;
-    render();
+    render(); checkRepair();
   }).catch(function (err) {
     state.loadError = (err && err.code) || String(err);
     document.getElementById('countline').textContent = 'Could not load listings (' + state.loadError + '). If the rules deploy has not landed yet, this is expected — deploy firestore.rules and reload.';
