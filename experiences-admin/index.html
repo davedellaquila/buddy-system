@@ -257,6 +257,8 @@ function render() {
         (r.parked ? '<span class="chip stale">⏸ parked</span>' : '') +
         (stale ? '<span class="chip stale">⏰ ' + esc(staleNote(r)) + '</span>' : '') +
       '</div>' +
+      (r.short_description ? '<p>' + esc(r.short_description) + '</p>' : '') +
+      (r.experience_url ? '<p class="meta">🔗 <a href="' + esc(r.experience_url) + '" target="_blank" rel="noopener">Provider page for this experience</a> · ' + esc(r.experience_url.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</p>' : '') +
       '<p class="meta">' +
         (r.provider_name ? esc(r.provider_name) + ' · ' : '') +
         (r.area ? esc(r.area) + ' · ' : '') +
@@ -295,6 +297,7 @@ var FIELDS = [
   ['provider_name', 'Provider name', 'text'],
   ['provider_contact', 'Provider contact', 'text'],
   ['provider_stripe_id', 'Provider Stripe ID', 'text'],
+  ['experience_url', "Experience URL (the provider's page for this experience)", 'text'],
   ['price_cents', 'Price (cents)', 'number'],
   ['price_note', 'Price note', 'text'],
   ['price_tier', 'Price tier ($ / $$ / $$$, ranges ok)', 'text'],
@@ -375,7 +378,7 @@ function collectRecord(base) {
   // deleted_at is present-and-null for a live record (Places lesson).
   var rec = {
     experience_id: '', place_id: '', title: '', short_description: '', category: 'taste',
-    status: 'candidate', provider_name: '', provider_contact: '', provider_stripe_id: '',
+    status: 'candidate', provider_name: '', provider_contact: '', provider_stripe_id: '', experience_url: '',
     price_cents: null, price_note: '', duration: '', group_min: null, group_max: null,
     whats_included: '', whats_not: '', booking_lead_days: null, valid_months: '',
     cancellation_terms: '', occasions: [], fundable: true, suggested_split: '',
