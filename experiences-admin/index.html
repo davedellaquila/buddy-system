@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Experiences Admin — Gold Country Experience Registry</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f4efe3; --surface:#fffdf6; --ink:#22301f; --muted:#6b7263;
+    --accent:#2e5c3e; --gold:#8a6d2f; --line:#ddd3ba; --chip:#efe8d2;
+    --danger:#9c3226; --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#10150f; --surface:#1a211a; --ink:#e8e4d4; --muted:#9aa08e;
+      --accent:#86c193; --gold:#c9a959; --line:#39402f; --chip:#242c22; }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap{ max-width:880px; margin:0 auto; padding:20px 16px 64px; }
+  h1{ font-family:Georgia, "Times New Roman", serif; font-size:27px; margin:4px 0 2px; }
+  .sub{ color:var(--muted); margin:0 0 14px; }
+  .authrow{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0 18px; }
+  button{ font:inherit; cursor:pointer; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); border-radius:999px; padding:7px 14px; }
+  button.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark){ button.primary{ color:#10150f; } }
+  button.danger{ border-color:var(--danger); color:var(--danger); }
+  button.armed{ background:var(--danger); color:#fff; border-color:var(--danger); }
+  button:disabled{ opacity:.55; cursor:default; }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 16px; margin:0 0 12px; }
+  .card h3{ margin:0 0 4px; font-size:18px; font-family:Georgia, serif; }
+  .card.deleted h3{ text-decoration:line-through; opacity:.65; }
+  .meta{ color:var(--muted); font-size:14px; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .chip{ background:var(--chip); border-radius:999px; padding:2px 10px; font-size:13px; }
+  .chip.status-live{ background:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark){ .chip.status-live{ color:#10150f; } }
+  .chip.stale{ background:#f3d9a4; color:#5c4510; }
+  .chip.deleted{ background:var(--danger); color:#fff; }
+  .rowbtns{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .toolbar{ position:sticky; top:0; background:var(--bg); padding:10px 0 8px; z-index:5; }
+  .searchwrap{ position:relative; margin-bottom:10px; }
+  #q{ width:100%; font-size:16px; padding:11px 44px 11px 14px; border:1px solid var(--line);
+    border-radius:999px; background:var(--surface); color:var(--ink); }
+  #q-clr{ position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
+    background:var(--surface); display:none; line-height:1; padding:0; }
+  .pillrow{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
+  .pillrow .lbl{ font-size:13px; color:var(--muted); width:64px; }
+  .pill{ padding:5px 12px; font-size:14px; }
+  .pill[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{ color:#10150f; } }
+  .pill .n{ opacity:.75; font-size:12.5px; }
+  .countline{ color:var(--muted); font-size:14px; margin:6px 0 12px; }
+  .banner{ border:1px dashed var(--gold); border-radius:var(--radius); padding:14px 16px; margin-bottom:14px; }
+  .hidden{ display:none !important; }
+  form .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+  @media (max-width:620px){ form .grid{ grid-template-columns:1fr; } }
+  label{ display:block; font-size:13.5px; color:var(--muted); margin-bottom:3px; }
+  input[type="text"], input[type="number"], select, textarea{
+    width:100%; font-size:16px; padding:9px 11px; border:1px solid var(--line);
+    border-radius:10px; background:var(--surface); color:var(--ink); }
+  textarea{ min-height:64px; resize:vertical; }
+  .full{ grid-column:1 / -1; }
+  .notice{ border:1px solid var(--line); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; }
+  .err{ color:var(--danger); }
+  code{ background:var(--chip); padding:1px 6px; border-radius:6px; font-size:13.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎁 Experiences Admin</h1>
+  <p class="sub">Gold Country Experience Registry — the catalog pipeline. Places says where, Events says when, Experiences says what's bookable, for how much, from whom.</p>
+  <div class="authrow">
+    <span data-ba-state>Admin sign-in required.</span>
+    <button data-ba-auth>Sign in with Google</button>
+  </div>
+
+  <div id="signed-out" class="notice">
+    Sign in with the admin account to review and edit listings. The public only ever sees listings whose status is <strong>Live</strong>.
+  </div>
+
+  <main id="admin-main" class="hidden">
+    <div id="seed-banner" class="banner hidden">
+      <strong>No listings yet.</strong> Import the 28 seed candidates compiled for Phase 1 (all status = candidate, <code>deleted_at</code> present-and-null, place links to be made during vetting).
+      <div class="rowbtns"><button id="seed-btn" class="primary">Import the 28 seed candidates</button></div>
+      <p class="meta" id="seed-status"></p>
+    </div>
+
+    <div class="toolbar">
+      <div class="searchwrap">
+        <input id="q" type="text" placeholder="Filter by title, provider, area…" autocomplete="off">
+        <button id="q-clr" title="Clear search" aria-label="Clear search">✕</button>
+      </div>
+      <div class="pillrow" id="status-pills"><span class="lbl">Status</span></div>
+      <div class="pillrow" id="category-pills"><span class="lbl">Category</span></div>
+      <div class="pillrow">
+        <span class="lbl">View</span>
+        <button class="pill" id="stale-pill" aria-pressed="false">⏰ Stale watch <span class="n" id="stale-n"></span></button>
+        <button class="pill" id="new-btn">＋ New candidate</button>
+      </div>
+    </div>
+    <p class="countline" id="countline"></p>
+    <div id="list"></div>
+
+    <section id="editor" class="card hidden">
+      <h3 id="editor-title">Edit listing</h3>
+      <form id="edit-form">
+        <div class="grid" id="fields"></div>
+        <p class="err hidden" id="edit-err"></p>
+        <div class="rowbtns">
+          <button type="submit" class="primary" id="save-btn">Save</button>
+          <button type="button" id="verify-btn">✓ Mark verified today</button>
+          <button type="button" id="delete-btn" class="danger">Delete (soft)</button>
+          <button type="button" id="close-btn">Close</button>
+        </div>
+        <p class="meta">Soft delete stamps <code>deleted_at</code> — the record stays, hidden from every public read, and can be restored here. Confirmed requires the provider's written yes: price, what's included, cancellation terms, payout route.</p>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../s/buddy-admin.js?v=1"></script>
+<script>
+'use strict';
+/* Experiences Admin — PRD v1.0 §7. Data: Firestore `experiences` on
+   fiddletown-events; access gated by firestore.rules isAdmin() and the
+   BuddyAdmin sign-in (same pattern as the Gazette admin surfaces). */
+var STATUSES = ['candidate', 'vetted', 'confirmed', 'live', 'paused'];
+var CATEGORIES = [
+  ['taste', 'Taste'], ['history', 'History & making'], ['outdoors', 'Outdoors'],
+  ['drive', 'Drive'], ['stay-gather', 'Stay & gather']
+];
+var CAT_LABEL = {}; CATEGORIES.forEach(function (c) { CAT_LABEL[c[0]] = c[1]; });
+var STALE_DAYS = 150;           // approaching the 6-month auto-pause (~183d)
+var PAUSE_DAYS = 183;
+
+var state = { user: null, records: [], status: 'all', category: 'all', text: '', stale: false, editingId: null, creating: false };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function todayLocal() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function daysSince(ymd) { if (!ymd) return null; var ms = Date.now() - new Date(ymd + 'T12:00:00').getTime(); return Math.floor(ms / 86400000); }
+function money(cents) { if (cents == null || cents === '') return ''; return '$' + (cents % 100 === 0 ? (cents / 100).toLocaleString() : (cents / 100).toFixed(2)); }
+function db() { return firebase.firestore(); }
+function coll() { return db().collection('experiences'); }
+
+function isStale(r) {
+  if (r.deleted_at) return false;
+  if (['vetted', 'confirmed', 'live'].indexOf(r.status) === -1) return false;
+  if (!r.last_verified_at) return true;
+  return daysSince(r.last_verified_at) > STALE_DAYS;
+}
+function staleNote(r) {
+  if (!r.last_verified_at) return 'never verified';
+  var d = daysSince(r.last_verified_at);
+  var due = new Date(new Date(r.last_verified_at + 'T12:00:00').getTime() + PAUSE_DAYS * 86400000);
+  return 'verified ' + d + 'd ago · auto-pause ~' + due.toISOString().slice(0, 10);
+}
+
+function matches(r, skip) {
+  if (skip !== 'status' && state.status !== 'all' && r.status !== state.status) return false;
+  if (skip !== 'category' && state.category !== 'all' && r.category !== state.category) return false;
+  if (skip !== 'stale' && state.stale && !isStale(r)) return false;
+  return textMatch(r);
+}
+
+function textMatch(r) {
+  if (!state.text) return true;
+  var hay = (r.title + ' ' + (r.provider_name || '') + ' ' + (r.area || '') + ' ' + (r.experience_id || '')).toLowerCase();
+  return hay.indexOf(state.text.toLowerCase()) !== -1;
+}
+/* Faceted count: how many records this pill would show, given every
+   OTHER active filter (Dave's standing rule for database pages). */
+function countFor(dim, value) {
+  return state.records.filter(function (r) {
+    if (dim === 'status') { if (value !== 'all' && r.status !== value) return false; }
+    else if (state.status !== 'all' && r.status !== state.status) return false;
+    if (dim === 'category') { if (value !== 'all' && r.category !== value) return false; }
+    else if (state.category !== 'all' && r.category !== state.category) return false;
+    if (state.stale && !isStale(r)) return false;
+    return textMatch(r);
+  }).length;
+}
+
+function pillRow(el, values, current, dim, onPick) {
+  el.querySelectorAll('button.pill').forEach(function (b) { b.remove(); });
+  values.forEach(function (v) {
+    var n = countFor(dim, v.value);
+    var b = document.createElement('button');
+    b.className = 'pill'; b.type = 'button';
+    b.setAttribute('aria-pressed', current === v.value ? 'true' : 'false');
+    b.innerHTML = esc(v.label) + ' <span class="n">' + n + '</span>';
+    b.addEventListener('click', function () { onPick(current === v.value ? 'all' : v.value); });
+    el.appendChild(b);
+  });
+}
+
+function renderPills() {
+  pillRow(document.getElementById('status-pills'),
+    [{ value: 'all', label: 'All' }].concat(STATUSES.map(function (s) { return { value: s, label: s[0].toUpperCase() + s.slice(1) }; })),
+    state.status, 'status',
+    function (v) { state.status = v; render(); });
+  pillRow(document.getElementById('category-pills'),
+    [{ value: 'all', label: 'All' }].concat(CATEGORIES.map(function (c) { return { value: c[0], label: c[1] }; })),
+    state.category, 'category',
+    function (v) { state.category = v; render(); });
+  var staleCount = state.records.filter(isStale).length;
+  document.getElementById('stale-n').textContent = staleCount ? '(' + staleCount + ')' : '';
+  document.getElementById('stale-pill').setAttribute('aria-pressed', state.stale ? 'true' : 'false');
+}
+
+function priceLine(r) {
+  var bits = [];
+  if (r.price_cents != null) bits.push(money(r.price_cents));
+  if (r.price_note) bits.push(r.price_note);
+  if (!bits.length && r.price_tier) bits.push('tier ' + r.price_tier);
+  else if (r.price_tier) bits.push('(' + r.price_tier + ')');
+  return bits.join(' · ');
+}
+
+function render() {
+  renderPills();
+  var shown = state.records.filter(function (r) { return matches(r); });
+  shown.sort(function (a, b) {
+    var sa = STATUSES.indexOf(a.status), sb = STATUSES.indexOf(b.status);
+    if (sa !== sb) return sa - sb;
+    return (a.title || '').localeCompare(b.title || '');
+  });
+  document.getElementById('countline').textContent =
+    'Showing ' + shown.length + ' of ' + state.records.length + ' listings' +
+    (state.stale ? ' · stale watch: vetted/confirmed/live listings unverified for ' + STALE_DAYS + '+ days (auto-pause at ~6 months)' : '');
+  document.getElementById('seed-banner').classList.toggle('hidden', state.records.length > 0);
+  var list = document.getElementById('list');
+  if (!shown.length) {
+    list.innerHTML = '<div class="card"><p class="meta">' +
+      (state.records.length ? 'Nothing matches the current filters.' : 'No listings loaded yet.') + '</p></div>';
+    return;
+  }
+  list.innerHTML = shown.map(function (r) {
+    var stale = isStale(r);
+    return '<article class="card' + (r.deleted_at ? ' deleted' : '') + '">' +
+      '<h3>' + esc(r.title) + (r.pilot_priority ? ' ★' : '') + '</h3>' +
+      '<div class="chips">' +
+        '<span class="chip status-' + esc(r.status) + '">' + esc(r.status) + '</span>' +
+        '<span class="chip">' + esc(CAT_LABEL[r.category] || r.category) + '</span>' +
+        (r.deleted_at ? '<span class="chip deleted">deleted ' + esc(r.deleted_at) + '</span>' : '') +
+        (stale ? '<span class="chip stale">⏰ ' + esc(staleNote(r)) + '</span>' : '') +
+      '</div>' +
+      '<p class="meta">' +
+        (r.provider_name ? esc(r.provider_name) + ' · ' : '') +
+        (r.area ? esc(r.area) + ' · ' : '') +
+        (priceLine(r) ? esc(priceLine(r)) + ' · ' : '') +
+        'verified: ' + (r.last_verified_at ? esc(r.last_verified_at) + (r.verified_by ? ' by ' + esc(r.verified_by) : '') : 'never') +
+      '</p>' +
+      (r.place_id ? '<p class="meta">Places: <code>' + esc(r.place_id) + '</code></p>'
+                  : '<p class="meta">Places: <em>not linked yet</em></p>') +
+      '<div class="rowbtns">' +
+        '<button data-edit="' + esc(r.experience_id) + '">Edit</button>' +
+        '<button data-verify="' + esc(r.experience_id) + '">✓ Verify today</button>' +
+      '</div></article>';
+  }).join('');
+  list.querySelectorAll('[data-edit]').forEach(function (b) {
+    b.addEventListener('click', function () { openEditor(b.getAttribute('data-edit')); });
+  });
+  list.querySelectorAll('[data-verify]').forEach(function (b) {
+    b.addEventListener('click', function () { verify(b.getAttribute('data-verify')); });
+  });
+}
+
+/* ---------------- editor ---------------- */
+var FIELDS = [
+  ['experience_id', 'Experience ID (slug)', 'text'],
+  ['title', 'Title', 'text'],
+  ['status', 'Status', 'status'],
+  ['category', 'Category', 'category'],
+  ['place_id', 'Places place_id', 'text'],
+  ['area', 'Area (free text, until linked)', 'text'],
+  ['short_description', 'Short description (written for a giver)', 'textarea'],
+  ['provider_name', 'Provider name', 'text'],
+  ['provider_contact', 'Provider contact', 'text'],
+  ['provider_stripe_id', 'Provider Stripe ID', 'text'],
+  ['price_cents', 'Price (cents)', 'number'],
+  ['price_note', 'Price note', 'text'],
+  ['price_tier', 'Price tier ($ / $$ / $$$, ranges ok)', 'text'],
+  ['duration', 'Duration', 'text'],
+  ['group_min', 'Group min', 'number'],
+  ['group_max', 'Group max', 'number'],
+  ['whats_included', "What's included", 'textarea'],
+  ['whats_not', "What's not included", 'textarea'],
+  ['booking_lead_days', 'Booking lead (days)', 'number'],
+  ['valid_months', 'Valid months', 'text'],
+  ['cancellation_terms', 'Cancellation terms', 'textarea'],
+  ['occasions', 'Occasions (comma-separated)', 'list'],
+  ['fundable', 'Fundable', 'checkbox'],
+  ['suggested_split', 'Suggested split', 'text'],
+  ['source', 'Source', 'text'],
+  ['readiness', 'Readiness', 'text'],
+  ['last_verified_at', 'Last verified (YYYY-MM-DD)', 'text'],
+  ['verified_by', 'Verified by', 'text']
+];
+
+function fieldInput(f, r) {
+  var key = f[0], kind = f[2], v = r ? r[key] : '';
+  if (kind === 'status') {
+    return '<select id="f-' + key + '">' + STATUSES.map(function (s) {
+      return '<option value="' + s + '"' + (v === s ? ' selected' : '') + '>' + s + '</option>';
+    }).join('') + '</select>';
+  }
+  if (kind === 'category') {
+    return '<select id="f-' + key + '">' + CATEGORIES.map(function (c) {
+      return '<option value="' + c[0] + '"' + (v === c[0] ? ' selected' : '') + '>' + c[1] + '</option>';
+    }).join('') + '</select>';
+  }
+  if (kind === 'textarea') return '<textarea id="f-' + key + '">' + esc(v || '') + '</textarea>';
+  if (kind === 'list') return '<input type="text" id="f-' + key + '" value="' + esc((v || []).join(', ')) + '">';
+  if (kind === 'checkbox') return '<input type="checkbox" id="f-' + key + '"' + ((r == null || v) ? ' checked' : '') + ' style="width:22px;height:22px">';
+  if (kind === 'number') return '<input type="number" id="f-' + key + '" value="' + (v == null ? '' : v) + '">';
+  return '<input type="text" id="f-' + key + '" value="' + esc(v || '') + '"' +
+    (key === 'experience_id' && !state.creating ? ' readonly' : '') + '>';
+}
+
+function openEditor(id) {
+  var r = state.records.find(function (x) { return x.experience_id === id; }) || null;
+  state.creating = !r;
+  state.editingId = r ? r.experience_id : null;
+  document.getElementById('editor-title').textContent = r ? 'Edit — ' + r.title : 'New candidate';
+  document.getElementById('fields').innerHTML = FIELDS.map(function (f) {
+    var wide = (f[2] === 'textarea' || f[0] === 'title') ? ' class="full"' : '';
+    return '<div' + wide + '><label for="f-' + f[0] + '">' + esc(f[1]) + '</label>' + fieldInput(f, r) + '</div>';
+  }).join('');
+  document.getElementById('verify-btn').classList.toggle('hidden', state.creating);
+  var del = document.getElementById('delete-btn');
+  del.classList.toggle('hidden', state.creating);
+  if (r) del.textContent = r.deleted_at ? 'Restore listing' : 'Delete (soft)';
+  document.getElementById('edit-err').classList.add('hidden');
+  var ed = document.getElementById('editor');
+  ed.classList.remove('hidden');
+  ed.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function collectRecord(base) {
+  // The create-checklist: every schema key is always written, and
+  // deleted_at is present-and-null for a live record (Places lesson).
+  var rec = {
+    experience_id: '', place_id: '', title: '', short_description: '', category: 'taste',
+    status: 'candidate', provider_name: '', provider_contact: '', provider_stripe_id: '',
+    price_cents: null, price_note: '', duration: '', group_min: null, group_max: null,
+    whats_included: '', whats_not: '', booking_lead_days: null, valid_months: '',
+    cancellation_terms: '', occasions: [], fundable: true, suggested_split: '',
+    source: '', last_verified_at: null, verified_by: '', deleted_at: null,
+    area: '', price_tier: '', readiness: ''
+  };
+  if (base) Object.keys(rec).forEach(function (k) { if (base[k] !== undefined) rec[k] = base[k]; });
+  FIELDS.forEach(function (f) {
+    var el = document.getElementById('f-' + f[0]);
+    if (!el) return;
+    var key = f[0], kind = f[2];
+    if (kind === 'number') rec[key] = el.value === '' ? null : Number(el.value);
+    else if (kind === 'list') rec[key] = el.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    else if (kind === 'checkbox') rec[key] = el.checked;
+    else rec[key] = el.value.trim();
+  });
+  if (base && base.pilot_priority) rec.pilot_priority = true;
+  if (base && base.drive_fields) rec.drive_fields = base.drive_fields;
+  if (base && base.created_at) rec.created_at = base.created_at;
+  rec.updated_at = todayLocal();
+  return rec;
+}
+
+function showErr(msg) {
+  var e = document.getElementById('edit-err');
+  e.textContent = msg; e.classList.remove('hidden');
+}
+
+document.getElementById('edit-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var base = state.creating ? null : state.records.find(function (x) { return x.experience_id === state.editingId; });
+  var rec = collectRecord(base);
+  if (!rec.experience_id) return showErr('Experience ID is required.');
+  if (!rec.title) return showErr('Title is required.');
+  var btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  var done = function () { btn.disabled = false; btn.textContent = 'Save'; };
+  var after = function () {
+    done();
+    var i = state.records.findIndex(function (x) { return x.experience_id === rec.experience_id; });
+    if (i >= 0) state.records[i] = rec; else state.records.push(rec);
+    document.getElementById('editor').classList.add('hidden');
+    render();
+  };
+  if (state.creating) {
+    rec.created_at = todayLocal();
+    coll().doc(rec.experience_id).get().then(function (snap) {
+      if (snap.exists) { done(); showErr('A listing with that ID already exists.'); return; }
+      return coll().doc(rec.experience_id).set(rec).then(after);
+    }).catch(function (err) { done(); showErr('Save failed: ' + (err && err.code || err)); });
+  } else {
+    coll().doc(rec.experience_id).set(rec, { merge: true }).then(after)
+      .catch(function (err) { done(); showErr('Save failed: ' + (err && err.code || err)); });
+  }
+});
+
+document.getElementById('verify-btn').addEventListener('click', function () { if (state.editingId) verify(state.editingId); });
+document.getElementById('close-btn').addEventListener('click', function () {
+  document.getElementById('editor').classList.add('hidden');
+});
+var deleteArm = null;
+document.getElementById('delete-btn').addEventListener('click', function () {
+  var r = state.records.find(function (x) { return x.experience_id === state.editingId; });
+  if (!r) return;
+  var btn = this;
+  if (r.deleted_at) {
+    coll().doc(r.experience_id).update({ deleted_at: null, updated_at: todayLocal() }).then(function () {
+      r.deleted_at = null; document.getElementById('editor').classList.add('hidden'); render();
+    });
+    return;
+  }
+  if (!deleteArm) {
+    deleteArm = true; btn.classList.add('armed'); btn.textContent = 'Tap again to soft-delete';
+    setTimeout(function () { deleteArm = null; btn.classList.remove('armed'); btn.textContent = 'Delete (soft)'; }, 4500);
+    return;
+  }
+  deleteArm = null; btn.classList.remove('armed'); btn.textContent = 'Delete (soft)';
+  coll().doc(r.experience_id).update({ deleted_at: todayLocal(), updated_at: todayLocal() }).then(function () {
+    r.deleted_at = todayLocal(); document.getElementById('editor').classList.add('hidden'); render();
+  });
+});
+
+function verify(id) {
+  var r = state.records.find(function (x) { return x.experience_id === id; });
+  if (!r || !state.user) return;
+  coll().doc(id).update({ last_verified_at: todayLocal(), verified_by: state.user.email || '', updated_at: todayLocal() })
+    .then(function () {
+      r.last_verified_at = todayLocal(); r.verified_by = state.user.email || '';
+      render();
+    });
+}
+
+/* ---------------- seed import ---------------- */
+document.getElementById('seed-btn').addEventListener('click', function () {
+  var btn = this, status = document.getElementById('seed-status');
+  btn.disabled = true; status.textContent = 'Importing…';
+  fetch('seed.json').then(function (r) { return r.json(); }).then(function (data) {
+    var batch = db().batch();
+    data.experiences.forEach(function (rec) { batch.set(coll().doc(rec.experience_id), rec); });
+    return batch.commit().then(function () { return data.experiences.length; });
+  }).then(function (n) {
+    status.textContent = 'Imported ' + n + ' candidates.';
+    return load();
+  }).catch(function (err) {
+    btn.disabled = false;
+    status.textContent = 'Import failed: ' + (err && err.code || err) + ' — the listings are unchanged.';
+  });
+});
+
+/* ---------------- toolbar wiring ---------------- */
+var q = document.getElementById('q'), qClr = document.getElementById('q-clr');
+q.addEventListener('input', function () {
+  state.text = q.value; qClr.style.display = q.value ? 'block' : 'none'; render();
+});
+qClr.addEventListener('click', function () {
+  q.value = ''; state.text = ''; qClr.style.display = 'none'; q.focus(); render();
+});
+q.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    var list = document.getElementById('list');
+    var y = list.getBoundingClientRect().top + window.scrollY - 8;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+});
+document.addEventListener('keydown', function (e) {
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F')) {
+    e.preventDefault(); q.focus(); q.select();
+  }
+});
+document.getElementById('stale-pill').addEventListener('click', function () {
+  state.stale = !state.stale; render();
+});
+document.getElementById('new-btn').addEventListener('click', function () { openEditor(null); });
+
+/* ---------------- load + auth ---------------- */
+function load() {
+  return coll().get().then(function (snap) {
+    state.records = snap.docs.map(function (d) { return d.data(); });
+    render();
+  }).catch(function (err) {
+    document.getElementById('countline').textContent = 'Could not load listings (' + (err && err.code || err) + '). If the rules deploy has not landed yet, this is expected — deploy firestore.rules and reload.';
+  });
+}
+
+if (typeof BuddyAdmin !== 'undefined') {
+  BuddyAdmin.init({
+    onError: function (err) {
+      document.getElementById('signed-out').innerHTML = 'Sign-in didn’t complete (' + esc(err && err.code || 'unknown error') + ').';
+    },
+    onChange: function (user, isAdmin) {
+      state.user = user;
+      document.getElementById('signed-out').classList.toggle('hidden', !!user);
+      document.getElementById('admin-main').classList.toggle('hidden', !isAdmin);
+      if (isAdmin) load();
+    }
+  });
+}
+</script>
+</body>
+</html>
