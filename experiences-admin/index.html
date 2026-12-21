@@ -60,6 +60,10 @@
   .pill .n{ opacity:.75; font-size:12.5px; }
   .countline{ color:var(--muted); font-size:14px; margin:6px 0 12px; }
   .banner{ border:1px dashed var(--gold); border-radius:var(--radius); padding:14px 16px; margin-bottom:14px; }
+  .ptr{ position:fixed; top:10px; left:50%; transform:translate(-50%,-90px); z-index:60; display:flex; align-items:center; gap:8px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:14px; box-shadow:0 4px 16px rgba(0,0,0,.18); pointer-events:none; }
+  .ptr-spin{ width:15px; height:15px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--accent); flex:none; }
+  .ptr.loading .ptr-spin{ animation:ptrspin .7s linear infinite; }
+  @keyframes ptrspin{ to{ transform:rotate(360deg); } }
   .hidden{ display:none !important; }
   form .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
   @media (max-width:620px){ form .grid{ grid-template-columns:1fr; } }
@@ -75,6 +79,7 @@
 </style>
 </head>
 <body>
+<div id="ptr" class="ptr hidden"><span class="ptr-spin"></span><span id="ptr-label">Pull to refresh</span></div>
 <div class="wrap">
   <h1>🎁 Experiences Admin</h1>
   <p class="sub">Gold Country Experience Registry — the catalog pipeline. Places says where, Events says when, Experiences says what's bookable, for how much, from whom.</p>
@@ -591,6 +596,51 @@ document.getElementById('repair-btn').addEventListener('click', function () {
     btn.disabled = false;
     status.textContent = 'Repair failed partway: ' + (err && err.code || err) + ' — re-check the listings before retrying.';
   });
+});
+
+/* ---------------- pull-to-refresh ----------------
+   Inherited database-page standard: a page with a live feed carries
+   pull-to-refresh. A downward pull at the very top re-fetches the
+   listings; the banner states (Import / Fill gaps / repair) follow
+   from load(), so the gesture always lands on current data. Inert
+   while signed out, while the editor is open, and mid-refresh. */
+var ptrStartY = null, ptrPull = 0, ptrBusy = false;
+document.addEventListener('touchstart', function (e) {
+  var main = document.getElementById('admin-main');
+  if (ptrBusy || !state.user || main.classList.contains('hidden') || state.editingId || state.creating) { ptrStartY = null; return; }
+  ptrStartY = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null;
+  ptrPull = 0;
+}, { passive: true });
+document.addEventListener('touchmove', function (e) {
+  if (ptrStartY === null) return;
+  var dy = e.touches[0].clientY - ptrStartY;
+  if (dy > 0 && window.scrollY <= 0) {
+    ptrPull = dy;
+    var el = document.getElementById('ptr');
+    el.classList.remove('hidden');
+    el.style.transform = 'translate(-50%,' + Math.min(dy * 0.4 - 70, 12) + 'px)';
+    document.getElementById('ptr-label').textContent = dy > 120 ? 'Release to refresh' : 'Pull to refresh';
+    if (dy > 8) e.preventDefault();
+  }
+}, { passive: false });
+document.addEventListener('touchend', function () {
+  if (ptrStartY === null) return;
+  var el = document.getElementById('ptr');
+  if (ptrPull > 120 && !ptrBusy) {
+    ptrBusy = true;
+    el.style.transform = 'translate(-50%,0)';
+    el.classList.add('loading');
+    document.getElementById('ptr-label').textContent = 'Refreshing…';
+    load().then(function () {
+      setTimeout(function () {
+        el.classList.add('hidden'); el.classList.remove('loading'); el.style.transform = '';
+        ptrBusy = false;
+      }, 350);
+    });
+  } else {
+    el.classList.add('hidden'); el.style.transform = '';
+  }
+  ptrStartY = null; ptrPull = 0;
 });
 
 /* ---------------- toolbar wiring ---------------- */
