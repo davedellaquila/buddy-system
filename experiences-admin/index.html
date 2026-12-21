@@ -89,8 +89,8 @@
 
   <main id="admin-main" class="hidden">
     <div id="seed-banner" class="banner hidden">
-      <strong>No listings yet.</strong> Import the 28 seed candidates compiled for Phase 1 (all status = candidate, <code>deleted_at</code> present-and-null, place links to be made during vetting).
-      <div class="rowbtns"><button id="seed-btn" class="primary">Import the 28 seed candidates</button></div>
+      <strong>No listings yet.</strong> Import the Phase 1 catalog: 28 listings — 21 candidates plus the 7 Registry Buddy has already vetted (same doc ids, no duplicates; every record carries <code>deleted_at</code> present-and-null; place links are made during vetting).
+      <div class="rowbtns"><button id="seed-btn" class="primary">Import the catalog (28 listings)</button></div>
       <p class="meta" id="seed-status"></p>
     </div>
 
@@ -264,6 +264,10 @@ function render() {
       '</p>' +
       (r.place_id ? '<p class="meta">Places: <code>' + esc(r.place_id) + '</code></p>'
                   : '<p class="meta">Places: <em>not linked yet</em></p>') +
+      (r.outreach_status ? '<p class="meta">Outreach: <strong>' + esc(r.outreach_status) + '</strong>' +
+        (r.outreach_owner ? ' · owner: ' + esc(r.outreach_owner) : '') +
+        ((r.open_questions || []).length ? ' · ⚠ ' + r.open_questions.length + ' open question' + (r.open_questions.length > 1 ? 's' : '') + ' before confirmed' : '') + '</p>' : '') +
+      (r.registry_fit_note ? '<p class="meta"><em>' + esc(r.registry_fit_note) + '</em></p>' : '') +
       '<div class="rowbtns">' +
         '<button data-edit="' + esc(r.experience_id) + '">Edit</button>' +
         '<button data-verify="' + esc(r.experience_id) + '">✓ Verify today</button>' +
@@ -306,8 +310,15 @@ var FIELDS = [
   ['source', 'Source', 'text'],
   ['readiness', 'Readiness', 'text'],
   ['last_verified_at', 'Last verified (YYYY-MM-DD)', 'text'],
-  ['verified_by', 'Verified by', 'text']
+  ['verified_by', 'Verified by', 'text'],
+  ['vetting_evidence', 'Vetting evidence (one per line — published sources this status rests on)', 'lines'],
+  ['open_questions', 'Open questions (one per line — what stands between vetted and confirmed)', 'lines'],
+  ['outreach_status', 'Outreach status', 'outreach_status'],
+  ['outreach_owner', 'Outreach owner', 'outreach_owner'],
+  ['registry_fit_note', 'Registry fit note (the honest caveat — shown on the card)', 'textarea']
 ];
+var OUTREACH_STATUSES = ['', 'not-started', 'draft-ready', 'held', 'sent', 'replied'];
+var OUTREACH_OWNERS = ['', 'dave', 'registry-buddy-draft'];
 
 function fieldInput(f, r) {
   var key = f[0], kind = f[2], v = r ? r[key] : '';
@@ -321,6 +332,13 @@ function fieldInput(f, r) {
       return '<option value="' + c[0] + '"' + (v === c[0] ? ' selected' : '') + '>' + c[1] + '</option>';
     }).join('') + '</select>';
   }
+  if (kind === 'outreach_status' || kind === 'outreach_owner') {
+    var opts = kind === 'outreach_status' ? OUTREACH_STATUSES : OUTREACH_OWNERS;
+    return '<select id="f-' + key + '">' + opts.map(function (o) {
+      return '<option value="' + o + '"' + (v === o ? ' selected' : '') + '>' + (o || '—') + '</option>';
+    }).join('') + '</select>';
+  }
+  if (kind === 'lines') return '<textarea id="f-' + key + '">' + esc((v || []).join('\n')) + '</textarea>';
   if (kind === 'textarea') return '<textarea id="f-' + key + '">' + esc(v || '') + '</textarea>';
   if (kind === 'list') return '<input type="text" id="f-' + key + '" value="' + esc((v || []).join(', ')) + '">';
   if (kind === 'checkbox') return '<input type="checkbox" id="f-' + key + '"' + ((r == null || v) ? ' checked' : '') + ' style="width:22px;height:22px">';
@@ -335,7 +353,7 @@ function openEditor(id) {
   state.editingId = r ? r.experience_id : null;
   document.getElementById('editor-title').textContent = r ? 'Edit — ' + r.title : 'New candidate';
   document.getElementById('fields').innerHTML = FIELDS.map(function (f) {
-    var wide = (f[2] === 'textarea' || f[0] === 'title') ? ' class="full"' : '';
+    var wide = (f[2] === 'textarea' || f[2] === 'lines' || f[0] === 'title') ? ' class="full"' : '';
     return '<div' + wide + '><label for="f-' + f[0] + '">' + esc(f[1]) + '</label>' + fieldInput(f, r) + '</div>';
   }).join('');
   document.getElementById('verify-btn').classList.toggle('hidden', state.creating);
@@ -358,7 +376,9 @@ function collectRecord(base) {
     whats_included: '', whats_not: '', booking_lead_days: null, valid_months: '',
     cancellation_terms: '', occasions: [], fundable: true, suggested_split: '',
     source: '', last_verified_at: null, verified_by: '', deleted_at: null,
-    area: '', price_tier: '', readiness: ''
+    area: '', price_tier: '', readiness: '',
+    vetting_evidence: [], open_questions: [], outreach_status: '', outreach_owner: '',
+    registry_fit_note: ''
   };
   if (base) Object.keys(rec).forEach(function (k) { if (base[k] !== undefined) rec[k] = base[k]; });
   FIELDS.forEach(function (f) {
@@ -367,6 +387,7 @@ function collectRecord(base) {
     var key = f[0], kind = f[2];
     if (kind === 'number') rec[key] = el.value === '' ? null : Number(el.value);
     else if (kind === 'list') rec[key] = el.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    else if (kind === 'lines') rec[key] = el.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
     else if (kind === 'checkbox') rec[key] = el.checked;
     else rec[key] = el.value.trim();
   });
@@ -455,7 +476,7 @@ document.getElementById('seed-btn').addEventListener('click', function () {
     data.experiences.forEach(function (rec) { batch.set(coll().doc(rec.experience_id), rec); });
     return batch.commit().then(function () { return data.experiences.length; });
   }).then(function (n) {
-    status.textContent = 'Imported ' + n + ' candidates.';
+    status.textContent = 'Imported ' + n + ' listings.';
     return load();
   }).catch(function (err) {
     btn.disabled = false;
