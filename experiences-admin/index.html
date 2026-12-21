@@ -94,6 +94,12 @@
       <p class="meta" id="seed-status"></p>
     </div>
 
+    <div id="fillgaps-bar" class="banner hidden">
+      <strong>Catalog file updates.</strong> Fill only the empty description / provider-link fields from the catalog file — it never overwrites anything already on a listing.
+      <div class="rowbtns"><button id="fillgaps-btn">Fill gaps from the catalog file</button></div>
+      <p class="meta" id="fillgaps-status"></p>
+    </div>
+
     <div class="toolbar">
       <div class="searchwrap">
         <input id="q" type="text" placeholder="Filter by title, provider, area…" autocomplete="off">
@@ -493,6 +499,44 @@ document.getElementById('seed-btn').addEventListener('click', function () {
   });
 });
 
+/* ---------------- fill gaps from the catalog file ----------------
+   For a catalog imported before a field existed: backfill ONLY the
+   fields that are empty on the live record and filled in seed.json
+   (experience_url, short_description). Never overwrites a value. */
+document.getElementById('fillgaps-btn').addEventListener('click', function () {
+  var btn = this, status = document.getElementById('fillgaps-status');
+  btn.disabled = true; status.textContent = 'Checking the catalog file…';
+  fetch('seed.json').then(function (r) { return r.json(); }).then(function (data) {
+    var jobs = [];
+    data.experiences.forEach(function (s) {
+      var live = state.records.find(function (x) { return x.experience_id === s.experience_id; });
+      if (!live) return;
+      var patch = {};
+      ['experience_url', 'short_description'].forEach(function (k) {
+        if ((!live[k]) && s[k]) patch[k] = s[k];
+      });
+      if (Object.keys(patch).length) {
+        patch.updated_at = todayLocal();
+        jobs.push(coll().doc(s.experience_id).update(patch).then(function () {
+          Object.keys(patch).forEach(function (k) { live[k] = patch[k]; });
+          return Object.keys(patch).length - 1;
+        }));
+      }
+    });
+    return Promise.all(jobs);
+  }).then(function (counts) {
+    var fields = counts.reduce(function (a, b) { return a + b; }, 0);
+    status.textContent = fields
+      ? 'Filled ' + fields + ' empty field' + (fields > 1 ? 's' : '') + ' across ' + counts.length + ' listing' + (counts.length > 1 ? 's' : '') + '. Nothing already filled was touched.'
+      : 'No gaps — every description and provider link in the catalog file is already on its listing.';
+    btn.disabled = false;
+    render();
+  }).catch(function (err) {
+    btn.disabled = false;
+    status.textContent = 'Fill failed: ' + (err && err.code || err) + ' — nothing was changed.';
+  });
+});
+
 /* ---------------- toolbar wiring ---------------- */
 var q = document.getElementById('q'), qClr = document.getElementById('q-clr');
 q.addEventListener('input', function () {
@@ -528,6 +572,7 @@ document.getElementById('new-btn').addEventListener('click', function () { openE
 function syncBanner() {
   var banner = document.getElementById('seed-banner');
   var copy = document.getElementById('seed-copy');
+  document.getElementById('fillgaps-bar').classList.toggle('hidden', !(state.user && state.records.length > 0));
   if (!state.user || state.records.length > 0) { banner.classList.add('hidden'); return; }
   banner.classList.remove('hidden');
   if (state.loadError) {
