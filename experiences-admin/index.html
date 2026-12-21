@@ -89,7 +89,7 @@
 
   <main id="admin-main" class="hidden">
     <div id="seed-banner" class="banner hidden">
-      <strong>No listings yet.</strong> Import the Phase 1 catalog: 28 listings — 21 candidates plus the 7 Registry Buddy has already vetted (same doc ids, no duplicates; every record carries <code>deleted_at</code> present-and-null; place links are made during vetting).
+      <span id="seed-copy"><strong>No listings yet.</strong> Import the Phase 1 catalog: 28 listings — 21 candidates plus the 7 Registry Buddy has already vetted (same doc ids, no duplicates; every record carries <code>deleted_at</code> present-and-null; place links are made during vetting).</span>
       <div class="rowbtns"><button id="seed-btn" class="primary">Import the catalog (28 listings)</button></div>
       <p class="meta" id="seed-status"></p>
     </div>
@@ -145,7 +145,7 @@ var CAT_LABEL = {}; CATEGORIES.forEach(function (c) { CAT_LABEL[c[0]] = c[1]; })
 var STALE_DAYS = 150;           // approaching the 6-month auto-pause (~183d)
 var PAUSE_DAYS = 183;
 
-var state = { user: null, records: [], status: 'all', category: 'all', text: '', stale: false, editingId: null, creating: false };
+var state = { user: null, records: [], status: 'all', category: 'all', text: '', stale: false, editingId: null, creating: false, loaded: false, loadError: null };
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function todayLocal() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -239,7 +239,7 @@ function render() {
   document.getElementById('countline').textContent =
     'Showing ' + shown.length + ' of ' + state.records.length + ' listings' +
     (state.stale ? ' · stale watch: vetted/confirmed/live listings unverified for ' + STALE_DAYS + '+ days (auto-pause at ~6 months)' : '');
-  document.getElementById('seed-banner').classList.toggle('hidden', state.records.length > 0);
+  syncBanner();
   var list = document.getElementById('list');
   if (!shown.length) {
     list.innerHTML = '<div class="card"><p class="meta">' +
@@ -484,7 +484,9 @@ document.getElementById('seed-btn').addEventListener('click', function () {
     return load();
   }).catch(function (err) {
     btn.disabled = false;
-    status.textContent = 'Import failed: ' + (err && err.code || err) + ' — the listings are unchanged.';
+    state.loadError = (err && err.code) || String(err);
+    status.textContent = 'Import failed: ' + state.loadError + ' — the listings are unchanged.';
+    syncBanner();
   });
 });
 
@@ -515,12 +517,33 @@ document.getElementById('stale-pill').addEventListener('click', function () {
 document.getElementById('new-btn').addEventListener('click', function () { openEditor(null); });
 
 /* ---------------- load + auth ---------------- */
+/* The Import banner must never depend on a successful load: Dave
+   needs to SEE the control in the permission-denied state (rules not
+   deployed yet) and in the empty-collection state alike. It is shown
+   to the signed-in admin whenever no listings are loaded, with copy
+   that matches the state; it hides only once listings exist. */
+function syncBanner() {
+  var banner = document.getElementById('seed-banner');
+  var copy = document.getElementById('seed-copy');
+  if (!state.user || state.records.length > 0) { banner.classList.add('hidden'); return; }
+  banner.classList.remove('hidden');
+  if (state.loadError) {
+    copy.innerHTML = '<strong>The catalog import is ready — it is waiting on the security-rules deploy.</strong> Firestore is currently refusing reads and writes (' +
+      esc(state.loadError) + '), which is exactly what the deploy fixes. The Import button below will work as soon as the deployed page reloads; clicking it now just returns the same refusal, and nothing is written.';
+  } else if (state.loaded) {
+    copy.innerHTML = '<strong>No listings yet.</strong> Import the Phase 1 catalog: 28 listings — 21 candidates plus the 7 Registry Buddy has already vetted (same doc ids, no duplicates; every record carries <code>deleted_at</code> present-and-null; place links are made during vetting).';
+  }
+}
+
 function load() {
   return coll().get().then(function (snap) {
     state.records = snap.docs.map(function (d) { return d.data(); });
+    state.loaded = true; state.loadError = null;
     render();
   }).catch(function (err) {
-    document.getElementById('countline').textContent = 'Could not load listings (' + (err && err.code || err) + '). If the rules deploy has not landed yet, this is expected — deploy firestore.rules and reload.';
+    state.loadError = (err && err.code) || String(err);
+    document.getElementById('countline').textContent = 'Could not load listings (' + state.loadError + '). If the rules deploy has not landed yet, this is expected — deploy firestore.rules and reload.';
+    syncBanner();
   });
 }
 
@@ -533,7 +556,7 @@ if (typeof BuddyAdmin !== 'undefined') {
       state.user = user;
       document.getElementById('signed-out').classList.toggle('hidden', !!user);
       document.getElementById('admin-main').classList.toggle('hidden', !isAdmin);
-      if (isAdmin) load();
+      if (isAdmin) { syncBanner(); load(); }
     }
   });
 }
