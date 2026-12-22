@@ -15646,7 +15646,7 @@ function initSearch(){
     cb.addEventListener('click', () => {
       bs.value = '';
       bs.dispatchEvent(new Event('input', {bubbles: true}));
-      sync(); bs.focus();
+      sync(); bs.removeAttribute('readonly'); bs.focus();
       // Clearing the filter restores the full Atlas view
       if (S.view === 'tree' || S.sel === 'view:tree') renderOrgTree();
     });
@@ -15712,11 +15712,11 @@ function initSearch(){
           recordRecent(t);
           bs.value = t;
           bs.dispatchEvent(new Event('input', {bubbles: true}));
-          bs.focus();
+          bs.removeAttribute('readonly'); bs.focus();
         });
       });
       const clr = ac.querySelector('.bac-clear');
-      if (clr) clr.addEventListener('click', () => { S.recentSearches = []; save(); acClose(); bs.focus(); });
+      if (clr) clr.addEventListener('click', () => { S.recentSearches = []; save(); acClose(); bs.removeAttribute('readonly'); bs.focus(); });
     };
     const acRender = () => {
       if (!ac) return;
@@ -16527,6 +16527,21 @@ updateTokenGating();
    READONLY — a readonly field never draws a credential suggestion — and
    the readonly flag is lifted the moment the field takes focus, in the same
    gesture, so typing works normally; it is restored on blur. */
+/* Dave 2026-12-21: iOS raises the keyboard only when the field is editable
+   at the moment focus lands — the focusin lifter above runs a beat too late,
+   so a tap on a still-readonly field focused silently with no keyboard.
+   Lift readonly in the gesture itself (pointerdown/touchstart precede
+   focus), so the tap path is editable-at-focus on iPad; the focusin lifter
+   stays as the backstop for keyboard/programmatic focus, which accepts
+   focus-without-keyboard where no gesture exists. */
+document.addEventListener('pointerdown', function (e) {
+  var t = e.target;
+  if (t && t.matches && t.matches('input[data-nofill]')) t.removeAttribute('readonly');
+}, true);
+document.addEventListener('touchstart', function (e) {
+  var t = e.target;
+  if (t && t.matches && t.matches('input[data-nofill]')) t.removeAttribute('readonly');
+}, {capture: true, passive: true});
 document.addEventListener('focusin', function (e) {
   var t = e.target;
   if (t && t.matches && t.matches('input[data-nofill]')) t.removeAttribute('readonly');
