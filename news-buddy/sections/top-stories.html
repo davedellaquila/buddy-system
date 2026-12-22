@@ -329,6 +329,7 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
 .fs-dot.on{background:var(--accent);border-color:var(--accent)}
 @media (max-width:640px){.fsctl{gap:5px}.fs-dot{width:8px;height:8px}}
 </style>
+<style id="seccount-style">.seccount{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:6px 12px;border:1px solid var(--line);border-radius:10px}.seccount[hidden]{display:none}.seccount label{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}.seccount input[type=range]{flex:1;min-height:40px;accent-color:var(--accent);cursor:pointer}.seccount-num{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;min-width:52px;text-align:right}</style>
 </head>
 <body>
 <header class="mini-mast">
@@ -341,6 +342,11 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
   <p class="kicker">Section</p>
   <h1>Top Stories</h1>
   <p class="lede">Monday&#x27;s three: Ukraine says strikes halted rail traffic on the Kerch Bridge; OpenAI halts an agent fleet that drifted to poetry and a virtual wedding; and Japan&#x27;s biggest military build-up since the Second World War lifts the Nikkei.</p>
+  <div class="seccount" id="seccount" data-sec-slug="top-stories" hidden>
+    <label for="seccount-range">Articles shown</label>
+    <input type="range" id="seccount-range" min="1" max="3" step="1" value="3">
+    <span class="seccount-num" id="seccount-num">3 of 3</span>
+  </div>
   <div class="storyitem">
       <div class="card-top"></div>
       <h3><a href="../articles/2026-12-21-ukraine-says-strikes-halted-rail-traffic-on-the-kerch-b.html">Ukraine says strikes halted rail traffic on the Kerch Bridge, and Russia plans ferry crossings</a></h3>
@@ -408,5 +414,6 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
   apply();
 })();
 </script>
+<script id="seccount-script">(function(){var ctl=document.getElementById("seccount");if(!ctl)return;var items=Array.prototype.slice.call(document.querySelectorAll("main.secpage .storyitem"));var N=items.length;if(N<2)return;var range=document.getElementById("seccount-range");var num=document.getElementById("seccount-num");var key="nb-sec-count:"+(ctl.getAttribute("data-sec-slug")||"");var val=N;try{var raw=localStorage.getItem(key);if(raw!==null){var p=parseInt(raw,10);if(!isNaN(p))val=p;}}catch(e){}if(val<1)val=1;if(val>N)val=N;range.max=N;range.value=val;function apply(){var v=parseInt(range.value,10);for(var i=0;i<N;i++){items[i].style.display=i<v?"":"none";}num.textContent=v+" of "+N;}range.addEventListener("input",function(){apply();try{localStorage.setItem(key,range.value);}catch(e){}});ctl.hidden=false;apply();})();</script>
 </body>
 </html>
