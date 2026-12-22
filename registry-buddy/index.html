@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registry Buddy — Gold Country Experience Registry</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#fbf6ea; --surface:#fffdf6; --card:#ffffff; --text:#2b2118; --muted:#6f6152;
+  --border:#e6d9bd; --accent:#9a6b12; --accent2:#7a1f2b; --gold:#c9971c; --goldsoft:#f3e3b3;
+  --ok:#2e7d32; --ribbon:#7a1f2b; --shadow:0 6px 24px rgba(90,60,10,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171310; --surface:#201a15; --card:#241d17; --text:#f3e9d7; --muted:#b8a88f;
+    --border:#453723; --accent:#e3b341; --accent2:#e08a94; --gold:#e3b341; --goldsoft:#3a2d12;
+    --ok:#81c784; --ribbon:#a63a47; --shadow:0 6px 24px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:8px 16px;background:var(--surface);border-bottom:2px solid var(--gold);box-shadow:var(--shadow)}
+header.top .brand{font-weight:900;font-size:17px;white-space:nowrap}
+header.top nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+header.top nav a{text-decoration:none;font-weight:600}
+.hear{display:inline-flex;align-items:center;gap:6px;background:var(--goldsoft);color:var(--text);border:1px solid var(--gold);
+  border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
+main{max-width:1060px;margin:0 auto;padding:20px 16px 48px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--surface),var(--goldsoft));
+  border:1px solid var(--border);border-radius:18px;padding:26px 24px 22px;margin-bottom:20px}
+.hero::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:34px;transform:translateX(-50%);
+  background:var(--ribbon);opacity:.10}
+.hero::after{content:"";position:absolute;left:0;right:0;top:50%;height:34px;transform:translateY(-50%);
+  background:var(--ribbon);opacity:.10}
+.hero>*{position:relative;z-index:1}
+.tag{display:inline-block;background:var(--card);border:2px dashed var(--gold);border-radius:10px;
+  padding:10px 16px;transform:rotate(-1.2deg);box-shadow:var(--shadow)}
+.tag .to{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.tag .for{font-size:clamp(22px,4.5vw,34px);font-weight:900;line-height:1.15}
+.hero p.lede{max-width:640px;font-size:16px;margin:14px 0 4px}
+.hero p.lede b{color:var(--accent2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat .n{font-size:28px;font-weight:900;color:var(--accent)}
+.stat .l{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+section.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:20px;box-shadow:var(--shadow)}
+section.card h2{margin:0 0 6px;font-size:21px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.pipeline{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:8px}
+.stage{flex:1 1 110px;text-align:center;padding:12px 6px;background:var(--surface);border:1px solid var(--border)}
+.stage:first-child{border-radius:12px 0 0 12px}.stage:last-child{border-radius:0 12px 12px 0}
+.stage .n{font-size:24px;font-weight:900}.stage .l{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stage.hot{background:var(--goldsoft);border-color:var(--gold)}
+.arrow{align-self:center;padding:0 2px;color:var(--accent);font-weight:900}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:172px 1fr 34px;gap:10px;align-items:center;font-size:14px}
+.bar .track{background:var(--goldsoft);border-radius:999px;height:16px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent2));border-radius:999px;
+  animation:grow 1s ease-out}
+@keyframes grow{from{width:0}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{border:1.5px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;
+  padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{color:#1c1508} }
+.searchwrap{position:relative;max-width:520px}
+.searchwrap input{width:100%;font-size:16px;padding:11px 40px 11px 14px;border:2px solid var(--border);
+  border-radius:10px;background:var(--bg);color:var(--text)}
+.clearx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;
+  border:1.5px solid var(--muted);background:var(--card);color:var(--muted);cursor:pointer;display:none;line-height:1;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.exp{border:1px solid var(--border);border-top:5px solid var(--gold);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.exp h3{margin:0 0 4px;font-size:15px;line-height:1.3}
+.exp .meta{font-size:12.5px;color:var(--muted)}
+.exp .prov{font-size:12.5px;font-weight:700;margin-top:5px}
+.badge{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-top:7px;
+  background:var(--goldsoft);color:var(--text);border:1px solid var(--gold)}
+.badge.pilot{background:var(--ribbon);color:#fff;border-color:var(--ribbon)}
+.badge.parked{background:transparent;color:var(--muted);border-style:dashed}
+.task{border:1.5px solid var(--border);border-left:6px solid var(--accent2);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--surface)}
+.task h3{margin:0 0 4px;font-size:16px}
+.task p{margin:0 0 8px;font-size:14px}
+.task .who{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent2)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.actions button{border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;
+  padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.actions button:hover{border-color:var(--accent)}
+.disp{font-size:13px;font-weight:700;color:var(--ok);margin-top:8px;display:none}
+.notebox{display:none;margin-top:9px}
+.notebox textarea{width:100%;font-size:16px;border:2px solid var(--border);border-radius:8px;padding:8px 10px;
+  background:var(--bg);color:var(--text);font-family:inherit;min-height:56px}
+.savednote{font-size:13px;color:var(--muted);margin-top:6px;font-style:italic}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.kv .cell{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kv .cell b{display:block;margin-bottom:3px}
+.kv .cell span{font-size:13.5px;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 0 30px}
+.header-tip{position:relative;overflow:hidden;flex:none;display:inline-flex;align-items:center;gap:.45em;padding:6px 12px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:800;line-height:1;color:#fff;background:linear-gradient(135deg,#7c4dff,#b388ff);box-shadow:0 4px 14px rgba(124,77,255,.35);animation:tip-breathe 3.2s ease-in-out infinite;white-space:nowrap;margin-left:auto}
+.header-tip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 65%);transform:translateX(-110%);animation:tip-sheen 8s ease-in-out infinite}
+.header-tip .jar{display:inline-block;font-size:1.1em}
+.header-tip:hover .jar{animation:tip-spin .7s cubic-bezier(.34,1.56,.64,1)}
+.header-tip:focus-visible{outline:3px solid #ffd54f;outline-offset:3px}
+@keyframes tip-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes tip-sheen{0%{transform:translateX(-110%)}16%{transform:translateX(110%)}100%{transform:translateX(110%)}}
+@keyframes tip-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.header-tip,.header-tip:hover .jar{animation:none}.header-tip::after{display:none}}
+.dumpbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:32px}
+.dumpbox h2{margin:0 0 6px;font-size:20px}
+.dumpbox-sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+.dumpbox textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);border:2px solid var(--muted);border-radius:8px;padding:10px 12px;font-size:16px;color:var(--text);font-family:inherit}
+.dumpbox textarea:focus{outline:none;border-color:var(--accent)}
+.dumpbox-row{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.dumpbox-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:14px;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme: dark){.dumpbox-btn{color:#1c1508}}
+.dumpbox-btn.saved{background:var(--ok);color:#fff}
+.dumpbox-status{font-size:13px;color:var(--muted)}
+.dumpbox-status.flash{color:var(--ok);font-weight:700}
+.dumpbox-hint{font-size:12px;color:var(--muted);margin-top:8px}
+.dumpbox-token{background:color-mix(in srgb,#f59e0b 9%,var(--bg));border:2px solid #f59e0b;box-shadow:0 0 0 3px color-mix(in srgb,#f59e0b 16%,transparent);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.dumpbox-token p{margin-bottom:8px;font-weight:700;color:#cf222e}
+@media (prefers-color-scheme: dark){.dumpbox-token p{color:#ff7b72}}
+.dumpbox-tokenrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dumpbox-tokenrow input{flex:1;min-width:170px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:16px;color:var(--text)}
+.dumpbox-tokenrow button{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.dumpbox-tokenrow a{color:var(--accent);font-size:13px}
+@media (max-width:560px){ .bar{grid-template-columns:104px 1fr 30px} .stage{flex-basis:44%} .stage{border-radius:10px!important;margin-bottom:6px} .arrow{display:none} }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">🎁 Registry Buddy</span>
+  <nav>
+    <a href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a>
+    <a href="about.html">Full record</a>
+  </nav>
+  <button class="hear" id="hearBtn" type="button">🔊 Hear my role</button>
+  <audio id="roleAudio" src="role-intro.mp3" preload="none"></audio>
+  <a class="header-tip" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" aria-label="Tip Jar — if this page helped you, you can leave Dave a tip on Ko-fi"><span class="jar" aria-hidden="true">🫙</span><span>Tip Jar</span></a>
+</header>
+<main>
+  <div class="hero">
+    <div class="tag"><div class="to">A gift tag, not a gift shop — for</div>
+    <div class="for">Gold Country<br>Experience Registry</div></div>
+    <p class="lede">I keep the catalog honest: every local experience a guest can chip in toward, carried from <b>candidate → vetted → confirmed → live</b> — with a price, a provider's written yes, and cancellation terms before it ever goes public. No price and no yes, no listing. That's the whole job, and I don't bend it.</p>
+    <p class="lede" style="font-size:14px">First occasion: <b>milestone birthdays, 60th–90th</b> · Brand: <a href="https://davedellaquila.github.io/buddy-system/gazette-buddy/">Fiddletown Gazette</a>-facing · Money: <a href="https://docs.google.com/document/d/1huHxQavNK7RGV4gRGHzOa13hUzWG8i6Wj_cVJkPCiGc/edit">held by Stripe Connect via dellaquila.com</a> · Fee: 10%</p>
+  </div>
+
+  <div class="stats" aria-label="Catalog at a glance">
+    <div class="stat"><div class="n">32</div><div class="l">In the catalog</div></div>
+    <div class="stat"><div class="n">5</div><div class="l">Categories</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">Price tiers</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">Ready now</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">Pilot priority</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">Confirmed yet</div></div>
+    <div class="stat"><div class="n">15+</div><div class="l">Confirmed = Phase 1 exit</div></div>
+  </div>
+
+  <section class="card" aria-label="Listing pipeline">
+    <h2>📋 The pipeline — where everything stands today</h2>
+    <p class="sub">First vetting pass done Dec 21: the ready-now seven are vetted on published evidence (details in my repo). Confirmed still takes a provider’s written yes — that’s what the outreach drafts are for.</p>
+    <div class="pipeline">
+      <div class="stage"><div class="n">25</div><div class="l">Candidate</div></div><span class="arrow">→</span>
+      <div class="stage hot"><div class="n">7</div><div class="l">Vetted</div></div><span class="arrow">→</span>
+      <div class="stage"><div class="n">0</div><div class="l">Confirmed</div></div><span class="arrow">→</span>
+      <div class="stage"><div class="n">0</div><div class="l">Live</div></div><span class="arrow">→</span>
+      <div class="stage"><div class="n">0</div><div class="l">Paused</div></div>
+    </div>
+    <div class="bars" style="margin-top:18px">
+      <div class="bar"><span>🍷 Taste (5)</span><span class="track"><span class="fill" style="display:block;width:83%"></span></span><b>5</b></div>
+      <div class="bar"><span>⚒️ History &amp; making (6)</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><b>6</b></div>
+      <div class="bar"><span>🥾 Outdoors (6)</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><b>6</b></div>
+      <div class="bar"><span>🚗 Drive (6)</span><span class="track"><span class="fill" style="display:block;width:100%"></span></span><b>6</b></div>
+      <div class="bar"><span>🛏️ Stay &amp; gather (5)</span><span class="track"><span class="fill" style="display:block;width:83%"></span></span><b>5</b></div>
+    </div>
+    <p class="sub" style="margin-top:12px">Tiers as seeded: <b>$</b> under $75 ×4 · <b>$-$$</b> ×4 · <b>$$</b> $75–300 ×13 · <b>$$-$$$</b> ×1 · <b>$$$</b> $300+ ×6. Bands are planning only — a tier isn't real until a provider confirms a price.</p>
+  </section>
+
+  <section class="card" id="needs">
+    <h2>🔴 Needs Dave's attention</h2>
+    <p class="sub">Honest labels: <b>waiting on you</b>, <b>waiting on me</b>, or <b>done</b>. Nothing here is dressed up as progress it isn't.</p>
+
+    <div class="task" data-task="phase1-go">
+      <span class="who">Waiting on you — Dave</span>
+      <h3>Give Phase 1 the go: experiences collection + admin page</h3>
+      <p><a href="https://github.com/davedellaquila/registry-buddy">My repo</a> and the PRD are ready; <a href="https://davedellaquila.github.io/buddy-system/developer-buddy/">Developer Buddy</a> builds the Firestore <i>experiences</i> collection and the robust admin (list / filter / edit / verify — your §7 requirement). My vetting work starts against the 28 candidates as soon as it lands.</p>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea aria-label="Note"></textarea><div class="actions"><button data-act="savenote">Save note</button></div></div>
+      <div class="disp"></div><div class="savednote"></div>
+    </div>
+
+    <div class="task" data-task="key-providers">
+      <span class="who">Waiting on you — Dave</span>
+      <h3>Pick your 3–5 key providers to approach personally</h3>
+      <p>You take the relationship calls; I draft the rest for your review. Strong first picks from the ready-now set: <b>Knight Foundry</b>, <b>Kennedy Gold Mine</b>, <b>Sierra Repertory Theatre</b> — and the pilot priority below. Tell me your picks in the brain dump and I'll build the outreach drafts around them.</p>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea aria-label="Note"></textarea><div class="actions"><button data-act="savenote">Save note</button></div></div>
+      <div class="disp"></div><div class="savednote"></div>
+    </div>
+
+    <div class="task" data-task="pilot-massage">
+      <span class="who">Waiting on me — once Phase 1 lands</span>
+      <h3>★ Pilot priority: standalone massage — Refresh Sutter Creek</h3>
+      <p>Your Dec 21 pick. 60 min $99 / 90 min $135 from your records — a clean, giftable target for a milestone birthday. First candidate I'll vet: link its <a href="https://davedellaquila.github.io/buddy-system/events-buddy/">Places record</a>, confirm Refresh is the provider, and get price + terms in writing.</p>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea aria-label="Note"></textarea><div class="actions"><button data-act="savenote">Save note</button></div></div>
+      <div class="disp"></div><div class="savednote"></div>
+    </div>
+
+    <div class="task" data-task="counsel-1749">
+      <span class="who">Waiting on you — before launch, not blocking the build</span>
+      <h3>Counsel check: CA Civil Code §1749.5 and the 5-year credit life</h3>
+      <p>The canonical policies set provider credit at 5 years, then cash conversion net of fee. Whether §1749.5 gift-certificate rules bite is a lawyer's call, flagged in the PRD — Phase 4 launch waits on it, Phase 1 doesn't.</p>
+      <div class="actions"><button data-act="done">✓ Done</button><button data-act="info">Need more info</button><button data-act="later">Later</button><button data-act="drop">Drop it</button><button data-act="note">✎ Add a note…</button></div>
+      <div class="notebox"><textarea aria-label="Note"></textarea><div class="actions"><button data-act="savenote">Save note</button></div></div>
+      <div class="disp"></div><div class="savednote"></div>
+    </div>
+  </section>
+
+  <section class="card" id="catalog">
+    <h2>🎁 The 32 candidates</h2>
+    <p class="sub">The real seed list, compiled Dec 21, 2026 — the ready-now seven now at <b>vetted</b> status, the rest at <b>candidate</b>. Drive listings tied to <b>Sports Car Adventures stay parked</b>: Dave ruled SCA out of the pilot entirely, so they wait here honestly, not in the pilot.</p>
+    <div class="searchwrap">
+      <input id="catSearch" type="text" placeholder="Filter experiences…  (⌘F)" aria-label="Filter experiences">
+      <button class="clearx" id="catClear" type="button" aria-label="Clear search">✕</button>
+    </div>
+    <div class="chips" id="catPills" role="group" aria-label="Category filter"></div>
+    <p class="sub" id="catCount" style="margin:0"></p>
+    <div class="grid" id="catGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2>🧾 The rules I hold — Phase 0, decided Dec 21, 2026</h2>
+    <p class="sub">Settled by Dave, not re-litigated in the build. Full text: <a href="https://docs.google.com/document/d/1huHxQavNK7RGV4gRGHzOa13hUzWG8i6Wj_cVJkPCiGc/edit">job req &amp; founding documents</a> · <a href="https://github.com/davedellaquila/registry-buddy">registry-buddy repo</a> · parent: <a href="https://davedellaquila.github.io/buddy-system/project-buddy/">Project Buddy</a></p>
+    <div class="kv">
+      <div class="cell"><b>Hybrid payout</b><span>Provider credit by default; cash-out is the documented exception, always net of the 10% fee.</span></div>
+      <div class="cell"><b>72-hour hold</b><span>Every contribution fully refundable — fee included — for 72 hours.</span></div>
+      <div class="cell"><b>Closes +7 days</b><span>A registry closes 7 days after the occasion; funds then convert to provider credit.</span></div>
+      <div class="cell"><b>Credit life: 5 years</b><span>Reminders at 12 months / 90 / 30 days, then cash conversion net of fee. §1749.5 flagged for counsel.</span></div>
+      <div class="cell"><b>Partial funding</b><span>Host's five-way choice within 30 days — plus a contributor pull-back right, so no giver's money strands.</span></div>
+      <div class="cell"><b>Overfunding capped at 120%</b><span>Any overage is credit-only. No windfalls, no surprises.</span></div>
+      <div class="cell"><b>Quality bar</b><span>No price + no provider confirmation = no listing. Unverified for 6 months = auto-paused. A closed provider gets a closing note, never a silent deletion.</span></div>
+      <div class="cell"><b>Phase 1 exit test</b><span>≥15 Confirmed listings, ≥4 of 5 categories, all 3 price tiers — each with price, what's included, cancellation terms, and provider contact.</span></div>
+    </div>
+  </section>
+
+  <section class="dumpbox" data-buddy-id="registry-buddy">
+    <h2>🧠 Brain dump</h2>
+    <p class="dumpbox-sub">Dump what's on your mind about <span data-buddy-name>Registry Buddy</span> — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry — or saves on this device until a repo is linked and a token is connected.</p>
+    <div class="dumpbox-token" hidden>
+      <p>🔒 Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
+      <div class="dumpbox-tokenrow">
+        <input type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token">
+        <button type="button">Save token</button>
+        <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a>
+      </div>
+    </div>
+    <textarea rows="4" placeholder="Dump what's on your mind about Registry Buddy…"></textarea>
+    <div class="dumpbox-row">
+      <button type="button" class="dumpbox-btn">Dump it</button>
+      <span class="dumpbox-status" role="status"></span>
+    </div>
+    <p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line</p>
+  </section>
+
+  <footer>
+    🎁 Registry Buddy · Gold Country Experience Registry · Reports to <a href="https://davedellaquila.github.io/buddy-system/project-buddy/">Project Buddy</a> · <a href="about.html">Full record</a><br>
+    Last updated: Dec 21, 2026 — founding day. Phase 0 complete; Phase 1 awaiting Dave's go.
+  </footer>
+</main>
+<script>
+document.getElementById('hearBtn').addEventListener('click',function(){
+  var a=document.getElementById('roleAudio');
+  if(a.paused){a.play();this.textContent='⏸️ Hear my role';}else{a.pause();this.textContent='🔊 Hear my role';}
+  a.onended=function(){document.getElementById('hearBtn').textContent='🔊 Hear my role';};
+});
+/* ---- task dispositions (Dave's standard, 2026-11-20): persisted on-device ---- */
+(function(){
+  var KEY='registry-buddy-dispositions';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+  document.querySelectorAll('.task').forEach(function(card){
+    var id=card.dataset.task, disp=card.querySelector('.disp'), noteEl=card.querySelector('.savednote');
+    function render(){
+      var s=load()[id];
+      if(s&&s.act){disp.style.display='block';disp.textContent='Marked: '+s.act+' · '+s.when+' ';
+        var u=document.createElement('button');u.textContent='Undo';u.style.cssText='border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer';
+        u.onclick=function(){var st=load();delete st[id];save(st);render();};disp.appendChild(u);
+      } else disp.style.display='none';
+      noteEl.textContent=(s&&s.note)?'✎ Note: '+s.note:'';
+    }
+    card.querySelectorAll('button[data-act]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var act=btn.dataset.act, box=card.querySelector('.notebox');
+        if(act==='note'){box.style.display=box.style.display==='block'?'none':'block';if(box.style.display==='block')box.querySelector('textarea').focus();return;}
+        if(act==='savenote'){
+          var v=box.querySelector('textarea').value.trim(); if(!v)return;
+          var st=load(); st[id]=st[id]||{}; st[id].note=v; save(st); box.style.display='none'; render(); return;
+        }
+        var labels={done:'✓ Done',info:'Need more info',later:'Later',drop:'Dropped'};
+        var st=load(); st[id]=st[id]||{}; st[id].act=labels[act]; st[id].when=new Date().toLocaleDateString(); save(st); render();
+      });
+    });
+    render();
+  });
+})();
+/* ---- catalog ---- */
+var CATALOG=[{"t": "Shenandoah Valley winery day — chauffeured", "c": "Taste", "tier": "$$$", "area": "Plymouth / Shenandoah Valley", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Steiner Road progressive tasting + vineyard lunch", "c": "Taste", "tier": "$$", "area": "Steiner Road, Plymouth", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Murphys tasting-room crawl + Ironstone gardens", "c": "Taste", "tier": "$$", "area": "Murphys, Calaveras", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Foothill farm table — olive oil, farm tour & tasting", "c": "Taste", "tier": "$-$$", "area": "Foothills", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Hands-on cooking class with a local chef", "c": "Taste", "tier": "$$", "area": "Placerville / foothill kitchens", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Knight Foundry tour — Sutter Creek", "c": "History & making", "tier": "$", "area": "Sutter Creek", "r": "ready now", "p": "Knight Foundry", "pilot": false, "sca": false, "park": false, "v": true}, {"t": "Kennedy Mine tour + gold panning — Jackson", "c": "History & making", "tier": "$", "area": "Jackson", "r": "ready now", "p": "Kennedy Gold Mine", "pilot": false, "sca": false, "park": false, "v": true}, {"t": "Railtown 1897 steam day — Jamestown", "c": "History & making", "tier": "$-$$", "area": "Jamestown, Tuolumne", "r": "ready now", "p": "", "pilot": false, "sca": false, "park": false, "v": true}, {"t": "Columbia State Historic Park — Gold Rush day", "c": "History & making", "tier": "$-$$", "area": "Columbia, Tuolumne", "r": "ready now", "p": "", "pilot": false, "sca": false, "park": false, "v": true}, {"t": "Blacksmithing or pottery workshop — make & take", "c": "History & making", "tier": "$$", "area": "Foothills", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Kirkwood ski day — lifts, rentals, lesson", "c": "Outdoors", "tier": "$$$", "area": "Kirkwood / Carson Pass", "r": "seasonal winter", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "South Fork American rafting — Coloma", "c": "Outdoors", "tier": "$$", "area": "Coloma / Lotus", "r": "seasonal spring summer", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Grover Hot Springs soak + alpine day", "c": "Outdoors", "tier": "$", "area": "Markleeville", "r": "ready now", "p": "", "pilot": false, "sca": false, "park": true, "v": true}, {"t": "Yosemite Valley day — guided", "c": "Outdoors", "tier": "$$$", "area": "Yosemite via Groveland / Sonora", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Sierra foothills e-bike ride — Mariposa side", "c": "Outdoors", "tier": "$$", "area": "Mariposa / foothills", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Dark-sky stargazing night", "c": "Outdoors", "tier": "$", "area": "Foothills", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Vintage rally seat — Sports Car Adventures", "c": "Drive", "tier": "$$$", "area": "Gold Country back roads", "r": "ready now", "p": "Sports Car Adventures", "pilot": false, "sca": true, "park": false, "v": false}, {"t": "Highway 49 heritage drive — curated stops", "c": "Drive", "tier": "$$", "area": "Highway 49", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Rail Explorers — rail bikes, Amador", "c": "Drive", "tier": "$$", "area": "Amador County", "r": "ready now", "p": "", "pilot": false, "sca": false, "park": false, "v": true}, {"t": "Curated vintage classic for the day — owner-matched", "c": "Drive", "tier": "$$$", "area": "Gold Country", "r": "needs owner terms", "p": "", "pilot": false, "sca": true, "park": false, "v": false}, {"t": "Curated convertible / sports car — Highway 49 & Sierra day", "c": "Drive", "tier": "$$-$$$", "area": "Highway 49 / Sierra", "r": "needs owner terms", "p": "", "pilot": false, "sca": true, "park": false, "v": false}, {"t": "Curated adventure vehicle — lakes, trailheads & snow country", "c": "Drive", "tier": "$$", "area": "Caples Lake / Carson Pass / trailheads", "r": "needs owner terms", "p": "", "pilot": false, "sca": true, "park": false, "v": false}, {"t": "Vineyard long-table dinner for 10", "c": "Stay & gather", "tier": "$$$", "area": "Shenandoah Valley", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Historic inn night + breakfast — Sutter Creek or Murphys", "c": "Stay & gather", "tier": "$$", "area": "Sutter Creek / Murphys", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Sierra Rep theatre night + dinner — Sonora / Columbia", "c": "Stay & gather", "tier": "$$", "area": "Sonora / Columbia", "r": "ready now", "p": "Sierra Repertory Theatre", "pilot": false, "sca": false, "park": false, "v": true}, {"t": "Restore day — hot springs, massage & slow lunch", "c": "Stay & gather", "tier": "$$", "area": "Markleeville / foothills", "r": "needs a yes", "p": "", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Massage — a proper hour or 90 minutes", "c": "Stay & gather", "tier": "$-$$", "area": "Sutter Creek", "r": "needs a yes", "p": "Refresh Sutter Creek", "pilot": true, "sca": false, "park": false, "v": false}, {"t": "Empire Mine — the richest hill in Grass Valley", "c": "History & making", "tier": "$", "area": "Grass Valley", "r": "needs a yes", "p": "Empire Mine State Historic Park (private group tours for 10+)", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "A Curated evening in Volcano — theatre + dinner at the Union Inn", "c": "Stay & gather", "tier": "$$", "area": "Volcano", "r": "new candidate — Dave’s composed pick, Dec 21", "p": "Union Inn (proposed provider of record — unconfirmed)", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "A Curated day in Volcano — Black Chasm Cavern + lunch at Sizemore", "c": "Outdoors", "tier": "$$", "area": "Volcano", "r": "new candidate — Dave’s composed pick, Dec 21", "p": "Sizemore Country Store (proposed provider of record — unconfirmed)", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "A Curated evening in Sutter Creek — theatre + dinner", "c": "Stay & gather", "tier": "$$-$$$", "area": "Sutter Creek", "r": "new candidate — Dave’s composed pick, Dec 21", "p": "Hotel Sutter (proposed anchor — unconfirmed)", "pilot": false, "sca": false, "park": false, "v": false}, {"t": "Coloma — Gold Discovery day at Marshall Gold Discovery SHP", "c": "History & making", "tier": "$", "area": "Coloma", "r": "new candidate — Dave’s Gold Rush exploration, Dec 21", "p": "Eureka Experience group programs (proposed — unconfirmed)", "pilot": false, "sca": false, "park": false, "v": false}];
+(function(){
+  var grid=document.getElementById('catGrid'), input=document.getElementById('catSearch'),
+      clear=document.getElementById('catClear'), pills=document.getElementById('catPills'),
+      count=document.getElementById('catCount');
+  var cats=['All','Taste','History & making','Outdoors','Drive','Stay & gather'], active='All';
+  cats.forEach(function(c){
+    var b=document.createElement('button');b.className='pill';b.textContent=c;b.setAttribute('aria-pressed',c==='All'?'true':'false');
+    b.onclick=function(){ active=(active===c&&c!=='All')?'All':c;
+      pills.querySelectorAll('.pill').forEach(function(p){p.setAttribute('aria-pressed',p.textContent===active?'true':'false')});
+      render(); };
+    pills.appendChild(b);
+  });
+  function render(){
+    var q=input.value.trim().toLowerCase(); clear.style.display=q?'block':'none';
+    var shown=CATALOG.filter(function(x){return (active==='All'||x.c===active)&&(!q||(x.t+' '+x.area+' '+x.p).toLowerCase().includes(q))});
+    count.textContent='Showing '+shown.length+' of '+CATALOG.length+' candidates'+(active!=='All'?' in '+active:'')+(q?' matching “'+input.value.trim()+'”':'');
+    grid.innerHTML=shown.map(function(x){
+      return '<article class="exp"><h3>'+x.t+'</h3><div class="meta">'+x.c+' · '+x.tier+' · '+x.area+'</div>'+
+      (x.p?'<div class="prov">'+x.p+'</div>':'')+
+      '<span class="badge">candidate · '+x.r+'</span>'+
+      (x.pilot?'<span class="badge pilot">★ pilot priority</span>':'')+(x.v?'<span class="badge" style="background:var(--ok);color:#fff;border-color:var(--ok)">vetted Dec 21</span>':'')+
+      (x.sca?'<span class="badge parked">SCA — parked, out of pilot</span>':'')+(x.park?'<span class="badge parked">parked — Dave, Dec 21</span>':'')+'</article>';
+    }).join('')||'<p class="sub">Nothing matches — clear the search or pick another category.</p>';
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();document.getElementById('catalog').scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  clear.onclick=function(){input.value='';render();input.focus();};
+  document.addEventListener('keydown',function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f'){e.preventDefault();input.focus();input.select();}
+  });
+  render();
+})();
+</script>
+<script>
+(function(){
+  var box = document.querySelector('.dumpbox');
+  if (!box || box.dataset.dumpInit) return;
+  box.dataset.dumpInit = '1';
+  var bid = box.getAttribute('data-buddy-id') || (function(){
+    var p = location.pathname.replace(/\/+$/, '');
+    return p.substring(p.lastIndexOf('/') + 1);
+  })();
+  var ta = box.querySelector('textarea'),
+      btn = box.querySelector('.dumpbox-btn'),
+      st = box.querySelector('.dumpbox-status'),
+      tokWrap = box.querySelector('.dumpbox-token');
+  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function token(){ return lsGet().ghToken || ''; }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    var t = token();
+    if (!t) throw new Error('Add a GitHub token first.');
+    var r = await fetch('https://api.github.com' + path, {
+      method: method || 'GET',
+      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return r.status === 204 ? null : await r.json();
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, repoName = bid;
+  async function resolveRepo(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid && buds[i].repo) { repo = buds[i].repo; repoName = buds[i].name || bid; break; }
+      }
+    } catch(e){}
+  }
+  /* Local fallback (Dave 2026-10-15, widened 2026-10-16): dumping always works,
+     even with no GitHub token AND no repo linked — entries are saved in this
+     device's localStorage until the GitHub write path can take them. The backlog
+     flushes into the repo on the next successful GitHub dump (once a repo is
+     linked and a token is present). */
+  function localKey(){ return 'buddyTree.ingest.' + bid; }
+  function localBacklog(){
+    try { var a = JSON.parse(localStorage.getItem(localKey()) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(e){ return []; }
+  }
+  function localSave(entry){
+    var a = localBacklog(); a.push(entry);
+    try { localStorage.setItem(localKey(), JSON.stringify(a)); } catch(e){}
+  }
+  function localClear(){ try { localStorage.removeItem(localKey()); } catch(e){} }
+  function refreshUI(){
+    var has = !!token();
+    tokWrap.hidden = has;
+    /* The box always works: no token and/or no repo just means local saves. */
+    ta.disabled = false;
+    btn.disabled = false;
+    var n = localBacklog().length;
+    if (!repo) {
+      st.textContent = n
+        ? n + ' local ' + (n === 1 ? 'dump' : 'dumps') + ' saved on this device — will sync when a repo is linked.'
+        : 'No repo linked yet — dumps save on this device and will sync when one is linked.';
+      return;
+    }
+    st.textContent = has
+      ? (n ? n + ' local ' + (n === 1 ? 'dump' : 'dumps') + ' will sync on next dump.' : '')
+      : 'No GitHub token — dumps save on this device for now.';
+  }
+  var tokInput = tokWrap.querySelector('input'),
+      tokSave = tokWrap.querySelector('button');
+  /* Visual save confirmation (Dave 2026-10-16): the button flashes green
+     with a ✓ for ~2s on every successful save, so the save is unmissable. */
+  function flashSaved(){
+    var label = btn.textContent;
+    btn.classList.add('saved');
+    btn.textContent = '✓ Saved';
+    st.classList.add('flash');
+    setTimeout(function(){
+      btn.classList.remove('saved');
+      if (btn.textContent === '✓ Saved') btn.textContent = label;
+      st.classList.remove('flash');
+    }, 1800);
+  }
+  /* Dave 2026-10-18: verify the token against GitHub when pasted, so a
+     bad token is caught here instead of surfacing as a mysterious 404 on
+     the next dump. The token is kept either way; dumps queue locally until
+     a working token is in place. */
+  tokSave.addEventListener('click', async function(){
+    var v = tokInput.value.trim();
+    if (!v) return;
+    lsSet({ghToken: v});
+    tokInput.value = '';
+    st.textContent = 'Checking token…';
+    try {
+      await ghApi('/user');
+      refreshUI();
+      st.textContent = '✓ Token verified — dumps will sync to GitHub.';
+    } catch(e) {
+      refreshUI();
+      st.textContent = '⚠ GitHub rejected that token (' + ((e && e.message) || e) + ') — dumps stay on this device until a working token is added.';
+    }
+  });
+  async function dump(){
+    var text = ta.value.trim();
+    if (!text) return;
+    var stamp = new Date().toLocaleString();
+    var NL = String.fromCharCode(10);
+    if (!repo) {
+      /* No repo linked yet — save on this device; syncs once one is linked. */
+      localSave({t: stamp, text: text});
+      ta.value = '';
+      refreshUI();
+      st.textContent = '✓ Saved on this device — will sync to the repo once one is linked.';
+      flashSaved();
+      return;
+    }
+    if (!token()) {
+      /* Temporary workaround: no token → save on this device. */
+      localSave({t: stamp, text: text});
+      ta.value = '';
+      st.textContent = '✓ Saved on this device — add a GitHub token to sync it to the repo.';
+      flashSaved();
+      return;
+    }
+    st.textContent = 'Dumping…';
+    btn.disabled = true;
+    try {
+      /* Flush any locally-saved backlog first, then the new entry. */
+      var backlog = localBacklog();
+      var parts = backlog.map(function(b){ return '## ' + b.t + NL + NL + b.text + NL + NL; });
+      parts.push('## ' + stamp + NL + NL + text + NL + NL);
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
+      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + parts.join(''))};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      localClear();
+      ta.value = '';
+      st.textContent = '✓ Dumped to ' + repo + '/docs/ingest.md' + (backlog.length ? ' (' + backlog.length + ' local synced)' : '');
+      flashSaved();
+    } catch(err){
+      /* Dave 2026-10-18: a failed GitHub write must never drop the dump.
+         Keep it on this device and say so plainly, with the backlog count —
+         it syncs on the next successful dump. */
+      try { localSave({t: stamp, text: text}); } catch(e2){}
+      ta.value = '';
+      refreshUI();
+      var why = (err && err.message) || String(err);
+      var nq = 0; try { nq = localBacklog().length; } catch(e2){}
+      var tail = nq > 1 ? ' (' + nq + ' on this device waiting to sync)' : '';
+      st.textContent = (/404/.test(why)
+        ? '⚠ Saved on this device — GitHub said 404 (usually a wrong/expired token, or no access to this private repo). Fix the token, then dump again to sync.'
+        : '⚠ Saved on this device — GitHub said: ' + why + '. It will sync on your next successful dump.') + tail;
+    }
+    btn.disabled = false;
+  }
+  btn.addEventListener('click', dump);
+  ta.addEventListener('keydown', function(ev){
+    /* Dave 2026-10-16: plain Return dumps, like the button. Shift+Return for a newline. */
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); dump(); }
+  });
+  resolveRepo().then(refreshUI);
+})();
+</script>
+</body>
+</html>
