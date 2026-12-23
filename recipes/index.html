@@ -218,7 +218,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261218.1058';
+var BUILD = '20261223.1759';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -382,7 +382,7 @@ function nanText(r) {
   if (r.amountsNote) { lines.push(''); lines.push('Note: ' + r.amountsNote); }
   lines.push('', 'Method:');
   r.method.forEach(function (m, ix) { lines.push((ix + 1) + '. ' + m); });
-  lines.push('', 'Recipe: ' + r.source.url + ' (' + r.source.name + ')');
+  if (r.source.url) lines.push('', 'Recipe: ' + r.source.url + ' (' + r.source.name + ')');
   return lines.join('\n');
 }
 function nanHref(r) {
@@ -395,7 +395,7 @@ function cardHTML(r) {
   h += '<div class="top"><button type="button" class="sel' + (sel ? ' on' : '') + '" data-act="sel" aria-pressed="' + sel + '" aria-label="Select for the shopping list">' + (sel ? '✓' : '') + '</button>' +
     '<h2>' + esc(r.title) + '</h2>' +
     '<button type="button" class="star' + (fav ? ' on' : '') + '" data-act="fav" aria-pressed="' + fav + '" aria-label="Favorite">★</button></div>';
-  h += '<div class="meta"><a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + esc(r.source.name) + '</a> · ' + esc(r.source.kind) + ' · Added ' + fmtDate(r.added) + (r.prepTime ? ' · Prep · ' + esc(r.prepTime) : '') + '</div>';
+  h += '<div class="meta">' + (r.source.url ? '<a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + esc(r.source.name) + '</a>' : esc(r.source.name)) + ' · ' + esc(r.source.kind) + ' · Added ' + fmtDate(r.added) + (r.prepTime ? ' · Prep · ' + esc(r.prepTime) : '') + '</div>';
   h += '<p class="idea">' + esc(r.idea) + '</p>';
   h += '<div class="expander"><button type="button" class="head" data-act="expand" aria-expanded="' + open + '">Ingredients &amp; method ' + (open ? '▾' : '▸') + '</button>';
   if (open) {
