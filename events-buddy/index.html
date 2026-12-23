@@ -1712,16 +1712,17 @@ document.addEventListener('keydown', function(e){
   }
 
   /* Holiday events (Dave, Nov 22, 2026): within each day, holiday events
-     list first, then everything by start time; untimed events close out
-     their subgroup. Same rule as the public viewer. */
+     list first, then everything by start time; untimed (all-day/daytime)
+     events LEAD their subgroup (Dave, Dec 23, 2026: daytime before
+     tonight). Same rule as the public viewer. */
   var HOLIDAY_RE = /christmas|holiday|santa|tiny tim|farce day|festival of trees|tunnel of lights|light show|polar express|magic train|carols|plaid friday|skating rink|giving tuesday|thanksgiving|black friday|turkey trot|wreath/i;
   function isHoliday(e) { return HOLIDAY_RE.test(e.name || ''); }
   function dayOrder(a, b) {
     var ha = isHoliday(a) ? 0 : 1, hb = isHoliday(b) ? 0 : 1;
     if (ha !== hb) return ha - hb;
     if (a.mins == null && b.mins == null) return 0;
-    if (a.mins == null) return 1;
-    if (b.mins == null) return -1;
+    if (a.mins == null) return -1;
+    if (b.mins == null) return 1;
     return a.mins - b.mins;
   }
   function filtered() {
