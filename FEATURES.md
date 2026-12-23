@@ -147,6 +147,10 @@ Build: `build.py` generates `index.html` from `buddies.json` + `plans.json`.
   traffic report — live on Analytics Buddy's homepage, not on the
   dashboard (Dave's placement call, 2026-11-15); tapping the pill
   opens that homepage.
+- **Name: Buddy Dashboard (Dave 2026-12-23)** — the site presents as
+  the Buddy Dashboard, part of the Buddy System: <title>, the brand
+  h1, the app-name default, and the home-screen titles all carry it.
+  "Buddy OS" is reserved for the starter kit and is out of daily use.
 - **Scope × View (Dave 2026-11-15, from Jonny's crit)** — the canvas is a
   composition of two independent values: a **Scope** (All buddies ·
   Recents · Favorites · Flagged · Business Plans · the current search)

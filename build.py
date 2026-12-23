@@ -3148,7 +3148,7 @@ html.light .wc-got{background:#007AFF}
   body:not(.standalone).ph-left-open #sidebar{width:min(85vw,320px);border-radius:0 20px 20px 0;box-shadow:16px 0 32px -10px rgba(0,0,0,.32)} /* Dave 2026-11-15 (iPhone shot): the open drawer carries rounded right corners and its elevation OUTSIDE its right edge — an outset shadow falling over the scrim / slid canvas, the anchored desktop dock's own pattern (border-radius:0 18px 18px 0, 8px 0 28px outset). The old inset shade (inset -26px …) painted a wide grey gradient INSIDE the panel that washed out the rows' right ends (ROOT / DIRECT / PROJECT labels, the Recents pill's right end). The base phone rule's overflow:hidden clips the scroll content to the new radius. */
   body:not(.standalone).ph-left-open #sidebar{z-index:100} /* Dave 2026-10-30 bug fix: the open drawer must paint ABOVE its scrim. The z-100 for #sidebar.open (in the small ≤639 block near the top of this stylesheet) LOSES on specificity to the phone base rule above (body:not(.standalone) #sidebar = (1,1,1) beats #sidebar.open = (1,1,0)), so the drawer sat at z-96 while the shown scrim (#sb-scrim.show, z-99) covered it: dimmed panel, every tap landing on the scrim. ph-left-open is the drawer's true phone open state (syncPhoneDocks derives it from .open), so the z-100 lives here, where it wins. */
   body.ph-left-open #hp-nav,body.ph-left-open #hp-back{display:none !important} /* Dave 2026-11-15: while the phone drawer is open, the viewport footer cluster (back / up / find / down discs, z-9000) steps aside — it painted over the drawer's own Collections rows and left the tip jar half-hidden behind it. !important follows the field-settings precedent (the display:none !important rule near #hp-nav's base rules): the cluster's display is gated by body:has(…) rules that outrank a plain state rule. The discs return the moment the drawer closes. */
-  body:not(.standalone).ph-left-open .sb-brand-sticky #sb-tools{top:34px} /* Dave 2026-11-15: on the open drawer the brand tools (gear / recents / collapse) drop to the title row — on the eyebrow row they crowded it into 'PROJECT B…'. The title ('Buddies') is short and its row has room; the tools are absolute, so the sticky brand height (and --sb-brand-h) is unchanged. */
+  body:not(.standalone).ph-left-open .sb-brand-sticky #sb-tools{top:34px} /* Dave 2026-11-15: on the open drawer the brand tools (gear / recents / collapse) drop to the title row — on the eyebrow row they crowded it into 'PROJECT B…'. The title ('Buddy Dashboard') is short and its row has room; the tools are absolute, so the sticky brand height (and --sb-brand-h) is unchanged. */
   body:not(.standalone).ph-left-open .brand .eyebrow{padding-right:0} /* Dave 2026-11-15: with the tools off its row, the eyebrow no longer needs the 96px reserve the base rule keeps for the desktop tools — 'Project Buddy' gets the full row width. */
   body:not(.standalone):not(.ph-left-open) #sidebar .sb-scroll,
   body:not(.standalone):not(.ph-left-open) #sidebar #views-sec,
@@ -4822,7 +4822,7 @@ function renderNav(){
     scopeNavEl.innerHTML = sh;
   }
   const rl = document.getElementById('roster-label');
-  if (rl) rl.textContent = (!S.scope || S.scope === 'all') ? 'Buddies' : scopeLabel();
+  if (rl) rl.textContent = (!S.scope || S.scope === 'all') ? 'Buddy Dashboard' : scopeLabel();
   const q = (document.getElementById('buddy-search').value || '').toLowerCase().trim();
   const words = q.split(/\s+/).filter(Boolean);
   let h = '';
@@ -10883,7 +10883,7 @@ function setTreePane(which, show){
 })();
 (function initBrand(){
   const bn = document.getElementById('brand-name');
-  const name = S.appName || 'Buddies';
+  const name = S.appName || 'Buddy Dashboard';
   bn.textContent = name;
   document.title = name;
   bn.setAttribute('contenteditable', 'true');
@@ -10892,9 +10892,9 @@ function setTreePane(which, show){
   bn.addEventListener('blur', () => {
     const v = bn.textContent.trim();
     const before = S.appName || null;
-    if (v && v !== 'Buddies') S.appName = v; else delete S.appName;
+    if (v && v !== 'Buddy Dashboard') S.appName = v; else delete S.appName;
     const after = S.appName || null;
-    if (before !== after) logChange('brand', null, 'Renamed app \u201c' + (before || 'Buddies') + '\u201d \u2192 \u201c' + (after || 'Buddies') + '\u201d', before, after);
+    if (before !== after) logChange('brand', null, 'Renamed app \u201c' + (before || 'Buddy Dashboard') + '\u201d \u2192 \u201c' + (after || 'Buddy Dashboard') + '\u201d', before, after);
     applyBrand();
     save();
   });
@@ -11944,7 +11944,7 @@ function renderJournal(){
 }
 function markJournalSeen(){ (S.journal || []).forEach(c => { c.seen = true; }); save(); }
 function applyBrand(){
-  const bn = document.getElementById('brand-name'); const name = S.appName || 'Buddies';
+  const bn = document.getElementById('brand-name'); const name = S.appName || 'Buddy Dashboard';
   if (bn && document.activeElement !== bn) bn.textContent = name;
   document.title = name;
 }
@@ -16638,9 +16638,9 @@ flushDumpQueue();
 <script>try{var _t=(JSON.parse(localStorage.getItem('buddyTree.v3')||'{}').theme)||'system';if(_t==='light'||(_t!=='dark'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="application-name" content="Buddies">
-<meta name="apple-mobile-web-app-title" content="Buddies">
-<title>Buddies</title>
+<meta name="application-name" content="Buddy Dashboard">
+<meta name="apple-mobile-web-app-title" content="Buddy Dashboard">
+<title>Buddy Dashboard</title>
 <style>
 """ + style + NEW_CSS + """
 </style>
@@ -16660,7 +16660,7 @@ flushDumpQueue();
   <div class="sb-scroll">
   <div class="sb-brand-sticky">
     <div id="sb-tools"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" id="sb-recents" title="Recent buddies" aria-label="Recent buddies"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg></button><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
-    <div class="brand"><div class="eyebrow">Project Buddy</div><h1 id="brand-name" title="Click to rename">Buddies</h1><div class="bcount">NBUD buddies &middot; one family &middot; <button type="button" id="bv-pill" title="Visitor counts \u2014 full report on Analytics Buddy\u2019s page">👁️ <span data-visitor-count data-count-path="/buddy-system">–</span> visitors · <span id="bv-today">–</span> today</button></div></div>
+    <div class="brand"><div class="eyebrow">Project Buddy</div><h1 id="brand-name" title="Click to rename">Buddy Dashboard</h1><div class="bcount">NBUD buddies &middot; one family &middot; part of the Buddy System &middot; <button type="button" id="bv-pill" title="Visitor counts \u2014 full report on Analytics Buddy\u2019s page">👁️ <span data-visitor-count data-count-path="/buddy-system">–</span> visitors · <span id="bv-today">–</span> today</button></div></div>
   </div>
   <div class="sb-search-sticky">
     <div class="sb-search-wrap">
