@@ -769,21 +769,29 @@ window.NBVoice = (function(){
     if (byline && byline.after) byline.after(articleBtn);
     else detailArticle.insertBefore(articleBtn, detailArticle.firstChild);
   }
-  /* Per-story speaker buttons: homepage cards and section-page items. */
-  document.querySelectorAll('article.story h3, .storyitem h3').forEach(function(h3){
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'story-listen';
-    b.textContent = '\uD83C\uDFA7';
-    b.title = 'Read this story aloud';
-    b.setAttribute('aria-label', 'Read this story aloud');
-    b.addEventListener('click', function(ev){
-      ev.preventDefault(); ev.stopPropagation();
-      var el = h3.closest('article.story, .storyitem');
-      if (el) playStory(el, b);
+  /* Per-story speaker buttons: homepage cards and section-page items.
+     A named, re-runnable decoration (window.__nbDecorate.listen) so the
+     per-section refresh can wire up fresh-batch cards swapped in later. */
+  function decorateListen(root){
+    (root || document).querySelectorAll('article.story h3, .storyitem h3').forEach(function(h3){
+      if (h3.querySelector('.story-listen')) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'story-listen';
+      b.textContent = '\uD83C\uDFA7';
+      b.title = 'Read this story aloud';
+      b.setAttribute('aria-label', 'Read this story aloud');
+      b.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        var el = h3.closest('article.story, .storyitem');
+        if (el) playStory(el, b);
+      });
+      storyControls(h3).appendChild(b);
     });
-    storyControls(h3).appendChild(b);
-  });
+  }
+  window.__nbDecorate = window.__nbDecorate || {};
+  window.__nbDecorate.listen = decorateListen;
+  decorateListen(document);
   window.addEventListener('pagehide', function(){ try { synth.cancel(); } catch(e){} });
 })();
 
@@ -856,9 +864,11 @@ window.NBVoice = (function(){
     if (up) up.classList.toggle('on-up', v === 1);
     if (dn) dn.classList.toggle('on-down', v === -1);
   }
-  document.querySelectorAll('article.story h3').forEach(function(h3){
+  function decorateVotes(root){
+    (root || document).querySelectorAll('article.story h3').forEach(function(h3){
     var article = h3.closest('article');
     if (!article) return;
+    if (article.querySelector('.story-vote')) return;
     function mk(cls, label, emoji, val){
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'story-vote ' + cls; b.textContent = emoji;
@@ -881,7 +891,11 @@ window.NBVoice = (function(){
     vc.appendChild(mk('up', 'More like this', '\uD83D\uDC4D', 1));
     vc.appendChild(mk('dn', 'Less like this', '\uD83D\uDC4E', -1));
     paint(article);
-  });
+    });
+  }
+  window.__nbDecorate = window.__nbDecorate || {};
+  window.__nbDecorate.vote = decorateVotes;
+  decorateVotes(document);
 })();
 
 ;
@@ -985,13 +999,14 @@ window.NBVoice = (function(){
 
 ;
 
-/* Per-section refresh (Dave, 2026-12-24): each section's button refreshes
-   that section's content to the latest published edition — an uncached
-   fetch compares the section's stack; if it is already the latest, the
-   button lands in place, and if a newer edition changed the section, the
-   page reloads fresh (the __nbFresh ?v= cache-bust) anchored back to the
-   section. When signed in, the tap also sends the fresh-batch request to
-   the newsroom via docs/ingest.md, as before. */
+/* Per-section refresh (Dave, 2026-12-24, clarified): each section's
+   button replaces the section's articles with a FRESH BATCH — the bench
+   rendered with the morning edition (extra researched stories held in
+   the section's .sec-bench) swaps into the stack in place, decorated
+   and re-wired to the section's slider count. When the bench is empty
+   the button says so honestly under the section header. Every tap also
+   sends the fresh-batch request to the newsroom via docs/ingest.md
+   (signed-in), which is what refills the bench in the next edition. */
 (function(){
   var heads = document.querySelectorAll('.sec-head');
   if (!heads.length) return;
@@ -1027,15 +1042,15 @@ window.NBVoice = (function(){
     var name = h2.textContent.trim();
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'sec-refresh'; b.textContent = '↻';
-    b.title = 'Refresh ' + name + ' to the latest edition';
+    b.title = 'Fresh batch of ' + name + ' stories';
     b.setAttribute('aria-label', 'Refresh ' + name + ' stories');
-    var slug = (a.getAttribute('href') || '').replace(/^.*sections\//, '').replace(/\.html$/, '');
     b.addEventListener('click', async function(){
       b.disabled = true;
       var reduced = false;
       try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
       if (reduced) b.textContent = '\u2026'; else b.classList.add('spinning');
-      // Fresh-batch request to the newsroom (signed-in only, fire-and-forget).
+      // Queue the next fresh batch with the newsroom (signed-in only,
+      // fire-and-forget) — this is what refills the bench tomorrow.
       if (repo && window.__nbwBoot) {
         window.__nbwBoot.signedIn().then(async function(ok){
           if (!ok) return;
@@ -1052,50 +1067,38 @@ window.NBVoice = (function(){
           } catch(e){}
         }).catch(function(){});
       }
-      // Refresh this section's content to the latest published edition.
-      try {
-        var resp = await fetch(location.pathname, {cache: 'no-store'});
-        var doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
-        var fresh = null;
-        doc.querySelectorAll('section').forEach(function(s){
-          var sa = s.querySelector('.sec-head h2 a');
-          if (sa && sa.getAttribute('href') === a.getAttribute('href')) fresh = s;
-        });
-        var mine = head.closest('section');
-        var fStack = fresh ? fresh.querySelector('.stack') : null;
-        var mStack = mine ? mine.querySelector('.stack') : null;
-        // Compare the story lineup, not raw HTML: the live stack carries
-        // client-injected listen/vote buttons and slider display styles
-        // that the served stack does not, so the signature is each card's
-        // data-article plus its headline text with controls stripped.
-        var sig = function(stack){
-          if (!stack) return null;
-          var parts = [];
-          stack.querySelectorAll('article.card.story').forEach(function(card){
-            var h3 = card.querySelector('h3');
-            var t = '';
-            if (h3) {
-              var c = h3.cloneNode(true);
-              c.querySelectorAll('.story-controls,.story-listen,.story-vote,.thin').forEach(function(s){ s.remove(); });
-              t = c.textContent.replace(/\s+/g, ' ').trim();
-            }
-            parts.push((card.getAttribute('data-article') || '') + '|' + t);
-          });
-          return parts.join('\n');
-        };
-        var same = !!(fStack && mStack && sig(fStack) === sig(mStack));
-        b.classList.remove('spinning');
-        if (!same) {
-          var u = new URL(location.href);
-          u.searchParams.set('v', Date.now().toString(36));
-          u.hash = 'sec-' + slug;
-          location.replace(u.toString());
-          return;
+      // Swap in the fresh batch, if this morning's bench has one.
+      var sec = head.closest('section');
+      var bench = sec ? sec.querySelector('.sec-bench') : null;
+      var stack = sec ? sec.querySelector('.stack') : null;
+      var fresh = bench ? bench.querySelectorAll('article.card.story').length : 0;
+      b.classList.remove('spinning');
+      if (bench && stack && fresh) {
+        stack.innerHTML = bench.innerHTML;
+        bench.remove();
+        if (window.__nbDecorate) {
+          if (window.__nbDecorate.listen) window.__nbDecorate.listen(stack);
+          if (window.__nbDecorate.vote) window.__nbDecorate.vote(stack);
         }
+        if (window.__nbWireSeccount) {
+          sec.querySelectorAll('.seccount').forEach(function(ctl){ window.__nbWireSeccount(ctl); });
+        }
+        var old = sec.querySelector('.sec-refresh-note'); if (old) old.remove();
         b.textContent = '\u2713';
         if (!reduced) b.classList.add('landed');
         setTimeout(function(){ b.textContent = '\u21bb'; b.classList.remove('landed'); }, 2500);
-      } catch(e){ b.classList.remove('spinning'); b.textContent = '\u21bb'; }
+      } else {
+        // Honest exhaustion: no bench left today — say so, in the page.
+        if (sec && !sec.querySelector('.sec-refresh-note')) {
+          var note = document.createElement('p');
+          note.className = 'sec-refresh-note';
+          note.setAttribute('role', 'status');
+          note.textContent = 'No more fresh ' + name + ' stories today \u2014 a fresh batch is queued for the next edition.';
+          head.after(note);
+          setTimeout(function(){ note.remove(); }, 8000);
+        }
+        b.textContent = '\u21bb';
+      }
       b.disabled = false;
     });
     head.appendChild(b);
