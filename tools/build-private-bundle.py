@@ -18,10 +18,14 @@ assembles the exact tree that function serves:
     origin inside the bundle ONLY, so baked pages, generators' output
     and data files point at the private host once served from there.
     The repo sources are untouched: GitHub Pages keeps serving the
-    fleet unchanged until the Phase 3 cutover.
-  * It fails loudly if any swept file still references the old origin
-    afterwards — a bundle that quietly links back out to the public
-    site would leak the very thing the lockdown closes.
+    fleet unchanged until the Phase 3 cutover. Any file that decodes
+    as UTF-8 is swept, whatever its extension (a stale .v2-bak page
+    carried a live link); true binaries copy raw. Scheme-less prose
+    mentions of the old address (an about page saying where a page
+    used to live) are text, not links, and stay as written.
+  * It fails loudly if any swept file still carries the full old
+    origin afterwards — a bundle that quietly links back out to the
+    public site would leak the very thing the lockdown closes.
 
 Run from the repo root:
 
@@ -39,10 +43,6 @@ ORIGIN = sys.argv[2] if len(sys.argv) > 2 else "https://buddy-private.web.app"
 OLD_ORIGIN = "https://davedellaquila.github.io/buddy-system"
 
 EXCLUDE_DIRS = {".git", ".github", "public-bundle", "private-bundle"}
-TEXT_EXTS = {
-    ".html", ".htm", ".js", ".mjs", ".json", ".css", ".txt", ".md",
-    ".xml", ".svg", ".csv",
-}
 
 
 def fail(msg):
@@ -68,17 +68,13 @@ def main():
             rel = os.path.relpath(src, ROOT)
             dst = os.path.join(OUT, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            ext = os.path.splitext(name)[1].lower()
-            if ext in TEXT_EXTS:
-                with open(src, "rb") as f:
-                    raw = f.read()
-                try:
-                    text = raw.decode("utf-8")
-                except UnicodeDecodeError:
-                    shutil.copy2(src, dst)
-                    copied += 1
-                    total_bytes += len(raw)
-                    continue
+            with open(src, "rb") as f:
+                raw = f.read()
+            try:
+                text = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                text = None
+            if text is not None:
                 hits = text.count(OLD_ORIGIN)
                 if hits:
                     text = text.replace(OLD_ORIGIN, ORIGIN)
