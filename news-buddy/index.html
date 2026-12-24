@@ -347,6 +347,7 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
     <span>Thursday, December 24, 2026 &middot; Morning Edition &middot; Fiddletown, CA</span>
     <div class="fsctl" role="group" aria-label="Text size"><button type="button" class="fs-btn fs-down" id="fs-down" aria-label="Smaller text">A</button><span class="fs-dots"><button type="button" class="fs-dot" data-lvl="0" aria-label="Text size level 1 of 3" aria-pressed="false"></button><button type="button" class="fs-dot" data-lvl="1" aria-label="Text size level 2 of 3" aria-pressed="false"></button><button type="button" class="fs-dot" data-lvl="2" aria-label="Text size level 3 of 3" aria-pressed="false"></button></span><button type="button" class="fs-btn fs-up" id="fs-up" aria-label="Larger text">A</button></div>
     <button class="theme-btn" id="themeBtn" type="button">Theme: Auto</button>
+    <button class="theme-btn" id="refreshBtn" type="button" aria-label="Refresh to the latest edition"><span class="rb-glyph" aria-hidden="true">↻</span> Refresh</button>
   </div>
 </div>
 
@@ -989,6 +990,29 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
   if(up) up.addEventListener('click',function(){ if(lvl<2){lvl++; apply();} });
   dots.forEach(function(d,i){ d.addEventListener('click',function(){ lvl=i; apply(); }); });
   apply();
+})();
+</script>
+<style id="refreshbtn-style">
+#refreshBtn .rb-glyph{display:inline-block}
+#refreshBtn.refreshing{opacity:.65;pointer-events:none}
+#refreshBtn.refreshing .rb-glyph{animation:rb-spin .7s linear infinite}
+@keyframes rb-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){#refreshBtn.refreshing .rb-glyph{animation:none}}
+</style>
+<script id="refreshbtn-script">
+/* Page refresh button (Dave, 2026-12-24): a visible dateline button that
+   reloads the page from the network, bypassing the cache — the same ?v=
+   cache-bust the __nbFresh self-update check uses, on demand. */
+(function(){
+  var btn = document.getElementById("refreshBtn");
+  if (!btn) return;
+  btn.addEventListener("click", function(){
+    btn.classList.add("refreshing");
+    btn.setAttribute("aria-busy", "true");
+    var u = new URL(location.href);
+    u.searchParams.set("v", Date.now().toString(36));
+    location.replace(u.toString());
+  });
 })();
 </script>
 <script id="seccount-script">
