@@ -985,7 +985,13 @@ window.NBVoice = (function(){
 
 ;
 
-/* Per-section refresh: sends a fresh-batch request to the newsroom via docs/ingest.md. */
+/* Per-section refresh (Dave, 2026-12-24): each section's button refreshes
+   that section's content to the latest published edition — an uncached
+   fetch compares the section's stack; if it is already the latest, the
+   button lands in place, and if a newer edition changed the section, the
+   page reloads fresh (the __nbFresh ?v= cache-bust) anchored back to the
+   section. When signed in, the tap also sends the fresh-batch request to
+   the newsroom via docs/ingest.md, as before. */
 (function(){
   var heads = document.querySelectorAll('.sec-head');
   if (!heads.length) return;
@@ -1021,29 +1027,57 @@ window.NBVoice = (function(){
     var name = h2.textContent.trim();
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'sec-refresh'; b.textContent = '↻';
-    b.title = 'Get a fresh batch of ' + name + ' stories';
+    b.title = 'Refresh ' + name + ' to the latest edition';
     b.setAttribute('aria-label', 'Refresh ' + name + ' stories');
+    var slug = (a.getAttribute('href') || '').replace(/^.*sections\//, '').replace(/\.html$/, '');
     b.addEventListener('click', async function(){
-      if (!repo || !await window.__nbwBoot.signedIn()) { b.title = 'Sign in using the brain-dump box first'; return; }
       b.disabled = true;
       var reduced = false;
       try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
-      if (reduced) b.textContent = '…'; else b.classList.add('spinning');
+      if (reduced) b.textContent = '\u2026'; else b.classList.add('spinning');
+      // Fresh-batch request to the newsroom (signed-in only, fire-and-forget).
+      if (repo && window.__nbwBoot) {
+        window.__nbwBoot.signedIn().then(async function(ok){
+          if (!ok) return;
+          try {
+            var NL = String.fromCharCode(10);
+            var stamp = new Date().toLocaleString();
+            var cur = await ghGetFile(repo, 'docs/ingest.md');
+            var base = cur ? cur.text : '# News Buddy ingest' + NL + NL;
+            var line = '## ' + stamp + NL + 'SECTION-REFRESH-REQUEST | ' + name + NL +
+              'Dave tapped refresh on the ' + name + ' section \u2014 research a fresh batch of stories for this section.' + NL + NL;
+            var body = {message: 'Section refresh request: ' + name, content: b64encode(base + line)};
+            if (cur && cur.sha) body.sha = cur.sha;
+            await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+          } catch(e){}
+        }).catch(function(){});
+      }
+      // Refresh this section's content to the latest published edition.
       try {
-        var NL = String.fromCharCode(10);
-        var stamp = new Date().toLocaleString();
-        var cur = await ghGetFile(repo, 'docs/ingest.md');
-        var base = cur ? cur.text : '# News Buddy ingest' + NL + NL;
-        var line = '## ' + stamp + NL + 'SECTION-REFRESH-REQUEST | ' + name + NL +
-          'Dave tapped refresh on the ' + name + ' section — research a fresh batch of stories for this section.' + NL + NL;
-        var body = {message: 'Section refresh request: ' + name, content: b64encode(base + line)};
-        if (cur && cur.sha) body.sha = cur.sha;
-        await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+        var resp = await fetch(location.pathname, {cache: 'no-store'});
+        var doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+        var fresh = null;
+        doc.querySelectorAll('section').forEach(function(s){
+          var sa = s.querySelector('.sec-head h2 a');
+          if (sa && sa.getAttribute('href') === a.getAttribute('href')) fresh = s;
+        });
+        var mine = head.closest('section');
+        var fStack = fresh ? fresh.querySelector('.stack') : null;
+        var mStack = mine ? mine.querySelector('.stack') : null;
+        var norm = function(t){ return (t || '').replace(/\s+/g, ' ').trim(); };
+        var same = !!(fStack && mStack && norm(fStack.innerHTML) === norm(mStack.innerHTML));
         b.classList.remove('spinning');
-        b.textContent = '✓';
+        if (!same) {
+          var u = new URL(location.href);
+          u.searchParams.set('v', Date.now().toString(36));
+          u.hash = 'sec-' + slug;
+          location.replace(u.toString());
+          return;
+        }
+        b.textContent = '\u2713';
         if (!reduced) b.classList.add('landed');
-        setTimeout(function(){ b.textContent = '↻'; b.classList.remove('landed'); }, 2500);
-      } catch(e){ b.classList.remove('spinning'); b.textContent = '↻'; }
+        setTimeout(function(){ b.textContent = '\u21bb'; b.classList.remove('landed'); }, 2500);
+      } catch(e){ b.classList.remove('spinning'); b.textContent = '\u21bb'; }
       b.disabled = false;
     });
     head.appendChild(b);
