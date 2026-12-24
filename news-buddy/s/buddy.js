@@ -1064,8 +1064,26 @@ window.NBVoice = (function(){
         var mine = head.closest('section');
         var fStack = fresh ? fresh.querySelector('.stack') : null;
         var mStack = mine ? mine.querySelector('.stack') : null;
-        var norm = function(t){ return (t || '').replace(/\s+/g, ' ').trim(); };
-        var same = !!(fStack && mStack && norm(fStack.innerHTML) === norm(mStack.innerHTML));
+        // Compare the story lineup, not raw HTML: the live stack carries
+        // client-injected listen/vote buttons and slider display styles
+        // that the served stack does not, so the signature is each card's
+        // data-article plus its headline text with controls stripped.
+        var sig = function(stack){
+          if (!stack) return null;
+          var parts = [];
+          stack.querySelectorAll('article.card.story').forEach(function(card){
+            var h3 = card.querySelector('h3');
+            var t = '';
+            if (h3) {
+              var c = h3.cloneNode(true);
+              c.querySelectorAll('.story-controls,.story-listen,.story-vote,.thin').forEach(function(s){ s.remove(); });
+              t = c.textContent.replace(/\s+/g, ' ').trim();
+            }
+            parts.push((card.getAttribute('data-article') || '') + '|' + t);
+          });
+          return parts.join('\n');
+        };
+        var same = !!(fStack && mStack && sig(fStack) === sig(mStack));
         b.classList.remove('spinning');
         if (!same) {
           var u = new URL(location.href);
