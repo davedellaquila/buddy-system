@@ -4969,7 +4969,7 @@ function playVoiceSample(voiceId, btn){
   audio.onerror = () => { if (bpSampleAudio === audio){ stopVoiceSample(); const st = document.getElementById('bp-voice-status'); if (st) st.textContent = 'The preview sample could not be loaded.'; } };
   audio.play().catch(() => { if (bpSampleAudio === audio){ stopVoiceSample(); const st = document.getElementById('bp-voice-status'); if (st) st.textContent = 'Could not play the preview.'; } });
 }
-function closeDetail(){
+function closeDetail(noRestore){
   stopVoiceSample();
   const vb = document.getElementById('view-buddy');
   setTimeout(() => { if (typeof syncUpdateBanner === 'function') syncUpdateBanner(); }, 60);
@@ -4987,7 +4987,7 @@ function closeDetail(){
   }
   // Restore the middle canvas when nothing else is active (e.g. landed on #/buddy:…)
   const anyMain = document.querySelector('#main .view.active:not(#view-buddy)');
-  if (!anyMain) {
+  if (!anyMain && !noRestore) {
     const v = S.view || 'tree';
     const ev = document.getElementById('view-' + v) || document.getElementById('view-tree');
     if (ev) {
@@ -11700,7 +11700,7 @@ function show(sel, push){
         restoreScrollPos('tree:orph', document.getElementById('treezoom-orph'));
       }); }
     } else if (sel.startsWith('plan:')) {
-      closeDetail();
+      closeDetail(true);
       vb.style.width = '';
       vb.classList.add('active');
       renderPlan(sel.slice(5));
