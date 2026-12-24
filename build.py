@@ -627,6 +627,28 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
   border-radius:16px;padding:14px;box-shadow:0 12px 40px var(--shadow);min-width:220px;
   animation:lensIn .18s ease-out}
 .dot-pop[hidden]{display:none}
+.atlas-scale{font-size:.75rem;color:var(--muted);white-space:nowrap;padding:0 2px}
+.atlas-find{display:flex;align-items:center}
+.atlas-find input{font-size:16px;width:128px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);box-sizing:border-box}
+.atlas-find-list{position:fixed;z-index:61;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 40px var(--shadow);min-width:200px;max-width:280px;padding:4px;animation:lensIn .18s ease-out}
+.atlas-find-list[hidden]{display:none}
+.afl-item{display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;color:var(--text);font-size:.875rem;border-radius:8px;cursor:pointer}
+.afl-item:hover{background:var(--wash)}
+.afl-empty{padding:8px 10px;color:var(--muted);font-size:.8125rem}
+.atlas-legend{position:fixed;z-index:61;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 12px 40px var(--shadow);width:288px;max-width:calc(100vw - 16px);animation:lensIn .18s ease-out}
+.atlas-legend[hidden]{display:none}
+.atlas-legend h4{margin:0 0 10px;font-size:.8125rem;font-weight:700;color:var(--text)}
+.al-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:.8125rem;color:var(--muted);line-height:1.45}
+.al-row b{color:var(--text)}
+.al-swatch{flex:none;width:26px;height:20px;border-radius:6px;border:1px solid var(--border);margin-top:1px;box-sizing:border-box}
+.al-tile{background:var(--node-bg,var(--panel))}
+.al-strata{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 34%,var(--panel)),color-mix(in srgb,var(--accent) 6%,var(--panel)))}
+.al-sel{background:var(--panel);border:2px solid var(--accent)}
+.al-ghost{background:var(--panel);opacity:.16}
+.al-tag{background:var(--wash);color:var(--muted);font-size:.5625rem;display:flex;align-items:center;justify-content:center}
+.al-none{border:0;background:none}
+.find-flash{animation:findFlash 1s ease-in-out 2}
+@keyframes findFlash{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6)}}
 .dot-pop h4{margin:0 0 10px;font-size:.8125rem;font-weight:700;color:var(--text)}
 .dot-pop .dot-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .dot-pop .dot-swatches button{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
@@ -3934,7 +3956,7 @@ const SYS_VIEWS = ['manifest', 'changelog', 'releases'];
 function isCompView(v){ return COMP_VIEWS.indexOf(v) >= 0; }
 function isSysView(v){ return SYS_VIEWS.indexOf(v) >= 0; }
 const VIEW_TIPS = {
-  tree: 'Atlas — seven lenses on your buddy hierarchy. Tap the pill to switch views. Click a node to open its details. Drag the background to pan, scroll to zoom. Drag a node onto another node to reparent it.',
+  tree: 'Atlas — six lenses on your buddy hierarchy. Tap the pill to switch views. Click a node to open its details. Drag the background to pan, scroll to zoom. Drag a node onto another node to reparent it.',
   projects: 'Projects list — every buddy in hierarchy order with status. Click a tile to filter by attention status. Click the chevron to expand/collapse sections.',
   flagged: 'Flagged — your working set: buddies you flagged from their info panel because they need your attention. Unflag from the panel or right here.',
   favorites: 'Favorites — your shortcut shelf: buddies you starred from their info panel. Open one and go straight there, no searching.',
@@ -9252,6 +9274,26 @@ function visibleKids(id){
   if (!vis) return kids;
   return kids.filter(k => vis.has(k.id));
 }
+/* Atlas scale line (Jonny 2026-12-23): one quiet count of what is on the
+   map right now — visible buddies under the current scope + search, and
+   how many generations deep the visible territory runs. */
+function atlasScaleHtml(){
+  const vis = getVisibleBuddyIds();
+  const total = (BUDDIES || []).length;
+  const shown = vis ? vis.size : total;
+  const memo = {};
+  const depth = b => {
+    if (!b) return 0;
+    if (memo[b.id] != null) return memo[b.id];
+    memo[b.id] = 1;
+    const pid = effParent(b);
+    return (memo[b.id] = pid && byId[pid] ? depth(byId[pid]) + 1 : 1);
+  };
+  let gens = 0;
+  (BUDDIES || []).forEach(b => { if (!vis || vis.has(b.id)) { const d = depth(b); if (d > gens) gens = d; } });
+  return '<span class="atlas-scale" id="atlas-scale">' + shown + ' of ' + total + (total === 1 ? ' buddy' : ' buddies')
+    + ' · ' + gens + (gens === 1 ? ' generation' : ' generations') + '</span>';
+}
 function renderOrgTree(){
   const root = byId[ROOT_ID];
   const chartType = getChartType();
@@ -9284,9 +9326,9 @@ function renderOrgTree(){
     orphHtml += '<section class="standalones empty"><h2>Orphaned buddies</h2>'
       + '<p class="sub">None right now &mdash; drag a buddy here to detach it.</p></section>';
   }
-  // UI chrome (Quick answers + lens picker) lives outside the zoomed scroll pane
+  // UI chrome (lens picker + controls) lives outside the zoomed scroll pane
   // so the zoom control only scales the chart itself.
-  document.getElementById('tree-chrome-main').innerHTML = quickAnswersHtml() + chartSwitcherHtml();
+  document.getElementById('tree-chrome-main').innerHTML = chartSwitcherHtml();
   wireAtlasRow();
   /* Scope x View: the Atlas pane toggles live in the Atlas chrome now
      (they left the sidebar with the Views section), joined by the
@@ -9295,9 +9337,9 @@ function renderOrgTree(){
     const chrome = document.getElementById('tree-chrome-main');
     if (!chrome) return;
     if (!S.treePanes || typeof S.treePanes !== 'object') S.treePanes = {main: true, orph: true};
-    let oh = '<div class="tree-opts"><div id="pane-toggles">'
-      + '<label class="ptoggle" title="Show/hide the chart pane"><input type="checkbox" data-pane="main"' + (S.treePanes.main !== false ? ' checked' : '') + '><span class="plab">Chart</span></label>'
-      + '<label class="ptoggle" title="Show/hide the orphaned pane"><input type="checkbox" data-pane="orph"' + (S.treePanes.orph !== false ? ' checked' : '') + '><span class="plab">Orphaned</span></label>'
+    let oh = '<div class="tree-opts">' + atlasScaleHtml() + '<div id="pane-toggles">'
+      + '<label class="ptoggle" title="Show/hide the map pane"><input type="checkbox" data-pane="main"' + (S.treePanes.main !== false ? ' checked' : '') + '><span class="plab">Map</span></label>'
+      + '<label class="ptoggle" title="Show/hide the orphaned pane"><input type="checkbox" data-pane="orph"' + (S.treePanes.orph !== false ? ' checked' : '') + '><span class="plab">Orphaned buddies</span></label>'
       + '</div>';
     if (S.scope && S.scope !== 'all') oh += '<label class="ptoggle" title="Show out-of-scope buddies as faint context instead of hiding them"><input type="checkbox" id="scope-ghost-tgl"' + (S.scopeGhost ? ' checked' : '') + '><span class="plab">Show context</span></label>';
     oh += '</div>';
@@ -9330,19 +9372,17 @@ function renderOrgTree(){
   }
 }
 /* ============ Atlas chart types ============
-   Seven visualizations of the same hierarchy. chartType persists in S.
+   Six visualizations of the same hierarchy. chartType persists in S.
    Each renderer returns the main-pane HTML; the orphan section is shared. */
 const CHART_TYPES = [
   {id:'org', label:'Tree'},
-  {id:'icicle', label:'Compact'},
+  {id:'icicle', label:'Strata'},
   {id:'lineage', label:'Lineage'},
   {id:'ledger', label:'Ledger'},
   {id:'colonnade', label:'Colonnade'},
-  {id:'terrain', label:'Terrain'},
   {id:'halo', label:'Halo'},
-  {id:'constellation', label:'Constellation'},
 ];
-function getChartType(){ return S.chartType || 'org'; }
+function getChartType(){ const t = S.chartType || 'org'; if (t === 'constellation') { S.chartType = 'org'; return 'org'; } if (t === 'terrain') { S.chartType = 'icicle'; return 'icicle'; } return t; }
 function setChartType(t){ S.chartType = t; save(); renderOrgTree(); pushNavState(); /* Dave 2026-10-15: lens switch is a back/forward step */ }
 function closeLensPicker(){
   const dd = document.getElementById('lens-dropdown');
@@ -9352,7 +9392,7 @@ function closeLensPicker(){
   if (scrim) scrim.hidden = true;
   if (pill) pill.setAttribute('aria-expanded', 'false');
 }
-// Atlas lens picker — Jonny's verdict: one quiet pill, tap to see seven pictures.
+// Atlas lens picker — Jonny's verdict: one quiet pill, tap to see six pictures.
 // Thumbnails are stylized inline SVGs (icons with ambition, not live renders).
 const CHART_BLURBS = {
   org: 'The classic. Top-down tree.',
@@ -9423,6 +9463,78 @@ function wireAtlasRow(){
       const id = atlasFocusBuddyId();
       if (!id) { toast('No buddy selected.'); return; }
       if (!centerOnBuddy(id)) toast('Buddy not visible in this view.');
+    });
+  }
+  wireAtlasChrome();
+}
+/* Atlas legend + find (Jonny 2026-12-23): the legend plate and the find
+   results live on document.body like the dot popovers (the row's
+   backdrop-filter would break their fixed positioning), and stale body
+   copies from earlier renders are removed before the fresh ones move. */
+function wireAtlasChrome(){
+  ['atlas-legend', 'atlas-find-list'].forEach(pid => {
+    const el = document.getElementById(pid);
+    document.querySelectorAll('#' + pid).forEach(n => { if (n !== el) n.remove(); });
+    if (el && el.parentElement !== document.body) document.body.appendChild(el);
+  });
+  const lgBtn = document.getElementById('atlas-legend-btn');
+  if (lgBtn && !lgBtn.dataset.wired) {
+    lgBtn.dataset.wired = '1';
+    lgBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const plate = document.getElementById('atlas-legend');
+      if (!plate) return;
+      if (!plate.hidden) { plate.hidden = true; lgBtn.classList.remove('open'); return; }
+      closeDotPops();
+      const r = lgBtn.getBoundingClientRect();
+      plate.style.top = (r.bottom + 8) + 'px';
+      plate.style.left = Math.max(8, Math.min(r.left - 180, window.innerWidth - 304)) + 'px';
+      plate.hidden = false;
+      lgBtn.classList.add('open');
+    });
+  }
+  const inp = document.getElementById('atlas-find');
+  const list = document.getElementById('atlas-find-list');
+  if (inp && list && !inp.dataset.wired) {
+    inp.dataset.wired = '1';
+    const close = () => { list.hidden = true; list.innerHTML = ''; };
+    const fly = id => {
+      close(); inp.value = '';
+      if (centerOnBuddy(id)) {
+        const node = document.querySelector('#view-tree [data-buddy="' + id + '"]');
+        if (node) { node.classList.add('find-flash'); setTimeout(() => node.classList.remove('find-flash'), 2100); }
+      } else toast('That buddy is not on the map in this view.');
+    };
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { close(); return; }
+      const hits = (BUDDIES || []).filter(b => dispName(b).toLowerCase().indexOf(q) >= 0 || (b.id || '').indexOf(q) >= 0).slice(0, 6);
+      list.innerHTML = hits.length
+        ? hits.map(b => '<button type="button" class="afl-item" data-fly="' + b.id + '">' + escHtml((b.icon ? b.icon + ' ' : '') + dispName(b)) + '</button>').join('')
+        : '<div class="afl-empty">No buddy matches.</div>';
+      const r = inp.getBoundingClientRect();
+      list.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 248)) + 'px';
+      list.style.top = (r.bottom + 6) + 'px';
+      list.hidden = false;
+      list.querySelectorAll('[data-fly]').forEach(btn => btn.addEventListener('click', () => fly(btn.getAttribute('data-fly'))));
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { const first = list.querySelector('[data-fly]'); if (first) { e.preventDefault(); fly(first.getAttribute('data-fly')); } }
+      if (e.key === 'Escape') { close(); inp.blur(); }
+    });
+    inp.addEventListener('blur', () => setTimeout(close, 180));
+  }
+  if (!window.__atlasChromeDoc) {
+    window.__atlasChromeDoc = '1';
+    document.addEventListener('click', e => {
+      const plate = document.getElementById('atlas-legend');
+      if (plate && !plate.hidden && !e.target.closest('#atlas-legend') && !e.target.closest('#atlas-legend-btn')) {
+        plate.hidden = true;
+        const b = document.getElementById('atlas-legend-btn');
+        if (b) b.classList.remove('open');
+      }
+      const fl = document.getElementById('atlas-find-list');
+      if (fl && !fl.hidden && !e.target.closest('#atlas-find-list') && !e.target.closest('#atlas-find')) fl.hidden = true;
     });
   }
 }
@@ -9541,6 +9653,8 @@ function chartSwitcherHtml(){
     + '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3H3v4M13 3h4v4M7 17H3v-4M13 17h4v-4"/></svg></button>'
     + '<button type="button" class="util-btn" id="zoomcenter-main" title="Center on current buddy" aria-label="Center on current buddy">'
     + '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="3"/><path d="M10 2v4M10 14v4M2 10h4M14 10h4"/></svg></button>'
+    + '<button type="button" class="util-btn" id="atlas-legend-btn" title="Legend" aria-label="Legend" aria-haspopup="true">'
+    + '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.6"/><path d="M7.7 7.3a2.5 2.5 0 1 1 3.3 2.4c-.7.3-1 .8-1 1.6"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg></button>'
     + '</div>';
   return '<div class="atlas-controls" id="atlas-controls">'
     + '<div class="lens-picker-wrap">'
@@ -9558,6 +9672,15 @@ function chartSwitcherHtml(){
     + orientSeg
     + dots
     + zoom
+    + '<div class="atlas-find"><input type="text" id="atlas-find" placeholder="Find a buddy…" aria-label="Find a buddy in the Atlas" autocomplete="off"><div class="atlas-find-list" id="atlas-find-list" hidden></div></div>'
+    + '<div class="atlas-legend" id="atlas-legend" hidden><h4>Legend</h4>'
+    + '<div class="al-row"><span class="al-swatch al-tile"></span><span><b>Tile color</b> — every tile wears the tile color, on the background color; both are set by the two dots in this row.</span></div>'
+    + '<div class="al-row"><span class="al-swatch al-strata"></span><span><b>Strata shading</b> — in the Strata lens, segments lighten with each generation: deeper band, paler tint.</span></div>'
+    + '<div class="al-row"><span class="al-swatch al-tag">meta</span><span><b>The small word under a name</b> is that buddy’s place — root, direct report, meta, family. A number on a tile counts its children; the pill beneath folds them away or brings them back.</span></div>'
+    + '<div class="al-row"><span class="al-swatch al-sel"></span><span><b>Accent outline</b> — the buddy you have selected.</span></div>'
+    + '<div class="al-row"><span class="al-swatch al-ghost"></span><span><b>A ghost</b> — with a scope on and “Show context” ticked, buddies outside the scope fade to a whisper: on the map as territory, not in the scope.</span></div>'
+    + '<div class="al-row"><span class="al-swatch al-none"></span><span><b>Attention</b> — the map itself stays quiet. Tap any tile to open its buddy, where the waiting items live.</span></div>'
+    + '</div>'
     + '<div class="lens-scrim" id="lens-scrim" hidden></div>'
     + '</div>';
 }
@@ -9931,7 +10054,7 @@ function icicleHtml(root){
      bake (first paint can happen while the Atlas is still hidden). */
   const dispW = (pane && pane.clientWidth > 0) ? pane.clientWidth : (narrow ? 390 : AXIS);
   const dispH = Math.round(dispW * (narrow ? AXIS / totalB : totalB / AXIS));
-  return '<div class="icicle-wrap"><svg id="icicle-svg" viewBox="' + vb + '" width="' + dispW + '" height="' + dispH + '" role="img" aria-label="Compact tree: the whole buddy hierarchy on one screen">' + parts.join('') + '</svg></div>';
+  return '<div class="icicle-wrap"><svg id="icicle-svg" viewBox="' + vb + '" width="' + dispW + '" height="' + dispH + '" role="img" aria-label="Strata tree: the whole buddy hierarchy on one screen">' + parts.join('') + '</svg></div>';
 }
 function icicleFitPass(){
   const pane = document.getElementById('treezoom-main');
