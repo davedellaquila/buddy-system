@@ -356,9 +356,9 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
 
 <section>
   <div class="sec-head"><span class="sec-num">Front page</span><h2><a href="sections/top-stories.html">Top Stories</a></h2><span class="line"></span></div>
-  <div class="seccount" data-sec-slug="top-stories" hidden>
+  <div class="seccount" data-sec-slug="top-stories" data-count-max="10" data-count-default="3" hidden>
     <label for="seccount-range-top-stories">Articles shown</label>
-    <input type="range" class="seccount-range" id="seccount-range-top-stories" min="1" max="3" step="1" value="3">
+    <input type="range" class="seccount-range" id="seccount-range-top-stories" min="1" max="10" step="1" value="3">
     <span class="seccount-num">3 of 3</span>
   </div>
   <div class="stack">
@@ -1001,7 +1001,10 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
    setting follows them between the front page and the section page.
    Display only — cards hide/show, nothing leaves the page. A stored
    value larger than today's count clamps for display and is NOT written
-   back, so the setting survives a thin day. */
+   back, so the setting survives a thin day. A control may carry
+   data-count-max / data-count-default (Top Stories, Dave 2026-12-24:
+   default 3, maximum 10) — the range then runs to the cap even on a
+   thin day, and a fresh device starts at the default, not the count. */
 (function(){
   document.querySelectorAll(".seccount").forEach(function(ctl){
     var sec = ctl.closest(".outlet-group, section");
@@ -1012,11 +1015,13 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
     var range = ctl.querySelector(".seccount-range");
     var num = ctl.querySelector(".seccount-num");
     var key = "nb-sec-count:" + (ctl.getAttribute("data-sec-slug") || "");
-    var val = N;
+    var cap = parseInt(ctl.getAttribute("data-count-max"), 10);
+    var dflt = parseInt(ctl.getAttribute("data-count-default"), 10);
+    var val = (!isNaN(dflt) && dflt >= 1) ? dflt : N;
     try { var raw = localStorage.getItem(key); if (raw !== null) { var p = parseInt(raw, 10); if (!isNaN(p)) val = p; } } catch (e) {}
     if (val < 1) val = 1;
     if (val > N) val = N;
-    range.max = N; range.value = val;
+    range.max = (!isNaN(cap) && cap > N) ? cap : N; range.value = val;
     function apply(){ var v = parseInt(range.value, 10);
       for (var i = 0; i < N; i++) { items[i].style.display = i < v ? "" : "none"; }
       num.textContent = v + " of " + N; }
