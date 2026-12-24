@@ -3476,7 +3476,7 @@ BUDDIES.forEach(b => { (b.links || []).forEach(lid => { const t = byId[lid]; if 
 const avatarLocal = {};
 const avatarBust = {};
 function buddyImageUrl(b, prefix){ if(!b) return null; if(avatarLocal[b.id]) return avatarLocal[b.id]; if(b.image) return b.image; const u = (prefix || '') + 'avatars/' + b.id + '.jpg'; return avatarBust[b.id] ? u + '?v=' + avatarBust[b.id] : u; }
-function buddyDisplayIcon(b){ try { if (window.S && S.iconOverrides && S.iconOverrides[b.id]) return S.iconOverrides[b.id]; } catch(e){} return b.icon || ''; }
+function buddyDisplayIcon(b){ try { const ov = window.S && S.iconOverrides && S.iconOverrides[b.id]; if (typeof ov === 'string' && ov.trim()) return ov; } catch(e){} return b.icon || ''; }
 function setBuddyFavicon(icon, imageUrl){
   function apply(url){
     let l = document.querySelector('link[rel="icon"]');
@@ -3511,7 +3511,7 @@ function setBuddyFavicon(icon, imageUrl){
     img.src = imageUrl;
   } else fromEmoji(icon);
 }
-(function applyIconOverrides(){ try { const o = JSON.parse(localStorage.getItem('buddyState') || '{}').iconOverrides || {}; Object.entries(o).forEach(([id, ic]) => { if (byId[id]) byId[id].icon = ic; }); } catch(e){} })();
+(function applyIconOverrides(){ try { const o = JSON.parse(localStorage.getItem('buddyState') || '{}').iconOverrides || {}; Object.entries(o).forEach(([id, ic]) => { if (byId[id] && typeof ic === 'string' && ic.trim()) byId[id].icon = ic; }); } catch(e){} })();
 const PLANS = PLANS_JSON;
 const planById = Object.fromEntries(PLANS.map(p => [p.id, p]));
 /* Durable broadcast memos — shown on every buddy detail. Source: docs/standing-orders.md */

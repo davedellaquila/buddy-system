@@ -3826,7 +3826,7 @@ BUDDIES.forEach(b => { (b.links || []).forEach(lid => { const t = byId[lid]; if 
 const avatarLocal = {};
 const avatarBust = {};
 function buddyImageUrl(b, prefix){ if(!b) return null; if(avatarLocal[b.id]) return avatarLocal[b.id]; if(b.image) return b.image; const u = (prefix || '') + 'avatars/' + b.id + '.jpg'; return avatarBust[b.id] ? u + '?v=' + avatarBust[b.id] : u; }
-function buddyDisplayIcon(b){ try { if (window.S && S.iconOverrides && S.iconOverrides[b.id]) return S.iconOverrides[b.id]; } catch(e){} return b.icon || ''; }
+function buddyDisplayIcon(b){ try { const ov = window.S && S.iconOverrides && S.iconOverrides[b.id]; if (typeof ov === 'string' && ov.trim()) return ov; } catch(e){} return b.icon || ''; }
 function setBuddyFavicon(icon, imageUrl){
   function apply(url){
     let l = document.querySelector('link[rel="icon"]');
@@ -3861,7 +3861,7 @@ function setBuddyFavicon(icon, imageUrl){
     img.src = imageUrl;
   } else fromEmoji(icon);
 }
-(function applyIconOverrides(){ try { const o = JSON.parse(localStorage.getItem('buddyState') || '{}').iconOverrides || {}; Object.entries(o).forEach(([id, ic]) => { if (byId[id]) byId[id].icon = ic; }); } catch(e){} })();
+(function applyIconOverrides(){ try { const o = JSON.parse(localStorage.getItem('buddyState') || '{}').iconOverrides || {}; Object.entries(o).forEach(([id, ic]) => { if (byId[id] && typeof ic === 'string' && ic.trim()) byId[id].icon = ic; }); } catch(e){} })();
 const PLANS = [{"buddies": [], "desc": "Affordable book-way-in-advance transportation for Amador County, where options are scarce today. Riders schedule trips weeks or months out; tied into the Fiddletown event calendar as the demand signal. Working title \u2014 needs a real name.", "docs": [{"label": "Product Brief (business-plan beginnings)", "url": "https://docs.google.com/document/d/1g83ILvK0C1uHR6MaSVSXL0Gc5cRqIqKNSHa1uMnKcSE/edit"}], "icon": "\ud83d\ude8c", "id": "amador-transport", "name": "Amador County Transport", "status": "Mission review", "statusClass": "st-brief"}, {"buddies": [], "desc": "Events-listing website for the Fiddletown/Amador area. The business model is selling advertising to local businesses such as wineries. The admin is built and live.", "docs": [{"label": "Admin (live)", "url": "https://fiddletown-events.web.app"}, {"label": "GitHub repo (private)", "url": "https://github.com/davedellaquila/fiddletown-data-admin"}], "icon": "\ud83c\udfaa", "id": "fiddletown-events", "name": "Fiddletown Events Site", "status": "Live", "statusClass": "st-live"}, {"buddies": [], "desc": "Non-medical home care business in Amador County \u2014 one of the two options Dave narrowed his exploration to. Higher startup capital and regulatory burden than defensible space, but more recurring year-round revenue.", "docs": [], "icon": "\ud83c\udfe5", "id": "home-care", "name": "Non-Medical Home Care (Amador)", "status": "Exploring", "statusClass": "st-idea"}, {"buddies": [], "desc": "Defensible-space / vegetation-management business in Amador County \u2014 ranked #1 in Dave's narrowing. Leaner startup, faster path to revenue; his co-rented San Andreas warehouse could stage equipment.", "docs": [], "icon": "\ud83c\udf32", "id": "defensible-space", "name": "Defensible Space (Amador)", "status": "Exploring", "statusClass": "st-idea"}, {"buddies": ["money-buddy"], "desc": "Monetization plan for Money Buddy: freemium SaaS positioned as a privacy-first YNAB alternative for freelancers \u2014 free local functionality, Pro at $9/mo or $79/yr (cloud sync, household sharing, tax-ready reports). Lifetime and bookkeeper tiers considered; referral program added Oct 2026.", "docs": [{"label": "Monetization & Marketing Plan", "url": "https://docs.google.com/document/d/1InvLGGDk0Hu8_IFQS3kbSISGDvEuJ-gI2EHBmkHBfl8/edit"}], "icon": "\ud83d\udcb3", "id": "expense-monetization", "name": "Money Buddy Monetization", "status": "Active", "statusClass": "st-active"}, {"buddies": ["buddy-suite"], "desc": "The monetization plan and marketing strategy across the whole buddy family \u2014 defined scope of the Buddy Suite meta-project. Covered inside the Buddy Suite brief; no standalone monetization doc exists yet.", "docs": [{"label": "Buddy Suite \u2014 Product Brief", "url": "https://docs.google.com/document/d/1LbFR4bTkRMsul84cM762-tvbpmAencxC0-Vu7fIZ-60/edit"}], "icon": "\ud83e\udde9", "id": "buddy-suite-monetization", "name": "Buddy Suite Monetization", "status": "Planned", "statusClass": "st-new"}, {"buddies": ["wisdom-buddy"], "desc": "Draft subscription business plan for the Wisdom Library revival. The draft lives inside the private davedellaquila/wisdom repo; the revival stalled for lack of feedback from the kids.", "docs": [{"label": "Wisdom repo (draft lives here)", "url": "https://github.com/davedellaquila/wisdom"}], "icon": "\ud83e\udd89", "id": "wisdom-families", "name": "Wisdom for Families", "status": "Draft", "statusClass": "st-spec"}, {"buddies": [], "desc": "The data-ownership white paper: subscription software quietly moved your data into the vendor's custody \u2014 proprietary formats, exports that drop the relationships and attachments, download links that expire. The buddy system's counter-model keeps the canonical copy as plain files in your own repo; the test is whether you'd still have your stuff if the vendor vanished tomorrow. Includes the full encryption section, with its own test: while the vendor has your stuff, can they read it?", "docs": [{"label": "White paper \u2014 full text (Google Doc)", "url": "https://docs.google.com/document/d/1tjfQG6DJ2uL8JIRrmKl2-MI0JDS02tzBbBmhCwdsEXw/edit"}], "icon": "\ud83d\udd10", "id": "white-paper-data-ownership", "name": "Your Data Is Yours \u2014 Or You're Renting It", "status": "White Paper", "statusClass": "st-brief"}, {"buddies": [], "desc": "The white paper on how the buddy system was designed and built \u2014 from Rae Assist's linked-objects conviction in 1993 (everything in a person's life links to everything else) to October 2026, when Dave built it again, this time as a staff of buddies.", "docs": [{"label": "White paper \u2014 full text (Google Doc)", "url": "https://docs.google.com/document/d/1LYmJdF68CYabIlihGt2DuEuXHbDAsO1UZ3iGehYrWdg/edit"}], "icon": "\ud83d\udee0\ufe0f", "id": "white-paper-development-story", "name": "The Development Story", "status": "White Paper", "statusClass": "st-brief"}, {"buddies": [], "desc": "The grouping white paper: in the buddy system, things that belong together get a buddy of their own \u2014 because a group can know things, hold attention, and act in ways no single member does. A folder just draws a box around a list; a group buddy is a member too. The test: does the group know anything that no member knows alone?", "docs": [{"label": "White paper \u2014 full text (Google Doc)", "url": "https://docs.google.com/document/d/1kSyT2l99WLvH2h1eyUaNEsJ-UPtn8C-vTmuYsLcZsNg/edit"}], "icon": "\ud83e\udde9", "id": "white-paper-grouping", "name": "Groups That Are Members Too", "status": "White Paper", "statusClass": "st-brief"}];
 const planById = Object.fromEntries(PLANS.map(p => [p.id, p]));
 /* Durable broadcast memos — shown on every buddy detail. Source: docs/standing-orders.md */
@@ -5952,7 +5952,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261223.2213';
+  const buildNum = '20261224.0050';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8771,7 +8771,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261223.2213</div>'
+    + '<div class="bp-build">Build 20261224.0050</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -11824,7 +11824,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261223.2213</div>'
+    + '<div class="bp-build">Build 20261224.0050</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15764,14 +15764,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261223.2213') {
+      if (serverBuild && serverBuild !== '20261224.0050') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261223.2213';
+      const myBuild = '20261224.0050';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261223.2213' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261224.0050' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -15841,7 +15841,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261223.2213';
+  const myBuild = '20261224.0050';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
