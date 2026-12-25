@@ -351,6 +351,8 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 .evname a{color:inherit;text-decoration:none}
 .evname a:hover{text-decoration:underline}
 .evmeta{color:var(--muted);font-size:14px;margin-top:2px}
+.evcost{color:var(--muted);font-size:14px;margin-top:2px}
+.evcost.free{display:inline-block;background:#22713f;color:#fff;font-weight:700;border-radius:999px;padding:1px 10px}
 .evdesc{font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .evchip{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-left:8px;color:var(--muted);vertical-align:2px}
 .evmsg{color:var(--muted)}
@@ -422,6 +424,7 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 <span class="evselwrap"><select id="ev-host" aria-label="Filter by host"><option value="">All hosts</option></select></span>
 <select id="ev-when" aria-label="Filter by date"><option value="upcoming">Upcoming</option><option value="next30">Next 30 days</option><option value="all">All dates</option><option value="past">Past events</option></select>
 <button type="button" class="evsavedpill" id="ev-saved-pill" aria-pressed="false">★ Saved</button>
+<button type="button" class="evsavedpill" id="ev-free-pill" aria-pressed="false">Free</button>
 </div>
 <div class="evmappref" role="group" aria-label="Preferred map app"><span>Maps:</span><button type="button" data-evmappref="google" aria-pressed="true">Google Maps</button><button type="button" data-evmappref="apple" aria-pressed="false">Apple Maps</button><button type="button" data-evmappref="osm" aria-pressed="false">OpenStreetMap</button></div>
 </div>
@@ -1583,9 +1586,10 @@ document.addEventListener('keydown', function(e){
      bordered-circle search clear. Same storage keys as the public viewer. */
   var EV_LS_KEY = 'gcev.filters.v1';
   var savedOnly = false;
+  var freeOnly = false;
   var pendingTown = '', pendingHost = '';
   function saveEvState() {
-    try { localStorage.setItem(EV_LS_KEY, JSON.stringify({ q: qEl.value, town: townEl.value, host: hostEl.value, when: whenEl.value, savedOnly: savedOnly })); } catch (e) {}
+    try { localStorage.setItem(EV_LS_KEY, JSON.stringify({ q: qEl.value, town: townEl.value, host: hostEl.value, when: whenEl.value, savedOnly: savedOnly, freeOnly: freeOnly })); } catch (e) {}
   }
   (function restoreEvState() {
     try {
@@ -1598,6 +1602,7 @@ document.addEventListener('keydown', function(e){
       if (typeof s.town === 'string') pendingTown = s.town;
       if (typeof s.host === 'string') pendingHost = s.host;
       if (s.savedOnly) savedOnly = true;
+      if (s.freeOnly) freeOnly = true;
     } catch (e) {}
   })();
   var SAVED_KEY = 'gcev.saved.v1';
@@ -1678,7 +1683,8 @@ document.addEventListener('keydown', function(e){
       desc: r.short_description || '',
       longDesc: r.description || '',
       source_url: r.source_url || '',
-      source_label: r.source_label || ''
+      source_label: r.source_label || '',
+      cost: r.cost || ''
     };
   }
   function isUpcoming(e) { return e.end && e.end >= todayStart(); }
@@ -1693,12 +1699,18 @@ document.addEventListener('keydown', function(e){
   }
   /* Rows passing the current filters; `except` names one facet (town/host)
      whose own selection is skipped, so facet counts stay meaningful. */
+  /* Free means the record's cost states free admission with no price
+     attached (Dave, Dec 25, 2026 — parity with the standalone viewer):
+     "Free" qualifies; "Free for members / $15 non-members" does not.
+     A blank cost is unknown, never free. */
+  function isFree(e) { var c = (e.cost || '').trim(); return !!c && /^free\b/i.test(c) && !/\$\s*\d/.test(c); }
   function facetRows(except) {
     var q = qEl.value.trim().toLowerCase();
     var town = townEl.value;
     var host = hostEl.value;
     return rows.filter(function (e) {
       if (savedOnly && !(e.slug && savedSet[e.slug])) return false;
+      if (freeOnly && !isFree(e)) return false;
       /* With Saved on, the date range steps aside (past saves stay listed). */
       if (!savedOnly && !passesWhen(e)) return false;
       if (except !== 'town' && town && e.town !== town) return false;
@@ -1756,6 +1768,7 @@ document.addEventListener('keydown', function(e){
       + (e.img ? '<img class="evimg" loading="lazy" alt="" src="' + esc(e.img) + '" onerror="this.style.display=\'none\'">' : '')
       + '<div class="evmain"><p class="evname">' + nameHtml + (past ? '<span class="evchip">Past</span>' : '') + '</p>'
       + '<div class="evmeta">' + esc(meta) + '</div>'
+      + (e.cost ? '<div class="evcost' + (isFree(e) ? ' free' : '') + '">' + esc(e.cost) + '</div>' : '')
       + (e.host ? '<div><span class="evhost" data-host="' + esc(e.host) + '" title="See all events from this host">Hosted by ' + esc(e.host) + '</span></div>' : '')
       + (e.desc ? '<div class="evdesc">' + esc(e.desc) + '</div>' : '')
       + (e.url ? '<a class="evsrc" href="' + esc(e.url) + '" target="_blank" rel="noopener">More info ↗</a>' : '')
@@ -1790,6 +1803,7 @@ document.addEventListener('keydown', function(e){
     if (qEl.value) { parts.push('\u201C' + qEl.value + '\u201D'); n++; }
     if (whenEl.value !== 'upcoming') n++;
     if (savedOnly) { parts.push('\u2605 Saved'); n++; }
+    if (freeOnly) { parts.push('Free'); n++; }
     t.textContent = parts.join(' \u00B7 ');
     if (badge) { badge.hidden = n === 0; badge.textContent = n; }
     var bar = document.getElementById('ev-filtersum');
@@ -1839,6 +1853,8 @@ document.addEventListener('keydown', function(e){
     renderEvFilterSummary();
     var sp = document.getElementById('ev-saved-pill');
     if (sp) { var sn = savedCount(); sp.innerHTML = '★ Saved' + (sn ? '<span class="n">' + sn + '</span>' : ''); sp.setAttribute('aria-pressed', savedOnly ? 'true' : 'false'); }
+    var fp = document.getElementById('ev-free-pill');
+    if (fp) { var fn = rows.filter(isFree).length; fp.innerHTML = 'Free' + (fn ? '<span class="n">' + fn + '</span>' : ''); fp.setAttribute('aria-pressed', freeOnly ? 'true' : 'false'); }
     var sw = qEl.closest('.evsearch');
     if (sw) sw.classList.toggle('has-q', !!qEl.value);
     fillTowns();
@@ -1859,6 +1875,7 @@ document.addEventListener('keydown', function(e){
       if (hostEl.value) { blockers.push('host: ' + hostEl.value); escapes += '<button type="button" data-evempty="host">All hosts</button>'; }
       if (whenEl.value !== 'upcoming' && !savedOnly) { blockers.push('dates: ' + (WHEN_LABELS_EV[whenEl.value] || whenEl.value)); escapes += '<button type="button" data-evempty="when">All dates</button>'; }
       if (savedOnly) { blockers.push('saved only'); escapes += '<button type="button" data-evempty="saved">Show all events</button>'; }
+      if (freeOnly) { blockers.push('free only'); escapes += '<button type="button" data-evempty="free">Show all events</button>'; }
       listEl.innerHTML = '<div class="evempty"><p class="evmsg">No events match \u2014 held back by: ' + esc(blockers.join(' \u00b7 ') || 'the current filters') + '. Lift one and the list comes back:</p><div class="escapes">' + escapes + '<button type="button" data-evempty="all">Clear all filters</button></div></div>';
       var sw2 = qEl.closest('.evsearch');
       if (sw2) { var qTop = sw2.getBoundingClientRect().top + window.scrollY; var gTop = listEl.getBoundingClientRect().top + window.scrollY; listEl.style.minHeight = Math.max(0, qTop + window.innerHeight - gTop) + 'px'; }
@@ -1870,6 +1887,7 @@ document.addEventListener('keydown', function(e){
           if (k === 'host' || k === 'all') hostEl.value = '';
           if (k === 'when') whenEl.value = 'all';
           if (k === 'saved' || k === 'all') savedOnly = false;
+          if (k === 'free' || k === 'all') freeOnly = false;
           if (k === 'all') whenEl.value = 'upcoming';
           showAll = false;
           render();
@@ -2004,7 +2022,8 @@ document.addEventListener('keydown', function(e){
       desc: e.short_description || '',
       longDesc: e.description || '',
       source_url: e.source_url || '',
-      source_label: e.source_label || ''
+      source_label: e.source_label || '',
+      cost: e.cost || ''
     };
   }
   function loadFromApi() {
@@ -2146,6 +2165,8 @@ document.addEventListener('keydown', function(e){
   applyEvMapPref();
   var evSavedPill = document.getElementById('ev-saved-pill');
   if (evSavedPill) evSavedPill.addEventListener('click', function () { savedOnly = !savedOnly; showAll = false; render(); });
+  var evFreePill = document.getElementById('ev-free-pill');
+  if (evFreePill) evFreePill.addEventListener('click', function () { freeOnly = !freeOnly; showAll = false; render(); });
   var evClearBtn = document.getElementById('ev-clearq');
   if (evClearBtn) evClearBtn.addEventListener('click', function () { qEl.value = ''; showAll = false; render(); qEl.focus(); });
 
@@ -2234,8 +2255,8 @@ document.addEventListener('keydown', function(e){
     var el = document.getElementById(id);
     if (el) el.addEventListener('click', fn);
   }
-  statGo('ev-stat-published', function () { whenEl.value = 'all'; savedOnly = false; showAll = false; render(); scrollToViewer(); });
-  statGo('ev-stat-upcoming', function () { whenEl.value = 'upcoming'; savedOnly = false; showAll = false; render(); scrollToViewer(); });
+  statGo('ev-stat-published', function () { whenEl.value = 'all'; savedOnly = false; freeOnly = false; showAll = false; render(); scrollToViewer(); });
+  statGo('ev-stat-upcoming', function () { whenEl.value = 'upcoming'; savedOnly = false; freeOnly = false; showAll = false; render(); scrollToViewer(); });
   function pulseHit(el) {
     if (!el) return;
     el.classList.remove('pulse-hit');
