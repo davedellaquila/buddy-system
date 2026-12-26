@@ -271,13 +271,26 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
    left/width/top are synced from the box's own rect by the tracker. */
 .evfiltersum{display:flex;position:fixed;top:56px;left:0;width:100%;z-index:60;transform:translateY(-130%);align-items:center;gap:10px;background:transparent;border:1px solid transparent;border-radius:999px;padding:9px 8px 9px 16px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;min-height:44px;font:inherit;box-shadow:none;pointer-events:none;transition:transform .24s ease}
 .evfiltersum.show{transform:translateY(0);pointer-events:auto}
-.evfiltersum-text{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(0,0,0,.20)}
+.evfiltersum-text{flex:1 1 auto;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;font-weight:600;background:transparent;border:none;padding:0;box-shadow:none;min-width:0}
 .evfiltersum-cta{flex:none;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--accent,#b4762a);border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.20)}
 .evfiltersum-n{background:var(--accent,#b4762a);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}
 .evfiltersum.fs-fit1 .evfiltersum-text{font-size:12.5px}
 .evfiltersum.fs-fit2 .evfiltersum-text{font-size:11px}
-@media (max-width:560px){ .evfiltersum{gap:6px;padding-left:8px;padding-right:6px} .evfiltersum-cta{padding:4px 9px;font-size:13px} .evfiltersum-text{padding:4px 10px} }
+@media (max-width:560px){ .evfiltersum{gap:6px;padding-left:8px;padding-right:6px} .evfiltersum-cta{padding:4px 9px;font-size:13px} .evfsum-pill{font-size:12.5px;padding:2px 8px} .evfsum-pill .car{display:none} .evfsum-extras{font-size:12.5px;padding:2px 8px} }
 @media (prefers-reduced-motion: reduce){.evfiltersum{transition:none}}
+.evfsum-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.20)}
+.evfsum-pill.on{border-color:var(--accent,#b4762a)}
+.evfsum-pill .car{font-size:10px;opacity:.65}
+.evfsum-extras{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ev-fsum-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:52vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;z-index:70;text-align:left}
+#ev-fsum-menu[hidden]{display:none}
+.evfsum-item{display:flex;align-items:center;gap:8px;width:100%;border:none;background:none;color:var(--text);font:inherit;font-size:14.5px;padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left;min-height:40px}
+.evfsum-item:hover{background:var(--bg)}
+.evfsum-item .fi-label{flex:1 1 auto}
+.evfsum-item .fi-n{opacity:.6;font-size:13px}
+.evfsum-item .fi-check{color:var(--accent,#b4762a);font-weight:700}
+.evfsum-item.sel{font-weight:700}
+.evfsum-item.zero{opacity:.55}
 .evselwrap{display:inline-flex;border-radius:8px}
 .evstats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
 .evstat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 16px;min-width:104px;cursor:pointer;font:inherit;color:var(--text);text-align:left;transition:border-color .15s ease,transform .15s ease}
@@ -419,10 +432,11 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 <button type="button" class="evstat" id="ev-stat-hosts"><b>–</b><span>Hosts</span></button>
 </div>
 <div class="evfilterbox" id="ev-filterbox">
-<button type="button" class="evfiltersum" id="ev-filtersum" aria-expanded="true" aria-label="Back to the filters">
+<div class="evfiltersum" id="ev-filtersum" aria-label="Back to the filters">
   <span class="evfiltersum-text" id="ev-filtersum-text">Upcoming</span>
-  <span class="evfiltersum-cta">Filters <span class="evfiltersum-n" id="ev-filtersum-n" hidden>0</span> <span aria-hidden="true">&#9652;</span></span>
-</button>
+  <span class="evfiltersum-cta" id="ev-filtersum-cta">Filters <span class="evfiltersum-n" id="ev-filtersum-n" hidden>0</span> <span aria-hidden="true">&#9652;</span></span>
+  <div id="ev-fsum-menu" hidden></div>
+</div>
 <div class="evcontrols">
 <span class="evsearch"><input id="ev-q" type="search" placeholder="Search name, place, or host…" aria-label="Search events"><button class="evclearq" id="ev-clearq" type="button" aria-label="Clear search" title="Clear search">&#10005;</button></span>
 <span class="evselwrap"><select id="ev-town" aria-label="Filter by town"><option value="">All towns</option></select></span>
@@ -1796,21 +1810,28 @@ document.addEventListener('keydown', function(e){
   function renderEvFilterSummary() {
     var t = document.getElementById('ev-filtersum-text'), badge = document.getElementById('ev-filtersum-n');
     if (!t) return;
-    /* Every section named with its selected value, defaults included
-       (Dave, Dec 6, 2026): All Towns / All Hosts at default, the when
-       label always, plus the search term and Saved when active. One
-       row; the panel steps its font down rather than wrapping or
-       dropping a section. render() already refreshes this on every
-       selection path. */
-    var parts = [evSelText(whenEl) || 'Upcoming'];
+    /* The bar's segments are pills that double as menus (fleet rollout
+       of the events-viewer experiment, Dave, Dec 26, 2026): Dates, Town
+       and Host are tappable pills; search / Saved / Free ride as a
+       trailing text chip. Every section is still named with its
+       selected value, defaults included. */
     var n = 0;
-    var tn = evSelText(townEl); parts.push(tn || 'All Towns'); if (tn) n++;
-    var hn = evSelText(hostEl); parts.push(hn || 'All Hosts'); if (hn) n++;
-    if (qEl.value) { parts.push('\u201C' + qEl.value + '\u201D'); n++; }
+    var html = '<button type="button" class="evfsum-pill' + (whenEl.value !== 'upcoming' ? ' on' : '') + '" data-seg="when">' + (WHEN_LABELS_EV[whenEl.value] || 'Upcoming') + ' <span class="car">&#9662;</span></button>';
+    html += '<button type="button" class="evfsum-pill' + (townEl.value ? ' on' : '') + '" data-seg="town">' + esc(townEl.value || 'All Towns') + ' <span class="car">&#9662;</span></button>';
+    html += '<button type="button" class="evfsum-pill' + (hostEl.value ? ' on' : '') + '" data-seg="host">' + esc(hostEl.value || 'All Hosts') + ' <span class="car">&#9662;</span></button>';
+    if (townEl.value) n++;
+    if (hostEl.value) n++;
     if (whenEl.value !== 'upcoming') n++;
-    if (savedOnly) { parts.push('\u2605 Saved'); n++; }
-    if (freeOnly) { parts.push('Free'); n++; }
-    t.textContent = parts.join(' \u00B7 ');
+    var extras = [];
+    if (qEl.value) { extras.push('\u201C' + qEl.value + '\u201D'); n++; }
+    if (savedOnly) { extras.push('\u2605 Saved'); n++; }
+    if (freeOnly) { extras.push('Free'); n++; }
+    if (extras.length) html += '<span class="evfsum-extras">' + esc(extras.join(' \u00B7 ')) + '</span>';
+    t.innerHTML = html;
+    t.querySelectorAll('.evfsum-pill').forEach(function (p) {
+      p.addEventListener('click', function (ev) { ev.stopPropagation(); toggleEvFsumMenu(p.getAttribute('data-seg')); });
+    });
+    if (evFsumSeg && !t.querySelector('[data-seg="' + evFsumSeg + '"]')) closeEvFsumMenu();
     if (badge) { badge.hidden = n === 0; badge.textContent = n; }
     var bar = document.getElementById('ev-filtersum');
     if (bar) {
@@ -1819,6 +1840,72 @@ document.addEventListener('keydown', function(e){
       if (t.scrollWidth > t.clientWidth) bar.classList.add('fs-fit2');
     }
   }
+  /* ---------- Minimized-bar pill menus (embed) ---------- */
+  var evFsumSeg = null;
+  function evWhenCounts() {
+    var q = qEl.value.trim().toLowerCase();
+    var town = townEl.value, host = hostEl.value;
+    var counts = { upcoming: 0, next30: 0, all: 0, past: 0 };
+    var horizon = todayStart().getTime() + 30 * 864e5;
+    rows.forEach(function (e) {
+      if (savedOnly && !(e.slug && savedSet[e.slug])) return;
+      if (freeOnly && !isFree(e)) return;
+      if (town && e.town !== town) return;
+      if (host && e.host !== host) return;
+      if (q) { var hay = (e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town).toLowerCase(); if (hay.indexOf(q) === -1) return; }
+      counts.all++;
+      if (!e.start) return;
+      if (isUpcoming(e)) { counts.upcoming++; if (e.start.getTime() <= horizon) counts.next30++; }
+      else counts.past++;
+    });
+    return counts;
+  }
+  function evFsumItemsHTML(items, current) {
+    return items.map(function (it) {
+      var sel = it.v === current;
+      return '<button type="button" class="evfsum-item' + (sel ? ' sel' : '') + ((it.count === 0 && !sel) ? ' zero' : '') + '" data-v="' + esc(it.v) + '"><span class="fi-label">' + esc(it.label) + '</span>' + (sel ? '<span class="fi-check">&#10003;</span>' : '<span class="fi-n">' + it.count + '</span>') + '</button>';
+    }).join('');
+  }
+  function buildEvFsumMenu(seg) {
+    var menu = document.getElementById('ev-fsum-menu'); if (!menu) return;
+    var html = '';
+    if (seg === 'when') {
+      var wc = evWhenCounts();
+      html = evFsumItemsHTML(['upcoming', 'next30', 'all', 'past'].map(function (v) { return { v: v, label: WHEN_LABELS_EV[v], count: wc[v] || 0 }; }), whenEl.value);
+    } else if (seg === 'town') {
+      var tc = {};
+      facetRows('town').forEach(function (e) { if (e.town) tc[e.town] = (tc[e.town] || 0) + 1; });
+      var allT = 0; Object.keys(tc).forEach(function (k) { allT += tc[k]; });
+      var titems = [{ v: '', label: 'All Towns', count: allT }];
+      Array.prototype.forEach.call(townEl.options, function (o) { if (o.value) titems.push({ v: o.value, label: o.value, count: tc[o.value] || 0 }); });
+      html = evFsumItemsHTML(titems, townEl.value);
+    } else {
+      var hc = {};
+      facetRows('host').forEach(function (e) { if (e.host) hc[e.host] = (hc[e.host] || 0) + 1; });
+      var allH = 0; Object.keys(hc).forEach(function (k) { allH += hc[k]; });
+      var hitems = [{ v: '', label: 'All Hosts', count: allH }];
+      Array.prototype.forEach.call(hostEl.options, function (o) { if (o.value) hitems.push({ v: o.value, label: o.value, count: hc[o.value] || 0 }); });
+      html = evFsumItemsHTML(hitems, hostEl.value);
+    }
+    menu.innerHTML = html;
+    menu.querySelectorAll('button.evfsum-item').forEach(function (b) {
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); applyEvFsumPick(seg, b.getAttribute('data-v')); });
+    });
+  }
+  function showEvFsumMenu(seg) { evFsumSeg = seg; buildEvFsumMenu(seg); document.getElementById('ev-fsum-menu').hidden = false; }
+  function closeEvFsumMenu() { evFsumSeg = null; var m = document.getElementById('ev-fsum-menu'); if (m) m.hidden = true; }
+  function toggleEvFsumMenu(seg) { if (evFsumSeg === seg) closeEvFsumMenu(); else showEvFsumMenu(seg); }
+  function applyEvFsumPick(seg, v) {
+    if (seg === 'when') { whenEl.value = (whenEl.value === v && v !== 'upcoming') ? 'upcoming' : v; whenEl.dispatchEvent(new Event('change', { bubbles: true })); }
+    else if (seg === 'town') { townEl.value = (townEl.value === v && v !== '') ? '' : v; townEl.dispatchEvent(new Event('change', { bubbles: true })); }
+    else { hostEl.value = (hostEl.value === v && v !== '') ? '' : v; hostEl.dispatchEvent(new Event('change', { bubbles: true })); }
+    closeEvFsumMenu();
+  }
+  document.addEventListener('click', function (e) {
+    var bar = document.getElementById('ev-filtersum');
+    if (bar && !bar.contains(e.target)) closeEvFsumMenu();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeEvFsumMenu(); });
   function evFsStickyTop() { var tb = document.querySelector('.topbar'); return ((tb ? tb.offsetHeight : 48) + 6) + 'px'; }
   var evMbTicking = false;
   function onEvMinibarScroll() {
@@ -1835,12 +1922,14 @@ document.addEventListener('keydown', function(e){
         bar.style.top = evFsStickyTop();
         bar.classList.add('show');
       }
-      else if (rect.bottom > 140) bar.classList.remove('show');
+      else if (rect.bottom > 140) { bar.classList.remove('show'); closeEvFsumMenu(); }
     });
   }
   window.addEventListener('scroll', onEvMinibarScroll, { passive: true });
   window.addEventListener('touchmove', onEvMinibarScroll, { passive: true });
-  document.getElementById('ev-filtersum').addEventListener('click', function () {
+  document.getElementById('ev-filtersum').addEventListener('click', function (e) {
+    if (e.target.closest && (e.target.closest('.evfsum-pill') || e.target.closest('#ev-fsum-menu'))) return;
+    closeEvFsumMenu();
     var box = document.getElementById('ev-filterbox'); if (!box) return;
     /* Panel tap lands in the search box (Dave, Dec 13, 2026): focus
        first, inside the tap gesture so iOS raises the keyboard, then
