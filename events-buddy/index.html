@@ -280,6 +280,7 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 @media (prefers-reduced-motion: reduce){.evfiltersum{transition:none}}
 .evfsum-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.20)}
 .evfsum-pill.on{border-color:var(--accent,#b4762a)}
+.evfsum-pill.open{outline:2px solid var(--accent,#b4762a);outline-offset:-2px}
 .evfsum-pill .car{font-size:10px;opacity:.65}
 .evfsum-extras{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ev-fsum-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:52vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;z-index:70;text-align:left}
@@ -1816,9 +1817,9 @@ document.addEventListener('keydown', function(e){
        trailing text chip. Every section is still named with its
        selected value, defaults included. */
     var n = 0;
-    var html = '<button type="button" class="evfsum-pill' + (whenEl.value !== 'upcoming' ? ' on' : '') + '" data-seg="when">' + (WHEN_LABELS_EV[whenEl.value] || 'Upcoming') + ' <span class="car">&#9662;</span></button>';
-    html += '<button type="button" class="evfsum-pill' + (townEl.value ? ' on' : '') + '" data-seg="town">' + esc(townEl.value || 'All Towns') + ' <span class="car">&#9662;</span></button>';
-    html += '<button type="button" class="evfsum-pill' + (hostEl.value ? ' on' : '') + '" data-seg="host">' + esc(hostEl.value || 'All Hosts') + ' <span class="car">&#9662;</span></button>';
+    var html = '<button type="button" class="evfsum-pill' + (whenEl.value !== 'upcoming' ? ' on' : '') + (evFsumSeg === 'when' ? ' open' : '') + '" data-seg="when" aria-expanded="' + (evFsumSeg === 'when' ? 'true' : 'false') + '">' + (WHEN_LABELS_EV[whenEl.value] || 'Upcoming') + ' <span class="car">&#9662;</span></button>';
+    html += '<button type="button" class="evfsum-pill' + (townEl.value ? ' on' : '') + (evFsumSeg === 'town' ? ' open' : '') + '" data-seg="town" aria-expanded="' + (evFsumSeg === 'town' ? 'true' : 'false') + '">' + esc(townEl.value || 'All Towns') + ' <span class="car">&#9662;</span></button>';
+    html += '<button type="button" class="evfsum-pill' + (hostEl.value ? ' on' : '') + (evFsumSeg === 'host' ? ' open' : '') + '" data-seg="host" aria-expanded="' + (evFsumSeg === 'host' ? 'true' : 'false') + '">' + esc(hostEl.value || 'All Hosts') + ' <span class="car">&#9662;</span></button>';
     if (townEl.value) n++;
     if (hostEl.value) n++;
     if (whenEl.value !== 'upcoming') n++;
@@ -1892,8 +1893,9 @@ document.addEventListener('keydown', function(e){
       b.addEventListener('click', function (ev) { ev.stopPropagation(); applyEvFsumPick(seg, b.getAttribute('data-v')); });
     });
   }
-  function showEvFsumMenu(seg) { evFsumSeg = seg; buildEvFsumMenu(seg); document.getElementById('ev-fsum-menu').hidden = false; }
-  function closeEvFsumMenu() { evFsumSeg = null; var m = document.getElementById('ev-fsum-menu'); if (m) m.hidden = true; }
+  function paintEvFsumOpen() { document.querySelectorAll('#ev-filtersum .evfsum-pill').forEach(function (p) { var open = p.getAttribute('data-seg') === evFsumSeg; p.classList.toggle('open', open); p.setAttribute('aria-expanded', open ? 'true' : 'false'); }); }
+  function showEvFsumMenu(seg) { evFsumSeg = seg; buildEvFsumMenu(seg); document.getElementById('ev-fsum-menu').hidden = false; paintEvFsumOpen(); }
+  function closeEvFsumMenu() { evFsumSeg = null; var m = document.getElementById('ev-fsum-menu'); if (m) m.hidden = true; paintEvFsumOpen(); }
   function toggleEvFsumMenu(seg) { if (evFsumSeg === seg) closeEvFsumMenu(); else showEvFsumMenu(seg); }
   function applyEvFsumPick(seg, v) {
     if (seg === 'when') { whenEl.value = (whenEl.value === v && v !== 'upcoming') ? 'upcoming' : v; whenEl.dispatchEvent(new Event('change', { bubbles: true })); }
