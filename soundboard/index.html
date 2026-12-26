@@ -147,6 +147,11 @@
   .fpill:active{transform:scale(.97)}
   .fpill.on{background:var(--gold);border-color:var(--gold);color:var(--bg)}
   .fcount{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin:10px 0 0;min-height:18px}
+  /* Loading: a plain startup line in the first viewport while the clips
+     decode — never a bare spinner sitting forever. The preload script
+     counts it away; a watchdog rewrites it if the script never runs. */
+  .sb-loading{margin:10px auto 2px;max-width:520px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--gold-2);font-size:14px;font-weight:600;padding:9px 16px;transition:opacity .3s ease}
+  .sb-loading.sb-done{opacity:0}
   /* Filtering: .pad is display:flex (0,1,0) -- a bare .hidden would lose.
      These compound rules win on specificity. */
   .pad.hidden{display:none}
@@ -163,6 +168,17 @@
     <p class="sub">Tap a button — make the room react. Now 109 sounds: 101 real recordings (an actual crowd, an actual trombone, an actual elephant) plus 8 full-length entrance themes recreated from the classics. Best with your phone volume up.</p>
   <a class="bs-dash-link" href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a>
 </header>
+  <div class="sb-loading" id="sbLoading" role="status" data-state="loading">Loading the soundboard — one moment…</div>
+  <script>
+    /* Watchdog: if the main script never runs (a stalled download of this
+       ~12 MB page), say so honestly instead of hanging on "Loading…". */
+    setTimeout(function(){
+      var el = document.getElementById("sbLoading");
+      if(el && el.getAttribute("data-state") === "loading"){
+        el.textContent = "Still loading — the soundboard is a big page (about 12 MB), so this can take a while on a slow connection.";
+      }
+    }, 45000);
+  </script>
 
   <div class="controls">
     <div class="ctl">
@@ -883,13 +899,32 @@
     for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return bytes;
   }
+  var sbEl = document.getElementById("sbLoading");
+  var sbTotal = Object.keys(FILES).length, sbDone = 0, sbFailed = 0;
+  function sbProgress(ok){
+    sbDone++; if(!ok) sbFailed++;
+    if(!sbEl) return;
+    if(sbDone >= sbTotal){
+      if(sbFailed === 0){
+        sbEl.setAttribute("data-state", "done");
+        sbEl.classList.add("sb-done");
+        setTimeout(function(){ if(sbEl.parentNode) sbEl.parentNode.removeChild(sbEl); }, 350);
+      } else {
+        sbEl.setAttribute("data-state", "partial");
+        sbEl.textContent = "Most sounds are tuned up — a few will load when you tap them.";
+        setTimeout(function(){ if(sbEl.parentNode) sbEl.parentNode.removeChild(sbEl); }, 4000);
+      }
+    } else {
+      sbEl.textContent = "Tuning up the sounds… " + sbDone + " of " + sbTotal;
+    }
+  }
   if(actx){
     Object.keys(FILES).forEach(function(name){
       try{
         actx.decodeAudioData(dataUriBytes(FILES[name]).buffer,
-          function(buf){ BUFFERS[name] = buf; },
-          function(){ /* decode failed — the fallback path serves this clip */ });
-      }catch(e){ /* fallback path serves this clip */ }
+          function(buf){ BUFFERS[name] = buf; sbProgress(true); },
+          function(){ sbProgress(false); /* decode failed — the fallback path serves this clip */ });
+      }catch(e){ sbProgress(false); /* fallback path serves this clip */ }
     });
     // Autoplay policy: the context starts suspended. Resume it silently
     // on the first pointer-down anywhere; a buffer source started by the
@@ -897,6 +932,10 @@
     document.addEventListener("pointerdown", function(){
       if(actx && actx.state !== "running" && actx.resume) actx.resume();
     });
+  } else if(sbEl){
+    sbEl.setAttribute("data-state", "fallback");
+    sbEl.textContent = "This browser plays each sound the classic way — the first tap on a pad may take a moment.";
+    setTimeout(function(){ if(sbEl.parentNode) sbEl.parentNode.removeChild(sbEl); }, 6000);
   }
 
   /* ---------- confetti (winner, fanfare, cheers) ---------- */
