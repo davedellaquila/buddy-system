@@ -279,6 +279,12 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 @media (max-width:560px){ .evfiltersum{gap:6px;padding-left:8px;padding-right:6px} }
 @media (prefers-reduced-motion: reduce){.evfiltersum{transition:none}}
 .evfsum-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:9px 14px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.20)}
+.evfsum-pill{display:inline-flex;align-items:center;min-width:0}
+.pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evfsum-pill .car{flex:none;margin-left:5px}
+.evfsum-pill .pillx{flex:none}
+.evfsum-extras{display:inline-flex;align-items:center;min-width:0}
+.evfsum-extras .pillx{flex:none}
 .evfsum-pill.on{border-color:var(--accent,#b4762a)}
 .evfsum-pill.open{outline:2px solid var(--accent,#b4762a);outline-offset:-2px}
 .evfsum-pill .car{font-size:10px;opacity:.65}
@@ -1842,18 +1848,18 @@ document.addEventListener('keydown', function(e){
        trailing text chip. Every section is still named with its
        selected value, defaults included. */
     var n = 0;
-    var whenPill = '<button type="button" class="evfsum-pill' + (whenEl.value !== 'upcoming' ? ' on' : '') + (evFsumSeg === 'when' ? ' open' : '') + '" data-seg="when" aria-expanded="' + (evFsumSeg === 'when' ? 'true' : 'false') + '">' + (WHEN_LABELS_EV[whenEl.value] || 'Upcoming') + ' <span class="car">&#9662;</span>' + (whenEl.value !== 'upcoming' ? '<span class="pillx" data-clearx="when" role="button" aria-label="Clear dates filter">&#10005;</span>' : '') + '</button>';
-    var townPill = '<button type="button" class="evfsum-pill' + (townEl.value ? ' on' : '') + (evFsumSeg === 'town' ? ' open' : '') + '" data-seg="town" aria-expanded="' + (evFsumSeg === 'town' ? 'true' : 'false') + '">' + esc(townEl.value || 'All Towns') + ' <span class="car">&#9662;</span>' + (townEl.value ? '<span class="pillx" data-clearx="town" role="button" aria-label="Clear town filter">&#10005;</span>' : '') + '</button>';
-    var hostPill = '<button type="button" class="evfsum-pill' + (hostEl.value ? ' on' : '') + (evFsumSeg === 'host' ? ' open' : '') + '" data-seg="host" aria-expanded="' + (evFsumSeg === 'host' ? 'true' : 'false') + '">' + esc(hostEl.value || 'All Hosts') + ' <span class="car">&#9662;</span>' + (hostEl.value ? '<span class="pillx" data-clearx="host" role="button" aria-label="Clear host filter">&#10005;</span>' : '') + '</button>';
+    var whenPill = '<button type="button" class="evfsum-pill' + (whenEl.value !== 'upcoming' ? ' on' : '') + (evFsumSeg === 'when' ? ' open' : '') + '" data-seg="when" aria-expanded="' + (evFsumSeg === 'when' ? 'true' : 'false') + '">' + '<span class="pill-label">' + (WHEN_LABELS_EV[whenEl.value] || 'Upcoming') + '</span><span class="car">&#9662;</span>' + (whenEl.value !== 'upcoming' ? '<span class="pillx" data-clearx="when" role="button" aria-label="Clear dates filter">&#10005;</span>' : '') + '</button>';
+    var townPill = '<button type="button" class="evfsum-pill' + (townEl.value ? ' on' : '') + (evFsumSeg === 'town' ? ' open' : '') + '" data-seg="town" aria-expanded="' + (evFsumSeg === 'town' ? 'true' : 'false') + '">' + '<span class="pill-label">' + esc(townEl.value || 'All Towns') + '</span><span class="car">&#9662;</span>' + (townEl.value ? '<span class="pillx" data-clearx="town" role="button" aria-label="Clear town filter">&#10005;</span>' : '') + '</button>';
+    var hostPill = '<button type="button" class="evfsum-pill' + (hostEl.value ? ' on' : '') + (evFsumSeg === 'host' ? ' open' : '') + '" data-seg="host" aria-expanded="' + (evFsumSeg === 'host' ? 'true' : 'false') + '">' + '<span class="pill-label">' + esc(hostEl.value || 'All Hosts') + '</span><span class="car">&#9662;</span>' + (hostEl.value ? '<span class="pillx" data-clearx="host" role="button" aria-label="Clear host filter">&#10005;</span>' : '') + '</button>';
     var html = townPill + hostPill + whenPill; /* pill order mirrors the panel: town, host, then dates (Dave, Dec 28, 2026) */
     if (townEl.value) n++;
     if (hostEl.value) n++;
     if (whenEl.value !== 'upcoming') n++;
-    if (qEl.value) { html += '<span class="evfsum-extras">\u201C' + esc(qEl.value) + '\u201D<span class="pillx" data-clearx="q" role="button" aria-label="Clear search filter">&#10005;</span></span>'; n++; }
-    if (savedOnly) { html += '<span class="evfsum-extras">\u2605 Saved<span class="pillx" data-clearx="saved" role="button" aria-label="Clear saved-only filter">&#10005;</span></span>'; n++; }
-    if (freeOnly) { html += '<span class="evfsum-extras">Free<span class="pillx" data-clearx="free" role="button" aria-label="Clear free-only filter">&#10005;</span></span>'; n++; }
+    if (qEl.value) { html += '<span class="evfsum-extras"><span class="pill-label">\u201C' + esc(qEl.value) + '\u201D</span><span class="pillx" data-clearx="q" role="button" aria-label="Clear search filter">&#10005;</span></span>'; n++; }
+    if (savedOnly) { html += '<span class="evfsum-extras"><span class="pill-label">\u2605 Saved</span><span class="pillx" data-clearx="saved" role="button" aria-label="Clear saved-only filter">&#10005;</span></span>'; n++; }
+    if (freeOnly) { html += '<span class="evfsum-extras"><span class="pill-label">Free</span><span class="pillx" data-clearx="free" role="button" aria-label="Clear free-only filter">&#10005;</span></span>'; n++; }
     var extras = [];
-    if (extras.length) html += '<span class="evfsum-extras">' + esc(extras.join(' \u00B7 ')) + '</span>';
+    if (extras.length) html += '<span class="evfsum-extras"><span class="pill-label">' + esc(extras.join(' \u00B7 ')) + '</span></span>';
     t.innerHTML = html;
     t.querySelectorAll('.evfsum-pill').forEach(function (p) {
       p.addEventListener('click', function (ev) { ev.stopPropagation(); toggleEvFsumMenu(p.getAttribute('data-seg')); });
