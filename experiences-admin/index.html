@@ -76,6 +76,25 @@
   .notice{ border:1px solid var(--line); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; }
   .err{ color:var(--danger); }
   code{ background:var(--chip); padding:1px 6px; border-radius:6px; font-size:13.5px; }
+
+  .group{ border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px 14px; margin:0 0 12px; }
+  .group h4{ margin:0 0 10px; font-family:Georgia, serif; font-size:16.5px; }
+  .group .hint{ font-size:13px; color:var(--muted); margin:2px 0 0; }
+  #nc-place-q{ width:100%; padding:11px 44px 11px 14px; border:1px solid var(--line);
+    border-radius:999px; background:var(--surface); color:var(--ink); }
+  #nc-place-clr{ position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
+    background:var(--surface); display:none; line-height:1; padding:0; }
+  .place-results{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .place-results button{ text-align:left; border-radius:10px; padding:9px 12px; }
+  .place-results .pname{ font-weight:600; }
+  .nc-picked{ border:1px solid var(--accent); border-radius:10px; padding:9px 12px; margin-top:8px;
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .nc-image img{ max-width:100%; max-height:220px; border-radius:10px; display:block; margin-bottom:6px; }
+  .radios{ display:flex; gap:16px; flex-wrap:wrap; padding-top:6px; }
+  .radios label{ display:flex; gap:7px; align-items:center; font-size:15px; color:var(--ink); margin:0; }
+  .radios input{ width:20px; height:20px; }
+  .card.flash{ outline:3px solid var(--gold); outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -121,7 +140,7 @@
       <div class="pillrow">
         <span class="lbl">View</span>
         <button class="pill" id="stale-pill" aria-pressed="false">⏰ Stale watch <span class="n" id="stale-n"></span></button>
-        <button class="pill" id="new-btn">＋ New candidate</button>
+        <button class="pill" id="new-btn">＋ New Candidate</button>
       </div>
     </div>
     <p class="countline" id="countline"></p>
@@ -139,6 +158,86 @@
           <button type="button" id="close-btn">Close</button>
         </div>
         <p class="meta">Soft delete stamps <code>deleted_at</code> — the record stays, hidden from every public read, and can be restored here. Confirmed requires the provider's written yes: price, what's included, cancellation terms, payout route.</p>
+      </form>
+    </section>
+
+    <section id="creator" class="card hidden">
+      <h3>＋ New Candidate</h3>
+      <p class="meta">The guided way in. A candidate needs a title, a category, a price tier, a provider, and a link to a real Places record — everything else can be filled in as vetting goes. It lands in the pipeline as a <strong>candidate</strong>; the confirmed/live completeness gates (ADM-6) are unchanged.</p>
+      <form id="create-form">
+        <div class="group">
+          <h4>1 · Experience</h4>
+          <div class="grid">
+            <div class="full"><label for="nc-title">Title (required)</label><input type="text" id="nc-title" autocomplete="off"></div>
+            <div><label for="nc-slug">Slug (auto-made from the title — editable)</label><input type="text" id="nc-slug" autocomplete="off"></div>
+            <div><label for="nc-category">Category (required)</label><select id="nc-category"></select></div>
+            <div><label for="nc-tier">Price tier (required)</label>
+              <select id="nc-tier">
+                <option value="">— pick a tier —</option>
+                <option value="$">$</option>
+                <option value="$$">$$</option>
+                <option value="$$$">$$$</option>
+              </select></div>
+            <div class="full"><label for="nc-desc">Description</label><textarea id="nc-desc"></textarea></div>
+            <div class="full nc-image hidden" id="nc-image"><img id="nc-image-img" alt="Photo of the linked place"><p class="meta" style="margin:0">The photo comes from the linked Place — Places owns it, so it shows here but is never copied onto the listing.</p></div>
+          </div>
+        </div>
+        <div class="group">
+          <h4>2 · Provider &amp; place</h4>
+          <div class="grid">
+            <div><label for="nc-provider">Provider name (required)</label><input type="text" id="nc-provider" autocomplete="off"></div>
+            <div><label for="nc-contact">Provider contact</label><input type="text" id="nc-contact" autocomplete="off"></div>
+            <div class="full"><label for="nc-url">Provider page URL (their page for this experience)</label><input type="text" id="nc-url" autocomplete="off"></div>
+            <div class="full">
+              <label for="nc-place-q">Places link (required) — search Places by name or town</label>
+              <div class="searchwrap">
+                <input id="nc-place-q" type="text" placeholder="Start typing a place name…" autocomplete="off">
+                <button id="nc-place-clr" type="button" title="Clear search" aria-label="Clear place search">✕</button>
+              </div>
+              <div id="nc-place-picked" class="nc-picked hidden"></div>
+              <div id="nc-place-results" class="place-results"></div>
+              <p class="meta hidden" id="nc-place-loading">Loading Places…</p>
+              <p class="err hidden" id="nc-place-none">That place isn't in Places yet. A candidate has to link to a real Places record, so this path stops here: add the place to Places first, then come back and link it. Nothing is created without the link.</p>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <h4>3 · The offer</h4>
+          <div class="grid">
+            <div><label for="nc-price-note">Price target</label><input type="text" id="nc-price-note" placeholder="e.g. aiming for $75 per person"></div>
+            <div><label for="nc-duration">Duration</label><input type="text" id="nc-duration" placeholder="e.g. half day"></div>
+            <div><label for="nc-gmin">Group min</label><input type="number" id="nc-gmin"></div>
+            <div><label for="nc-gmax">Group max</label><input type="number" id="nc-gmax"></div>
+            <div class="full"><label for="nc-months">Seasonality (valid months)</label><input type="text" id="nc-months" placeholder="e.g. Apr–Oct"></div>
+          </div>
+        </div>
+        <div class="group">
+          <h4>4 · Terms &amp; pipeline</h4>
+          <div class="grid">
+            <div class="full"><label for="nc-cancel">Cancellation terms</label><textarea id="nc-cancel"></textarea></div>
+            <div class="full"><label for="nc-fit">Registry fit note</label><textarea id="nc-fit"></textarea></div>
+            <div class="full"><label for="nc-questions">Vetting notes (one per line — what to check before this can move on)</label><textarea id="nc-questions"></textarea></div>
+            <div><label for="nc-outreach">Outreach status</label>
+              <select id="nc-outreach">
+                <option value="not-started" selected>Not contacted</option>
+                <option value="draft-ready">draft-ready</option>
+                <option value="held">held</option>
+                <option value="held-parked">held-parked</option>
+                <option value="sent">sent</option>
+                <option value="replied">replied</option>
+              </select></div>
+            <div><label>Owner</label>
+              <div class="radios">
+                <label><input type="radio" name="nc-owner" value="dave" checked> Dave-owned</label>
+                <label><input type="radio" name="nc-owner" value="registry-buddy-draft"> Drafted for review</label>
+              </div></div>
+          </div>
+        </div>
+        <p class="err hidden" id="nc-err"></p>
+        <div class="rowbtns">
+          <button type="submit" class="primary" id="nc-save">Create candidate</button>
+          <button type="button" id="nc-cancel-btn">Cancel</button>
+        </div>
       </form>
     </section>
   </main>
@@ -162,7 +261,7 @@ var CAT_LABEL = {}; CATEGORIES.forEach(function (c) { CAT_LABEL[c[0]] = c[1]; })
 var STALE_DAYS = 150;           // approaching the 6-month auto-pause (~183d)
 var PAUSE_DAYS = 183;
 
-var state = { user: null, records: [], status: 'all', category: 'all', text: '', stale: false, editingId: null, creating: false, loaded: false, loadError: null };
+var state = { user: null, records: [], status: 'all', category: 'all', text: '', stale: false, editingId: null, creating: false, loaded: false, loadError: null, guided: false, places: null, placesError: null, pickedPlace: null, slugTouched: false };
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function todayLocal() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -493,6 +592,193 @@ function verify(id) {
     });
 }
 
+/* ---------------- guided New Candidate form (ADM-8) ----------------
+   The only creation path besides seed/import tooling. Four groups;
+   required at entry: title, category, price tier, provider name, and
+   a Places link picked from real Places records (place_id = the
+   place's slug — the checkable identifier the Places pages use; the
+   Firestore doc ids are UUIDs). No free-text orphan creation: if the
+   place isn't in Places, the form says so and stops that path.
+   Completeness still gates confirmed/live (ADM-6), never entry. */
+function slugify(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function loadPlaces() {
+  if (state.places || state.placesError) { renderPlaceResults(); return; }
+  document.getElementById('nc-place-loading').classList.remove('hidden');
+  db().collection('locations').get().then(function (snap) {
+    state.places = snap.docs.map(function (d) { return d.data(); })
+      .filter(function (p) { return p && p.status === 'published' && !p.deleted_at && p.slug; })
+      .map(function (p) {
+        return { slug: p.slug, name: p.name || p.slug, city: p.city || '', region: p.region || '',
+                 category: p.category || '', photo: p.photo_url || (p.photos && p.photos[0]) || '' };
+      })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    document.getElementById('nc-place-loading').classList.add('hidden');
+    renderPlaceResults();
+  }).catch(function (err) {
+    state.placesError = (err && err.code) || String(err);
+    document.getElementById('nc-place-loading').classList.add('hidden');
+    var none = document.getElementById('nc-place-none');
+    none.textContent = 'Places could not be loaded (' + state.placesError + '), so the link picker is unavailable and a candidate cannot be created right now. Nothing is created without the link.';
+    none.classList.remove('hidden');
+  });
+}
+
+function renderPlaceResults() {
+  var box = document.getElementById('nc-place-results');
+  var none = document.getElementById('nc-place-none');
+  if (state.pickedPlace || !state.places) { box.innerHTML = ''; return; }
+  var qt = document.getElementById('nc-place-q').value.trim().toLowerCase();
+  if (!qt) { box.innerHTML = ''; none.classList.add('hidden'); return; }
+  var hits = state.places.filter(function (p) {
+    return (p.name + ' ' + p.city + ' ' + p.region + ' ' + p.slug).toLowerCase().indexOf(qt) !== -1;
+  }).slice(0, 12);
+  none.classList.toggle('hidden', hits.length > 0);
+  box.innerHTML = hits.map(function (p) {
+    return '<button type="button" data-place="' + esc(p.slug) + '"><span class="pname">' + esc(p.name) + '</span>' +
+      '<span class="meta"> — ' + esc([p.city, p.region].filter(Boolean).join(' · ')) + '</span></button>';
+  }).join('');
+  box.querySelectorAll('[data-place]').forEach(function (b) {
+    b.addEventListener('click', function () { pickPlace(b.getAttribute('data-place')); });
+  });
+}
+
+function pickPlace(slug) {
+  var p = (state.places || []).find(function (x) { return x.slug === slug; });
+  if (!p) return;
+  state.pickedPlace = p;
+  document.getElementById('nc-place-results').innerHTML = '';
+  document.getElementById('nc-place-none').classList.add('hidden');
+  var picked = document.getElementById('nc-place-picked');
+  picked.innerHTML = '<span>📍 <strong>' + esc(p.name) + '</strong> <span class="meta">' +
+    esc([p.city, p.region].filter(Boolean).join(' · ')) + ' · place_id <code>' + esc(p.slug) + '</code></span></span>' +
+    '<button type="button" id="nc-place-change">Change</button>';
+  picked.classList.remove('hidden');
+  document.getElementById('nc-place-change').addEventListener('click', function () {
+    state.pickedPlace = null;
+    picked.classList.add('hidden');
+    document.getElementById('nc-image').classList.add('hidden');
+    renderPlaceResults();
+    document.getElementById('nc-place-q').focus();
+  });
+  var imgWrap = document.getElementById('nc-image');
+  if (p.photo) {
+    document.getElementById('nc-image-img').src = p.photo;
+    imgWrap.classList.remove('hidden');
+  } else {
+    imgWrap.classList.add('hidden');
+  }
+}
+
+function openCreator() {
+  document.getElementById('editor').classList.add('hidden');
+  var form = document.getElementById('create-form');
+  form.reset();
+  state.pickedPlace = null; state.slugTouched = false;
+  document.getElementById('nc-place-picked').classList.add('hidden');
+  document.getElementById('nc-place-results').innerHTML = '';
+  document.getElementById('nc-place-none').classList.add('hidden');
+  document.getElementById('nc-image').classList.add('hidden');
+  document.getElementById('nc-err').classList.add('hidden');
+  var cat = document.getElementById('nc-category');
+  cat.innerHTML = '<option value="">— pick a category —</option>' + CATEGORIES.map(function (c) {
+    return '<option value="' + c[0] + '">' + c[1] + '</option>';
+  }).join('');
+  state.guided = true;
+  var sec = document.getElementById('creator');
+  sec.classList.remove('hidden');
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  loadPlaces();
+  document.getElementById('nc-title').focus();
+}
+
+function closeCreator() {
+  document.getElementById('creator').classList.add('hidden');
+  state.guided = false;
+}
+
+document.getElementById('nc-title').addEventListener('input', function () {
+  if (!state.slugTouched) document.getElementById('nc-slug').value = slugify(this.value);
+});
+document.getElementById('nc-slug').addEventListener('input', function () { state.slugTouched = true; });
+document.getElementById('nc-place-q').addEventListener('input', function () {
+  document.getElementById('nc-place-clr').style.display = this.value ? 'block' : 'none';
+  renderPlaceResults();
+});
+document.getElementById('nc-place-clr').addEventListener('click', function () {
+  var inp = document.getElementById('nc-place-q');
+  inp.value = ''; this.style.display = 'none'; renderPlaceResults(); inp.focus();
+});
+document.getElementById('nc-cancel-btn').addEventListener('click', closeCreator);
+
+document.getElementById('create-form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var err = document.getElementById('nc-err');
+  function fail(msg) { err.textContent = msg; err.classList.remove('hidden'); }
+  var title = document.getElementById('nc-title').value.trim();
+  var slug = document.getElementById('nc-slug').value.trim();
+  var category = document.getElementById('nc-category').value;
+  var tier = document.getElementById('nc-tier').value;
+  var provider = document.getElementById('nc-provider').value.trim();
+  var missing = [];
+  if (!title) missing.push('a title');
+  if (!category) missing.push('a category');
+  if (!tier) missing.push('a price tier');
+  if (!provider) missing.push('a provider name');
+  if (!state.pickedPlace) missing.push('a Places link (pick the place in group 2)');
+  if (missing.length) return fail('Still needed: ' + missing.join(', ') + '.');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return fail('The slug needs to be lowercase words joined by hyphens (letters, numbers, hyphens).');
+  var num = function (id) { var v = document.getElementById(id).value; return v === '' ? null : Number(v); };
+  var lines = function (id) { return document.getElementById(id).value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); };
+  var owner = (document.querySelector('input[name="nc-owner"]:checked') || {}).value || 'dave';
+  var p = state.pickedPlace;
+  var rec = {
+    experience_id: slug, place_id: p.slug, title: title, short_description: document.getElementById('nc-desc').value.trim(),
+    what_to_expect: '', category: category, status: 'candidate',
+    provider_name: provider, provider_contact: document.getElementById('nc-contact').value.trim(),
+    provider_stripe_id: '', experience_url: document.getElementById('nc-url').value.trim(),
+    price_cents: null, price_note: document.getElementById('nc-price-note').value.trim(),
+    duration: document.getElementById('nc-duration').value.trim(),
+    group_min: num('nc-gmin'), group_max: num('nc-gmax'),
+    whats_included: '', whats_not: '', booking_lead_days: null,
+    valid_months: document.getElementById('nc-months').value.trim(),
+    cancellation_terms: document.getElementById('nc-cancel').value.trim(),
+    occasions: [], fundable: true, suggested_split: '',
+    source: 'Experiences Admin — New Candidate form',
+    last_verified_at: null, verified_by: '', deleted_at: null,
+    area: p.city || '', price_tier: tier, readiness: '',
+    vetting_evidence: [], open_questions: lines('nc-questions'),
+    outreach_status: document.getElementById('nc-outreach').value, outreach_owner: owner,
+    registry_fit_note: document.getElementById('nc-fit').value.trim(),
+    parked: false, parked_ruling: '',
+    created_at: todayLocal(), updated_at: todayLocal()
+  };
+  var btn = document.getElementById('nc-save');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  var done = function () { btn.disabled = false; btn.textContent = 'Create candidate'; };
+  coll().doc(slug).get().then(function (snap) {
+    if (snap.exists) { done(); fail('A listing with the slug “' + slug + '” already exists — change the slug and save again.'); return; }
+    return coll().doc(slug).set(rec).then(function () {
+      done();
+      state.records.push(rec);
+      closeCreator();
+      state.status = 'candidate'; state.category = 'all'; state.stale = false; state.text = '';
+      var q = document.getElementById('q'); q.value = ''; document.getElementById('q-clr').style.display = 'none';
+      render();
+      var card = document.querySelector('[data-edit="' + slug + '"]');
+      if (card) {
+        var art = card.closest('article');
+        art.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        art.classList.add('flash');
+        setTimeout(function () { art.classList.remove('flash'); }, 2600);
+      }
+    });
+  }).catch(function (e) { done(); fail('Create failed: ' + (e && e.code || e)); });
+});
+
 /* ---------------- seed import ---------------- */
 document.getElementById('seed-btn').addEventListener('click', function () {
   var btn = this, status = document.getElementById('seed-status');
@@ -607,7 +893,7 @@ document.getElementById('repair-btn').addEventListener('click', function () {
 var ptrStartY = null, ptrPull = 0, ptrBusy = false;
 document.addEventListener('touchstart', function (e) {
   var main = document.getElementById('admin-main');
-  if (ptrBusy || !state.user || main.classList.contains('hidden') || state.editingId || state.creating) { ptrStartY = null; return; }
+  if (ptrBusy || !state.user || main.classList.contains('hidden') || state.editingId || state.creating || state.guided) { ptrStartY = null; return; }
   ptrStartY = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null;
   ptrPull = 0;
 }, { passive: true });
@@ -667,7 +953,7 @@ document.addEventListener('keydown', function (e) {
 document.getElementById('stale-pill').addEventListener('click', function () {
   state.stale = !state.stale; render();
 });
-document.getElementById('new-btn').addEventListener('click', function () { openEditor(null); });
+document.getElementById('new-btn').addEventListener('click', function () { openCreator(); });
 
 /* ---------------- load + auth ---------------- */
 /* The Import banner must never depend on a successful load: Dave
