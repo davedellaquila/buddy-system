@@ -1943,6 +1943,13 @@ document.addEventListener('keydown', function(e){
   }
   window.addEventListener('scroll', onEvMinibarScroll, { passive: true });
   window.addEventListener('touchmove', onEvMinibarScroll, { passive: true });
+  /* Bar state also computed on pageshow and once at boot, and the pills
+     boot-rendered from the filter controls' current values (Dave, Dec 28,
+     2026): an immediate scroll on a cold load must not meet a stale bar
+     or a placeholder summary. */
+  window.addEventListener('pageshow', onEvMinibarScroll);
+  onEvMinibarScroll();
+  try { renderEvFilterSummary(); } catch (e) {}
   document.getElementById('ev-filtersum').addEventListener('click', function (e) {
     if (e.target.closest && (e.target.closest('.evfsum-pill') || e.target.closest('#ev-fsum-menu') || e.target.closest('.pillx'))) return;
     closeEvFsumMenu();
