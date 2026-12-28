@@ -1811,6 +1811,18 @@ document.addEventListener('keydown', function(e){
      is never touched. (Replaces the Nov 24 single-element collapse,
      matching the Places pages and the standalone events viewer.) */
   function evSelText(el){ return el && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : ''; }
+  function scrollEvResultsTop() {
+    /* Pill-clear landing (Dave, Dec 28, 2026): after a circled-x clear,
+       land at the top of the results \u2014 the active-filter row / list top
+       under the homepage topbar and the sticky minibar. */
+    var tgt = document.getElementById('ev-activechips') || document.getElementById('ev-list'); if (!tgt) return;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var bar = document.getElementById('ev-filtersum');
+      var bh = (bar && bar.classList.contains('show')) ? bar.offsetHeight : 0;
+      var y = tgt.getBoundingClientRect().top + (window.scrollY || 0) - evFsStickyTop() - bh - 8;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }); });
+  }
   function clearEvFilter(kind) {
     if (kind === 'when') { whenEl.value = 'upcoming'; whenEl.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (kind === 'town') { townEl.value = ''; townEl.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -1818,6 +1830,7 @@ document.addEventListener('keydown', function(e){
     else if (kind === 'q') { qEl.value = ''; showAll = false; render(); }
     else if (kind === 'saved') { savedOnly = false; showAll = false; render(); }
     else if (kind === 'free') { freeOnly = false; showAll = false; render(); }
+    if (kind !== 'q') scrollEvResultsTop();
     closeEvFsumMenu();
   }
   function renderEvFilterSummary() {
