@@ -2326,9 +2326,9 @@ document.addEventListener('keydown', function(e){
   });
   applyEvMapPref();
   var evSavedPill = document.getElementById('ev-saved-pill');
-  if (evSavedPill) evSavedPill.addEventListener('click', function () { savedOnly = !savedOnly; showAll = false; render(); });
+  if (evSavedPill) evSavedPill.addEventListener('click', function () { savedOnly = !savedOnly; showAll = false; render(); scrollEvResultsTop(); });
   var evFreePill = document.getElementById('ev-free-pill');
-  if (evFreePill) evFreePill.addEventListener('click', function () { freeOnly = !freeOnly; showAll = false; render(); });
+  if (evFreePill) evFreePill.addEventListener('click', function () { freeOnly = !freeOnly; showAll = false; render(); scrollEvResultsTop(); });
   var evClearBtn = document.getElementById('ev-clearq');
   if (evClearBtn) evClearBtn.addEventListener('click', function () { qEl.value = ''; showAll = false; render(); qEl.focus(); });
 
@@ -2401,12 +2401,12 @@ document.addEventListener('keydown', function(e){
 
   [qEl, townEl, hostEl, whenEl].forEach(function (el) {
     el.addEventListener('input', function () { showAll = false; render(); });
-    el.addEventListener('change', function () { showAll = false; render(); });
+    el.addEventListener('change', function () { showAll = false; render(); if (el !== qEl) scrollEvResultsTop(); });
   });
-  /* Enter in the text filter lands on the results — fleet standing rule (Dave, 2026-12-17) — the embed lands
-     the way its stat cards do, via scrollToViewer(). */
+  /* Enter in the text filter lands on the results — fleet standing rule (Dave, 2026-12-17), extended
+     Dec 28, 2026: Enter shares the pill-change landing at the top of the results. */
   qEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); scrollToViewer(); }
+    if (e.key === 'Enter') { e.preventDefault(); scrollEvResultsTop(); }
   });
   /* Stat cards (Dave, Nov 21): each card applies its view, then lands on the list. */
   function scrollToViewer() {
