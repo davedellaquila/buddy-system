@@ -430,6 +430,15 @@
   border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .dumpbox-tokenrow a { color: var(--accent); font-size: 13px; }
+/* Dump-box visibility fix (2026-12-28): the snippet's button rules use var(--accent)/var(--ok), which pages on the warm-paper palette never define, and the snippet block lands after each page's own design-layer override — so the Dump button rendered white-on-transparent. These rules resolve the colors through fallbacks that yield to the page's own palette when it defines one. */
+.dumpbox{--db-accent:var(--accent,var(--terra,#0066cc));--db-ok:var(--ok,#1b7a2e)}
+.dumpbox-btn{background:var(--db-accent)}
+.dumpbox-btn.saved{background:var(--db-ok)}
+.dumpbox-status.flash{color:var(--db-ok)}
+.dumpbox textarea:focus{border-color:var(--db-accent)}
+.dumpbox-addimg:hover{border-color:var(--db-accent);color:var(--db-accent)}
+.dumpbox-tokenrow button{color:var(--db-accent);border-color:var(--db-accent)}
+.dumpbox-tokenrow a{color:var(--db-accent)}
 </style>
 <section class="dumpbox" data-buddy-id="relationship-buddy">
     <h2>🧠 Brain dump</h2>

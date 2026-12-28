@@ -110,53 +110,66 @@ def family_nav(b):
 # ---------------------------------------------------------------------------
 DUMPBOX_CSS = """
 .dumpbox {
-  background: var(--card);
-  border: 1px solid var(--border);
+  /* The snippet must never depend on variables a page's own design may
+     not define: custom-designed basic pages run on the warm-paper family
+     (--paper/--ink/--terra/--line) and define no --accent at all, which
+     left the Dump button white-on-transparent (invisible) until the
+     --db-* fallbacks landed 2026-12-28. Each --db-* yields to the
+     page's own variable when the page defines one. */
+  --db-card: var(--card, #ffffff);
+  --db-border: var(--border, var(--line, #dddddd));
+  --db-bg: var(--bg, var(--paper, #ffffff));
+  --db-text: var(--text, var(--ink, #1a1a1a));
+  --db-muted: var(--muted, var(--dim, #8a8a8a));
+  --db-accent: var(--accent, var(--terra, #0066cc));
+  --db-ok: var(--ok, #1b7a2e);
+  background: var(--db-card);
+  border: 1px solid var(--db-border);
   border-radius: 12px;
   padding: 20px 22px;
   margin-bottom: 32px;
 }
 .dumpbox h2 { margin: 0 0 6px; font-size: 20px; }
-.dumpbox-sub { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.dumpbox-sub { color: var(--db-muted); font-size: 14px; margin-bottom: 14px; }
 .dumpbox textarea {
   width: 100%; min-height: 96px; resize: vertical;
-  background: var(--bg); border: 2px solid var(--muted, var(--dim, #8a8a8a)); border-radius: 8px;
-  padding: 10px 12px; font-size: 16px; color: var(--text); font-family: inherit;
+  background: var(--db-bg); border: 2px solid var(--db-muted); border-radius: 8px;
+  padding: 10px 12px; font-size: 16px; color: var(--db-text); font-family: inherit;
 }
-.dumpbox textarea:focus { outline: none; border-color: var(--accent); }
+.dumpbox textarea:focus { outline: none; border-color: var(--db-accent); }
 .dumpbox textarea:disabled { opacity: .55; }
 .dumpbox-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
 .dumpbox-btn {
-  background: var(--accent); color: #fff; border: none; border-radius: 8px;
+  background: var(--db-accent); color: #fff; border: none; border-radius: 8px;
   padding: 9px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
 }
 .dumpbox-btn:disabled { opacity: .45; cursor: default; }
-.dumpbox-btn.saved { background: var(--ok); }
-.dumpbox-status { font-size: 13px; color: var(--muted); }
-.dumpbox-status.flash { color: var(--ok); font-weight: 700; }
-.dumpbox-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.dumpbox-btn.saved { background: var(--db-ok); }
+.dumpbox-status { font-size: 13px; color: var(--db-muted); }
+.dumpbox-status.flash { color: var(--db-ok); font-weight: 700; }
+.dumpbox-hint { font-size: 12px; color: var(--db-muted); margin-top: 8px; }
 .dumpbox-addimg {
-  background: transparent; color: var(--text); border: 1px solid var(--border);
+  background: transparent; color: var(--db-text); border: 1px solid var(--db-border);
   border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
 }
-.dumpbox-addimg:hover { border-color: var(--accent); color: var(--accent); }
+.dumpbox-addimg:hover { border-color: var(--db-accent); color: var(--db-accent); }
 .dumpbox-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .dumpbox-chips:empty { display: none; }
 .dumpbox-chip {
-  display: inline-flex; align-items: center; gap: 7px; background: var(--card);
-  border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px 4px 4px;
+  display: inline-flex; align-items: center; gap: 7px; background: var(--db-card);
+  border: 1px solid var(--db-border); border-radius: 8px; padding: 4px 6px 4px 4px;
   font-size: 12px; max-width: 100%;
 }
 .dumpbox-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 5px; }
 .dumpbox-chip .dc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
-.dumpbox-chip .dc-x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 4px; }
+.dumpbox-chip .dc-x { background: none; border: 0; color: var(--db-muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 4px; }
 .dumpbox-token {
   /* Jonny, 2026-10-19 (Dave's ask): amber, not zebra. A solid amber frame +
      a soft amber wash says "one small step needs you" — zebra striping is
      hazard tape, it signals danger and fights every calm surface around it.
      Dashed grey read as placeholder; solid amber reads as deliberate. */
   background: rgba(245, 158, 11, .09);
-  background: color-mix(in srgb, #f59e0b 9%, var(--bg));
+  background: color-mix(in srgb, #f59e0b 9%, var(--db-bg));
   border: 2px solid #f59e0b;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, .16);
   box-shadow: 0 0 0 3px color-mix(in srgb, #f59e0b 16%, transparent);
@@ -167,14 +180,14 @@ DUMPBOX_CSS = """
 @media (prefers-color-scheme: dark) { .dumpbox-token p { color: #ff7b72; } }
 .dumpbox-tokenrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .dumpbox-tokenrow input {
-  flex: 1; min-width: 170px; background: var(--card); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 10px; font-size: 16px; color: var(--text);
+  flex: 1; min-width: 170px; background: var(--db-card); border: 1px solid var(--db-border);
+  border-radius: 8px; padding: 7px 10px; font-size: 16px; color: var(--db-text);
 }
 .dumpbox-tokenrow button {
-  background: transparent; color: var(--accent); border: 1px solid var(--accent);
+  background: transparent; color: var(--db-accent); border: 1px solid var(--db-accent);
   border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.dumpbox-tokenrow a { color: var(--accent); font-size: 13px; }
+.dumpbox-tokenrow a { color: var(--db-accent); font-size: 13px; }
 """
 
 DUMPBOX_HTML = """
