@@ -1726,9 +1726,10 @@ document.addEventListener('keydown', function(e){
      attached (Dave, Dec 25, 2026 — parity with the standalone viewer):
      "Free" qualifies; "Free for members / $15 non-members" does not.
      A blank cost is unknown, never free. */
+  function searchNorm(s){ return (s||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/'/g,'').replace(/&/g,' and ').replace(/[-.\/]/g,' ').replace(/\s+/g,' ').trim(); }
   function isFree(e) { var c = (e.cost || '').trim(); return !!c && /^free\b/i.test(c) && !/\$\s*\d/.test(c); }
   function facetRows(except) {
-    var q = qEl.value.trim().toLowerCase();
+    var q = searchNorm(qEl.value);
     var town = townEl.value;
     var host = hostEl.value;
     return rows.filter(function (e) {
@@ -1739,7 +1740,7 @@ document.addEventListener('keydown', function(e){
       if (except !== 'town' && town && e.town !== town) return false;
       if (except !== 'host' && host && e.host !== host) return false;
       if (q) {
-        var hay = (e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town).toLowerCase();
+        var hay = searchNorm(e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town);
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -1858,7 +1859,7 @@ document.addEventListener('keydown', function(e){
   /* ---------- Minimized-bar pill menus (embed) ---------- */
   var evFsumSeg = null;
   function evWhenCounts() {
-    var q = qEl.value.trim().toLowerCase();
+    var q = searchNorm(qEl.value);
     var town = townEl.value, host = hostEl.value;
     var counts = { upcoming: 0, next30: 0, all: 0, past: 0 };
     var horizon = todayStart().getTime() + 30 * 864e5;
@@ -1867,7 +1868,7 @@ document.addEventListener('keydown', function(e){
       if (freeOnly && !isFree(e)) return;
       if (town && e.town !== town) return;
       if (host && e.host !== host) return;
-      if (q) { var hay = (e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town).toLowerCase(); if (hay.indexOf(q) === -1) return; }
+      if (q) { var hay = searchNorm(e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town); if (hay.indexOf(q) === -1) return; }
       counts.all++;
       if (!e.start) return;
       if (isUpcoming(e)) { counts.upcoming++; if (e.start.getTime() <= horizon) counts.next30++; }
@@ -2088,7 +2089,7 @@ document.addEventListener('keydown', function(e){
      count respects search / town / host / saved, ignoring the date
      selection itself - the same treatment the town and host options get. */
   function fillWhens() {
-    var q = qEl.value.trim().toLowerCase();
+    var q = searchNorm(qEl.value);
     var town = townEl.value, host = hostEl.value;
     var counts = { upcoming: 0, next30: 0, all: 0, past: 0 };
     var horizon = todayStart().getTime() + 30 * 864e5;
@@ -2096,7 +2097,7 @@ document.addEventListener('keydown', function(e){
       if (savedOnly && !(e.slug && savedSet[e.slug])) return;
       if (town && e.town !== town) return;
       if (host && e.host !== host) return;
-      if (q) { var hay = (e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town).toLowerCase(); if (hay.indexOf(q) === -1) return; }
+      if (q) { var hay = searchNorm(e.name + ' ' + e.location + ' ' + e.host + ' ' + e.town); if (hay.indexOf(q) === -1) return; }
       counts.all++;
       if (!e.start) return;
       if (isUpcoming(e)) { counts.upcoming++; if (e.start.getTime() <= horizon) counts.next30++; }
