@@ -125,7 +125,7 @@ body.sb-closed #menu-btn{display:none}
    iframe (and main content) must clear it instead of sliding underneath.
    88px = 12px rail offset + 64px rail width + 12px breathing room. */
 body.sb-closed #main{padding-left:88px}
-body.sb-closed #main.homepage-mode{padding-left:0} /* Dave 2026-10-30: homepage mode is EXEMPT from the rail clearance above - the framed page runs full-bleed under the floating discs (the gutters are gone; the 2026-10-18 clearance survives only for the app's own views, whose left-edge content is the dashboard's, not a buddy page's). */
+body.sb-closed #main.homepage-mode{padding-left:88px} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
 /* Floating-panel illusion (Dave, 2026-10-14 — Apple Messages style): fully floating
    inset panel — 12px from all viewport edges, rounded on all four corners,
    translucent with backdrop blur. Fixed overlay — the main view stays full-width
@@ -3233,6 +3233,13 @@ html.light .wc-got{background:#007AFF}
      the rest of the rail (Recents / current view / Dump) still
      steps aside. The open-sheet state keeps hiding both. */
   body:has(#main.homepage-mode):has(#view-project.active) #rail-mid{display:none!important}
+  /* Dave 2026-12-28 (the phone half of the rail-clearance ask above): on
+     phone the rail mostly steps aside over a framed homepage, but the
+     expand disc (top-left) and the Back disc (bottom-left) still float
+     over the page's left edge. The framed page yields 76px on the left -
+     the discs end at x=64, plus the shell's usual 12px of air - so the
+     page's content starts clear of both discs. */
+  body:not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #main{padding-left:76px}
   /* Dave 2026-10-31 (issue 2, separate from the discs): the journal
      bar ("What changed? / Revert (n)") rendered flush to #main's
      top-left — at x=0/y=0 over a framed homepage (where #main's

@@ -298,7 +298,7 @@ body.sb-closed #menu-btn{display:none}
    iframe (and main content) must clear it instead of sliding underneath.
    88px = 12px rail offset + 64px rail width + 12px breathing room. */
 body.sb-closed #main{padding-left:88px}
-body.sb-closed #main.homepage-mode{padding-left:0} /* Dave 2026-10-30: homepage mode is EXEMPT from the rail clearance above - the framed page runs full-bleed under the floating discs (the gutters are gone; the 2026-10-18 clearance survives only for the app's own views, whose left-edge content is the dashboard's, not a buddy page's). */
+body.sb-closed #main.homepage-mode{padding-left:88px} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
 /* Floating-panel illusion (Dave, 2026-10-14 — Apple Messages style): fully floating
    inset panel — 12px from all viewport edges, rounded on all four corners,
    translucent with backdrop blur. Fixed overlay — the main view stays full-width
@@ -3406,6 +3406,13 @@ html.light .wc-got{background:#007AFF}
      the rest of the rail (Recents / current view / Dump) still
      steps aside. The open-sheet state keeps hiding both. */
   body:has(#main.homepage-mode):has(#view-project.active) #rail-mid{display:none!important}
+  /* Dave 2026-12-28 (the phone half of the rail-clearance ask above): on
+     phone the rail mostly steps aside over a framed homepage, but the
+     expand disc (top-left) and the Back disc (bottom-left) still float
+     over the page's left edge. The framed page yields 76px on the left -
+     the discs end at x=64, plus the shell's usual 12px of air - so the
+     page's content starts clear of both discs. */
+  body:not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #main{padding-left:76px}
   /* Dave 2026-10-31 (issue 2, separate from the discs): the journal
      bar ("What changed? / Revert (n)") rendered flush to #main's
      top-left — at x=0/y=0 over a framed homepage (where #main's
@@ -5974,7 +5981,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261229.0318';
+  const buildNum = '20261229.0416';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8793,7 +8800,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261229.0318</div>'
+    + '<div class="bp-build">Build 20261229.0416</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -11947,7 +11954,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261229.0318</div>'
+    + '<div class="bp-build">Build 20261229.0416</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15887,14 +15894,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261229.0318') {
+      if (serverBuild && serverBuild !== '20261229.0416') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261229.0318';
+      const myBuild = '20261229.0416';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261229.0318' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261229.0416' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -15964,7 +15971,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261229.0318';
+  const myBuild = '20261229.0416';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
