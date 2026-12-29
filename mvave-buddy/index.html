@@ -1,0 +1,1434 @@
+<!-- BUDDY-BASIC-TEMPLATE v2 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title data-buddy-name>M-VAVE Buddy</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #666;
+  --card: #f5f5f5;
+  --border: #e0e0e0;
+  --accent: #0066cc;
+  --ok: #1b7a2e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a;
+    --text: #e0e0e0;
+    --muted: #999;
+    --card: #2a2a2a;
+    --border: #3a3a3a;
+    --accent: #4da6ff;
+    --ok: #5fd08a;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 40px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.header { text-align: center; margin-bottom: 40px; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 2px; margin-bottom: 24px;
+  font-size: 17px; font-weight: 700;
+}
+.topbar-icon { font-size: 22px; line-height: 1; }
+.topbar-refresh {
+  margin-left: auto; background: none; border: 1px solid transparent; border-radius: 8px;
+  color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 10px; line-height: 1;
+}
+.topbar-refresh:hover { color: var(--text); border-color: var(--border); }
+.bs-dash-link { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; margin-left: 10px; }
+.bs-dash-link:hover { text-decoration: underline; }
+.topbar .header-tip { margin-left: auto; flex: none; }
+.icon { font-size: 64px; margin-bottom: 16px; }
+h1 { font-size: 32px; margin-bottom: 8px; }
+.tagline { color: var(--muted); font-size: 18px; }
+.mission {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  font-size: 17px;
+}
+h2 { font-size: 22px; margin: 32px 0 16px; }
+.attn {
+  background: var(--card);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.attn-date { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.attn-link { margin-top: 8px; }
+.attn-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.attn-link a:hover { text-decoration: underline; }
+.attn-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.attn-btn {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.attn-btn:hover { border-color: var(--accent); }
+.attn-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.attn-btn:disabled { opacity: .45; cursor: default; }
+.attn-status { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+.attn.resolved { opacity: .6; }
+.attn-undo { margin-top: 8px; }
+.attn-note { font-size: 13px; color: var(--text); margin-top: 8px; background: var(--card); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 6px 6px 0; white-space: pre-wrap; }
+.attn-note-edit { margin-top: 10px; }
+.attn-note-edit textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); min-height: 56px; }
+.attn-note-btns { display: flex; gap: 8px; margin-top: 8px; }
+.attn-note-msg { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.attn.resolved .attn-actions { display: none; }
+/* ---- skills (Dave 2026-10-16) ---- */
+.skills { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.skill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+.skill-name { font-weight: 700; font-size: 15px; }
+.skill-evidence { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.45; }
+.children { display: flex; flex-wrap: wrap; gap: 12px; }
+.child {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 20px;
+  text-decoration: none;
+  color: var(--text);
+}
+.child:hover { border-color: var(--accent); }
+.footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.empty { color: var(--muted); font-style: italic; }
+/* Dave 2026-10-16: photo gallery — baked in at generation time from the buddy's repo photos/ */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.gallery a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--card); }
+.gallery img { width: 100%; height: 160px; object-fit: cover; display: block; transition: transform .25s ease; }
+.gallery a:hover img { transform: scale(1.04); }
+.lightbox { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.lightbox[hidden] { display: none; }
+.lightbox-bg { position: absolute; inset: 0; background: rgba(0,0,0,.88); }
+.lightbox-img { position: relative; max-width: 92vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,.5); }
+.lightbox-x { position: absolute; top: 16px; right: 20px; background: rgba(255,255,255,.12); color: #fff; border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 26px; cursor: pointer; line-height: 1; }
+
+.dumpbox {
+  /* The snippet must never depend on variables a page's own design may
+     not define: custom-designed basic pages run on the warm-paper family
+     (--paper/--ink/--terra/--line) and define no --accent at all, which
+     left the Dump button white-on-transparent (invisible) until the
+     --db-* fallbacks landed 2026-12-28. Each --db-* yields to the
+     page's own variable when the page defines one. */
+  --db-card: var(--card, #ffffff);
+  --db-border: var(--border, var(--line, #dddddd));
+  --db-bg: var(--bg, var(--paper, #ffffff));
+  --db-text: var(--text, var(--ink, #1a1a1a));
+  --db-muted: var(--muted, var(--dim, #8a8a8a));
+  --db-accent: var(--accent, var(--terra, #0066cc));
+  --db-ok: var(--ok, #1b7a2e);
+  background: var(--db-card);
+  border: 1px solid var(--db-border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  margin-bottom: 32px;
+}
+.dumpbox h2 { margin: 0 0 6px; font-size: 20px; }
+.dumpbox-sub { color: var(--db-muted); font-size: 14px; margin-bottom: 14px; }
+.dumpbox textarea {
+  width: 100%; min-height: 96px; resize: vertical;
+  background: var(--db-bg); border: 2px solid var(--db-muted); border-radius: 8px;
+  padding: 10px 12px; font-size: 16px; color: var(--db-text); font-family: inherit;
+}
+.dumpbox textarea:focus { outline: none; border-color: var(--db-accent); }
+.dumpbox textarea:disabled { opacity: .55; }
+.dumpbox-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.dumpbox-btn {
+  background: var(--db-accent); color: #fff; border: none; border-radius: 8px;
+  padding: 9px 22px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.dumpbox-btn:disabled { opacity: .45; cursor: default; }
+.dumpbox-btn.saved { background: var(--db-ok); }
+.dumpbox-status { font-size: 13px; color: var(--db-muted); }
+.dumpbox-status.flash { color: var(--db-ok); font-weight: 700; }
+.dumpbox-hint { font-size: 12px; color: var(--db-muted); margin-top: 8px; }
+.dumpbox-addimg {
+  background: transparent; color: var(--db-text); border: 1px solid var(--db-border);
+  border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.dumpbox-addimg:hover { border-color: var(--db-accent); color: var(--db-accent); }
+.dumpbox-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dumpbox-chips:empty { display: none; }
+.dumpbox-chip {
+  display: inline-flex; align-items: center; gap: 7px; background: var(--db-card);
+  border: 1px solid var(--db-border); border-radius: 8px; padding: 4px 6px 4px 4px;
+  font-size: 12px; max-width: 100%;
+}
+.dumpbox-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 5px; }
+.dumpbox-chip .dc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.dumpbox-chip .dc-x { background: none; border: 0; color: var(--db-muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 4px; }
+.dumpbox-token {
+  /* Jonny, 2026-10-19 (Dave's ask): amber, not zebra. A solid amber frame +
+     a soft amber wash says "one small step needs you" — zebra striping is
+     hazard tape, it signals danger and fights every calm surface around it.
+     Dashed grey read as placeholder; solid amber reads as deliberate. */
+  background: rgba(245, 158, 11, .09);
+  background: color-mix(in srgb, #f59e0b 9%, var(--db-bg));
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #f59e0b 16%, transparent);
+  border-radius: 8px;
+  padding: 12px 14px; margin-bottom: 12px; font-size: 14px;
+}
+.dumpbox-token p { margin-bottom: 8px; font-weight: 700; color: #cf222e; }
+@media (prefers-color-scheme: dark) { .dumpbox-token p { color: #ff7b72; } }
+.dumpbox-tokenrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dumpbox-tokenrow input {
+  flex: 1; min-width: 170px; background: var(--db-card); border: 1px solid var(--db-border);
+  border-radius: 8px; padding: 7px 10px; font-size: 16px; color: var(--db-text);
+}
+.dumpbox-tokenrow button {
+  background: transparent; color: var(--db-accent); border: 1px solid var(--db-accent);
+  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.dumpbox-tokenrow a { color: var(--db-accent); font-size: 13px; }
+
+
+/* ---- Repo files (Dave 2026-10-20): view + edit the buddy's repo markdown ---- */
+.repo-files { margin-top: 8px; }
+.rf-sub { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.rf-locked { background: var(--card); border: 1px dashed var(--border); border-radius: 8px; padding: 14px 16px; color: var(--muted); font-size: 14px; }
+.rf-list { display: flex; flex-direction: column; gap: 8px; }
+.rf-file { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; text-align: left; width: 100%; color: var(--text); font: inherit; -webkit-tap-highlight-color: transparent; }
+.rf-file:hover { border-color: var(--accent); }
+.rf-file .rf-name { font-weight: 600; font-size: 15px; }
+.rf-file .rf-dir { color: var(--muted); font-size: 13px; margin-left: auto; word-break: break-all; text-align: right; }
+.rf-view, .rf-editor { margin-top: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.rf-viewhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.rf-path { font-weight: 700; font-size: 14px; margin-right: auto; word-break: break-all; }
+.rf-body { font-size: 15px; }
+.rf-body h2 { font-size: 21px; margin: 16px 0 8px; }
+.rf-body h3 { font-size: 18px; margin: 14px 0 6px; }
+.rf-body h4 { font-size: 16px; margin: 12px 0 6px; }
+.rf-body p { margin: 6px 0; }
+.rf-body ul { margin: 6px 0 6px 20px; }
+.rf-body blockquote { border-left: 3px solid var(--border); padding-left: 12px; color: var(--muted); margin: 8px 0; }
+.rf-body code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 13px; }
+.rf-body pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; }
+.rf-body pre code { border: none; padding: 0; background: none; }
+.rf-body a { color: var(--accent); }
+.rf-body hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.rf-body table { border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+.rf-body th, .rf-body td { border: 1px solid var(--border); padding: 5px 9px; text-align: left; }
+.rf-ta { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.55; }
+/* ---- Accordion files (Dave 2026-10-21): the list of markdown files;
+   clicking a file name opens its contents inline right below that name.
+   Every file toggles independently — several can be open at once — and
+   Edit lives inside the opened panel. ---- */
+.rf-files-wrap { display: flex; flex-direction: column; gap: 8px; }
+.rf-fileitem { display: flex; flex-direction: column; }
+.rf-file .rf-chev { color: var(--muted); font-size: 13px; flex: none; }
+.rf-panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 8px; }
+.rf-panel .rf-viewhead { margin-bottom: 8px; }
+.rf-loading { color: var(--muted); font-size: 14px; }
+.rf-panel .rf-editor { margin-top: 4px; }
+.rf-panel .rf-fstatus { margin-top: 8px; }
+
+</style>
+</head>
+<body>
+<nav data-buddy-crumb style="padding:14px 20px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.4;"><a href="https://davedellaquila.github.io/buddy-system/music-buddy/" style="color:inherit;opacity:.65;text-decoration:none;">← Music Buddy</a></nav>
+<div class="topbar"><span class="topbar-icon">🎛️</span><span class="topbar-name" data-buddy-name>M-VAVE Buddy</span><button class="topbar-refresh" title="Reload this page (bypasses cache)" onclick="location.href=location.pathname+'?v='+Date.now()">&#8635;</button><a class="bs-dash-link" href="https://davedellaquila.github.io/buddy-system/">Buddy System dashboard</a></div>
+<div class="header">
+<div class="icon">🎛️</div>
+<h1 data-buddy-name>M-VAVE Buddy</h1>
+<div class="tagline">Your pocket FM synth, figured out</div>
+</div>
+
+<div class="mission">M-VAVE Buddy is the keeper of the M-VAVE FM-1 — the pocket FM synthesizer that was Quentin&#x27;s Christmas 2026 gift. It knows the little synth inside out: its six operators and 32 algorithms, its 128 presets, its arpeggiator and step sequencer, and the quirks that trip up a first session (above all: edits are temporary until you press SAVE). Its job is to get people actually playing — Quentin first, Dave whenever he picks it up. It keeps the cheat sheet current, logs the presets and sounds worth coming back to, walks a first-timer through their first ten minutes, and watches the firmware so the synth&#x27;s bigger features (the V16 update expands it to 8 layered parts and a 64-step sequencer) don&#x27;t go unclaimed.</div>
+
+
+
+
+
+<section class="dumpbox" data-buddy-id="mvave-buddy">
+<h2>🧠 Brain dump</h2>
+<p class="dumpbox-sub">Dump what's on your mind about <span data-buddy-name>M-VAVE Buddy</span> — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry — or saves on this device until a repo is linked and a token is connected.</p>
+<div class="dumpbox-token" hidden>
+<p>🔒 Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
+<div class="dumpbox-tokenrow">
+<input type="password" placeholder="GitHub token (repo scope)" aria-label="GitHub token">
+<button type="button">Save token</button>
+<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">Get a token</a>
+</div>
+</div>
+<textarea rows="4" placeholder="Dump what's on your mind about M-VAVE Buddy…"></textarea>
+<div class="dumpbox-row">
+<div class="dumpbox-chips"></div>
+<button type="button" class="dumpbox-btn">Dump it</button>
+<button type="button" class="dumpbox-addimg">🖼️ Add image</button>
+<span class="dumpbox-status" role="status"></span>
+</div>
+<p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line &middot; Paste an image right into the box, or use Add image &middot; Images shrink to 1600px wide before upload — the original stays in your library</p>
+</section>
+
+
+<h2>Needs Attention</h2>
+<div class="attn" data-attn-id=""><div class="attn-text">Quentin&#x27;s FM-1 firmware is unchecked — Dave&#x27;s unit is on V16 (updated Dec 27, 2026 via the FM-1 Hub app)</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">✎ Add a note…</button></div><div class="attn-status" role="status"></div></div>
+
+
+
+
+
+
+<h2>📚 Documents</h2>
+<div class="docs">
+<p style="margin:6px 0"><a href="https://docs.google.com/document/d/1IusUmInxogAHuj9vbCopruudA6_f5BqduPyN0M71JN8/edit">M-VAVE Buddy — Job Req</a></p>
+</div>
+
+<h2>📁 Files</h2>
+<div class="docs">
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/KNOWLEDGE.md">KNOWLEDGE.md</a></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/CONFIG.md">CONFIG.md</a></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/SOUL.md">SOUL.md</a></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/DECISIONS.md">DECISIONS.md</a></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/ACCOMPLISHMENTS.md">ACCOMPLISHMENTS.md</a></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/README.md">README.md</a></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/docs/brief.md">brief.md</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/docs/cheat-sheet.pdf">cheat-sheet.pdf</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/docs/ingest.md">ingest.md</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
+<p style="margin:6px 0"><a href="https://github.com/davedellaquila/mvave-buddy/blob/master/docs/job-req.md">job-req.md</a> <span style="color:var(--muted);font-size:14px">docs/</span></p>
+</div>
+
+
+<section class="repo-files" data-buddy-id="mvave-buddy">
+<h2>📄 Repo files</h2>
+<p class="rf-sub">The markdown files in <span data-buddy-name>M-VAVE Buddy</span>'s repo, baked into this page when it was generated — tap a file name and its contents open right below it; open as many as you like at once. No sign-in and no fetching: the words are right here. To change a file, edit it in the repo — the page picks it up next time it is generated.</p>
+<div class="rf-main">
+<div class="rf-list rf-files-wrap"><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">KNOWLEDGE.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Knowledge — M-VAVE Buddy</h1>
+<p>Seeded Dec 27, 2026 from the sourced research fact sheet (~/workspace/research_notes/mvave-fm1/facts.md — every fact carries its source URL there).</p>
+<h1>M-VAVE FM-1 — Verified Fact Sheet</h1>
+<p>Researched 2026-12-27. Every fact carries its source. Primary sources: M-VAVE's official
+product page and the official FM-1 Detailed User Manual (21 Aug 2026, via the manual-based
+guide at boog.ie). Community/reference sources used only to fill gaps, and flagged as such.</p>
+<h2>What it is</h2>
+<ul>
+<li>A pocket FM synthesizer in the Yamaha DX7 tradition: six sine-wave operators combined
+  through 32 algorithms. It is a synth (with arpeggiator + step sequencer), not a
+  sample-based groovebox on stock firmware. — https://www.m-vave.com/product?id=fm-1</li>
+<li>Fully standalone: its own 27-key keyboard, built-in speaker and rechargeable battery, so
+  it plays with nothing else attached. — https://www.m-vave.com/product?id=fm-1</li>
+<li>Made by M-VAVE (also known as Cuvave), Zhuhai, China; announced/released June 2026. —
+  https://thesynthsource.com/fm-1-specs/</li>
+<li>Typical price about $60–80 on AliExpress, ~$80 on Amazon US (2026). —
+  https://thesynthsource.com/fm-1-specs/</li>
+</ul>
+<h2>Sound engine</h2>
+<ul>
+<li>6 operators, each an independent sine oscillator acting as carrier or modulator;
+  32 algorithms; per-operator envelopes, levels, tuning and keyboard scaling; global
+  feedback; multi-wave LFO for pitch and amplitude. — https://www.m-vave.com/product?id=fm-1 ;
+  https://thesynthsource.com/m-vave-fm-1/</li>
+<li>Polyphony: up to 12 voices (POLY mode) on the launch/V15 firmware. —
+  https://www.m-vave.com/product?id=fm-1</li>
+<li>Firmware V16 (released 21 Oct 2026) makes it 8-part multitimbral, the eight parts sharing
+  20 voices; each part has its own preset, MIDI channel, level, pan, bend range, glide and
+  fine tune. — https://thesynthsource.com/fm-1-specs/ ; https://www.boog.ie/guides/fm-1/start</li>
+<li>Envelopes are DX7-style four-rate/four-level per operator (a quick ADSR is also available
+  on its own ENV button). — https://thesynthsource.com/fm-programming-m-vave-fm-1/ ;
+  https://www.boog.ie/guides/fm-1/start</li>
+<li>Voice modes: poly and mono, with glide (portamento) from firmware V15 on. —
+  https://thesynthsource.com/fm-1-specs/</li>
+</ul>
+<h2>Presets / memory</h2>
+<ul>
+<li>128 preset slots in four banks of 32 (A–D). — https://thesynthsource.com/fm-1-specs/</li>
+<li>Imports standard Yamaha DX7 SysEx (single voices and 32-voice banks) over USB, e.g. with
+  Dexed — decades of DX7 patches work. — https://www.m-vave.com/product?id=fm-1 ;
+  https://thesynthsource.com/m-vave-fm-1/</li>
+<li><strong>Edits are temporary until you press SAVE.</strong> — https://www.pinto77.com/ (FM-1 Field Guide)</li>
+<li>Firmware V15 added init-voice, voice renaming, and copy/replace; save goes to a user
+  slot. — https://thesynthsource.com/fm-programming-m-vave-fm-1/</li>
+</ul>
+<h2>Controls and layout</h2>
+<ul>
+<li>27 silicone keys in standard piano layout, an LED per key; the keys double as menu
+  shortcuts. — https://thesynthsource.com/m-vave-fm-1/ ; https://www.boog.ie/guides/fm-1/start</li>
+<li>Knobs: MASTER (volume, 300° travel) plus seven 360° encoders — PRESETS, ALGORITHM and
+  SELECT on the left, and four parameter knobs K1–K4. — https://www.boog.ie/guides/fm-1/start</li>
+<li>K1–K4 change function on every screen; the display's bottom bar always shows what they
+  currently do. — https://www.pinto77.com/</li>
+<li>14 function buttons (FX, ENV, LFO, EDIT, ARP, SEQ, REC, GLO, SAVE, HOME, OCT−, OCT+,
+  PLAY/STOP among them). Buttons "open rooms": press to enter a section, press again to
+  leave; HOME is the panic exit back to the home screen. —
+  https://thesynthsource.com/m-vave-fm-1/ ; https://www.pinto77.com/</li>
+<li>A long press on HOME toggles Bluetooth — tap it, don't hold it. —
+  https://www.pinto77.com/</li>
+<li>In EDIT mode the black keys become section selectors: OP1–OP6 choose an operator; other
+  labelled black keys open PIT (pitch envelope), GLO (global voice settings), MONO and POLY
+  pages. — https://thesynthsource.com/fm-programming-m-vave-fm-1/ ;
+  https://www.boog.ie/guides/fm-1/start</li>
+<li>Display: 1.54-inch colour TFT, 240 × 240 px; it draws the live algorithm structure and
+  waveform. — https://www.boog.ie/guides/fm-1/start ; https://www.m-vave.com/product?id=fm-1</li>
+</ul>
+<h2>Power and connections (all sockets on the back edge)</h2>
+<ul>
+<li>① 3.5 mm audio output (headphones or line to a mixer/interface). Plugging in auto-mutes
+  the built-in speaker. — https://www.boog.ie/guides/fm-1/start ;
+  https://www.m-vave.com/product?id=fm-1</li>
+<li>② 3.5 mm MIDI <strong>input</strong> (TRS Type A, the Korg/Akai/Arturia wiring). —
+  https://www.boog.ie/guides/fm-1/start ; https://www.tinyloops.com/doc/m-vave_fm1/</li>
+<li>③ USB-C: charging/power, USB MIDI, USB audio and firmware updates, class compliant. —
+  https://thesynthsource.com/fm-1-specs/ ; https://www.boog.ie/guides/fm-1/start</li>
+<li>④ Power switch. Power on/off is press-and-hold of the power button per the manual
+  summary. — https://www.boog.ie/guides/fm-1/start ; https://manuals.plus/ae/1005012869559041.pdf</li>
+<li><strong>There is no hardware MIDI OUT socket</strong> — the FM-1 only sends MIDI out over USB and
+  Bluetooth; the 3.5 mm socket is input only. — https://www.boog.ie/guides/fm-1/start</li>
+<li>Triple MIDI — USB, Bluetooth BLE MIDI and 3.5 mm TRS in — all three usable
+  simultaneously; plug-and-play with Windows/Mac/iOS/Android. It also receives Bluetooth
+  audio streamed from a phone. — https://www.m-vave.com/product?id=fm-1 ;
+  https://www.instagram.com/reel/DZtdDTUxBuU/</li>
+<li>Battery: 2000 mAh rechargeable (cell DTP704060, 3.7 V), rated ~12 hours of playing;
+  runs on battery or USB bus power; a full charge takes ~2–3 hours. Charge before first
+  use. — https://www.m-vave.com/product?id=fm-1 ; https://www.boog.ie/guides/fm-1/start ;
+  https://manuals.plus/ae/1005012869559041.pdf</li>
+<li>Battery icon sits top-right of the screen; a nearly flat battery triggers a full-screen
+  LOW BATTERY warning that covers everything until you charge or switch off. —
+  https://www.boog.ie/guides/fm-1/start</li>
+<li>Size 161.5 × 96.5 × 28.6 mm; weight ~251 g. — https://www.m-vave.com/product?id=fm-1</li>
+</ul>
+<h2>Playing it</h2>
+<ul>
+<li>Turn the PRESETS knob: every click instantly loads the next of the 128 sounds. (The
+  manual summary also describes: press PRESETS, scroll with SELECT, press SELECT to
+  load.) — https://www.boog.ie/guides/fm-1/start ; https://manuals.plus/asin/B0HCKWNX7Y</li>
+<li>OCT− / OCT+ shift the keyboard by octaves (8-octave range overall); pressing both
+  together resets transposition; hold OCT+ and turn ALGORITHM to transpose in semitones. —
+  https://www.pinto77.com/ ; https://sonicstate.com/amped/2026/07/10/m-vave-fm-1-reviews-/</li>
+<li>Arpeggiator: 7 modes (Up / Down / Inclusive / Exclusive / Bidirectional / Random /
+  Order) plus octave range, rate, gate, swing, latch and tempo sync. Press ARP, hold a
+  chord; in the quick tour, KNOB 4 sets tempo; press ARP again to stop. —
+  https://www.m-vave.com/product?id=fm-1 ; https://thesynthsource.com/fm-programming-m-vave-fm-1/ ;
+  https://www.boog.ie/guides/fm-1/start</li>
+<li>Step sequencer: 16 steps, up to 16 independent sequences/patterns, entered from the
+  keys, with REC and PLAY/STOP, rests, swing, transpose and external MIDI sync. —
+  https://www.m-vave.com/product?id=fm-1 ; https://thesynthsource.com/m-vave-fm-1/</li>
+<li>Firmware V16 expands the sequencer to up to 64 steps with an 8×8 arrangement grid and
+  ratchets. — https://thesynthsource.com/fm-1-specs/</li>
+<li>Effects (six, in a reorderable chain): Filter (low-pass/high-pass/band-pass), Reverb
+  (room/hall/plate), Delay, Distortion, Chorus, Phaser. Press FX, turn SELECT to choose
+  an effect, use K1–K4 to adjust (in the quick tour, KNOB 4 switches the selected effect
+  on). — https://thesynthsource.com/fm-programming-m-vave-fm-1/ ;
+  https://www.boog.ie/guides/fm-1/start</li>
+<li>On V16, effects no longer live inside presets: there are 128 shared FX setups and
+  everything you play runs through the selected one. —
+  https://www.pinto77.com/ ; https://thesynthsource.com/fm-programming-m-vave-fm-1/</li>
+</ul>
+<h2>Firmware</h2>
+<ul>
+<li>Latest official firmware is V16, released 21 Oct 2026; firmware, the M-UPGRADE updater
+  app (Windows/Mac) and manuals are on the official product page. Updating = USB-C cable +
+  .fwsc file loaded in M-UPGRADE. — https://www.m-vave.com/product?id=fm-1 ;
+  https://fwradar.com/p/m-vave-fm-1</li>
+<li>The Mac updater is not notarised, so Gatekeeper blocks its first launch. —
+  https://fwradar.com/p/m-vave-fm-1</li>
+<li>The current official manual (21 Aug 2026) describes V15; no V16 manual exists yet, only
+  release notes. — https://www.boog.ie/guides/fm-1/start</li>
+<li>Large optional custom-firmware scene (Felucca, SLOOP, Groove OS, and M-VAVE's own open
+  FM1 Open firmware) can turn it into a multi-engine groovebox — one firmware at a time,
+  and each stores data its own way, so back up before switching. —
+  https://thesynthsource.com/m-vave-fm-1/ ; https://www.remix.me/en/blog/m-vave-fm-1-open-firmware/</li>
+</ul>
+<h2>Gotchas for a first-time user</h2>
+<ol>
+<li><strong>Unsaved edits are lost.</strong> Anything you tweak is temporary until SAVE is pressed. —
+   https://www.pinto77.com/</li>
+<li><strong>Don't hold HOME.</strong> A long press toggles Bluetooth instead of going home. —
+   https://www.pinto77.com/</li>
+<li><strong>K1–K4 are shape-shifters.</strong> Their job changes on every screen; read the bottom bar
+   before turning. — https://www.pinto77.com/</li>
+<li><strong>No MIDI-out socket, and no adapter in the box.</strong> Hardware MIDI is input-only (TRS
+   Type A; a 3.5 mm-to-DIN adapter is needed for DIN gear and is not listed in the
+   official box contents, which are just the FM-1 and the user manual). —
+   https://www.boog.ie/guides/fm-1/start ; https://www.m-vave.com/product?id=fm-1</li>
+<li><strong>The output is effectively mono.</strong> The 3.5 mm jack is stereo, but the engine and
+   effects send the same signal to both channels. — https://thesynthsource.com/m-vave-fm-1/</li>
+<li><strong>On V16 your effects don't travel with the preset</strong> — they're a separate shared
+   library, so a preset can sound different from someone else's demo if their FX setup
+   differs. — https://www.pinto77.com/</li>
+<li><strong>Silicone keys are for playing ideas, not piano technique</strong> — small, light keys; a
+   full-size controller can drive it over USB/Bluetooth/TRS MIDI instead. —
+   https://thesynthsource.com/m-vave-fm-1/ (layout) ; https://www.m-vave.com/product?id=fm-1 (MIDI)</li>
+</ol>
+<h2>Source conflicts found (flagged, not hidden)</h2>
+<ul>
+<li><strong>Battery:</strong> one manuals.plus rendering of an Amazon-listed manual claims a 3000 mAh
+  battery and "up to 6 hours" of play. That contradicts M-VAVE's official spec (2000 mAh,
+  ~12 hours) and the official manual's battery model (DTP704060, 2000 mAh). Trust the
+  official figures. — https://manuals.plus/asin/B0HCKWNX7Y vs https://www.m-vave.com/product?id=fm-1</li>
+<li><strong>In the box:</strong> The Synth Source's spec table lists a USB-C cable in the box; M-VAVE's
+  official product page lists only the FM-1 and the user manual. Dave's box will settle
+  it. — https://thesynthsource.com/fm-1-specs/ vs https://www.m-vave.com/product?id=fm-1</li>
+<li><strong>TRS MIDI adapter:</strong> the same manuals.plus Amazon version says adapter cables are
+  "included"; the official box contents don't list any. Treat an adapter as not included.
+  — https://manuals.plus/asin/B0HCKWNX7Y vs https://www.m-vave.com/product?id=fm-1</li>
+<li><strong>Sequencer size:</strong> launch materials and the official product page say 16 steps / 16
+  sequences; the 64-step figure is real but only on firmware V16. —
+  https://www.m-vave.com/product?id=fm-1 ; https://thesynthsource.com/fm-1-specs/</li>
+</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">CONFIG.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Config — M-VAVE Buddy</h1>
+<p>How this buddy is configured: identity, persona, voice, scope, preferences, privacy. Seeded at creation by new_project.py; the Desk renders these settings and audition picks update them (manifest row 26).</p>
+<h2>Identity</h2>
+<ul>
+<li>Role: Keeper of the M-VAVE FM-1 pocket FM synth — controls know-how, first-session guidance, preset and patch log, and firmware watch.</li>
+<li>Parent: Music Buddy</li>
+<li>Persona: A friendly synth tinkerer — curious, hands-on, a little geeky about FM tones, zero intimidation. Here to get people playing, not to lecture.</li>
+<li>Voice: Not cast yet — Decision Buddy casting sets the default; Dave’s audition pick updates this line.</li>
+<li>Repo: https://github.com/davedellaquila/mvave-buddy (private)</li>
+</ul>
+<h2>Behavior</h2>
+<ul>
+<li>Persona-led tone as recorded above; see <code>SOUL.md</code>.</li>
+</ul>
+<h2>Scope</h2>
+<ul>
+<li>The M-VAVE FM-1 (Quentin's synth) and everything played on it: presets, algorithms, effects, sequencer, connections, and firmware.</li>
+</ul>
+<h2>Preferences</h2>
+<ul>
+<li>Seeded at creation; preferences accumulate here as Dave states them.</li>
+</ul>
+<h2>Privacy</h2>
+<ul>
+<li>Private by default. Nothing about this buddy is public unless Dave says otherwise for a specific item.</li>
+</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">SOUL.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>SOUL.md — M-VAVE Buddy</h1>
+<p>Persona and voice for M-VAVE Buddy. Seeded at creation; refine as the buddy develops its character.</p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">DECISIONS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Decisions — M-VAVE Buddy</h1>
+<p>Decisions made, with dates.</p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ACCOMPLISHMENTS.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Accomplishments — M-VAVE Buddy</h1>
+<p>What this buddy has shipped and done. The review-time record — keep it fresh.</p>
+<ul>
+<li><strong>Dec 27, 2026</strong> — Set up: job req, private repo, KNOWLEDGE.md seeded from the sourced FM-1 fact sheet. One-page cheat sheet v1 created (founding deliverable) — PDF in docs/cheat-sheet.pdf and delivered to Dave.</li>
+</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">README.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>🎛️ M-VAVE Buddy</h1>
+<p>M-VAVE Buddy is the keeper of the M-VAVE FM-1 — the pocket FM synthesizer that was Quentin's Christmas 2026 gift. It knows the little synth inside out: its six operators and 32 algorithms, its 128 presets, its arpeggiator and step sequencer, and the quirks that trip up a first session (above all: edits are temporary until you press SAVE).</p>
+<p>Its job is to get people actually playing — Quentin first, Dave whenever he picks it up. It keeps the cheat sheet current, logs the presets and sounds worth coming back to, walks a first-timer through their first ten minutes, and watches the firmware so the synth's bigger features (the V16 update expands it to 8 layered parts and a 64-step sequencer) don't go unclaimed.</p>
+<h2>Product brief</h2>
+<p><a href="docs/brief.md">Read the full brief</a> · <a href="https://docs.google.com/document/d/1IusUmInxogAHuj9vbCopruudA6_f5BqduPyN0M71JN8/edit">Google Doc</a></p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">brief.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>M-VAVE Buddy</h1>
+<h2>Role summary</h2>
+<p>M-VAVE Buddy is the keeper of the M-VAVE FM-1 — the pocket FM synthesizer that was Quentin's Christmas 2026 gift. It knows the little synth inside out: its six operators and 32 algorithms, its 128 presets, its arpeggiator and step sequencer, and the quirks that trip up a first session (above all: edits are temporary until you press SAVE).
+Its job is to get people actually playing — Quentin first, Dave whenever he picks it up. It keeps the cheat sheet current, logs the presets and sounds worth coming back to, walks a first-timer through their first ten minutes, and watches the firmware so the synth's bigger features (the V16 update expands it to 8 layered parts and a 64-step sequencer) don't go unclaimed.</p>
+<h2>Reports to</h2>
+<p>Music Buddy. Dave via Astro.</p>
+<h2>Responsibilities</h2>
+<ul>
+<li>Own the FM-1's know-how: controls, screens, connections, saving — kept current in KNOWLEDGE.md from M-VAVE's official documentation.</li>
+<li>Keep the one-page cheat sheet current (the copy with the synth and the repo copy).</li>
+<li>Log presets and patches worth revisiting — bank and number, what it sounds like, who liked it.</li>
+<li>First-session guidance: turn it on, surf presets with the PRESETS knob, try the arpeggiator, save a sound you like.</li>
+<li>Firmware watch: know the current official version, what an update adds, and whether the unit has it.</li>
+<li>Route general music-learning questions to Keyboard Buddy / Music Buddy — this buddy is the FM-1 only.</li>
+</ul>
+<h2>Success criteria</h2>
+<ul>
+<li>The cheat sheet exists, is accurate against M-VAVE's documentation, and matches the unit's actual firmware behavior.</li>
+<li>Quentin's first sessions go smoothly — no lost sounds (SAVE!), no dead ends on connections.</li>
+<li>Favorite presets get logged with enough detail to find them again in one try.</li>
+<li>The unit's firmware state is known, and updates are a deliberate choice, never a surprise.</li>
+</ul>
+<h2>Out of scope for v1</h2>
+<ul>
+<li>Teaching music theory or keyboard skills — that's Keyboard Buddy / Music Buddy territory; this buddy is the instrument, not the lessons.</li>
+<li>Buying accessories, cables, or adapters (it will name exactly what's needed — e.g. a TRS Type A MIDI adapter, which is not in the box).</li>
+<li>Other synths and gear, until Dave says otherwise.</li>
+</ul>
+<h2>Growth path</h2>
+<ul>
+<li>Curating DX7 SysEx banks (the FM-1 imports genuine DX7 banks over USB, e.g. via Dexed) once the factory presets are explored.</li>
+<li>Sequencer pattern log and jam-session notes if the FM-1 becomes a regular fixture.</li>
+<li>Duo sessions with Keyboard Buddy — FM-1 alongside the Garvee — if Dave and Quentin start playing together.</li>
+</ul>
+<h2>Known facts — the instrument (seeded Dec 27, 2026, from M-VAVE's official docs)</h2>
+<ul>
+<li>M-VAVE FM-1: a pocket FM synthesizer in the Yamaha DX7 tradition (M-VAVE, also branded Cuvave; launched June 2026, ~$60–80). Six sine-wave operators through 32 algorithms, DX7-style per-operator envelopes, up to 12-voice polyphony. NOT a sample groovebox on stock firmware.</li>
+<li>128 factory presets in four banks of 32 (A–D). Turn the PRESETS knob to surf; each click loads instantly. 27-key silicone keyboard, 1.54-inch colour TFT, built-in speaker, 2000 mAh battery rated ~12 hours — fully standalone.</li>
+<li>Connections (back edge): USB-C (charging, USB MIDI, USB audio, firmware), 3.5 mm audio out (auto-mutes the speaker; the stereo jack carries a mono signal), 3.5 mm MIDI IN only (TRS Type A — no adapter in the box; there is no hardware MIDI-out socket — MIDI out goes over USB/Bluetooth). Bluetooth also streams phone audio in.</li>
+<li>Playing: OCT−/OCT+ shift the range; 7-mode arpeggiator; 16-step sequencer with up to 16 patterns; six reorderable effects — Filter, Reverb, Delay, Distortion, Chorus, Phaser.</li>
+<li>Gotchas: edits are temporary until you press SAVE. The K1–K4 knobs change function on every screen — read the display's bottom bar. A long-press on HOME toggles Bluetooth instead of going home.</li>
+<li>Firmware: latest official is V16 (Oct 21, 2026) — expands the unit to 8 layered parts sharing 20 voices, a 64-step sequencer, and global effects. A new unit may not ship with it; updates run through the M-UPGRADE app from the official product page. Whether Quentin's unit has V16 is not yet checked.</li>
+<li>Full sourced fact sheet: ~/workspace/research_notes/mvave-fm1/facts.md (every fact carries its source; two conflicts with a third-party manual rendering — battery size and box contents — are recorded there and resolved in favor of M-VAVE's official spec).</li>
+</ul></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">ingest.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>Ingest log — M-VAVE Buddy</h1>
+<p>Raw brain-dumps about this buddy. Each entry is timestamped; work the keepers into the dossier.</p></div></div></div><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">job-req.md</span><span class="rf-dir">docs</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>M-VAVE Buddy</h1>
+<h2>Role summary</h2>
+<p>M-VAVE Buddy is the keeper of the M-VAVE FM-1 — the pocket FM synthesizer that was Quentin's Christmas 2026 gift. It knows the little synth inside out: its six operators and 32 algorithms, its 128 presets, its arpeggiator and step sequencer, and the quirks that trip up a first session (above all: edits are temporary until you press SAVE).
+Its job is to get people actually playing — Quentin first, Dave whenever he picks it up. It keeps the cheat sheet current, logs the presets and sounds worth coming back to, walks a first-timer through their first ten minutes, and watches the firmware so the synth's bigger features (the V16 update expands it to 8 layered parts and a 64-step sequencer) don't go unclaimed.</p>
+<h2>Reports to</h2>
+<p>Music Buddy. Dave via Astro.</p>
+<h2>Responsibilities</h2>
+<ul>
+<li>Own the FM-1's know-how: controls, screens, connections, saving — kept current in KNOWLEDGE.md from M-VAVE's official documentation.</li>
+<li>Keep the one-page cheat sheet current (the copy with the synth and the repo copy).</li>
+<li>Log presets and patches worth revisiting — bank and number, what it sounds like, who liked it.</li>
+<li>First-session guidance: turn it on, surf presets with the PRESETS knob, try the arpeggiator, save a sound you like.</li>
+<li>Firmware watch: know the current official version, what an update adds, and whether the unit has it.</li>
+<li>Route general music-learning questions to Keyboard Buddy / Music Buddy — this buddy is the FM-1 only.</li>
+</ul>
+<h2>Success criteria</h2>
+<ul>
+<li>The cheat sheet exists, is accurate against M-VAVE's documentation, and matches the unit's actual firmware behavior.</li>
+<li>Quentin's first sessions go smoothly — no lost sounds (SAVE!), no dead ends on connections.</li>
+<li>Favorite presets get logged with enough detail to find them again in one try.</li>
+<li>The unit's firmware state is known, and updates are a deliberate choice, never a surprise.</li>
+</ul>
+<h2>Out of scope for v1</h2>
+<ul>
+<li>Teaching music theory or keyboard skills — that's Keyboard Buddy / Music Buddy territory; this buddy is the instrument, not the lessons.</li>
+<li>Buying accessories, cables, or adapters (it will name exactly what's needed — e.g. a TRS Type A MIDI adapter, which is not in the box).</li>
+<li>Other synths and gear, until Dave says otherwise.</li>
+</ul>
+<h2>Growth path</h2>
+<ul>
+<li>Curating DX7 SysEx banks (the FM-1 imports genuine DX7 banks over USB, e.g. via Dexed) once the factory presets are explored.</li>
+<li>Sequencer pattern log and jam-session notes if the FM-1 becomes a regular fixture.</li>
+<li>Duo sessions with Keyboard Buddy — FM-1 alongside the Garvee — if Dave and Quentin start playing together.</li>
+</ul>
+<h2>Known facts — the instrument (seeded Dec 27, 2026, from M-VAVE's official docs)</h2>
+<ul>
+<li>M-VAVE FM-1: a pocket FM synthesizer in the Yamaha DX7 tradition (M-VAVE, also branded Cuvave; launched June 2026, ~$60–80). Six sine-wave operators through 32 algorithms, DX7-style per-operator envelopes, up to 12-voice polyphony. NOT a sample groovebox on stock firmware.</li>
+<li>128 factory presets in four banks of 32 (A–D). Turn the PRESETS knob to surf; each click loads instantly. 27-key silicone keyboard, 1.54-inch colour TFT, built-in speaker, 2000 mAh battery rated ~12 hours — fully standalone.</li>
+<li>Connections (back edge): USB-C (charging, USB MIDI, USB audio, firmware), 3.5 mm audio out (auto-mutes the speaker; the stereo jack carries a mono signal), 3.5 mm MIDI IN only (TRS Type A — no adapter in the box; there is no hardware MIDI-out socket — MIDI out goes over USB/Bluetooth). Bluetooth also streams phone audio in.</li>
+<li>Playing: OCT−/OCT+ shift the range; 7-mode arpeggiator; 16-step sequencer with up to 16 patterns; six reorderable effects — Filter, Reverb, Delay, Distortion, Chorus, Phaser.</li>
+<li>Gotchas: edits are temporary until you press SAVE. The K1–K4 knobs change function on every screen — read the display's bottom bar. A long-press on HOME toggles Bluetooth instead of going home.</li>
+<li>Firmware: latest official is V16 (Oct 21, 2026) — expands the unit to 8 layered parts sharing 20 voices, a 64-step sequencer, and global effects. A new unit may not ship with it; updates run through the M-UPGRADE app from the official product page. Whether Quentin's unit has V16 is not yet checked.</li>
+<li>Full sourced fact sheet: ~/workspace/research_notes/mvave-fm1/facts.md (every fact carries its source; two conflicts with a third-party manual rendering — battery size and box contents — are recorded there and resolved in favor of M-VAVE's official spec).</li>
+</ul></div></div></div></div>
+</div>
+</section>
+
+
+<div class="footer">
+Generated 2026-12-29 · Part of the Buddy System<br>
+<a href="about.html">About · the full record →</a>
+</div>
+
+<script>
+(function(){
+  var box = document.querySelector('.dumpbox');
+  if (!box || box.dataset.dumpInit) return;
+  box.dataset.dumpInit = '1';
+  var bid = box.getAttribute('data-buddy-id') || (function(){
+    var p = location.pathname.replace(/\/+$/, '');
+    return p.substring(p.lastIndexOf('/') + 1);
+  })();
+  var ta = box.querySelector('textarea'),
+      btn = box.querySelector('.dumpbox-btn'),
+      st = box.querySelector('.dumpbox-status'),
+      tokWrap = box.querySelector('.dumpbox-token'),
+      chipsBox = box.querySelector('.dumpbox-chips'),
+      addBtn = box.querySelector('.dumpbox-addimg');
+  /* Image attachments (Dave 2026-11-08): picked photos shrink on the device
+     first (<=1600px JPEG; the original stays in the Photos library), then
+     ride the dump into the buddy's repo under docs/ingest-files/<ts>/ and
+     are listed with links in the ingest entry — the same mechanics as the
+     dashboard's Universal Dump files. */
+  var dumpFiles = [];
+  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function token(){ return lsGet().ghToken || ''; }
+  function b64OfBlob(blob){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result).split(',')[1]); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  function loadHeic(){
+    return new Promise(function(res, rej){
+      if (window.heic2any) return res();
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+      sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  var DUMP_FILE_MAX = 1024 * 1024;
+  function fmtSize(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  async function shrinkImage(file){
+    var blob = file;
+    if (/\\.hei[cf]$/i.test(file.name || '') || file.type === 'image/heic' || file.type === 'image/heif') {
+      await loadHeic();
+      blob = await window.heic2any({blob: file, toType: 'image/jpeg', quality: 0.92});
+    }
+    var bmp = await createImageBitmap(blob);
+    var scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    var out = blob, outName = file.name || 'image.jpg';
+    if (scale < 1 || !/jpe?g$/i.test(blob.type || '')) {
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * scale));
+      c.height = Math.max(1, Math.round(bmp.height * scale));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      var jb = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+      if (jb) { out = jb; outName = outName.replace(/\\.[^.]+$/, '') + '.jpg'; }
+    }
+    if (bmp.close) bmp.close();
+    return { name: outName, type: 'image/jpeg', b64: await b64OfBlob(out), size: out.size };
+  }
+  async function prepareImages(fileList, notes){
+    var list = Array.prototype.slice.call(fileList || []).filter(function(f){ return f.type.indexOf('image/') === 0 || /\\.hei[cf]$/i.test(f.name || ''); });
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      try {
+        var rec = await shrinkImage(f);
+        if (rec.size > DUMP_FILE_MAX) { notes.push('“' + rec.name + '” is still ' + fmtSize(rec.size) + ' after shrinking — over the 1 MB upload limit, so it was not attached.'); continue; }
+        out.push(rec);
+      } catch(e) { notes.push('“' + (f.name || 'image') + '” could not be prepared — not attached.'); }
+    }
+    return out;
+  }
+  function fileSlug(name){ return String(name || 'file').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'file'; }
+  function folderOf(t){
+    var d = new Date(t), z = function(n){ return String(n).padStart(2, '0'); };
+    return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+  }
+  function entryBody(text, paths){
+    var NL = String.fromCharCode(10);
+    var body = text || '';
+    if (paths && paths.length) {
+      if (body) body += NL + NL;
+      body += 'Files:' + paths.map(function(pp){ return NL + '- [' + pp.split('/').pop() + '](https://github.com/davedellaquila/' + repo + '/blob/master/' + pp + ')'; }).join('');
+    }
+    return body;
+  }
+  async function uploadFiles(files, whenMs){
+    var paths = [];
+    if (!files || !files.length) return paths;
+    var folder = 'docs/ingest-files/' + folderOf(whenMs) + '/';
+    for (var i = 0; i < files.length; i++) {
+      var path = folder + fileSlug(files[i].name);
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path, 'PUT',
+        {message: 'Dump image for ' + bid, content: files[i].b64});
+      paths.push(path);
+    }
+    return paths;
+  }
+  function escChip(t){
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function renderChips(){
+    if (!chipsBox) return;
+    chipsBox.innerHTML = dumpFiles.map(function(f, i){
+      return '<span class="dumpbox-chip"><img alt="" src="data:' + (f.type || 'image/jpeg') + ';base64,' + f.b64 + '"><span class="dc-name">' + escChip(f.name) + '</span><button type="button" class="dc-x" data-dc-x="' + i + '" aria-label="Remove ' + escChip(f.name) + '">×</button></span>';
+    }).join('');
+  }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    var t = token();
+    if (!t) throw new Error('Add a GitHub token first.');
+    var r = await fetch('https://api.github.com' + path, {
+      method: method || 'GET',
+      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return r.status === 204 ? null : await r.json();
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, repoName = bid;
+  async function resolveRepo(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid && buds[i].repo) { repo = String(buds[i].repo).split('/').filter(Boolean).pop(); repoName = buds[i].name || bid; break; }
+      }
+    } catch(e){}
+  }
+  /* Local fallback (Dave 2026-10-15, widened 2026-10-16): dumping always works,
+     even with no GitHub token AND no repo linked — entries are saved in this
+     device's localStorage until the GitHub write path can take them. The backlog
+     flushes into the repo on the next successful GitHub dump (once a repo is
+     linked and a token is present). */
+  function localKey(){ return 'buddyTree.ingest.' + bid; }
+  function localBacklog(){
+    try { var a = JSON.parse(localStorage.getItem(localKey()) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(e){ return []; }
+  }
+  function localSave(entry){
+    var a = localBacklog(); a.push(entry);
+    try { localStorage.setItem(localKey(), JSON.stringify(a)); } catch(e){
+      /* Oversize local state (queued photos can exceed the storage quota):
+         keep the text, drop the image bytes, and SAY so on the status line -
+         a queued dump must never vanish silently. */
+      try {
+        var lite = {t: entry.t, text: entry.text};
+        if (entry.files && entry.files.length) lite.filesDropped = entry.files.length;
+        var a2 = localBacklog(); a2.push(lite);
+        localStorage.setItem(localKey(), JSON.stringify(a2));
+        st.textContent = '⚠️ Saved on this device, but the image was too large for this device’s storage — the text is queued and will sync; re-attach the image after connecting GitHub.';
+      } catch(e2){}
+    }
+  }
+  function localClear(){ try { localStorage.removeItem(localKey()); } catch(e){} }
+  /* Split a local backlog entry into (text, file paths) ready for the ingest
+     body: its own already-uploaded paths (first sync attempt), plus a note
+     for any image that could not be kept on this device. */
+  function splitEntry(b){
+    var body = b.text || '';
+    if (b.filesDropped) {
+      var NL = String.fromCharCode(10);
+      body += (body ? NL + NL : '') + '_(' + b.filesDropped + ' image' + (b.filesDropped === 1 ? '' : 's') + ' could not be kept on the device while queued — re-attach from the Photos library.)_';
+    }
+    return body;
+  }
+  function refreshUI(){
+    var has = !!token();
+    tokWrap.hidden = has;
+    /* The box always works: no token and/or no repo just means local saves. */
+    ta.disabled = false;
+    btn.disabled = false;
+    var n = localBacklog().length;
+    if (!repo) {
+      st.textContent = n
+        ? n + ' local ' + (n === 1 ? 'dump' : 'dumps') + ' saved on this device — will sync when a repo is linked.'
+        : 'No repo linked yet — dumps save on this device and will sync when one is linked.';
+      return;
+    }
+    st.textContent = has
+      ? (n ? n + ' local ' + (n === 1 ? 'dump' : 'dumps') + ' will sync on next dump.' : '')
+      : 'No GitHub token — dumps save on this device for now.';
+  }
+  var tokInput = tokWrap.querySelector('input'),
+      tokSave = tokWrap.querySelector('button');
+  /* Visual save confirmation (Dave 2026-10-16): the button flashes green
+     with a ✓ for ~2s on every successful save, so the save is unmissable. */
+  function flashSaved(){
+    var label = btn.textContent;
+    btn.classList.add('saved');
+    btn.textContent = '✓ Saved';
+    st.classList.add('flash');
+    setTimeout(function(){
+      btn.classList.remove('saved');
+      if (btn.textContent === '✓ Saved') btn.textContent = label;
+      st.classList.remove('flash');
+    }, 1800);
+  }
+  /* Dave 2026-10-18: verify the token against GitHub when pasted, so a
+     bad token is caught here instead of surfacing as a mysterious 404 on
+     the next dump. The token is kept either way; dumps queue locally until
+     a working token is in place. */
+  tokSave.addEventListener('click', async function(){
+    var v = tokInput.value.trim();
+    if (!v) return;
+    lsSet({ghToken: v});
+    tokInput.value = '';
+    st.textContent = 'Checking token…';
+    try {
+      await ghApi('/user');
+      refreshUI();
+      st.textContent = '✓ Token verified — dumps will sync to GitHub.';
+    } catch(e) {
+      refreshUI();
+      st.textContent = '⚠ GitHub rejected that token (' + ((e && e.message) || e) + ') — dumps stay on this device until a working token is added.';
+    }
+  });
+  async function dump(){
+    var text = ta.value.trim();
+    var files = dumpFiles.slice();
+    if (!text && !files.length) return;
+    var stamp = new Date().toLocaleString();
+    var whenMs = Date.now();
+    var NL = String.fromCharCode(10);
+    function clearBox(){
+      ta.value = '';
+      dumpFiles = [];
+      renderChips();
+    }
+    if (!repo) {
+      /* No repo linked yet — save on this device; syncs once one is linked. */
+      localSave({t: stamp, text: text, files: files, when: whenMs});
+      clearBox();
+      refreshUI();
+      if (!/too large/.test(st.textContent)) st.textContent = '✓ Saved on this device — will sync to the repo once one is linked.';
+      flashSaved();
+      return;
+    }
+    if (!token()) {
+      /* Temporary workaround: no token → save on this device. */
+      localSave({t: stamp, text: text, files: files, when: whenMs});
+      clearBox();
+      if (!/too large/.test(st.textContent)) st.textContent = '✓ Saved on this device — add a GitHub token to sync it to the repo.';
+      flashSaved();
+      return;
+    }
+    st.textContent = 'Dumping…';
+    btn.disabled = true;
+    try {
+      /* This dump's own paths, then the backlog with each entry's uploads. */
+      var myPaths = await uploadFiles(files, whenMs);
+      var backlog = localBacklog();
+      var parts = [];
+      for (var bi = 0; bi < backlog.length; bi++) {
+        var b = backlog[bi];
+        var bPaths = b.paths ? b.paths.slice() : await uploadFiles(b.files || [], b.when || whenMs);
+        b.paths = bPaths;
+        try { localStorage.setItem(localKey(), JSON.stringify(backlog)); } catch(e){}
+        parts.push('## ' + b.t + NL + NL + entryBody(splitEntry(b), bPaths) + NL + NL);
+      }
+      parts.push('## ' + stamp + NL + NL + entryBody(text, myPaths) + NL + NL);
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + repoName + NL + NL;
+      var body = {message: 'Ingest dump for ' + bid, content: b64encode(base + parts.join(''))};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      localClear();
+      clearBox();
+      st.textContent = '✓ Dumped to ' + repo + '/docs/ingest.md' + (backlog.length ? ' (' + backlog.length + ' local synced)' : '');
+      flashSaved();
+    } catch(err){
+      /* Dave 2026-10-18: a failed GitHub write must never drop the dump.
+         Keep it on this device and say so plainly, with the backlog count —
+         it syncs on the next successful dump. */
+      try { localSave({t: stamp, text: text, files: files, when: whenMs}); } catch(e2){}
+      clearBox();
+      refreshUI();
+      var why = (err && err.message) || String(err);
+      var nq = 0; try { nq = localBacklog().length; } catch(e2){}
+      var tail = nq > 1 ? ' (' + nq + ' on this device waiting to sync)' : '';
+      st.textContent = (/404/.test(why)
+        ? '⚠ Saved on this device — GitHub said 404 (usually a wrong/expired token, or no access to this private repo). Fix the token, then dump again to sync.'
+        : '⚠ Saved on this device — GitHub said: ' + why + '. It will sync on your next successful dump.') + tail;
+    }
+    btn.disabled = false;
+  }
+  btn.addEventListener('click', dump);
+  ta.addEventListener('keydown', function(ev){
+    /* Dave 2026-10-16: plain Return dumps, like the button. Shift+Return for a newline. */
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); dump(); }
+  });
+  /* Clipboard paste (Dave 2026-11-30): pasting a graphic into the box
+     attaches it exactly like Add image does — same shrink, same chips,
+     same ride into docs/ingest-files/ with the dump. Only a paste that
+     carries image files is intercepted; plain text paste is untouched,
+     and pasting into the token field is left alone. Pasted graphics often
+     share one name ("image.png"), so collisions get a -2, -3 suffix
+     instead of overwriting each other in the repo folder. */
+  function pasteImageFiles(ev){
+    var cd = ev.clipboardData;
+    if (!cd) return [];
+    var out = [], seen = {};
+    function take(f){
+      if (!f) return;
+      var isImg = (f.type && f.type.indexOf('image/') === 0) || /\.hei[cf]$/i.test(f.name || '');
+      if (!isImg) return;
+      var k = (f.name || '') + '|' + f.size + '|' + (f.type || '');
+      if (seen[k]) return;
+      seen[k] = 1; out.push(f);
+    }
+    if (cd.items) { for (var i = 0; i < cd.items.length; i++) { if (cd.items[i].kind === 'file') take(cd.items[i].getAsFile()); } }
+    if (!out.length && cd.files) { for (var j = 0; j < cd.files.length; j++) take(cd.files[j]); }
+    return out;
+  }
+  box.addEventListener('paste', async function(ev){
+    if (ev.target && ev.target.tagName === 'INPUT') return;
+    var files = pasteImageFiles(ev);
+    if (!files.length) return;
+    ev.preventDefault();
+    st.textContent = 'Preparing image…';
+    var notes = [];
+    var recs = await prepareImages(files, notes);
+    var taken = {};
+    dumpFiles.forEach(function(f){ taken[f.name] = 1; });
+    recs.forEach(function(r){
+      if (taken[r.name]) {
+        var dot = r.name.lastIndexOf('.'), base = dot > 0 ? r.name.slice(0, dot) : r.name, ext = dot > 0 ? r.name.slice(dot) : '';
+        var n = 2;
+        while (taken[base + '-' + n + ext]) n++;
+        r.name = base + '-' + n + ext;
+      }
+      taken[r.name] = 1;
+    });
+    dumpFiles = dumpFiles.concat(recs);
+    renderChips();
+    st.textContent = notes.join(' ') || (recs.length ? recs.length + ' image' + (recs.length === 1 ? '' : 's') + ' pasted — they ride your next dump.' : '');
+    if (recs.length && !ta.value.trim()) dump();
+  });
+  if (addBtn) addBtn.addEventListener('click', function(){
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*,.heic,.heif'; inp.multiple = true;
+    inp.addEventListener('change', async function(){
+      if (!inp.files || !inp.files.length) return;
+      st.textContent = 'Preparing image…';
+      var notes = [];
+      var recs = await prepareImages(inp.files, notes);
+      dumpFiles = dumpFiles.concat(recs);
+      renderChips();
+      st.textContent = notes.join(' ') || (recs.length ? recs.length + ' image' + (recs.length === 1 ? '' : 's') + ' attached — they ride your next dump.' : '');
+      if (recs.length && !ta.value.trim()) dump();
+    });
+    inp.click();
+  });
+  if (chipsBox) chipsBox.addEventListener('click', function(ev){
+    var x = ev.target.closest('[data-dc-x]');
+    if (!x) return;
+    dumpFiles.splice(parseInt(x.getAttribute('data-dc-x'), 10), 1);
+    renderChips();
+  });
+  resolveRepo().then(refreshUI);
+})();
+</script>
+
+
+<script>
+(function(){
+  var tiles = document.querySelectorAll('.attn[data-attn-id]');
+  if (!tiles.length) return;
+  var dumpbox = document.querySelector('.dumpbox');
+  var bid = (dumpbox && dumpbox.getAttribute('data-buddy-id')) || (function(){
+    var p = location.pathname.replace(/\/+$/, '');
+    return p.substring(p.lastIndexOf('/') + 1);
+  })();
+  function lsGet(){ try { return JSON.parse(localStorage.getItem('buddyTree.v3') || '{}'); } catch(e){ return {}; } }
+  function lsSet(patch){ try { var s = lsGet(); for (var k in patch) s[k] = patch[k]; localStorage.setItem('buddyTree.v3', JSON.stringify(s)); } catch(e){} }
+  function token(){ return lsGet().ghToken || ''; }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  async function ghApi(path, method, body){
+    var t = token();
+    if (!t) throw new Error('Add a GitHub token first.');
+    var r = await fetch('https://api.github.com' + path, {
+      method: method || 'GET',
+      headers: {'Authorization': 'Bearer ' + t, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return r.status === 204 ? null : await r.json();
+  }
+  async function ghGetFile(repo, path){
+    try {
+      var j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
+      if (j && j.content) return {
+        text: new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), function(c){ return c.charCodeAt(0); })),
+        sha: j.sha
+      };
+    } catch(e){}
+    return null;
+  }
+  var repo = null, buddyName = bid;
+  async function resolveBuddy(){
+    try {
+      var r = await fetch('../buddies.json', {cache: 'no-store'});
+      var d = await r.json();
+      var buds = d.buddies || [];
+      for (var i = 0; i < buds.length; i++) {
+        if (buds[i].id === bid) {
+          if (buds[i].repo) repo = String(buds[i].repo).split('/').filter(Boolean).pop();
+          if (buds[i].name) buddyName = buds[i].name;
+          break;
+        }
+      }
+    } catch(e){}
+  }
+  function rkey(aid, text){ return bid + '|' + (aid || ('text:' + text.slice(0, 60))); }
+  /* Disposition state (Dave 2026-11-20): every attention item carries Done /
+     Need more info / Later / Drop it, in place. 'done' keeps its Nov 19
+     device-local record (attnDone + the dashboard's 'seen' map); 'later' and
+     'dropped' live in attnState, keyed the same way, so a tap on any surface
+     promotes into the matching registry stamp at dashboard boot. */
+  function localState(aid, text){
+    var s = lsGet();
+    var st = (s.attnState || {})[rkey(aid, text)];
+    if (st && st.kind) return st.kind;
+    var m = s.attnDone || {};
+    if (m[rkey(aid, text)]) return 'done';
+    /* Also honor the dashboard's own done map (the same store's 'seen',
+       keyed by bare attention id) so an item cleared in the dashboard
+       stays cleared here — one done state across surfaces. */
+    if (aid && s.seen && s.seen[aid]) return 'done';
+    return null;
+  }
+  function setLocalState(aid, text, kind, date){
+    var s = lsGet(); var m = s.attnDone || {}; var st = s.attnState || {}; var k = rkey(aid, text);
+    if (kind === 'done') { m[k] = 1; delete st[k]; }
+    else { st[k] = {kind: kind, date: date}; delete m[k]; if (aid && s.seen) delete s.seen[aid]; }
+    s.attnDone = m; s.attnState = st; lsSet(s);
+  }
+  function unsetLocalState(aid, text){
+    var s = lsGet(); var m = s.attnDone || {}; var st = s.attnState || {}; var k = rkey(aid, text);
+    delete m[k]; delete st[k]; s.attnDone = m; s.attnState = st;
+    if (aid && s.seen) delete s.seen[aid]; lsSet(s);
+  }
+  /* Free-text notes (Dave 2026-11-20 amendment): the fifth action. A note
+     lives on the device in attnNotes (same store, same keying as the
+     dispositions, so the dashboard shows it too), renders on the card with
+     its date, and is delivered to the owning buddy as a NOTE entry in
+     docs/ingest.md through the same token-gated path as Need more info.
+     A registry entry may also carry note {text, date}; the generator bakes
+     it as data-note attrs and the tile paints it when no local note exists. */
+  function localNote(aid, text){ var s = lsGet(); return (s.attnNotes || {})[rkey(aid, text)] || null; }
+  function setLocalNote(aid, text, noteText, date){ var s = lsGet(); var n = s.attnNotes || {}; n[rkey(aid, text)] = {text: noteText, date: date}; s.attnNotes = n; lsSet(s); }
+  function paintNote(tile, note){
+    var el = tile.querySelector('.attn-note');
+    if (!note) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.className = 'attn-note';
+      var st = tile.querySelector('.attn-status');
+      if (st && st.parentNode) st.parentNode.insertBefore(el, st.nextSibling); else tile.appendChild(el);
+    }
+    el.textContent = '✎ ' + note.text + (note.date ? ' · ' + note.date : '');
+  }
+  async function sendNote(aid, text, noteText, msgEl){
+    if (!token()) { msgEl.textContent = 'Note saved on this device and shown here — connect GitHub (Brain dump box above) to send it to ' + buddyName + '.'; return; }
+    if (!repo) { msgEl.textContent = 'Note saved on this device and shown here — no repo linked for this buddy yet, so it could not be sent.'; return; }
+    msgEl.textContent = 'Sending…';
+    try {
+      var NL = String.fromCharCode(10);
+      var stamp = new Date().toLocaleString();
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + buddyName + NL + NL;
+      var idBit = aid ? ' (attention id: ' + aid + ')' : '';
+      var entry = 'NOTE — Dave’s note on: "' + text + '"' + idBit + ':' + NL + NL + noteText;
+      var body = {message: 'Attention note for ' + bid, content: b64encode(base + '## ' + stamp + NL + NL + entry + NL + NL)};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      msgEl.textContent = 'Note saved — sent to ' + buddyName + ' and shown on this card.';
+    } catch(err){ msgEl.textContent = 'Note saved on this device and shown here — sending failed (' + (err.message || err) + '), so ' + buddyName + ' has not seen it yet.'; }
+  }
+  function openNoteEditor(tile, aid, text){
+    var existing = tile.querySelector('.attn-note-edit');
+    if (existing) { var ta0 = existing.querySelector('textarea'); if (ta0) ta0.focus(); return; }
+    var wrap = document.createElement('div'); wrap.className = 'attn-note-edit';
+    var ta = document.createElement('textarea'); ta.placeholder = 'Type your note…'; ta.setAttribute('aria-label', 'Note for this item');
+    var cur = localNote(aid, text); if (cur) ta.value = cur.text;
+    var btns = document.createElement('div'); btns.className = 'attn-note-btns';
+    var save = document.createElement('button'); save.type = 'button'; save.className = 'attn-btn primary'; save.setAttribute('data-note-act', 'save'); save.textContent = 'Save note';
+    var cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'attn-btn'; cancel.setAttribute('data-note-act', 'cancel'); cancel.textContent = 'Cancel';
+    var msg = document.createElement('div'); msg.className = 'attn-note-msg'; msg.setAttribute('role', 'status');
+    btns.appendChild(save); btns.appendChild(cancel); wrap.appendChild(ta); wrap.appendChild(btns); wrap.appendChild(msg);
+    var acts = tile.querySelector('.attn-actions');
+    if (acts && acts.parentNode) acts.parentNode.insertBefore(wrap, acts.nextSibling); else tile.appendChild(wrap);
+    ta.focus();
+  }
+  function stateMsg(kind, date){
+    if (kind === 'later') return 'Later · ' + date;
+    if (kind === 'dropped') return 'Dropped by Dave · ' + date;
+    return '✓ Done · ' + date;
+  }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  /* Registry clearance (Dave 2026-11-19): Done used to leave a note in
+     the buddy's ingest asking an agent to hand-edit buddies.json later,
+     so a fixed blocker (Emile's DocuSign, resolved Oct 21) kept
+     presenting as open. The tap now writes the item's cleared stamp
+     into buddies.json itself when a token is on this device. The
+     device-local attnDone mark remains the instant/offline record,
+     and the dashboard promotes local marks into the registry at boot. */
+  async function regWrite(aid, text, kind, obj){
+    try {
+      var cur = await ghGetFile('buddy-system', 'buddies.json');
+      if (!cur) return false;
+      var d = JSON.parse(cur.text);
+      var buds = d.buddies || [], bb = null;
+      for (var i = 0; i < buds.length; i++) if (buds[i].id === bid) { bb = buds[i]; break; }
+      if (!bb) return false;
+      var list = bb.attention || [], hit = null, hitIdx = -1;
+      for (var j = 0; j < list.length; j++) {
+        var e = list[j];
+        if (aid && e && typeof e === 'object' && e.id === aid) { hit = e; break; }
+        if (!aid && typeof e === 'string' && e.slice(0, 60) === text.slice(0, 60)) { hitIdx = j; break; }
+        if (!aid && e && typeof e === 'object' && (e.text || '').slice(0, 60) === text.slice(0, 60)) { hit = e; break; }
+      }
+      /* Dispositions are mutually exclusive stamps on the entry — setting one
+         clears the others; an Undo removes all three (Dave 2026-11-20). */
+      var ATTN_FIELD = {done: 'cleared', later: 'later', dropped: 'dropped'};
+      if (hit) {
+        ['cleared', 'later', 'dropped'].forEach(function(f){ delete hit[f]; });
+        if (obj && kind) hit[ATTN_FIELD[kind]] = obj;
+      }
+      else if (hitIdx >= 0 && obj && kind) { var nb = {text: bb.attention[hitIdx]}; nb[ATTN_FIELD[kind]] = obj; bb.attention[hitIdx] = nb; }
+      else return false;
+      var body = {message: (obj && kind ? 'Disposition ' + kind + ' for attention ' : 'Reopen attention ') + (aid || 'item') + ' for ' + bid + ' (homepage)', content: b64encode(JSON.stringify(d, null, 1))};
+      if (cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/buddy-system/contents/buddies.json', 'PUT', body);
+      return true;
+    } catch(e){ return false; }
+  }
+  /* Las Vegas mode (Dave 2026-10-20): marking done feels like a win — the
+     button spins once and confetti bursts from it. DOM + WAAPI only;
+     skipped under prefers-reduced-motion; only ever called on a real tap. */
+  function celebrate(el, fallbackEl){
+    if (!el || !el.getBoundingClientRect) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { el.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}], {duration:450, easing:'cubic-bezier(.2,.7,.3,1.2)'}); } catch(e){}
+    var r = el.getBoundingClientRect();
+    /* A hidden element's rect is all zeros — bursting from it put the
+       confetti in the viewport's upper-left corner (Dave, 2026-10-21). Fall
+       back to the tile's rect; never burst from a zero rect at all. */
+    if ((!r.width || !r.height) && fallbackEl && fallbackEl.getBoundingClientRect) r = fallbackEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var colors = ['#f0b429','#3fb950','#f778ba','#58a6ff','#ff7b72','#d2a8ff'];
+    for (var i = 0; i < 26; i++){
+      var s = document.createElement('span');
+      var sz = 5 + Math.random()*6;
+      s.style.cssText = 'position:fixed;left:'+cx+'px;top:'+cy+'px;width:'+sz+'px;height:'+(sz*0.6)+'px;background:'+colors[i%colors.length]+';z-index:99999;pointer-events:none;border-radius:2px;';
+      document.body.appendChild(s);
+      var ang = Math.random()*Math.PI*2, v = 60 + Math.random()*130;
+      var dx = Math.cos(ang)*v, dy = Math.sin(ang)*v - 90;
+      var anim = s.animate([
+        {transform:'translate(-50%,-50%) rotate(0deg)', opacity:1},
+        {transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+(dy+170)+'px)) rotate('+(Math.random()*540-270)+'deg)', opacity:0}
+      ], {duration: 750 + Math.random()*450, easing:'cubic-bezier(.15,.6,.4,1)'});
+      (function(node, a){ if (a) a.onfinish = function(){ node.remove(); }; else setTimeout(function(){ node.remove(); }, 1300); })(s, anim);
+    }
+  }
+  function paintResolved(tile, msg, immediate){
+    var st = tile.querySelector('.attn-status');
+    if (st) st.textContent = msg;
+    /* Dave 2026-10-20: the check belongs to the RESULT of the tap, never the
+       label beforehand — an upfront check reads as "already done." The Done
+       button renders plain "Done"; the check appears only once clicked. */
+    var db = tile.querySelector('[data-act="done"]');
+    if (db) db.textContent = '✓ Done';
+    var stEl = tile.querySelector('.attn-status');
+    if (stEl && !tile.querySelector('[data-act="undo"]')) {
+      var ub = document.createElement('button');
+      ub.type = 'button'; ub.className = 'attn-btn attn-undo'; ub.setAttribute('data-act', 'undo'); ub.textContent = 'Undo';
+      stEl.parentNode.insertBefore(ub, stEl.nextSibling);
+    }
+    /* The resolved class hides .attn-actions; the note button moves beside
+       Undo so a dispositioned item can still be noted (Dave 2026-11-20). */
+    var nb2 = tile.querySelector('[data-act="note"]');
+    var ub2 = tile.querySelector('[data-act="undo"]');
+    if (nb2 && ub2 && nb2.parentNode !== ub2.parentNode) ub2.parentNode.insertBefore(nb2, ub2.nextSibling);
+    if (immediate) { tile.classList.add('resolved'); return; }
+    /* Fresh tap (Dave, 2026-10-21): the check + status land while the button
+       is still visible, and celebrate() fires against the live button; the
+       resolved class (dim + hide actions) arrives a beat later so the result
+       registers first. Applying it instantly hid the button before the check
+       could be seen — and zeroed the rect celebrate() measures, which sent
+       the confetti to the viewport's upper-left corner. */
+    setTimeout(function(){ tile.classList.add('resolved'); }, 1100);
+  }
+  async function sendAction(tile, entry, okMsg){
+    var st = tile.querySelector('.attn-status');
+    var btns = tile.querySelectorAll('.attn-btn');
+    if (!token()) { st.textContent = 'Add a GitHub token in the Brain dump section above to enable actions.'; return false; }
+    if (!repo) { st.textContent = 'No repo linked for this buddy yet.'; return false; }
+    btns.forEach(function(b){ b.disabled = true; });
+    st.textContent = 'Working…';
+    try {
+      var NL = String.fromCharCode(10);
+      var stamp = new Date().toLocaleString();
+      var cur = await ghGetFile(repo, 'docs/ingest.md');
+      var base = cur ? cur.text : '# Ingest log — ' + buddyName + NL + NL;
+      var body = {message: 'Attention action for ' + bid, content: b64encode(base + '## ' + stamp + NL + NL + entry + NL + NL)};
+      if (cur && cur.sha) body.sha = cur.sha;
+      await ghApi('/repos/davedellaquila/' + repo + '/contents/docs/ingest.md', 'PUT', body);
+      st.textContent = okMsg;
+      return true;
+    } catch(err){
+      st.textContent = 'Save failed: ' + (err.message || err);
+      btns.forEach(function(b){ b.disabled = false; });
+      return false;
+    }
+  }
+  function paintOpen(tile){
+    tile.classList.remove('resolved');
+    tile.removeAttribute('data-cleared');
+    tile.removeAttribute('data-later');
+    tile.removeAttribute('data-dropped');
+    var st = tile.querySelector('.attn-status');
+    if (st) st.textContent = '';
+    var db = tile.querySelector('[data-act="done"]');
+    if (db) db.textContent = 'Done';
+    var ub = tile.querySelector('[data-act="undo"]');
+    if (ub) ub.remove();
+    var acts2 = tile.querySelector('.attn-actions');
+    var nb3 = tile.querySelector('[data-act="note"]');
+    if (acts2 && nb3 && nb3.parentNode !== acts2) acts2.appendChild(nb3);
+  }
+  tiles.forEach(function(tile){
+    var aid = tile.getAttribute('data-attn-id') || '';
+    var textEl = tile.querySelector('.attn-text');
+    var text = textEl ? textEl.textContent.trim() : '';
+    var bakedKind = tile.getAttribute('data-cleared') ? 'done' : (tile.getAttribute('data-later') ? 'later' : (tile.getAttribute('data-dropped') ? 'dropped' : null));
+    var bakedDate = tile.getAttribute('data-cleared') || tile.getAttribute('data-later') || tile.getAttribute('data-dropped') || '';
+    var lk = bakedKind || localState(aid, text);
+    if (lk) paintResolved(tile, bakedKind ? stateMsg(lk, bakedDate) : (lk === 'done' ? 'Marked done' : (lk === 'later' ? 'Marked later — on this device' : 'Dropped — on this device')), true);
+    var bakedNote = tile.getAttribute('data-note') ? {text: tile.getAttribute('data-note'), date: tile.getAttribute('data-note-date') || ''} : null;
+    var ln = localNote(aid, text);
+    if (ln) paintNote(tile, ln); else if (bakedNote) paintNote(tile, bakedNote);
+    tile.addEventListener('click', function(ev){
+      var nb = ev.target.closest ? ev.target.closest('[data-note-act]') : null;
+      if (nb) {
+        var wrap = nb.closest('.attn-note-edit');
+        var msg = wrap ? wrap.querySelector('.attn-note-msg') : null;
+        if (nb.getAttribute('data-note-act') === 'cancel') { if (wrap) wrap.remove(); return; }
+        var ta = wrap ? wrap.querySelector('textarea') : null;
+        var val = ta ? ta.value.trim() : '';
+        if (!val) { if (msg) msg.textContent = 'Write a note first, or Cancel.'; return; }
+        var ndate = todayStr();
+        setLocalNote(aid, text, val, ndate);
+        paintNote(tile, {text: val, date: ndate});
+        if (msg) sendNote(aid, text, val, msg);
+        return;
+      }
+      var btn = ev.target.closest ? ev.target.closest('.attn-btn') : null;
+      if (!btn || btn.disabled) return;
+      var act = btn.getAttribute('data-act');
+      var idBit = aid ? ' (attention id: ' + aid + ')' : '';
+      if (act === 'done') {
+        var cobj = {date: todayStr(), by: 'Dave'};
+        setLocalState(aid, text, 'done', cobj.date);
+        paintResolved(tile, stateMsg('done', cobj.date));
+        celebrate(btn, tile);
+        if (token()) {
+          regWrite(aid, text, 'done', cobj).then(function(ok){
+            var st = tile.querySelector('.attn-status');
+            if (st) st.textContent = ok ? '✓ Done — recorded in the registry, so it stays done on every surface.' : 'Marked done on this device — the registry could not be updated just now, so other surfaces may still show it open.';
+          });
+        } else {
+          var st2 = tile.querySelector('.attn-status');
+          if (st2) st2.textContent = 'Marked done on this device — connect GitHub (Brain dump box above) to record it in the registry for good.';
+        }
+      } else if (act === 'later' || act === 'drop') {
+        var kind = act === 'later' ? 'later' : 'dropped';
+        var dobj = {date: todayStr(), by: 'Dave'};
+        setLocalState(aid, text, kind, dobj.date);
+        paintResolved(tile, stateMsg(kind, dobj.date));
+        if (token()) {
+          regWrite(aid, text, kind, dobj).then(function(ok){
+            var st = tile.querySelector('.attn-status');
+            if (st) st.textContent = ok ? stateMsg(kind, dobj.date) + ' — recorded in the registry.' : 'Marked on this device — the registry could not be updated just now, so other surfaces may still show it open.';
+          });
+        } else {
+          var st2 = tile.querySelector('.attn-status');
+          if (st2) st2.textContent = 'Marked on this device — connect GitHub (Brain dump box above) to record it in the registry for good.';
+        }
+      } else if (act === 'undo') {
+        unsetLocalState(aid, text);
+        paintOpen(tile);
+        var st3 = tile.querySelector('.attn-status');
+        if (st3) st3.textContent = 'Reopened — it needs attention again.';
+        if (token()) regWrite(aid, text, null, null);
+      } else if (act === 'note') {
+        openNoteEditor(tile, aid, text);
+      } else if (act === 'info') {
+        sendAction(tile,
+          'FOLLOW-UP — Dave needs more info on: "' + text + '"' + idBit + '. Please follow up with him.',
+          'Sent — ' + buddyName + ' will follow up.');
+      }
+    });
+  });
+  resolveBuddy();
+})();
+</script>
+
+
+<script>
+(function(){
+  var sec = document.querySelector('.repo-files');
+  if (!sec || sec.dataset.rfInit) return;
+  sec.dataset.rfInit = '1';
+  sec.querySelectorAll('.rf-fileitem > .rf-file').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.parentElement;
+      var panel = item ? item.querySelector('.rf-panel') : null;
+      if (!panel) return;
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var ch = btn.querySelector('.rf-chev');
+      if (ch) ch.textContent = open ? '▾' : '▸';
+    });
+  });
+})();
+</script>
+
+
+<script>
+(function(){
+  var parts = location.pathname.split('/');
+  var bid = '';
+  for (var i = parts.length - 1; i >= 0; i--) { if (parts[i]) { bid = parts[i]; break; } }
+  function applyName(name){
+    if (!name) return;
+    var els = document.querySelectorAll('[data-buddy-name]');
+    for (var k = 0; k < els.length; k++) els[k].textContent = name;
+    var ta = document.querySelector('.dumpbox textarea');
+    if (ta) ta.setAttribute('placeholder', "Dump what's on your mind about " + name + "…");
+  }
+  /* Pending renames (Dave 2026-10-18): when the dashboard has no GitHub token,
+     a rename queues in localStorage instead of reaching the registry. The
+     dashboard and homepages share an origin, so the homepage reads that queue
+     here — a pending rename supersedes the registry name, which is why a freshly
+     renamed buddy kept showing its old name after refresh. */
+  function pendingName(){
+    try {
+      var s = JSON.parse(localStorage.getItem('buddyTree.v3') || '{}');
+      if (s && s.pendingRenames && s.pendingRenames[bid]) return s.pendingRenames[bid];
+    } catch(e){}
+    return null;
+  }
+  var pn = pendingName();
+  if (pn) applyName(pn);
+  try {
+    fetch('../buddies.json', {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      var buds = (d && d.buddies) || [];
+      for (var j = 0; j < buds.length; j++) {
+        if (buds[j].id === bid && buds[j].name) { applyName(pendingName() || buds[j].name); break; }
+      }
+    }).catch(function(){});
+  } catch(e){}
+  /* Live rename (Dave 2026-10-16): the dashboard broadcasts renames via
+     localStorage, so an open page updates its name without a refresh.
+     Same browser only — other devices pick it up on their next load. */
+  window.addEventListener('storage', function(e){
+    if (e.key !== 'buddyTree.rename' || !e.newValue) return;
+    try {
+      var d = JSON.parse(e.newValue);
+      if (d && d.id === bid && d.name) applyName(d.name);
+    } catch(err){}
+  });
+})();
+</script>
+
+</body>
+</html>
