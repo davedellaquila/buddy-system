@@ -368,7 +368,13 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
-  padding:10px 68px 10px 16px;background:var(--bg);border-bottom:1px solid var(--border)}
+  padding:10px 68px 10px 16px;background:transparent;border-bottom:1px solid transparent}
+/* Dave 2026-12-28 (the minibar treatment, from the database pages'
+   minimized filter bar): the bar paints no band of its own - background
+   and hairline transparent, box size unchanged - so the crumb text and
+   the view-switch pills float over the page the way the minibar's pills
+   float over its results. The items carry their own surfaces (the switch
+   pills below, the crumb's chips); the bar is only the row holding them. */
 /* Dave 2026-11-19: the view switch (.cb-switch, margin-left:auto) ran
    right under the fixed (i) button (#panel-open, top:12px right:12px,
    44px, z-85 over this bar's z-40) and the button clipped the last tab.
@@ -402,15 +408,14 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .cb-clear:hover{color:var(--text);border-color:var(--accent)}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
-.cb-switch{margin-left:auto;display:flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;flex:none}
-.cb-switch button{border:0;background:transparent;color:var(--text2);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer}
-.cb-switch button + button{border-left:1px solid var(--border)}
-.cb-switch button.sel{background:var(--text);color:var(--bg)}
+.cb-switch{margin-left:auto;display:flex;background:transparent;border:1px solid transparent;border-radius:999px;overflow:visible;gap:6px;flex:none}
+.cb-switch button{border:1px solid var(--border);background:var(--panel);color:var(--text2);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:999px;box-shadow:0 2px 14px var(--shadow)}
+.cb-switch button.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
 .cb-switch button:hover:not(.sel){color:var(--text)}
 @media (max-width:639px){
   #canvas-bar{padding:8px 68px 8px 12px;gap:8px}
   .cb-switch{margin-left:0;background:transparent;border:0;gap:6px;flex-wrap:wrap;overflow:visible}
-  .cb-switch button{border:1px solid var(--border);border-radius:999px;background:var(--panel);padding:6px 12px}
+  .cb-switch button{border:1px solid var(--border);border-radius:999px;background:var(--panel);padding:6px 12px;box-shadow:0 2px 14px var(--shadow)}
   .cb-switch button.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
 }
 /* Link-a-buddy type-ahead (Dave 2026-11-19): the picker is a text input
