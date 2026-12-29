@@ -292,12 +292,12 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 .pillx{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;margin-left:7px;border:1.5px solid currentColor;border-radius:50%;font-size:11px;line-height:1;font-weight:700;vertical-align:middle;cursor:pointer;flex:none;opacity:.8}
 .pillx:hover{opacity:1}
 .evfsum-extras{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:9px 14px;box-shadow:0 2px 8px rgba(0,0,0,.20);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
-#ev-fsum-menu{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:52vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;z-index:70;text-align:left}
+#ev-fsum-menu{position:absolute;top:calc(100% + 8px);left:0;right:auto;width:max-content;max-width:100%;max-height:52vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;z-index:70;text-align:left}
 #ev-fsum-menu[hidden]{display:none}
 .evfsum-item{display:flex;align-items:center;gap:8px;width:100%;border:none;background:none;color:var(--text);font:inherit;font-size:14.5px;padding:9px 10px;border-radius:9px;cursor:pointer;text-align:left;min-height:40px}
 .evfsum-item:hover{background:var(--bg)}
 .evfsum-item .fi-label{flex:1 1 auto}
-.evfsum-item .fi-n{opacity:.6;font-size:13px}
+
 .evfsum-item .fi-check{color:var(--accent,#b4762a);font-weight:700}
 .evfsum-item.sel{font-weight:700}
 .evfsum-item.zero{opacity:.55}
@@ -1900,7 +1900,7 @@ document.addEventListener('keydown', function(e){
   function evFsumItemsHTML(items, current) {
     return items.map(function (it) {
       var sel = it.v === current;
-      return '<button type="button" class="evfsum-item' + (sel ? ' sel' : '') + ((it.count === 0 && !sel) ? ' zero' : '') + '" data-v="' + esc(it.v) + '"><span class="fi-label">' + esc(it.label) + '</span>' + (sel ? '<span class="fi-check">&#10003;</span>' : '<span class="fi-n">' + it.count + '</span>') + '</button>';
+      return '<button type="button" class="evfsum-item' + (sel ? ' sel' : '') + ((it.count === 0 && !sel) ? ' zero' : '') + '" data-v="' + esc(it.v) + '"><span class="fi-label">' + esc(it.label) + ((it.count === '' || it.count == null) ? '' : ' (' + it.count + ')') + '</span>' + (sel ? '<span class="fi-check">&#10003;</span>' : '') + '</button>';
     }).join('');
   }
   function buildEvFsumMenu(seg) {
