@@ -61,17 +61,33 @@
   .signinrow input{flex:1;min-width:0;font-size:16px;padding:9px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--ink)}
   .signinrow button{flex:none;background:var(--surface);border:1.5px solid var(--accent);color:var(--accent);border-radius:10px;padding:9px 13px;font-weight:700;font-size:13.5px}
 
-  /* ---------- sticky filter bar ---------- */
-  .filterbar{position:sticky;top:0;z-index:50;background:var(--surface);border:1px solid var(--border);
-             border-radius:var(--radius);margin-top:10px;overflow:hidden}
-  .summary{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;font-size:12.5px;color:var(--dim);cursor:pointer}
-  .summary .lbl{font-weight:700}
-  .sum-chip{background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px;font-weight:600}
-  @media (prefers-color-scheme: dark){ .sum-chip{color:#0f1510} }
-  .summary .cnt{white-space:nowrap}
-  .summary .showall{margin-left:auto;color:var(--accent);font-weight:700;background:none;border:none;font-size:12.5px;padding:2px 0}
-  .summary .chev{margin-left:auto;font-size:15px;font-weight:700;color:var(--dim)}
-  .summary .showall + .chev{margin-left:0}
+  /* ---------- sticky minibar (fleet standard, Dave 2026-12-28) ----------
+     The bar itself paints nothing \u2014 no fill, border, or shadow; the pills
+     are the objects. Pills mirror the panel above in the same order with
+     the same values; each pill's menu hangs from the pill that opened it;
+     a pill not at its All state carries a clear circled-\u2715 on the pill;
+     tapping anywhere else on the bar focuses the text filter. The bar's
+     height never changes (the menu is absolutely positioned), so sticking
+     it can cause zero layout shift. */
+  .filterbar{position:sticky;top:0;z-index:50;background:transparent;border:none;box-shadow:none;margin-top:10px}
+  .minibar{position:relative;display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+  .mb-pills{display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .mb-pills::-webkit-scrollbar{display:none}
+  .mb-pill{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(28,42,31,.14);min-height:40px;display:inline-flex;align-items:center;flex:none}
+  .mb-pill .pill-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mb-pill .car{flex:none;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px}
+  .mb-pill .car::after{content:'';display:block;width:8px;height:8px;border-right:2.4px solid currentColor;border-bottom:2.4px solid currentColor;border-radius:1.5px;transform:rotate(45deg);margin-top:-3.5px}
+  .mb-pill.on{border-color:var(--accent);color:var(--accent)}
+  .mb-pill.open{outline:3px solid var(--accent);outline-offset:-3px}
+  .pillx{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;margin-left:7px;border:1.5px solid currentColor;border-radius:50%;font-size:11px;line-height:1;font-weight:700;cursor:pointer;flex:none;opacity:.85}
+  .pillx:hover{opacity:1}
+  .mb-count{flex:none;font-size:12.5px;color:var(--dim);font-weight:600;white-space:nowrap}
+  .mb-menu{position:absolute;top:calc(100% + 6px);left:0;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;box-shadow:0 12px 32px rgba(28,42,31,.25);padding:6px;max-height:46vh;overflow-y:auto;z-index:61;cursor:default;text-align:left}
+  .mb-item{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;border:none;background:none;color:var(--ink);font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left}
+  .mb-item:hover{background:var(--surface-2)}
+  .mb-item[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
+  @media (prefers-color-scheme: dark){ .mb-item[aria-pressed="true"]{color:#0f1510} }
+  .mb-item.zero{opacity:.55}
   .selrow{display:none;align-items:center;gap:10px;background:var(--gold-soft);border-top:1px solid var(--gold-border);padding:9px 14px;font-size:14px}
   .selrow.show{display:flex}
   .selrow .n{font-weight:800;color:var(--gold)}
@@ -188,7 +204,11 @@
     </div>
 
     <div class="filterbar" id="filterbar">
-      <div class="summary" id="summary" role="button" tabindex="0" aria-label="Filters summary — tap to go to the filters"></div>
+      <div class="minibar" id="minibar" aria-label="Filters at a glance — tap a pill for its menu; tap elsewhere on the bar to search">
+        <span class="mb-pills" id="mb-pills"></span>
+        <span class="mb-count" id="mb-count"></span>
+        <div class="mb-menu" id="mb-menu" hidden></div>
+      </div>
       <div class="selrow" id="selrow"></div>
     </div>
 
@@ -218,7 +238,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261228.2213';
+var BUILD = '20261228.2252';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -311,19 +331,122 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------------- rendering ---------------- */
-function summaryHTML() {
-  var vis = visibleRecipes().length;
-  var chips = '';
-  if (filters.text.trim()) chips += '<span class="sum-chip">&lsquo;' + esc(filters.text.trim()) + '&rsquo;</span>';
-  if (filters.tried === 'tried') chips += '<span class="sum-chip">Tried</span>';
-  if (filters.tried === 'notyet') chips += '<span class="sum-chip">Not yet tried</span>';
-  if (filters.fav) chips += '<span class="sum-chip">★ Saved</span>';
-  if (filters.protein !== 'all') chips += '<span class="sum-chip">' + esc(PROTEIN_LABEL[filters.protein] || filters.protein) + '</span>';
-  if (filters.source !== 'all') chips += '<span class="sum-chip">' + esc(filters.source) + '</span>';
-  return '<span class="lbl">Showing</span>' + chips +
-    '<span class="cnt">· ' + vis + ' of ' + RECIPES.length + '</span>' +
-    (anyFilter() ? '<button type="button" class="showall" id="summary-showall">Show everything</button>' : '') +
-    '<span class="chev" id="summary-chev">▴</span>';
+/* ---------------- minimized sticky filter bar ----------------
+   Pills mirror the panel in the same order (Tried, Protein, Source) with
+   the same values; the search term and the Saved toggle ride as extra
+   pills while active. A pill's menu hangs from the pill that opened it;
+   a pill not at its All state carries a clear circled-x that clears
+   only that filter (the search clear never scrolls; the group clears
+   land on the results, like Enter). */
+var mbSeg = null;
+function mbPill(seg, label, on) {
+  return '<button type="button" class="mb-pill' + (on ? ' on' : '') + (mbSeg === seg ? ' open' : '') + '" data-seg="' + seg + '" aria-expanded="' + (mbSeg === seg ? 'true' : 'false') + '">' +
+    '<span class="pill-label">' + esc(label) + '</span><span class="car" aria-hidden="true"></span>' +
+    (on ? '<span class="pillx" data-clearx="' + seg + '" role="button" aria-label="Clear this filter">\u2715</span>' : '') + '</button>';
+}
+function renderMinibar() {
+  var host = document.getElementById('mb-pills');
+  if (!host) return;
+  var triedLabel = filters.tried === 'tried' ? 'Tried' : filters.tried === 'notyet' ? 'Not yet' : 'Tried \u00b7 All';
+  var html = mbPill('tried', triedLabel, filters.tried !== 'all') +
+    mbPill('protein', filters.protein === 'all' ? 'Protein \u00b7 All' : (PROTEIN_LABEL[filters.protein] || filters.protein), filters.protein !== 'all') +
+    mbPill('source', filters.source === 'all' ? 'Source \u00b7 All' : filters.source, filters.source !== 'all');
+  if (filters.text.trim()) html += '<span class="mb-pill on"><span class="pill-label">&lsquo;' + esc(filters.text.trim()) + '&rsquo;</span><span class="pillx" data-clearx="q" role="button" aria-label="Clear the search">\u2715</span></span>';
+  if (filters.fav) html += '<span class="mb-pill on"><span class="pill-label">\u2605 Saved</span><span class="pillx" data-clearx="fav" role="button" aria-label="Clear Saved only">\u2715</span></span>';
+  host.innerHTML = html;
+  document.getElementById('mb-count').textContent = visibleRecipes().length + ' of ' + RECIPES.length;
+  host.querySelectorAll('.mb-pill[data-seg]').forEach(function (p) {
+    p.addEventListener('click', function (e) { e.stopPropagation(); toggleMbMenu(p.getAttribute('data-seg')); });
+  });
+  host.querySelectorAll('.pillx').forEach(function (x) {
+    x.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); clearMbFilter(x.getAttribute('data-clearx')); });
+  });
+}
+function mbItems(seg) {
+  var items = [];
+  if (seg === 'tried') {
+    var tAll = RECIPES.filter(function (r) { return matchesText(r) && matchesProtein(r) && matchesSource(r) && matchesFav(r); });
+    var tTried = tAll.filter(isTried).length;
+    items = [
+      { v: 'all', label: 'All', n: tAll.length, cur: filters.tried === 'all' },
+      { v: 'tried', label: 'Tried', n: tTried, cur: filters.tried === 'tried' },
+      { v: 'notyet', label: 'Not yet', n: tAll.length - tTried, cur: filters.tried === 'notyet' }
+    ];
+  } else if (seg === 'protein') {
+    var pBase = RECIPES.filter(function (r) { return matchesText(r) && matchesTried(r) && matchesFav(r) && matchesSource(r); });
+    items.push({ v: 'all', label: 'All', n: pBase.length, cur: filters.protein === 'all' });
+    PROTEINS.forEach(function (p) {
+      if (!RECIPES.some(function (r) { return r.protein === p; })) return;
+      items.push({ v: p, label: PROTEIN_LABEL[p], n: pBase.filter(function (r) { return r.protein === p; }).length, cur: filters.protein === p });
+    });
+  } else if (seg === 'source') {
+    var sBase = RECIPES.filter(function (r) { return matchesText(r) && matchesTried(r) && matchesFav(r) && matchesProtein(r); });
+    var sources = [];
+    RECIPES.forEach(function (r) { if (sources.indexOf(r.source.name) === -1) sources.push(r.source.name); });
+    sources.sort();
+    items.push({ v: 'all', label: 'All', n: sBase.length, cur: filters.source === 'all' });
+    sources.forEach(function (src) {
+      items.push({ v: src, label: src, n: sBase.filter(function (r) { return r.source.name === src; }).length, cur: filters.source === src });
+    });
+  }
+  return items;
+}
+function paintMbOpen() {
+  document.querySelectorAll('#mb-pills .mb-pill').forEach(function (p) {
+    var open = p.getAttribute('data-seg') === mbSeg;
+    p.classList.toggle('open', open);
+    p.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+function placeMbMenu() {
+  if (!mbSeg) return;
+  var bar = document.getElementById('minibar'), menu = document.getElementById('mb-menu');
+  var pill = bar ? bar.querySelector('.mb-pill[data-seg="' + mbSeg + '"]') : null;
+  if (!bar || !menu || !pill || menu.hidden) return;
+  var br = bar.getBoundingClientRect(), pr = pill.getBoundingClientRect();
+  var left = Math.round(pr.left - br.left);
+  left = Math.max(0, Math.min(left, Math.max(0, bar.clientWidth - menu.offsetWidth)));
+  menu.style.left = left + 'px';
+}
+function closeMbMenu() { var m = document.getElementById('mb-menu'); if (m) m.hidden = true; mbSeg = null; paintMbOpen(); }
+function toggleMbMenu(seg) {
+  var m = document.getElementById('mb-menu');
+  if (!m) return;
+  if (mbSeg === seg && !m.hidden) { closeMbMenu(); return; }
+  mbSeg = seg;
+  m.innerHTML = mbItems(seg).map(function (it) {
+    return '<button type="button" class="mb-item' + (it.n ? '' : ' zero') + '" data-v="' + esc(it.v) + '" aria-pressed="' + (it.cur ? 'true' : 'false') + '"><span>' + esc(it.label) + ' (' + it.n + ')</span></button>';
+  }).join('');
+  m.querySelectorAll('.mb-item').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var v = b.getAttribute('data-v');
+      if (seg === 'tried') filters.tried = (filters.tried === v || v === 'all') ? 'all' : v;
+      else if (seg === 'protein') filters.protein = (filters.protein === v || v === 'all') ? 'all' : v;
+      else if (seg === 'source') filters.source = (filters.source === v || v === 'all') ? 'all' : v;
+      closeMbMenu();
+      render();
+      landOnResults();
+    });
+  });
+  m.hidden = false;
+  paintMbOpen();
+  placeMbMenu();
+}
+function clearMbFilter(kind) {
+  if (kind === 'tried') filters.tried = 'all';
+  else if (kind === 'protein') filters.protein = 'all';
+  else if (kind === 'source') filters.source = 'all';
+  else if (kind === 'fav') filters.fav = false;
+  else if (kind === 'q') {
+    filters.text = '';
+    var inp = document.getElementById('search-input');
+    inp.value = '';
+    document.getElementById('search-clear').hidden = true;
+  }
+  closeMbMenu();
+  render();
+  if (kind !== 'q') landOnResults();
 }
 function pillHTML(group, value, label, count, pressed) {
   return '<button type="button" class="pill' + (count === 0 && !pressed ? ' zero' : '') + '" data-pill="' + group + '" data-value="' + esc(value) + '" aria-pressed="' + pressed + '">' +
@@ -473,9 +596,7 @@ function renderSelRow() {
   document.getElementById('sel-clear').addEventListener('click', function () { store.sel = []; saveStore(); render(); });
 }
 function render() {
-  document.getElementById('summary').innerHTML = summaryHTML();
-  var sa = document.getElementById('summary-showall');
-  if (sa) sa.addEventListener('click', function (e) { e.stopPropagation(); clearAllFilters(); render(); });
+  renderMinibar();
   renderSelRow();
   renderPills();
   renderList();
@@ -664,11 +785,11 @@ document.getElementById('search-clear').addEventListener('click', function () {
 });
 /* Enter in the text filter lands on the results (fleet rule, Dave
    2026-12-17): scroll so the top of the results sits just under the
-   sticky summary bar — the page's filter-change landing. Typing itself
+   sticky minibar — the page's filter-change landing. Typing itself
    never scrolls, and neither does the search ✕; Enter is the deliberate
    trigger. */
 function landOnResults() {
-  var bar = document.getElementById('summary');
+  var bar = document.getElementById('filterbar');
   var list = document.getElementById('list');
   if (!list) return;
   var y = list.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 8;
@@ -710,24 +831,33 @@ document.getElementById('shop-copy').addEventListener('click', async function ()
     ta.remove();
   }
 });
-/* Bar architecture — the Places pattern (settled Dec 16 after two failed
+/* Bar architecture \u2014 the Places pattern (settled Dec 16 after two failed
    attempts): the filter PANEL is plain in-flow content; it scrolls away and
-   is NEVER display-toggled. The SUMMARY bar is a separate sticky element
-   whose height never changes; it sticks at top:0 once reached and stays,
-   in both scroll directions. There are no scroll-driven state changes at
-   all, so scrolling can cause ZERO layout shift — a card's screen position
-   moves by exactly the scroll delta, never against it, never by a jump.
+   is NEVER display-toggled. The MINIBAR is a separate sticky element whose
+   height never changes (its menu is absolutely positioned); it sticks at
+   top:0 once reached and stays, in both scroll directions. There are no
+   scroll-driven state changes at all, so scrolling can cause ZERO layout
+   shift \u2014 a card's screen position moves by exactly the scroll delta,
+   never against it, never by a jump.
    (The failed attempts toggled the panel inside the sticky container: the
    container's own height change shifted everything below it ~331px in one
-   frame and the scroll clamp dragged scrollY with it — Dave's jumping
+   frame and the scroll clamp dragged scrollY with it \u2014 Dave's jumping
    cards. No spacer placement can fix a height change inside the sticky
-   element.) Tapping the summary goes to the top, where the panel lives,
-   and focuses search. The Show everything button stopPropagation()s, so it
-   never triggers this. */
-document.getElementById('summary').addEventListener('click', function () {
+   element.) Tapping the bar \u2014 outside its pills, their clear-x buttons,
+   its menu, and the selection row \u2014 goes to the top, where the panel
+   lives, and focuses search: the focus lands inside the tap gesture so
+   iOS raises the keyboard, then the page glides to the top. */
+document.getElementById('filterbar').addEventListener('click', function (e) {
+  if (e.target.closest && (e.target.closest('#mb-menu') || e.target.closest('#selrow') || e.target.closest('.mb-pill[data-seg]') || e.target.closest('.pillx'))) return;
+  var inp = document.getElementById('search-input');
+  if (inp) inp.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  setTimeout(function () { document.getElementById('search-input').focus({ preventScroll: true }); }, 250);
 });
+document.addEventListener('click', function (e) {
+  var bar = document.getElementById('filterbar'), m = document.getElementById('mb-menu');
+  if (m && !m.hidden && bar && !bar.contains(e.target)) closeMbMenu();
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMbMenu(); });
 
 /* ---------------- self-update check ---------------- */
 function checkForUpdate() {
