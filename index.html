@@ -3420,6 +3420,8 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row-sub{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .find-row-sub b{color:var(--text2)}
 .find-empty{padding:20px 14px;color:var(--muted);font-size:.875rem;text-align:center}
+.find-addobj{margin-top:12px;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+.find-addobj:hover{background:var(--wash)}
 /* Collection front page (Dave 2026-12-30) */
 .coll-wrap{max-width:1060px;margin:0 auto;padding:22px 18px 44px}
 .coll-head h2{margin:0 0 4px;font-size:1.45rem}
@@ -6185,7 +6187,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2212';
+  const buildNum = '20261230.2216';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9048,7 +9050,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2212</div>'
+    + '<div class="bp-build">Build 20261230.2216</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12204,7 +12206,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2212</div>'
+    + '<div class="bp-build">Build 20261230.2216</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15914,7 +15916,11 @@ function renderFindMenu(){
   else ids = ids.slice(0, 30);
   const docHtml = findDocRowsHtml(words);
   if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
-  else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '</div>';
+  /* Dave 2026-12-30: a filtered dead end offers the way out - the
+     Add button carries the typed term into the new-buddy flow as
+     the prefilled name. The unfiltered empty below keeps its own
+     wording and gets no button. */
+  else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '<br><button type="button" class="find-addobj" data-find-add="' + escHtml(q.trim()) + '">Add "' + escHtml(q.trim()) + '"...</button></div>';
   else body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
   menu.innerHTML = body;
 }
@@ -16094,6 +16100,8 @@ function initFind(){
   menu.addEventListener('click', e => {
     const addBtn = e.target.closest('[data-add-to]');
     if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
+    const addObj = e.target.closest('[data-find-add]');
+    if (addObj) { const term = addObj.getAttribute('data-find-add'); closeFind(); openNewBuddyRequest(term); return; }
     const newb = e.target.closest('[data-find-new]');
     if (newb) { startPick(null, true); return; }
     const gear = e.target.closest('[data-find-manage]');
@@ -16785,14 +16793,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2212') {
+      if (serverBuild && serverBuild !== '20261230.2216') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2212';
+      const myBuild = '20261230.2216';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2212' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2216' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16862,7 +16870,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2212';
+  const myBuild = '20261230.2216';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');

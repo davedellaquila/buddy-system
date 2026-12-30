@@ -3247,6 +3247,8 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row-sub{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .find-row-sub b{color:var(--text2)}
 .find-empty{padding:20px 14px;color:var(--muted);font-size:.875rem;text-align:center}
+.find-addobj{margin-top:12px;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+.find-addobj:hover{background:var(--wash)}
 /* Collection front page (Dave 2026-12-30) */
 .coll-wrap{max-width:1060px;margin:0 auto;padding:22px 18px 44px}
 .coll-head h2{margin:0 0 4px;font-size:1.45rem}
@@ -15559,7 +15561,11 @@ function renderFindMenu(){
   else ids = ids.slice(0, 30);
   const docHtml = findDocRowsHtml(words);
   if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
-  else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '</div>';
+  /* Dave 2026-12-30: a filtered dead end offers the way out - the
+     Add button carries the typed term into the new-buddy flow as
+     the prefilled name. The unfiltered empty below keeps its own
+     wording and gets no button. */
+  else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '<br><button type="button" class="find-addobj" data-find-add="' + escHtml(q.trim()) + '">Add "' + escHtml(q.trim()) + '"...</button></div>';
   else body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
   menu.innerHTML = body;
 }
@@ -15739,6 +15745,8 @@ function initFind(){
   menu.addEventListener('click', e => {
     const addBtn = e.target.closest('[data-add-to]');
     if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
+    const addObj = e.target.closest('[data-find-add]');
+    if (addObj) { const term = addObj.getAttribute('data-find-add'); closeFind(); openNewBuddyRequest(term); return; }
     const newb = e.target.closest('[data-find-new]');
     if (newb) { startPick(null, true); return; }
     const gear = e.target.closest('[data-find-manage]');
