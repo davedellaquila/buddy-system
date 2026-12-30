@@ -35,6 +35,7 @@ NEW_CSS = """
 /* ---- theme variables ---- */
 :root{
   color-scheme:dark; /* native scrollbars/controls match dark theme — kills white flashes */
+  --sidemargin:16px; /* Dave 2026-12-30: THE global side margin - one value for every dashboard page and view. #main's padding carries it (sidebar yield + this margin); views inside #main add none of their own, and full-bleed escapes (Org Chart) mirror it. Change it here and it changes everywhere. */
   --bg:#0d1117; --panel:#161b22; --hover:#1c2128; --active:#1f6feb33;
   --wash:#1f6feb22; --wash2:#1c2b4a;
   --border:#30363d; --border2:#21262d;
@@ -124,8 +125,8 @@ body.sb-closed #menu-btn{display:none}
 /* Dave 2026-10-18: the collapsed rail is a floating overlay — the homepage
    iframe (and main content) must clear it instead of sliding underneath.
    88px = 12px rail offset + 64px rail width + 12px breathing room. */
-body.sb-closed #main{padding-left:88px}
-body.sb-closed #main.homepage-mode{padding-left:88px} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
+body.sb-closed #main{padding-left:calc(76px + var(--sidemargin))}
+body.sb-closed #main.homepage-mode{padding-left:calc(76px + var(--sidemargin))} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
 /* Floating-panel illusion (Dave, 2026-10-14 — Apple Messages style): fully floating
    inset panel — 12px from all viewport edges, rounded on all four corners,
    translucent with backdrop blur. Fixed overlay — the main view stays full-width
@@ -152,7 +153,7 @@ body.sb-anchored #sb-resize{left:calc(var(--sbw, 336px) - 20px)} /* anchored sid
    the overlay illusion; the collapsed rail keeps its 88px rule; phone
    widths keep the sheet behavior. */
 @media (min-width:640px){
-  body.sb-anchored:not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + 24px)}
+  body.sb-anchored:not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + var(--sidemargin))}
   body.sb-anchored:not(.sb-closed) #tree-chrome-main{padding-left:0}
 }
 /* Weather glass (Dave 2026-10-20 — Apple Weather side-panel reference, Kin
@@ -171,7 +172,7 @@ body.glass-panels .sb-tipjar{background:color-mix(in srgb, var(--panel) 45%, tra
 body.glass-panels #view-buddy.panel, body.glass-panels #view-buddy.sheet{
   background:color-mix(in srgb, var(--panel) 55%, transparent);
   -webkit-backdrop-filter:blur(28px) saturate(1.9);backdrop-filter:blur(28px) saturate(1.9)}
-#main{flex:1;min-width:0;padding:36px 32px 80px;position:relative;z-index:1;transition:padding-left .5s cubic-bezier(.32,.72,.35,1), padding-right .5s cubic-bezier(.32,.72,.35,1)}
+#main{flex:1;min-width:0;padding:36px var(--sidemargin) 80px;position:relative;z-index:1;transition:padding-left .5s cubic-bezier(.32,.72,.35,1), padding-right .5s cubic-bezier(.32,.72,.35,1)}
 /* Dave 2026-10-16: wiggle the selected node when the chart recenters on it */
 @keyframes node-wiggle{
   0%,100%{transform:rotate(0deg)}
@@ -376,7 +377,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
-  padding:10px 68px 10px 16px;background:transparent;border-bottom:1px solid transparent}
+  padding:10px 68px 10px 0;background:transparent;border-bottom:1px solid transparent}
 /* Dave 2026-12-28 (the minibar treatment, from the database pages'
    minimized filter bar): the bar paints no band of its own - background
    and hairline transparent, box size unchanged - so the crumb text and
@@ -426,7 +427,7 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
-  #canvas-bar{padding:8px 68px 8px 12px;gap:8px}
+  #canvas-bar{padding:8px 68px 8px 0;gap:8px}
   .cb-switch{margin-left:0;background:transparent;border:0}
   .cb-pill{padding:6px 12px}
 }
@@ -441,7 +442,7 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .bp-link-sugg .bls-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Homepage gallery (Scope x View): one card per record in the scope;
    the card is the homepage's own face - icon, name, current state. */
-.gal-head{padding:22px 22px 4px}
+.gal-head{padding:22px 0 4px}
 .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:16px 22px 26px}
 .gal-card{position:relative;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:var(--text);display:flex;flex-direction:column;gap:4px;min-height:104px}
 .gal-card:hover{border-color:var(--accent)}
@@ -518,7 +519,7 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .collapse-pill{position:absolute;bottom:8px;right:8px;min-width:44px;height:28px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:.8125rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;z-index:2}
 .collapse-pill:hover{border-color:var(--accent);color:var(--accent)}
 #view-tree.view.active{display:flex !important;flex-direction:column;
-  margin:-36px -32px -80px;height:100vh;height:100dvh;overflow:hidden;min-height:0}
+  margin:-36px calc(var(--sidemargin) * -1) -80px;height:100vh;height:100dvh;overflow:hidden;min-height:0}
 #view-tree #zoomwrap{flex:1;min-height:0;min-width:0;align-items:stretch;display:flex;flex-direction:column}
 /* Chart viewport padding (Dave, 2026-10-14): half-screen padding so open side panels never obscure chart content */
 #view-tree .treescroll > div:first-child{margin:50vh 50vw}
@@ -1277,7 +1278,7 @@ button.bp-markbtn{font-size:1.68rem;line-height:1;padding:0;width:32px;height:27
    .oc-zoomcontent pure-scales (transform-origin 0 0), so boxes never
    reflow at any magnification. The zoom cluster pins inside .oc-vp,
    outside the scrollport, so it never moves while the chart pans/zooms. */
-#view-orgchart.view.active{display:flex;flex-direction:column;margin:-36px -32px -80px;height:100vh;height:100dvh;overflow:hidden}
+#view-orgchart.view.active{display:flex;flex-direction:column;margin:-36px calc(var(--sidemargin) * -1) -80px;height:100vh;height:100dvh;overflow:hidden}
 .oc-head{padding:20px 22px 0;flex:0 0 auto}
 .oc-head h2{margin:0 0 4px}
 .oc-sub-short{display:none}
@@ -1293,7 +1294,7 @@ button.bp-markbtn{font-size:1.68rem;line-height:1;padding:0;width:32px;height:27
 .oc-zbtn:hover{background:var(--ghost);color:var(--accent)}
 .oc-zbtn:active{transform:scale(.94)}
 .oc-zpct{min-width:48px;text-align:center;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
-@media (max-width:639px){#view-orgchart.view.active{margin:-72px -12px -60px}
+@media (max-width:639px){#view-orgchart.view.active{margin:-72px calc(var(--sidemargin) * -1) -60px}
   /* Dave 2026-10-30 phone pass: compact header - the desktop intro
      paragraph ate ~a third of the phone screen and ran under the rail
      cluster. Title + one short line only, padded left to clear the
@@ -2047,7 +2048,7 @@ body.sb-closed #sidebar #sb-tools{display:none}
 /* ---- standalone buddy mode ---- */
 body.standalone #sidebar{display:none}
 body.standalone .app{display:block}
-body.standalone #main{max-width:880px;margin:0 auto;padding:28px 24px 80px}
+body.standalone #main{max-width:880px;margin:0 auto;padding:28px var(--sidemargin) 80px}
 .sa-bar{display:none;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;
   background:var(--panel);border:1px solid var(--border);border-radius:12px;font-size:.8125rem;color:var(--muted)}
 body.standalone .sa-bar{display:flex}
@@ -2123,7 +2124,7 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
   html,body{overflow-x:clip}
   #sb-scrim{display:none;position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
   #sb-scrim.show{display:block;opacity:1}
-  #main{padding:72px 12px 60px}
+  #main{padding:72px var(--sidemargin) 60px}
   /* Tree keeps the org chart on phones — pan with a finger, zoom with the floating slider */
   .standalones .grid{display:block}
   /* Vertical zoom on the right — fat hit areas (≈44px), no filled panel */
@@ -2248,7 +2249,7 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
     overflow-y:auto;overflow-x:hidden;
     z-index:40;background:var(--panel);border:1px solid var(--border);border-left:none;border-radius:0 18px 18px 0;
     box-shadow:8px 0 28px var(--shadow-soft)}
-  #main{flex:1;min-width:0;padding:28px 22px 64px;position:relative;z-index:1}
+  #main{flex:1;min-width:0;padding:28px var(--sidemargin) 64px;position:relative;z-index:1}
   #main.homepage-mode{padding:0}
   .node{width:max-content;min-width:180px;max-width:320px}
   #view-buddy.panel{position:fixed;top:12px;right:0;bottom:12px;width:min(416px,calc(100vw - 250px));z-index:30;
@@ -2280,7 +2281,7 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
    contract, dismissible via its close button — while #main still
    clears the sidebar. */
 @media (min-width:640px) and (max-width:1100px){
-  body:not(.sb-anchored):not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + 12px)}
+  body:not(.sb-anchored):not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + var(--sidemargin))}
   body:not(.sb-anchored):not(.sb-closed) #tree-chrome-main{padding-left:0}
   body:not(.standalone):not(.sb-anchored):not(.sb-closed) #canvas-bar{margin-left:0}
   body:not(.sb-anchored):not(.sb-closed) #view-projects,body:not(.sb-anchored):not(.sb-closed) #view-plans,body:not(.sb-anchored):not(.sb-closed) #view-manifest,body:not(.sb-anchored):not(.sb-closed) #view-changelog{padding-left:0}
@@ -2629,15 +2630,15 @@ body:has(#token-pill) #bp-close-x.bpx-on{right:148px}
 /* Dave 2026-10-14: ONE content width on every content page — 860px outer
    with 16px gutters (the Projects pattern). Plans/Manifest/Changelog were
    running 32px wider (no gutters); headings were full-bleed. */
-#plans-tiles{padding:0 16px;box-sizing:border-box}
-.plan-grid{padding:0 16px;box-sizing:border-box}
-#manifest-tiles{padding:0 16px;box-sizing:border-box}
-#view-manifest .proj-list{padding:0 16px;box-sizing:border-box}
-#view-plans h2,#view-plans p.sub,#view-manifest h2,#view-manifest p.sub{max-width:860px;margin-left:auto;margin-right:auto;padding:0 16px;box-sizing:border-box}
-section.changelog{padding:0 16px;box-sizing:border-box}
+#plans-tiles{padding:0;box-sizing:border-box}
+.plan-grid{padding:0;box-sizing:border-box}
+#manifest-tiles{padding:0;box-sizing:border-box}
+#view-manifest .proj-list{padding:0;box-sizing:border-box}
+#view-plans h2,#view-plans p.sub,#view-manifest h2,#view-manifest p.sub{max-width:860px;margin-left:0;margin-right:auto;padding:0;box-sizing:border-box}
+section.changelog{padding:0;box-sizing:border-box}
 /* ---------- Project view: stat tiles + buddy homepage embed ---------- */
-#project-tiles{display:flex;gap:14px;margin:2px 0 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 16px;box-sizing:border-box}
-#project-status-tiles{display:flex;gap:12px;margin:2px 0 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 28px 0 16px;box-sizing:border-box;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
+#project-tiles{display:flex;gap:14px;margin:2px 0 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0;box-sizing:border-box}
+#project-status-tiles{display:flex;gap:12px;margin:2px 0 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 12px 0 0;box-sizing:border-box;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
 .ptile{flex:none;width:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 /* Dave 2026-10-14: top row — four EQUAL tiles distributed across the full
    content width, edges aligned with the content area. */
@@ -2763,7 +2764,7 @@ a.plan-card-name:hover{text-decoration:underline}
    the anchored yields like every other view, and gives the space back when
    the panels close or float. (Gutter tightened to 16px in both bands,
    Dave 2026-10-20.) */
-body.sb-anchored:has(#main.homepage-mode):not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + 24px)}
+body.sb-anchored:has(#main.homepage-mode):not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + var(--sidemargin))}
 body.sb-anchored:has(#main.homepage-mode):not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, 440px) + 16px)}
 
 .pstrip img{height:150px;border-radius:10px;border:1px solid var(--border);display:block}
@@ -2817,7 +2818,7 @@ body.proj-dragging,body.proj-dragging *{cursor:grabbing !important}
     box-shadow:0 6px 20px var(--shadow);border-bottom:1px solid var(--border)}
 }
 .proj-controls{display:flex;gap:8px;align-items:center}
-.proj-column{max-width:860px;margin:0;padding:0 16px}
+.proj-column{max-width:860px;margin:0;padding:0}
 .proj-controls #proj-search{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 30px 7px 10px;font-size:.8125rem}
 .proj-controls #proj-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:1.125rem;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px}
 .proj-controls #proj-search-clear:hover{color:var(--text);background:rgba(127,127,127,.18)}
