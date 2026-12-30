@@ -121,12 +121,21 @@ body.sb-closed #sidebar #views-sec{margin-top:8px}
 body.sb-closed #sidebar #view-nav{gap:4px;align-items:center}
 body.sb-closed #sidebar #view-nav .navbtn{width:44px;height:44px;justify-content:center;padding:0;border-radius:12px}
 body.sb-closed #sidebar #view-nav .navbtn .nic{width:auto;font-size:1.125rem}
-body.sb-closed #menu-btn{display:none}
+
 /* Dave 2026-10-18: the collapsed rail is a floating overlay — the homepage
    iframe (and main content) must clear it instead of sliding underneath.
    88px = 12px rail offset + 64px rail width + 12px breathing room. */
-body.sb-closed #main{padding-left:calc(76px + var(--sidemargin))}
-body.sb-closed #main.homepage-mode{padding-left:calc(76px + var(--sidemargin))} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
+body.sb-closed #main{padding-left:var(--sidemargin)}
+body.sb-closed #main.homepage-mode{padding-left:var(--sidemargin)} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
+/* Dave 2026-12-30: the left rail is RETIRED. The collapsed sidebar
+   no longer renders at all and the canvas takes the full width (the
+   76px rail clearance above is now just the standard margin). Every
+   rail control moved to the canvas bar: the expand chevron became
+   the bar's sidebar toggle, Dump and the views/settings gear are bar
+   pills, and prev/next ride the bar's center cluster. The sidebar
+   itself survives as the expanded panel/drawer the toggle opens. */
+body.sb-closed #sidebar{display:none}
+body.sb-closed #sb-to-top{display:none}
 /* Floating-panel illusion (Dave, 2026-10-14 — Apple Messages style): fully floating
    inset panel — 12px from all viewport edges, rounded on all four corners,
    translucent with backdrop blur. Fixed overlay — the main view stays full-width
@@ -141,8 +150,6 @@ body.sb-anchored #sidebar{left:0;background:var(--panel);border-left:none;border
    identically in both panel styles (and like the footer discs). The
    OPEN anchored sidebar keeps its solid panel (the rule above). */
 body.sb-closed.sb-anchored #sidebar{top:12px;bottom:12px;left:12px;height:auto;max-height:none;transform:none;padding:0;background:none;border:none;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-body.sb-closed.sb-anchored #rail-top, body.sb-closed.sb-anchored #rail-mid, body.sb-closed.sb-anchored #rail-hpnav, body.sb-closed.sb-anchored #rail-bottom{pointer-events:none}
-body.sb-closed.sb-anchored #rail-top button, body.sb-closed.sb-anchored #rail-mid button, body.sb-closed.sb-anchored #rail-hpnav button, body.sb-closed.sb-anchored #rail-bottom button{pointer-events:auto} /* Dave 2026-12-30: #rail-bottom joined the re-enable list - the gear moved there this morning (build 20261230.1920) and the anchored rail leaves its containers click-through, so the gear painted but every click fell through to #main */
 body.sb-anchored #sidebar .brand, body.sb-anchored #sidebar .sb-tipjar{background:var(--panel)}
 body.sb-anchored #sb-resize{left:calc(var(--sbw, 336px) - 20px)} /* anchored sidebar is flush to the viewport edge (left:0) — no 12px offset to add (2026-10-28) */
 /* Anchored sidebar yield (Dave, 2026-10-20): in Anchored the sidebar is a
@@ -396,7 +403,6 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 body:has(#token-pill) #canvas-bar{padding-right:148px}
 @media (min-width:640px){
   body:not(.standalone):not(.sb-anchored):not(.sb-closed) #canvas-bar{margin-left:324px}
-  body:not(.standalone).sb-closed:has(#main.homepage-mode) #canvas-bar{margin-left:56px}
   /* Dave 2026-11-24, revised 2026-12-30: the bar becomes a 3-column
      grid - crumb/seg left, the Back/Recents/Find trio dead center of
      the bar's content box, and the Tip Jar + info cluster flush right
@@ -421,6 +427,24 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-center{display:flex;gap:6px;align-items:center;flex:none}
 .cb-right{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
+.cb-left{display:flex;gap:6px;align-items:center;flex:none}
+#sb-toggle svg{transition:transform .3s}
+body:not(.sb-closed) #sb-toggle svg{transform:rotate(180deg)}
+body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
+#cb-hpseg{display:none}
+body.hp-rail:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #cb-hpseg,
+body.hp-rail:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #cb-hpseg,
+body.hp-rail:not(.standalone):has(#view-tree.active) #cb-hpseg,
+body.hp-rail:not(.standalone):has(#view-buddy.sheet.active) #cb-hpseg{display:inline-flex}
+body.hp-rail:has(#field-settings.show) #cb-hpseg{display:none!important}
+body.ph-left-open #cb-hpseg,body.ph-right-open #cb-hpseg{display:none!important}
+body.standalone .cb-left,body.standalone #sb-gear,body.standalone #cb-hpseg{display:none!important}
+@media (min-width:640px){
+  body.hp-rail:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #hp-nav,
+  body.hp-rail:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #hp-nav,
+  body.hp-rail:not(.standalone):has(#view-tree.active) #hp-nav,
+  body.hp-rail:not(.standalone):has(#view-buddy.sheet.active) #hp-nav{display:none}
+}
 /* Dave 2026-12-30: the canvas bar's pill is the Recents pill (the
    .cb-pill family). The view switcher does NOT live in the bar - Dave
    removed it from the main view the same day, first to a single
@@ -1000,8 +1024,8 @@ input[type=range].zrange::-moz-range-thumb{width:16px;height:16px;border-radius:
 /* Fixed to viewport at sidebar edge so vertical #sidebar scroll doesn't move it.
    MUST be a DOM sibling of #sidebar (not a child): overflow on #sidebar clips
    hit-testing/paint for fixed descendants, which made the gripper invisible. */
-#sb-resize{position:fixed;top:12px;left:calc(var(--sbw, 336px) - 8px);z-index:50; /* Dave 2026-10-28: -2px, not -14 — the floating sidebar sits 12px in from the viewport edge (left:12px), so centring the strip on its inner edge is (12 + sbw) - 14 = sbw - 2. The old formula shifted the strip 12px left, over the sidebar close (x) button, and pushed the gripper dots 12px further inboard than spec. Anchored mode (flush left:0) overrides below. */
-  display:flex;align-items:center;justify-content:center;width:40px;height:calc(100vh - 24px);height:calc(100dvh - 24px);cursor:ew-resize;
+#sb-resize{position:fixed;top:64px;left:calc(var(--sbw, 336px) - 8px);z-index:50; /* Dave 2026-10-28: -2px, not -14 — the floating sidebar sits 12px in from the viewport edge (left:12px), so centring the strip on its inner edge is (12 + sbw) - 14 = sbw - 2. The old formula shifted the strip 12px left, over the sidebar close (x) button, and pushed the gripper dots 12px further inboard than spec. Anchored mode (flush left:0) overrides below. */
+  display:flex;align-items:center;justify-content:center;width:40px;height:calc(100vh - 76px);height:calc(100dvh - 76px);cursor:ew-resize;
   background:transparent;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
 /* Drawer-pull tab (Dave, 2026-10-13): half a tab protrudes from the left edge when the
    sidebar is closed. Clicking opens the sidebar to its last width; the tab hands off
@@ -2144,15 +2168,11 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
 :where(html.light .status){background:var(--hover);color:var(--muted)}
 
 /* ============ RESPONSIVE ============ */
-#menu-btn{display:none}
 /* ---- Small: <640px (iPhone) ---- */
 @media (max-width:639px){
   .app{display:block}
   /* Prevent iOS auto-zoom on input focus */
   input, textarea, select{font-size:1rem !important}
-  #menu-btn{display:flex;align-items:center;justify-content:center;position:fixed;top:12px;left:12px;z-index:90;
-    background:var(--panel);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:1.6875rem;
-    width:48px;height:48px;cursor:pointer;box-shadow:0 2px 12px var(--shadow)}
   /* Sidebar drawer with scrim.
      pointer-events:none while closed so the off-screen drawer never steals the
      left-edge swipe / tree pan hit target (transform alone is not enough on iOS). */
@@ -2256,12 +2276,6 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
    top 72 + rail height 180 + 12 of air = 264 — the numbers are negotiable,
    the air is not. */
 @media (max-width:639px){
-  #menu-btn{top:12px;left:12px;width:44px;height:44px;border-radius:50%;
-    background:color-mix(in srgb, var(--panel) 72%, transparent);
-    -webkit-backdrop-filter:blur(14px) saturate(1.6);
-    backdrop-filter:blur(14px) saturate(1.6);
-    border:1px solid var(--border);color:var(--muted);
-    font-size:1.125rem;box-shadow:0 2px 14px var(--shadow)}
   #panel-open{top:12px}
   .atlas-controls{flex-wrap:wrap;overflow:visible;height:auto;
     left:12px;right:12px;top:72px;transform:none;
@@ -2515,9 +2529,6 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
        rail showed three different styles at once. The line icons inside
        are one weight (24px, stroke 2); the current-view slot keeps the
        view's own icon, sized by the same font-size, inside the same disc. */
-    #rail-expand, #rail-curview, #rail-dump, #rail-find, #rail-prev, #rail-next, #rail-bottom button{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb, var(--text) 24%, transparent);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 14px var(--shadow);color:var(--text); /* Dave 2026-10-31 contrast fix: the floating discs' fill goes 16% -> 78% panel (the strength #sb-to-top and #bp-to-top already used), glyphs go full-strength var(--text), and the border picks up a text-tinted edge — at 16% the backdrop decided the disc's lightness, so a light framed page washed the discs and their glyphs out entirely (his TV Buddy screenshot: 9 of 10 discs illegible). The disc now reads as its own surface on any page, light or dark. */cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.25rem;padding:0}
-    #rail-expand:hover, #rail-curview:hover, #rail-dump:hover, #rail-find:hover, #rail-prev:hover, #rail-next:hover, #rail-bottom button:hover{color:var(--accent);border-color:var(--accent)}
-    #rail-expand:active, #rail-curview:active, #rail-dump:active, #rail-find:active, #rail-prev:active, #rail-next:active, #rail-bottom button:active{transform:scale(.96)}
     /* Rail split (Dave 2026-10-29): the collapsed rail is TWO glass cards,
        not one - the expand chevron alone in a card fixed to the top-left
        corner, and the navigation cluster (Recents, current-view) in its
@@ -3310,17 +3321,19 @@ html.light .wc-got{background:#007AFF}
 .wc-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:none;border-radius:50%;background:none;color:var(--faint);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .wc-x:hover{color:var(--text)}
 @media (max-width:639px){
+  #canvas-bar{gap:6px}
+  #canvas-bar .cb-pill{padding:6px 8px}
+  .cb-left,.cb-center,.cb-right{gap:4px}
   #find-card{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top, 0px));transform:none;width:auto}
   body.find-open #find-card{animation-name:findInFlat}
   @keyframes findInFlat{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
   /* The old drawer opener retires at phone widths: Recents owns the first
      top-left slot (Dave's chrome lock) and the strip is the way in. */
-  #menu-btn{display:none}
   /* ---- Resting state: the strip. The sidebar is the left dock; closed it
      is 66px wide and shows only #ph-strip. ---- */
   body:not(.standalone) #sidebar{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:66px;max-width:none;transform:none;visibility:visible;pointer-events:auto;margin:0;padding:0;border-radius:0;border-left:none;border-right:1px solid var(--border);background:var(--panel);z-index:96;overflow:hidden;flex:none;transition:width .28s cubic-bezier(.32,.72,.35,1)}
   body:not(.standalone).ph-left-open #sidebar{width:min(85vw,320px);border-radius:0 20px 20px 0;box-shadow:16px 0 32px -10px rgba(0,0,0,.32)} /* Dave 2026-11-15 (iPhone shot): the open drawer carries rounded right corners and its elevation OUTSIDE its right edge — an outset shadow falling over the scrim / slid canvas, the anchored desktop dock's own pattern (border-radius:0 18px 18px 0, 8px 0 28px outset). The old inset shade (inset -26px …) painted a wide grey gradient INSIDE the panel that washed out the rows' right ends (ROOT / DIRECT / PROJECT labels, the Recents pill's right end). The base phone rule's overflow:hidden clips the scroll content to the new radius. */
-  body:not(.standalone).ph-left-open #sidebar{z-index:100} /* Dave 2026-10-30 bug fix: the open drawer must paint ABOVE its scrim. The z-100 for #sidebar.open (in the small ≤639 block near the top of this stylesheet) LOSES on specificity to the phone base rule above (body:not(.standalone) #sidebar = (1,1,1) beats #sidebar.open = (1,1,0)), so the drawer sat at z-96 while the shown scrim (#sb-scrim.show, z-99) covered it: dimmed panel, every tap landing on the scrim. ph-left-open is the drawer's true phone open state (syncPhoneDocks derives it from .open), so the z-100 lives here, where it wins. */
+  body:not(.standalone).ph-left-open #sidebar{z-index:100;visibility:visible;transition:width .28s cubic-bezier(.32,.72,.35,1),visibility 0s} /* Dave 2026-10-30 bug fix: the open drawer must paint ABOVE its scrim. The z-100 for #sidebar.open (in the small ≤639 block near the top of this stylesheet) LOSES on specificity to the phone base rule above (body:not(.standalone) #sidebar = (1,1,1) beats #sidebar.open = (1,1,0)), so the drawer sat at z-96 while the shown scrim (#sb-scrim.show, z-99) covered it: dimmed panel, every tap landing on the scrim. ph-left-open is the drawer's true phone open state (syncPhoneDocks derives it from .open), so the z-100 lives here, where it wins. */
   body.ph-left-open #hp-nav,body.ph-left-open #hp-back{display:none !important} /* Dave 2026-11-15: while the phone drawer is open, the viewport footer cluster (back / up / find / down discs, z-9000) steps aside — it painted over the drawer's own Collections rows and left the tip jar half-hidden behind it. !important follows the field-settings precedent (the display:none !important rule near #hp-nav's base rules): the cluster's display is gated by body:has(…) rules that outrank a plain state rule. The discs return the moment the drawer closes. */
   body:not(.standalone).ph-left-open .sb-brand-sticky #sb-tools{top:34px} /* Dave 2026-11-15: on the open drawer the brand tools (gear / recents / collapse) drop to the title row — on the eyebrow row they crowded it into 'PROJECT B…'. The title ('Buddy Dashboard') is short and its row has room; the tools are absolute, so the sticky brand height (and --sb-brand-h) is unchanged. */
   body:not(.standalone).ph-left-open .brand .eyebrow{padding-right:0} /* Dave 2026-11-15: with the tools off its row, the eyebrow no longer needs the 96px reserve the base rule keeps for the desktop tools — 'Project Buddy' gets the full row width. */
@@ -3362,7 +3375,7 @@ html.light .wc-got{background:#007AFF}
      border + 8px card padding + 2px rail-top padding + 22px half the
      44px button) sits on the info icon's center line (top:12px + 22px
      = 34px). The card still hugs its cluster; only the anchor moved. */
-  body:not(.standalone):not(.ph-left-open) #sidebar{top:1px;bottom:0;height:auto;max-height:none;left:6px;width:60px;transform:none;border:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
+  body:not(.standalone):not(.ph-left-open) #sidebar{top:1px;bottom:0;height:auto;max-height:none;left:6px;width:60px;transform:none;border:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none;visibility:hidden;transition:width .28s cubic-bezier(.32,.72,.35,1),visibility 0s linear .28s}
   body:not(.standalone):not(.ph-left-open) #rail-top,body:not(.standalone):not(.ph-left-open) #rail-mid,body:not(.standalone):not(.ph-left-open) #rail-bottom,body:not(.standalone):not(.ph-left-open) #rail-hpnav{pointer-events:none}
   body:not(.standalone):not(.ph-left-open) #rail-top button,body:not(.standalone):not(.ph-left-open) #rail-mid button,body:not(.standalone):not(.ph-left-open) #rail-bottom button,body:not(.standalone):not(.ph-left-open) #rail-hpnav button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
   body:not(.standalone):not(.ph-left-open) #rail-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 0 0}
@@ -3392,7 +3405,7 @@ html.light .wc-got{background:#007AFF}
      over the page's left edge. The framed page yields 76px on the left -
      the discs end at x=64, plus the shell's usual 12px of air - so the
      page's content starts clear of both discs. */
-  body:not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #main{padding-left:76px}
+  body:not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #main{padding-left:var(--sidemargin)}
   /* Dave 2026-10-31 (issue 2, separate from the discs): the journal
      bar ("What changed? / Revert (n)") rendered flush to #main's
      top-left — at x=0/y=0 over a framed homepage (where #main's
@@ -4458,11 +4471,21 @@ function viewLabel(v){ const d = VIEW_DEFS.find(x => x[0] === v); return d ? d[1
      right. cbSwitchHtml returns the two clusters; the bar's layout
      (3-column grid on desktop, absolute centering on phone) places
      them. */
+function cbLeftHtml(){
+  /* Dave 2026-12-30: the left rail is retired, and its left-cluster
+     heirs live in the canvas bar - the sidebar toggle (the expand
+     chevron's job, now a true toggle) and Dump. The ids stay the
+     rail-era ones the wiring knows (rail-dump for the dump popover
+     and its outside-tap dismissal; rail-prev/rail-next ride the
+     center cluster for updateHpNav and the step delegation). */
+  return '<button type=\"button\" class=\"cb-pill\" id=\"sb-toggle\" title=\"Toggle sidebar\" aria-label=\"Toggle sidebar\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.5 5.5L16 12l-6.5 6.5\"/></svg></button>'
+    + '<button type=\"button\" class=\"cb-pill\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v7\"/><path d=\"m8.2 6.8 3.8 3.8 3.8-3.8\"/><path d=\"M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4\"/><path d=\"M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5\"/></svg></button>';
+}
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
   return '<div class="cb-center">'
     + '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button></div><div class=\"cb-right\"><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button><span class=\"cb-seg\" id=\"cb-hpseg\" role=\"group\" aria-label=\"Previous and next buddy homepage\"><button type=\"button\" class=\"cb-segbtn\" id=\"rail-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15.5 5.5L9 12l6.5 6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button><button type=\"button\" class=\"cb-segbtn\" id=\"rail-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 5.5L16 12l-6.5 6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></span></div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"sb-gear\" title=\"Views and settings\" aria-label=\"Views and settings\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg></button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
 }
 function setBarHtml(bar, html){
   /* Dave 2026-12-30 (flash fix): renderNav calls the header render on
@@ -4481,8 +4504,8 @@ function renderCanvasHeader(){
   const v = S.view || 'tree';
   if (isSysView(v) || v === 'plans' || v === 'collection') {
     const collHdr = v === 'collection' ? currentCollection() : null;
-    setBarHtml(bar, '<div class="cb-crumb"><b>' + escHtml(collHdr ? collHdr.name : viewLabel(v)) + '</b><span class="cb-dot">\u00b7</span><span class="cb-count">' + (collHdr ? 'Collection' : 'System') + '</span>'
-      + '<button type="button" class="cb-clear" data-cb-back title="Back to ' + escHtml(viewLabel(S.lastCompView || 'tree')) + '" aria-label="Back">\u00d7</button></div>'
+    setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + '<div class="cb-crumb"><b>' + escHtml(collHdr ? collHdr.name : viewLabel(v)) + '</b><span class="cb-dot">\u00b7</span><span class="cb-count">' + (collHdr ? 'Collection' : 'System') + '</span>'
+      + '<button type="button" class="cb-clear" data-cb-back title="Back to ' + escHtml(viewLabel(S.lastCompView || 'tree')) + '" aria-label="Back">\u00d7</button></div></div>'
       + cbSwitchHtml());
       return;
   }
@@ -4508,7 +4531,7 @@ function renderCanvasHeader(){
     }
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
   }
-  setBarHtml(bar, h + cbSwitchHtml());
+  setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + h + '</div>' + cbSwitchHtml());
 }
 function galleryStatusLine(b){
   const un = unseenItems(b);
@@ -5680,7 +5703,7 @@ const SETTING_DEFS = [
   {id:'fontScale', label:'Text size', type:'slider', def:100, min:80, max:130, step:5, advanced:true, tip:'Scales text throughout the app — layout, dialogs and buttons keep their size.', unit:'%'},
   {id:'sidebarStyle', label:'Panel style', type:'choice', options:['floating','anchored'], def:'floating', tip:'One style for both panels — the sidebar and the info panel. Floating: inset cards; drag a panel by its gripper to move it, and resize it from any side. Anchored: both panels sit flush to their edge in the same squared-off style, the main view resizes to make room, and neither panel can be dragged.'},
   {id:'panelTranslucency', label:'Panel translucency', type:'choice', options:['standard','glass'], def:'standard', tip:'Glass: the sidebar and buddy panel go deeply translucent — the page behind them tints the glass (Apple Weather style). Standard: the usual soft frost.'},
-  {id:'hpNavRail', label:'Homepage nav on the left rail', type:'bool', def:false, tip:'On: the footer\u2019s Find / Previous / Next homepage buttons also appear on the left rail, stacked under the rail\u2019s existing buttons \u2014 and the footer cluster steps aside wherever the rail is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
+  {id:'hpNavRail', label:'Homepage nav in the header', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons also appear in the header bar, beside Find \u2014 and on desktop the footer cluster steps aside wherever the header pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
   {id:'sectionToggleStyle', label:'Section toggle style', type:'choice', options:['chevron','section-icon','plus-minus','caret','arrow','dot','triangle','double-chevron','none'], def:'section-icon', tip:'How section headers show their expand/collapse control: classic chevron, the section\u2019s own icon, plus/minus, and more.'},
   {id:'sectionIconBehavior', label:'Section icon behavior', type:'choice', options:['rotate','spin','bounce','flip','pulse','none'], def:'rotate', tip:'What the section icon does when you expand/collapse: tips on its side, spins around, bounces, flips, pulses, or stays still.'},
@@ -6545,8 +6568,16 @@ function toggleGearMenu(){
   document.body.appendChild(p);
   document.body.classList.add('viewpop-open');
   const r = btn.getBoundingClientRect();
-  p.style.left = (r.right + 10) + 'px';
-  p.style.bottom = Math.max(8, window.innerHeight - r.bottom) + 'px';
+  if (r.top < window.innerHeight / 2) {
+    /* The gear lives in the canvas bar now (the rail retired,
+       2026-12-30): the menu opens DOWNWARD from it, right-aligned
+       to the gear, instead of upward from the rail's foot. */
+    p.style.top = (r.bottom + 8) + 'px';
+    p.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+  } else {
+    p.style.left = (r.right + 10) + 'px';
+    p.style.bottom = Math.max(8, window.innerHeight - r.bottom) + 'px';
+  }
   /* Dave 2026-10-29: the rail card moved to the top of the phone screen
      (build 0622), so this bottom-anchored menu growing upward ran off
      the top edge - the Views header and the first rows unreachable
@@ -14732,10 +14763,6 @@ function initSbBrandSticky(){
   }
   window.addEventListener('resize', syncSbBrandStickyHeight);
 }
-function initGear(){
-  const g = document.getElementById('sb-gear');
-  if (g && !g.dataset.init) { g.dataset.init = '1'; g.addEventListener('click', () => { closeDumpPop(); toggleGearMenu(); }); }
-}
 /* Floating control at the bottom of the left sidebar — jump back to brand/search. */
 function initSbToTop(){
   const sb = document.getElementById('sidebar');
@@ -16011,7 +16038,7 @@ function initEdgeSwipeOpen(){
     if (!t || t.clientX > EDGE_PX) { track = null; return; }
     // Don't steal the hamburger / chrome taps in the top-left
     const el = document.elementFromPoint(t.clientX, t.clientY);
-    if (el && el.closest && el.closest('#menu-btn,#sb-tab,#sb-to-top,#sb-resize')) { track = null; return; }
+    if (el && el.closest && el.closest('#sb-tab,#sb-to-top,#sb-resize')) { track = null; return; }
     track = { id: t.identifier, x0: t.clientX, y0: t.clientY };
   }
   function onMove(e){
@@ -16060,7 +16087,7 @@ function initPanelSwipeGestures(){
     return null;
   }
   function blockedEl(el){
-    return !!(el && el.closest && el.closest('input,textarea,select,[contenteditable="true"],#bp-resize,#sb-resize,#sb-tab,#panel-open,#menu-btn'));
+    return !!(el && el.closest && el.closest('input,textarea,select,[contenteditable="true"],#bp-resize,#sb-resize,#sb-tab,#panel-open'));
   }
   function onStart(e){
     track = null;
@@ -17062,7 +17089,8 @@ document.addEventListener('click', e => {
     playVoiceSample(voiceId, e.target.closest('#bp-voice-preview'));
     return;
   }
-  if (e.target.closest && e.target.closest('#rail-expand')) { closeDumpPop(); setSidebarOpen(true); return; }
+  if (e.target.closest && e.target.closest('#sb-toggle')) { closeDumpPop(); closeRailViewPop(); setSidebarOpen(!isSidebarOpen()); return; }
+  if (e.target.closest && e.target.closest('#sb-gear')) { closeDumpPop(); toggleGearMenu(); return; }
   if (e.target.closest && e.target.closest('#panel-open')) {
     /* Dave 2026-10-21 (regression fix): reopening from the collapsed
        state must un-collapse first — openBuddy alone left bp-collapsed
@@ -17082,13 +17110,6 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#cb-find')) { toggleFind(); return; }
   if (e.target.closest && e.target.closest('#rail-prev')) { hpStep(-1); return; }
   if (e.target.closest && e.target.closest('#rail-next')) { hpStep(1); return; }
-  if (e.target.closest && e.target.closest('#menu-btn')) {
-    // State-dependent per Dave's rule: with the right (detail) panel open, the
-    // floating › closes it (same screen position as the drawer's open chevron).
-    const _vb = document.getElementById('view-buddy');
-    if (_vb && _vb.classList.contains('active') && (_vb.classList.contains('panel') || _vb.classList.contains('sheet'))) { closeDetail(); return; }
-    setSidebarOpen(!isSidebarOpen()); return;
-  }
   if (e.target.closest && e.target.closest('#sb-tab')) { setSidebarOpen(true); return; }
   if (e.target.closest && e.target.closest('#sb-scrim')) { setSidebarOpen(false); if (isDrawerNav()) { const _vb = document.getElementById('view-buddy'); if (_vb && _vb.classList.contains('active') && _vb.classList.contains('sheet')) closeDetail(); } return; }
   if (e.target.closest && e.target.closest('#bp-desktop')) { const m = S.sel.match(/^buddy:(.+)$/); if (m) saveToDesktop(m[1]); closeBpMoreMenu(); return; }
@@ -17612,7 +17633,7 @@ syncCollections();
 tipPoof();
 initTipJar();
 setTimeout(tipJarRace, 2500);
-initGear();
+
 initSbToTop();
 initBpToTop();
 initNerdSettings();
@@ -17671,11 +17692,9 @@ flushDumpQueue();
 <script>try{var _s=JSON.parse(localStorage.getItem('buddyTree.v3')||'{}');if(window.matchMedia&&window.matchMedia('(min-width:640px)').matches){if(_s.sbClosed)document.body.classList.add('sb-closed');if(_s.bpCollapsed)document.body.classList.add('bp-collapsed');}}catch(e){}</script>
 <script>try{if(window.matchMedia&&window.matchMedia('(max-width:639px)').matches)document.body.classList.add('boot-hold');if(!localStorage.getItem('buddyTree.v3'))document.body.classList.add('first-open');}catch(e){}</script>
 <div class="app">
-<button id="menu-btn" aria-label="Open sidebar">\u203a</button>
 <div id="sb-scrim"></div>
 <aside id="sidebar">
   <div id="ph-strip" role="navigation" aria-label="Buddy strip"></div>
-  <div id="rail-top"><button type="button" id="rail-expand" title="Expand sidebar" aria-label="Expand sidebar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>
   <div class="sb-scroll">
   <div class="sb-brand-sticky">
     <div id="sb-tools"><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
@@ -17695,8 +17714,6 @@ flushDumpQueue();
   <div class="nav-sec" id="collections-sec" hidden><h3>Collections</h3><div id="collection-nav"></div></div>
   </div>
   <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">\U0001FAD9</span> <span class="tiptext">Tip the jar</span></a></div>
-  <div id="rail-mid"><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button></div><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<div id="rail-bottom"><button id="sb-gear" title="Views and settings" aria-label="Views and settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 </aside>
 <div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
 <button type="button" id="sb-tab" title="Open sidebar" aria-label="Open sidebar"></button>
