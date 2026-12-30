@@ -6408,11 +6408,31 @@ function syncRailCurView(){
 }
 function railPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeRailViewPop(); } }
 function railPopOutside(e){ const p = document.getElementById('rail-viewpop'); if (p && !p.contains(e.target) && !e.target.closest('#rail-curview')) closeRailViewPop(); }
+/* Dave 2026-12-30: the outside-tap close above only listened on the
+   parent document - a tap landing in the homepage frame (the main
+   canvas, where an outside tap naturally lands) never reached it,
+   so the menu stayed open. The Recents menu's trio, mirrored:
+   listen inside the frame, re-attach on frame load, window blur as
+   backstop. */
+function railFrameTap(){ closeRailViewPop(); }
+function railPopBlur(){ closeRailViewPop(); }
+function railPopFrameAttach(){
+  const f = document.getElementById('homepage-frame'); if (!f) return;
+  try { const d = f.contentDocument; if (d) d.addEventListener('pointerdown', railFrameTap, true); } catch (e) {}
+}
+function railPopFrameLoad(){ if (document.getElementById('rail-viewpop')) railPopFrameAttach(); }
+function railPopFrameDetach(){
+  const f = document.getElementById('homepage-frame'); if (!f) return;
+  try { const d = f.contentDocument; if (d) d.removeEventListener('pointerdown', railFrameTap, true); } catch (e) {}
+  f.removeEventListener('load', railPopFrameLoad);
+}
 function closeRailViewPop(){
   const p = document.getElementById('rail-viewpop'); if (p) p.remove();
   document.body.classList.remove('viewpop-open');
   document.removeEventListener('pointerdown', railPopOutside, true);
   document.removeEventListener('keydown', railPopEsc, true);
+  railPopFrameDetach();
+  window.removeEventListener('blur', railPopBlur);
 }
 function viewPopHtml(){
   /* Scope x View (2026-11-15): the popover header names the current
@@ -6454,6 +6474,10 @@ function toggleRailViewPop(){
   p.addEventListener('click', e => { if (e.target.closest('[data-view]') || e.target.closest('[data-cview]')) closeRailViewPop(); });
   document.addEventListener('pointerdown', railPopOutside, true);
   document.addEventListener('keydown', railPopEsc, true);
+  railPopFrameAttach();
+  const fr3 = document.getElementById('homepage-frame');
+  if (fr3) fr3.addEventListener('load', railPopFrameLoad);
+  window.addEventListener('blur', railPopBlur);
 }
 /* Recents menu (Dave, 2026-10-21, Job 6): clock-history button; the
    popover lists the most recently visited buddies from S.recentBuddies
