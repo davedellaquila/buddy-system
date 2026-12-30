@@ -3183,6 +3183,27 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 .find-tab{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;box-shadow:0 2px 14px var(--shadow)}
 .find-tab:hover{border-color:var(--accent)}
 .find-tab.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+.find-tabwrap{display:inline-flex;align-items:center;gap:2px}
+.find-tab-gear{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:none;background:none;color:var(--muted);font-size:.75rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.find-tab-gear:hover{color:var(--accent);background:var(--ghost)}
+.find-newtab{border-style:dashed;color:var(--text2)}
+.find-pickhint{padding:10px 12px 0;font-size:.8125rem;color:var(--muted)}
+.find-pickbar{display:flex;align-items:center;gap:8px;padding:8px 12px 6px;flex-wrap:wrap}
+#find-coll-name{flex:1 1 150px;min-width:0;background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit;font-size:1rem;padding:7px 10px}
+.find-pickcount{font-size:.8125rem;color:var(--muted);white-space:nowrap}
+.find-pickbtn{flex:0 0 auto;padding:6px 14px;border-radius:999px;border:1px solid var(--text);background:var(--text);color:var(--bg);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer}
+.find-pickbtn[disabled]{opacity:.45;cursor:default}
+.find-pickbtn.ghost{background:var(--panel);color:var(--text);border-color:var(--border)}
+.find-pickbtn.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+.find-pickbtn.danger-ghost{background:var(--panel);color:#b3261e;border-color:var(--border)}
+.find-check{width:22px;height:22px;flex:0 0 auto;border-radius:6px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:transparent;font-size:.8125rem;font-weight:700}
+.find-row.picked .find-check{background:var(--accent);border-color:var(--accent);color:#fff}
+.find-row.picked{background:var(--wash)}
+.find-manage{padding:14px 12px 16px;display:flex;flex-direction:column;gap:6px}
+.find-manage-name{font-size:1rem;font-weight:700}
+.find-manage-sub{font-size:.8125rem;color:var(--muted)}
+.find-manage-row{font-size:.875rem;padding-top:6px}
+.find-manage-btns{display:flex;gap:8px;flex-wrap:wrap;padding-top:8px}
 .find-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:none;background:none;color:var(--text);font:inherit;cursor:pointer;text-align:left;border-radius:10px;box-sizing:border-box}
 .find-row:hover{background:var(--ghost)}
 .find-row:focus{background:var(--wash);outline:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -14848,11 +14869,12 @@ function findHi(text, words){
   });
   return segs.map(seg => seg[2] ? '<b>' + escHtml(text.slice(seg[0], seg[1])) + '</b>' : escHtml(text.slice(seg[0], seg[1]))).join('');
 }
-function findRowHtml(b, words){
+function findRowHtml(b, words, picked){
   const aka = effAka(b);
   const akaHit = words.length && aka.some(a => words.some(w => a.toLowerCase().includes(w)));
   const sub = akaHit ? 'a.k.a. ' + aka.join(', ') : (b.tagline || (aka.length ? 'a.k.a. ' + aka.join(', ') : ''));
-  return '<button type="button" class="find-row" data-find-buddy="' + b.id + '" role="option">'
+  return '<button type="button" class="find-row' + (picked === null || picked === undefined ? '' : (picked ? ' picked' : ' pick')) + '" data-find-buddy="' + b.id + '" role="option">'
+    + (picked === null || picked === undefined ? '' : '<span class="find-check" aria-hidden="true">&#10003;</span>')
     + '<span class="find-row-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '•') + '</span>'
     + '<span class="find-row-tx"><span class="find-row-name">' + findHi(dispName(b), words) + '</span>'
     + (sub ? '<span class="find-row-sub">' + findHi(sub, words) + '</span>' : '')
@@ -14863,26 +14885,154 @@ function findRowHtml(b, words){
    collections the shell maintains (the sidebar's scopes): Favorites,
    Flagged, Plans, All. Exactly one tab is selected; typing filters
    within the selected tab; Recent is the default on every open. */
-const FIND_TABS = [['recents', 'Recent'], ['favorites', 'Favorites'], ['flagged', 'Flagged'], ['plans', 'Plans'], ['all', 'All']];
+/* Dave 2026-12-30 (later): collections lean-in. The built-in tabs
+   grow to the full set Dave named - Recent, Need your attention
+   (buddies with open attention items, most items first), New (the
+   last 12 the registry took in, newest first - buddies.json appends
+   new records at the end, so registry order is arrival order),
+   System (the system's own buddies: kind root/meta, or living in
+   the buddy-system repo itself), Favorites, Flagged, All - and
+   readers can save their OWN collections alongside them, persisted
+   in S.collections (the shell's per-device store, the same place
+   Recents and arrangements live). */
+const FIND_TABS = [['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged'], ['all', 'All']];
 let findTab = 'recents';
+let findMode = 'browse'; /* browse | pick | manage */
+let manageId = null, manageConfirm = false;
+let pickSet = new Set(), pickEditId = null, pickNameDraft = '';
+function userCollections(){ return Array.isArray(S.collections) ? S.collections : []; }
+function findCollection(cid){ return userCollections().find(c => c.id === cid) || null; }
 function findTabIds(tab){
+  if (tab.startsWith('u:')) { const c = findCollection(tab.slice(2)); return c ? c.ids.slice() : []; }
   switch (tab) {
     case 'favorites': return favoriteIds();
     case 'flagged': return flaggedIds();
-    case 'plans': return planBuddyIds();
+    case 'attention': return BUDDIES.filter(b => unseenItems(b).length > 0)
+      .sort((a, b2) => (unseenItems(b2).length - unseenItems(a).length) || dispName(a).localeCompare(dispName(b2))).map(b => b.id);
+    case 'new': return BUDDIES.slice(-12).reverse().map(b => b.id);
+    case 'system': return BUDDIES.filter(b => b.kind === 'root' || b.kind === 'meta' || b.repo === 'buddy-system').map(b => b.id);
     case 'all': return BUDDIES.map(b => b.id);
     default: return recentsIds();
   }
 }
-function findTabLabel(tab){ const d = FIND_TABS.find(t => t[0] === tab); return d ? d[1] : 'Recent'; }
+function findTabLabel(tab){
+  if (tab.startsWith('u:')) { const c = findCollection(tab.slice(2)); return c ? c.name : 'Collection'; }
+  const d = FIND_TABS.find(t => t[0] === tab); return d ? d[1] : 'Recent';
+}
 function findTabEmpty(tab){
+  if (tab.startsWith('u:')) return 'This collection is empty.';
   switch (tab) {
     case 'favorites': return 'No favorites yet. Star a buddy from its panel and it will live here.';
     case 'flagged': return 'No flagged buddies yet. Open a buddy and tap the flag toggle in its panel.';
-    case 'plans': return 'No buddies are linked to a business plan yet.';
+    case 'attention': return 'Nothing needs your attention right now.';
+    case 'new': return 'No new buddies yet.';
+    case 'system': return 'No system buddies.';
     case 'all': return 'No buddies yet.';
     default: return 'No recent buddies yet.';
   }
+}
+function findTabsHtml(){
+  let h = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
+    + FIND_TABS.map(t => '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + '</button>').join('');
+  h += userCollections().map(c => {
+    const val = 'u:' + c.id;
+    const pill = '<button type="button" class="find-tab' + (findTab === val ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === val ? 'true' : 'false') + '" data-find-tab="' + val + '">' + escHtml(c.name) + '</button>';
+    if (findMode !== 'browse') return pill;
+    return '<span class="find-tabwrap">' + pill + '<button type="button" class="find-tab-gear" data-find-manage="' + c.id + '" title="Manage collection" aria-label="Manage ' + escHtml(c.name) + '">&#9881;</button></span>';
+  }).join('');
+  if (findMode === 'browse') h += '<button type="button" class="find-tab find-newtab" data-find-new aria-label="New collection">+ New collection</button>';
+  return h + '</div>';
+}
+function pickBarHtml(){
+  const n = pickSet.size;
+  return '<div class="find-pickhint">' + (pickEditId ? 'Edit collection - tap buddies to add or remove them.' : 'New collection - tap buddies to pick them, from any tab.') + '</div>'
+    + '<div class="find-pickbar"><input type="text" id="find-coll-name" placeholder="Collection name (optional)" value="' + escHtml(pickNameDraft) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'
+    + '<span class="find-pickcount">' + (n ? n + (n === 1 ? ' picked' : ' picked') : 'Pick at least one buddy') + '</span>'
+    + '<button type="button" class="find-pickbtn" data-pick-act="save"' + (n ? '' : ' disabled') + '>Save</button>'
+    + '<button type="button" class="find-pickbtn ghost" data-pick-act="cancel">Cancel</button></div>';
+}
+function manageHtml(){
+  const c = findCollection(manageId); if (!c) return '';
+  let h = '<div class="find-manage"><div class="find-manage-name">' + escHtml(c.name) + '</div>'
+    + '<div class="find-manage-sub">' + c.ids.filter(id => byId[id]).length + (c.ids.length === 1 ? ' buddy' : ' buddies') + '</div>';
+  if (manageConfirm) {
+    h += '<div class="find-manage-row">Delete this collection? The buddies themselves are not touched.</div>'
+      + '<div class="find-manage-btns"><button type="button" class="find-pickbtn danger" data-manage-act="delete-yes">Delete</button>'
+      + '<button type="button" class="find-pickbtn ghost" data-manage-act="back">Keep it</button></div>';
+  } else {
+    h += '<div class="find-manage-btns">'
+      + '<button type="button" class="find-pickbtn" data-manage-act="rename">Rename</button>'
+      + '<button type="button" class="find-pickbtn" data-manage-act="edit">Edit members</button>'
+      + '<button type="button" class="find-pickbtn danger-ghost" data-manage-act="delete">Delete</button>'
+      + '<button type="button" class="find-pickbtn ghost" data-manage-act="back">Back</button></div>';
+  }
+  return h + '</div>';
+}
+function startPick(editId, focusName){
+  findMode = 'pick'; manageId = null; manageConfirm = false;
+  pickEditId = editId || null;
+  const c = editId ? findCollection(editId) : null;
+  pickSet = new Set(c ? c.ids.filter(id => byId[id]) : []);
+  pickNameDraft = c ? c.name : '';
+  renderFindMenu();
+  const ni = document.getElementById('find-coll-name');
+  if (ni && focusName) { ni.focus(); ni.select(); return; }
+  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+}
+function togglePick(id){
+  if (pickSet.has(id)) pickSet.delete(id); else pickSet.add(id);
+  renderFindMenu();
+  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+}
+function autoCollectionName(){
+  const taken = new Set(userCollections().map(c => c.name));
+  let n = userCollections().length + 1;
+  while (taken.has('Collection ' + n)) n++;
+  return 'Collection ' + n;
+}
+function savePick(){
+  if (!pickSet.size) return;
+  const name = (pickNameDraft || '').trim() || autoCollectionName();
+  const ids = BUDDIES.filter(b => pickSet.has(b.id)).map(b => b.id);
+  let cid;
+  if (pickEditId) {
+    const c = findCollection(pickEditId);
+    if (c) { c.name = name; c.ids = ids; }
+    cid = pickEditId;
+  } else {
+    cid = 'c' + Date.now().toString(36);
+    if (!Array.isArray(S.collections)) S.collections = [];
+    S.collections.push({ id: cid, name: name, ids: ids });
+  }
+  save();
+  findMode = 'browse'; pickEditId = null;
+  findTab = 'u:' + cid;
+  renderFindMenu();
+  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+}
+function openManage(cid){
+  findMode = 'manage'; manageId = cid; manageConfirm = false;
+  findTab = 'u:' + cid;
+  renderFindMenu();
+  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+}
+function manageAction(act){
+  if (act === 'rename') { startPick(manageId, true); return; }
+  if (act === 'edit') { startPick(manageId, false); return; }
+  if (act === 'delete') { manageConfirm = true; renderFindMenu(); return; }
+  if (act === 'delete-yes') {
+    const cid = manageId;
+    S.collections = userCollections().filter(c => c.id !== cid);
+    save();
+    findMode = 'browse'; manageId = null; manageConfirm = false;
+    if (findTab === 'u:' + cid) findTab = 'recents';
+    renderFindMenu();
+    const fi = document.getElementById('find-input'); if (fi) fi.focus();
+    return;
+  }
+  findMode = 'browse'; manageId = null; manageConfirm = false;
+  renderFindMenu();
+  const fi = document.getElementById('find-input'); if (fi) fi.focus();
 }
 function renderFindMenu(){
   const menu = document.getElementById('find-menu'); if (!menu) return;
@@ -14890,17 +15040,17 @@ function renderFindMenu(){
   const q = input ? input.value : '';
   const words = (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const clear = document.getElementById('find-clear'); if (clear) clear.hidden = !q;
-  const tabs = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
-    + FIND_TABS.map(t => '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+  let body = findTabsHtml();
+  if (findMode === 'manage') { menu.innerHTML = body + manageHtml(); return; }
+  if (findMode === 'pick') body += pickBarHtml();
   let ids = findTabIds(findTab).filter(id => byId[id]);
   if (words.length) ids = ids.filter(id => buddyMatchesQuery(byId[id], q));
-  else if (findTab === 'recents') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
+  else if (findTab === 'recents' && findMode === 'browse') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
   else ids = ids.slice(0, 30);
-  let body;
-  if (ids.length) body = ids.map(id => findRowHtml(byId[id], words)).join('');
-  else if (words.length) body = '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '</div>';
-  else body = '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
-  menu.innerHTML = tabs + body;
+  if (ids.length) body += ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
+  else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '</div>';
+  else body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
+  menu.innerHTML = body;
 }
 /* Dave 2026-10-28, later the same day (superseding the morning's
    main-view centring): the palette centres on the WINDOW — placement is
@@ -14918,6 +15068,7 @@ function openFind(){
   positionFind();
   document.body.classList.add('find-open');
   findTab = 'recents';
+  findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null;
   renderFindMenu();
   const input = document.getElementById('find-input');
   if (input) { input.focus(); input.select(); }
@@ -14988,7 +15139,7 @@ function initFind(){
   const input = document.getElementById('find-input');
   input.addEventListener('input', renderFindMenu);
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const row = document.querySelector('#find-menu .find-row'); if (row) pickFindResult(row.getAttribute('data-find-buddy')); }
+    if (e.key === 'Enter') { const row = document.querySelector('#find-menu .find-row'); if (row) { if (findMode === 'pick') togglePick(row.getAttribute('data-find-buddy')); else if (findMode === 'browse') pickFindResult(row.getAttribute('data-find-buddy')); } }
     else if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!findRows().length) return;
       e.preventDefault();
@@ -14998,10 +15149,32 @@ function initFind(){
   document.getElementById('find-clear').addEventListener('click', () => { input.value = ''; renderFindMenu(); input.focus(); });
   document.getElementById('find-close').addEventListener('click', closeFind);
   menu.addEventListener('click', e => {
+    const newb = e.target.closest('[data-find-new]');
+    if (newb) { startPick(null, true); return; }
+    const gear = e.target.closest('[data-find-manage]');
+    if (gear) { openManage(gear.getAttribute('data-find-manage')); return; }
+    const mact = e.target.closest('[data-manage-act]');
+    if (mact) { manageAction(mact.getAttribute('data-manage-act')); return; }
+    const pk = e.target.closest('[data-pick-act]');
+    if (pk) { if (pk.getAttribute('data-pick-act') === 'save') savePick(); else { findMode = 'browse'; pickEditId = null; renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); } return; }
     const tab = e.target.closest('[data-find-tab]');
-    if (tab) { findTab = tab.getAttribute('data-find-tab'); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
-    const row = e.target.closest('[data-find-buddy]'); if (row) pickFindResult(row.getAttribute('data-find-buddy'));
+    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
+    const row = e.target.closest('[data-find-buddy]');
+    if (row) { const id = row.getAttribute('data-find-buddy'); if (findMode === 'pick') togglePick(id); else if (findMode === 'browse') pickFindResult(id); return; }
   });
+  menu.addEventListener('input', e => { if (e.target.id === 'find-coll-name') pickNameDraft = e.target.value; });
+  menu.addEventListener('keydown', e => {
+    if (findMode !== 'pick') return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = e.target.closest && e.target.closest('[data-find-buddy]');
+    if (!row) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = row.getAttribute('data-find-buddy');
+    if (pickSet.has(id)) pickSet.delete(id); else pickSet.add(id);
+    renderFindMenu();
+    const r2 = document.querySelector('#find-menu [data-find-buddy="' + id + '"]');
+    if (r2) r2.focus();
+  }, true);
   /* Dave 2026-10-25: Tab cycles the suggestion list, like the buddy panel —
      Tab/Shift+Tab and the arrow keys move through the rows and wrap around;
      typing a character while a row is focused jumps back to the input. */
@@ -15028,7 +15201,7 @@ function initFind(){
   scrim.addEventListener('click', closeFind);
   window.addEventListener('resize', () => { if (isFindOpen()) positionFind(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isFindOpen()) { e.preventDefault(); e.stopPropagation(); closeFind(); }
+    if (e.key === 'Escape' && isFindOpen()) { e.preventDefault(); e.stopPropagation(); if (findMode !== 'browse') { findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null; renderFindMenu(); } else closeFind(); }
   }, true);
 }
 function isDrawerNav(){ return window.matchMedia('(max-width:639px)').matches; }
