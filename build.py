@@ -385,6 +385,14 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
   padding:10px 0;background:transparent;border-bottom:1px solid transparent}
+/* Dave 2026-12-30: spacing to the right of the info icon - homepage mode
+   zeroes #main's padding (the framed page runs full-bleed), which left
+   the bar's right cluster flush against the view's right edge on his
+   iPad. The bar keeps the global side margin on its right in homepage
+   mode; the token-pill rule below (same specificity, later) still wins
+   when the token pill is showing. */
+body:has(#main.homepage-mode):has(#view-project.active) #canvas-bar{padding-right:var(--sidemargin)}
+body:has(#token-pill):has(#main.homepage-mode):has(#view-project.active) #canvas-bar{padding-right:148px}
 /* Dave 2026-12-28 (the minibar treatment, from the database pages'
    minimized filter bar): the bar paints no band of its own - background
    and hairline transparent, box size unchanged - so the crumb text and
