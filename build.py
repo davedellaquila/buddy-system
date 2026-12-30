@@ -4349,13 +4349,16 @@ function renderCanvasHeader(){
       + cbSwitchHtml();
     return;
   }
-  let h = '<div class="cb-crumb"><b>' + escHtml(scopeLabel()) + '</b><span class="cb-dot">\u00b7</span><span>' + escHtml(viewLabel(v)) + '</span>';
-  if (S.scope && S.scope !== 'all') h += '<button type="button" class="cb-clear" data-clear-scope title="Clear scope (back to All buddies)" aria-label="Clear scope">\u00d7</button>';
-  h += '<span class="cb-count">\u2014 ' + scopeCount() + (scopeCount() === 1 ? ' buddy' : ' buddies') + '</span>';
+    /* Dave 2026-12-30: the crumb/status line is gone ("this info is not
+     adding much value"). The bar keeps its controls - the needs-attention
+     badge, the Buddy home / Front page pill, the gallery back button and
+     the pill group. An active search stays clearable from the search
+     surfaces themselves (the sidebar box's own clear, the find panel's
+     clear); other scopes switch in the sidebar's Scope section. */
+  let h = '';
   if (v === 'project' && S.homeMode !== 'gallery') {
     const b = byId[projectId()];
     if (b) {
-      h += '<span class="cb-count">\u2014 ' + escHtml(dispName(b)) + '</span>';
       /* The paperwork never goes invisible (Dave 2026-12-30): the
          buddy's needs-attention count rides the shell chrome on the
          front page and the homepage alike. */
@@ -4368,7 +4371,7 @@ function renderCanvasHeader(){
     }
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
   }
-  bar.innerHTML = h + '</div>' + cbSwitchHtml();
+  bar.innerHTML = h + cbSwitchHtml();
 }
 function galleryStatusLine(b){
   const un = unseenItems(b);
@@ -16322,12 +16325,6 @@ document.addEventListener('click', e => {
   if (scb) { setScope(scb.dataset.scope); return; }
   const cvb = e.target.closest('[data-cview]');
   if (cvb) { setCompView(cvb.dataset.cview); return; }
-  const csb = e.target.closest('[data-clear-scope]');
-  if (csb) {
-    if (S.scope === 'search') { const bsEl = document.getElementById('buddy-search'); if (bsEl) { bsEl.value = ''; bsEl.dispatchEvent(new Event('input', {bubbles: true})); } }
-    else setScope('all');
-    return;
-  }
   const cbb = e.target.closest('[data-cb-back]');
   if (cbb) { show('view:' + (S.lastCompView || 'tree')); return; }
   const gbk = e.target.closest('[data-gal-back]');
