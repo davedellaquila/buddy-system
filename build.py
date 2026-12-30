@@ -3203,6 +3203,9 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 .find-tab-badge{background:var(--amber-bg);color:var(--amber-tx);border:1px solid var(--amber-bd);border-radius:999px;padding:0 6px;font-size:.72rem;font-weight:700;margin-left:2px}
 .find-tabwrap{display:inline-flex;align-items:center;gap:2px}
 .find-tab-gear{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:none;background:none;color:var(--muted);font-size:.75rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.find-tab, .find-tabwrap{touch-action:none}
+#find-menu .dragging{opacity:.5;outline:2px dashed var(--accent);outline-offset:1px}
+body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-tab-gear:hover{color:var(--accent);background:var(--ghost)}
 .find-newtab{border-style:dashed;color:var(--text2)}
 .find-pickhint{padding:10px 12px 0;font-size:.8125rem;color:var(--muted)}
@@ -15036,15 +15039,32 @@ function attentionBadgeHtml(){
   const n = BUDDIES.reduce((sum, b) => sum + unseenItems(b).length, 0);
   return n ? ' <span class="find-tab-badge">' + n + '</span>' : '';
 }
+function orderedFindTabKeys(){
+  /* Dave 2026-12-30: the find panel's pills are drag-to-arrange; the
+     order persists per-device in S.findTabOrder. The factory default
+     is the built-in order (All first) followed by Dave's collections
+     in their stored order - All first is the DEFAULT, not a pin:
+     once Dave drags, his arrangement is the order. Keys of deleted
+     collections drop out; new collections append at the end. */
+  const builtins = FIND_TABS.map(t => t[0]);
+  const users = userCollections().map(c => 'u:' + c.id);
+  const valid = new Set([...builtins, ...users]);
+  const out = [];
+  if (Array.isArray(S.findTabOrder)) for (const k of S.findTabOrder) if (valid.has(k) && !out.includes(k)) out.push(k);
+  for (const k of [...builtins, ...users]) if (!out.includes(k)) out.push(k);
+  return out;
+}
 function findTabsHtml(){
-  let h = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
-    + FIND_TABS.map(t => '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + (t[0] === 'attention' ? attentionBadgeHtml() : '') + '</button>').join('');
-  h += userCollections().filter(c => !c.pinned || c.pinned.find !== false).map(c => {
+  const byKey = {};
+  for (const t of FIND_TABS) byKey[t[0]] = '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + (t[0] === 'attention' ? attentionBadgeHtml() : '') + '</button>';
+  for (const c of userCollections()) {
+    if (c.pinned && c.pinned.find === false) continue;
     const val = 'u:' + c.id;
     const pill = '<button type="button" class="find-tab' + (findTab === val ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === val ? 'true' : 'false') + '" data-find-tab="' + val + '">' + escHtml(c.name) + '</button>';
-    if (findMode !== 'browse') return pill;
-    return '<span class="find-tabwrap">' + pill + '<button type="button" class="find-tab-gear" data-find-manage="' + c.id + '" title="Manage collection" aria-label="Manage ' + escHtml(c.name) + '">&#9881;</button></span>';
-  }).join('');
+    byKey[val] = findMode !== 'browse' ? pill : '<span class="find-tabwrap">' + pill + '<button type="button" class="find-tab-gear" data-find-manage="' + c.id + '" title="Manage collection" aria-label="Manage ' + escHtml(c.name) + '">&#9881;</button></span>';
+  }
+  let h = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
+    + orderedFindTabKeys().map(k => byKey[k] || '').join('');
   if (findMode === 'browse' && userCollections().length) h += '<button type="button" class="find-tab" data-find-manage="" title="Manage collections" aria-label="Manage collections">&#9881;</button>';
   if (findMode === 'browse') h += '<button type="button" class="find-tab find-newtab" data-find-new aria-label="New collection">+ New collection</button>';
   return h + '</div>';
@@ -15441,6 +15461,58 @@ function initFind(){
   });
   document.getElementById('find-clear').addEventListener('click', () => { input.value = ''; renderFindMenu(); input.focus(); });
   document.getElementById('find-close').addEventListener('click', closeFind);
+  /* Dave 2026-12-30: drag the tab pills to rearrange the row.
+     Pointer based (mouse + touch): a press that moves past a small
+     threshold becomes a drag - the unit (a collection's wrap, gear
+     included, or a bare built-in pill) live-reorders among its
+     siblings; on release the order saves to S.findTabOrder and the
+     menu re-renders. A press that doesn't move stays an ordinary
+     tap: selection, the collection gears, and pick mode are
+     untouched. The click a real drag leaves behind is swallowed
+     once, so a rearranged pill doesn't also select itself. */
+  let findDrag = null, findDragSwallow = false;
+  const findUnits = strip => [...strip.querySelectorAll(':scope > .find-tabwrap, :scope > .find-tab[data-find-tab]')];
+  const unitKey = u => { const b = u.hasAttribute('data-find-tab') ? u : u.querySelector('[data-find-tab]'); return b ? b.getAttribute('data-find-tab') : null; };
+  menu.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button > 0) return;
+    if (e.target.closest('[data-find-manage], [data-find-new]')) return;
+    const btn = e.target.closest('[data-find-tab]'); if (!btn) return;
+    findDrag = { unit: btn.closest('.find-tabwrap') || btn, x: e.clientX, y: e.clientY, pid: e.pointerId, moved: false };
+  });
+  menu.addEventListener('pointermove', e => {
+    if (!findDrag || e.pointerId !== findDrag.pid) return;
+    if (!findDrag.moved) {
+      if (Math.hypot(e.clientX - findDrag.x, e.clientY - findDrag.y) < 7) return;
+      findDrag.moved = true;
+      findDrag.unit.classList.add('dragging');
+      document.body.classList.add('find-dragging');
+      try { menu.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    const strip = findDrag.unit.parentElement; if (!strip) return;
+    const others = findUnits(strip).filter(u => u !== findDrag.unit);
+    const after = others.find(u => { const r = u.getBoundingClientRect(); return e.clientY < r.top - 2 || (e.clientY <= r.bottom + 2 && e.clientX < r.left + r.width / 2); });
+    if (after) strip.insertBefore(findDrag.unit, after);
+    else {
+      const tail = strip.querySelector(':scope > [data-find-manage=""]') || strip.querySelector(':scope > [data-find-new]');
+      if (tail) strip.insertBefore(findDrag.unit, tail); else strip.appendChild(findDrag.unit);
+    }
+  });
+  const findDragEnd = commit => {
+    if (!findDrag) return;
+    const d = findDrag; findDrag = null;
+    d.unit.classList.remove('dragging'); document.body.classList.remove('find-dragging');
+    if (!commit || !d.moved) return;
+    const strip = d.unit.parentElement; if (!strip) return;
+    const keys = findUnits(strip).map(unitKey).filter(Boolean);
+    const rest = orderedFindTabKeys().filter(k => !keys.includes(k));
+    S.findTabOrder = keys.concat(rest); save();
+    findDragSwallow = true;
+    renderFindMenu();
+  };
+  menu.addEventListener('pointerup', () => findDragEnd(true));
+  menu.addEventListener('pointercancel', () => findDragEnd(false));
+  menu.addEventListener('click', e => { if (findDragSwallow) { findDragSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
   menu.addEventListener('click', e => {
     const newb = e.target.closest('[data-find-new]');
     if (newb) { startPick(null, true); return; }
