@@ -314,8 +314,8 @@ body.sb-anchored #sidebar{left:0;background:var(--panel);border-left:none;border
    identically in both panel styles (and like the footer discs). The
    OPEN anchored sidebar keeps its solid panel (the rule above). */
 body.sb-closed.sb-anchored #sidebar{top:12px;bottom:12px;left:12px;height:auto;max-height:none;transform:none;padding:0;background:none;border:none;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-body.sb-closed.sb-anchored #rail-top, body.sb-closed.sb-anchored #rail-mid{pointer-events:none}
-body.sb-closed.sb-anchored #rail-top button, body.sb-closed.sb-anchored #rail-mid button{pointer-events:auto}
+body.sb-closed.sb-anchored #rail-top, body.sb-closed.sb-anchored #rail-mid, body.sb-closed.sb-anchored #rail-hpnav{pointer-events:none}
+body.sb-closed.sb-anchored #rail-top button, body.sb-closed.sb-anchored #rail-mid button, body.sb-closed.sb-anchored #rail-hpnav button{pointer-events:auto}
 body.sb-anchored #sidebar .brand, body.sb-anchored #sidebar .sb-tipjar{background:var(--panel)}
 body.sb-anchored #sb-resize{left:calc(var(--sbw, 336px) - 20px)} /* anchored sidebar is flush to the viewport edge (left:0) — no 12px offset to add (2026-10-28) */
 /* Anchored sidebar yield (Dave, 2026-10-20): in Anchored the sidebar is a
@@ -1315,13 +1315,27 @@ body:has(#field-settings.show) #hp-back{display:none !important}
    stack and spacing. It wakes in exactly the contexts #hp-nav wakes in; the
    footer cluster steps aside only where the rail can actually show (desktop:
    sb-closed; phone: the floating cluster), so the nav never vanishes. */
-#rail-hpnav{display:none}
+/* Dave 2026-12-30: the prev/next pair leaves the mid cluster and
+   centers AS A GROUP on the rail's vertical midpoint - its own
+   absolutely positioned column at top:50% of the strip, pulled back
+   by half its own height, pair spacing (6px) unchanged. It used to
+   ride inside #rail-mid as display:contents; as a sibling it needs
+   the rail-visible contexts (sb-closed on desktop, dock closed on
+   phone) spelled into its show rules, which the mid cluster's own
+   display used to provide. */
+#rail-hpnav{display:none;position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);flex-direction:column;align-items:center;gap:6px}
 #rail-hpnav button:disabled{opacity:.35;cursor:default}
 #rail-hpnav button:disabled:active{transform:none}
-body.hp-rail:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #rail-hpnav,
-body.hp-rail:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #rail-hpnav,
-body.hp-rail:not(.standalone):has(#view-tree.active) #rail-hpnav,
-body.hp-rail:not(.standalone):has(#view-buddy.sheet.active) #rail-hpnav{display:contents}
+body.sb-closed.hp-rail:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #rail-hpnav,
+body.sb-closed.hp-rail:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #rail-hpnav,
+body.sb-closed.hp-rail:not(.standalone):has(#view-tree.active) #rail-hpnav,
+body.sb-closed.hp-rail:not(.standalone):has(#view-buddy.sheet.active) #rail-hpnav{display:flex}
+@media (max-width:639px){
+body:not(.standalone):not(.ph-left-open):not(.ph-right-open).hp-rail:has(#main.homepage-mode):has(#view-project.active) #rail-hpnav,
+body:not(.standalone):not(.ph-left-open):not(.ph-right-open).hp-rail:not(.bp-collapsed):has(#view-buddy.panel.active) #rail-hpnav,
+body:not(.standalone):not(.ph-left-open):not(.ph-right-open).hp-rail:has(#view-tree.active) #rail-hpnav,
+body:not(.standalone):not(.ph-left-open):not(.ph-right-open).hp-rail:has(#view-buddy.sheet.active) #rail-hpnav{display:flex}
+}
 body.hp-rail:has(#field-settings.show) #rail-hpnav{display:none !important}
 @media (min-width:640px){
 body.hp-rail.sb-closed:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #hp-nav,
@@ -2673,8 +2687,8 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
        solid card, unchanged - every rule here is :not(.sb-anchored). */
     .rail-div{display:none}
     body.sb-closed:not(.sb-anchored) #sidebar{top:12px;bottom:12px;height:auto;max-height:none;transform:none;padding:0;background:none;border:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-    body.sb-closed:not(.sb-anchored) #rail-top,body.sb-closed:not(.sb-anchored) #rail-mid,body.sb-closed:not(.sb-anchored) #rail-bottom{pointer-events:none}
-    body.sb-closed:not(.sb-anchored) #rail-top button,body.sb-closed:not(.sb-anchored) #rail-mid button,body.sb-closed:not(.sb-anchored) #rail-bottom button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
+    body.sb-closed:not(.sb-anchored) #rail-top,body.sb-closed:not(.sb-anchored) #rail-mid,body.sb-closed:not(.sb-anchored) #rail-bottom,body.sb-closed:not(.sb-anchored) #rail-hpnav{pointer-events:none}
+    body.sb-closed:not(.sb-anchored) #rail-top button,body.sb-closed:not(.sb-anchored) #rail-mid button,body.sb-closed:not(.sb-anchored) #rail-bottom button,body.sb-closed:not(.sb-anchored) #rail-hpnav button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
     body.sb-closed:not(.sb-anchored) #rail-top{padding:0 8px}
     body.sb-closed #rail-mid{position:absolute;top:104px;left:0;right:0;transform:none;margin-top:0;border-top:none;padding:0 8px;gap:12px} /* Dave 2026-10-30: the mid cluster rides directly under the expand disc (44px disc + 12px gap = 56, the footer cluster's spacing) - one tight top cluster, no longer vertically centered. Scoped to both panel styles since the card-drop below: anchored collapsed uses this same geometry. Dave 2026-12-30: the top is 104 now, not 56 - the Back disc joined #rail-top under the expand chevron (44 + 12 + 44 + 12), and the mid cluster starts below it instead of on top of it. */
     #rail-viewpop{position:fixed;z-index:120;min-width:196px;max-height:calc(100dvh - 16px);overflow-y:auto;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
@@ -3421,8 +3435,8 @@ html.light .wc-got{background:#007AFF}
      44px button) sits on the info icon's center line (top:12px + 22px
      = 34px). The card still hugs its cluster; only the anchor moved. */
   body:not(.standalone):not(.ph-left-open) #sidebar{top:1px;bottom:0;height:auto;max-height:none;left:6px;width:60px;transform:none;border:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-  body:not(.standalone):not(.ph-left-open) #rail-top,body:not(.standalone):not(.ph-left-open) #rail-mid,body:not(.standalone):not(.ph-left-open) #rail-bottom{pointer-events:none}
-  body:not(.standalone):not(.ph-left-open) #rail-top button,body:not(.standalone):not(.ph-left-open) #rail-mid button,body:not(.standalone):not(.ph-left-open) #rail-bottom button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
+  body:not(.standalone):not(.ph-left-open) #rail-top,body:not(.standalone):not(.ph-left-open) #rail-mid,body:not(.standalone):not(.ph-left-open) #rail-bottom,body:not(.standalone):not(.ph-left-open) #rail-hpnav{pointer-events:none}
+  body:not(.standalone):not(.ph-left-open) #rail-top button,body:not(.standalone):not(.ph-left-open) #rail-mid button,body:not(.standalone):not(.ph-left-open) #rail-bottom button,body:not(.standalone):not(.ph-left-open) #rail-hpnav button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
   body:not(.standalone):not(.ph-left-open) #rail-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 0 0}
   body:not(.standalone):not(.ph-left-open) #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:12px;left:0;right:0}
   body:not(.standalone):not(.ph-left-open) #rail-mid{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;border-top:none;margin-top:0;position:absolute;top:115px;left:0;right:0;transform:none} /* Dave 2026-10-30: same tight top cluster as desktop, footer-matched spacing - 67 = 11px rail-top pad + 44px disc + 12px gap (sidebar-relative; the disc itself sits at viewport 12..56, center y=34). Dave 2026-12-30: 115 now - the Back disc joined #rail-top (11 + 44 + 4 gap + 44 + 12). */
@@ -3605,7 +3619,7 @@ html.light .wc-got{background:#007AFF}
   <div class="nav-sec" id="plans-sec"><h3 style="cursor:pointer" id="plans-toggle"><span id="plans-arrow">›</span> Business Plans</h3><div id="plan-nav"></div></div>
   </div>
   <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">🫙</span> <span class="tiptext">Tip the jar</span></a></div>
-  <div id="rail-mid"><button type="button" id="rail-curview" title="Current view" aria-label="Current view - tap to switch views"></button><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+  <div id="rail-mid"><button type="button" id="rail-curview" title="Current view" aria-label="Current view - tap to switch views"></button><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button></div><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div id="rail-bottom"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 </aside>
 <div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
@@ -6053,7 +6067,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2009';
+  const buildNum = '20261230.2016';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8876,7 +8890,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2009</div>'
+    + '<div class="bp-build">Build 20261230.2016</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12032,7 +12046,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2009</div>'
+    + '<div class="bp-build">Build 20261230.2016</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15970,14 +15984,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2009') {
+      if (serverBuild && serverBuild !== '20261230.2016') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2009';
+      const myBuild = '20261230.2016';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2009' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2016' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16047,7 +16061,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2009';
+  const myBuild = '20261230.2016';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
