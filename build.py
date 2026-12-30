@@ -3227,7 +3227,11 @@ body.find-sized #find-menu{max-height:none}
 #find-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;z-index:5}
 #find-grip::before{content:'';position:absolute;right:4px;bottom:4px;width:14px;height:14px;background:linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 57%, transparent 57%, transparent 71%, var(--muted) 71%, var(--muted) 78%, transparent 78%, transparent 92%, var(--muted) 92%);opacity:.8}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
-.find-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 12px 6px}
+.find-tabs{display:flex;flex-wrap:nowrap;gap:6px;padding:12px 12px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.find-tabs::-webkit-scrollbar{display:none}
+.find-tabs.scrolled{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.find-tabs.end{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}
+.find-tabs.fits{-webkit-mask-image:none;mask-image:none}
 .find-tab{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;box-shadow:0 2px 14px var(--shadow)}
 .find-tab:hover{border-color:var(--accent)}
 .find-tab.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
@@ -15615,6 +15619,22 @@ function findDocRowsHtml(words){
   }).join('');
 }
 function openFindView(v){ closeFind(); show('view:' + v); }
+function updateFindTabsFade(){
+  const strip = document.querySelector('#find-menu .find-tabs'); if (!strip) return;
+  const fits = strip.scrollWidth <= strip.clientWidth + 2;
+  strip.classList.toggle('fits', fits);
+  strip.classList.toggle('scrolled', !fits && strip.scrollLeft > 4);
+  strip.classList.toggle('end', !fits && strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+}
+function afterFindTabsRender(menu){
+  updateFindTabsFade();
+  const strip = menu.querySelector('.find-tabs'); if (!strip) return;
+  const sel = strip.querySelector('.find-tab.sel'); if (!sel) return;
+  const sr = strip.getBoundingClientRect(), pr = sel.getBoundingClientRect();
+  if (pr.left < sr.left + 2) strip.scrollLeft -= (sr.left - pr.left + 10);
+  else if (pr.right > sr.right - 2) strip.scrollLeft += (pr.right - sr.right + 10);
+  updateFindTabsFade();
+}
 function renderFindMenu(){
 
   const menu = document.getElementById('find-menu'); if (!menu) return;
@@ -15624,7 +15644,7 @@ function renderFindMenu(){
   const words = (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const clear = document.getElementById('find-clear'); if (clear) clear.hidden = !q;
   let body = findTabsHtml();
-  if (findMode === 'manage') { menu.innerHTML = body + manageHtml(); return; }
+  if (findMode === 'manage') { menu.innerHTML = body + manageHtml(); afterFindTabsRender(menu); return; }
   if (findMode === 'pick') body += pickBarHtml();
   let ids = findTabIds(findTab).filter(id => byId[id]);
   if (words.length) ids = ids.filter(id => buddyMatchesQuery(byId[id], q));
@@ -15639,6 +15659,7 @@ function renderFindMenu(){
   else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '<br><button type="button" class="find-addobj" data-find-add="' + escHtml(q.trim()) + '">Add "' + escHtml(q.trim()) + '"...</button></div>';
   else body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
   menu.innerHTML = body;
+  afterFindTabsRender(menu);
 }
 /* Dave 2026-10-28, later the same day (superseding the morning's
    main-view centring): the palette centres on the WINDOW — placement is
@@ -15825,6 +15846,7 @@ function initFind(){
   let findDrag = null, findDragSwallow = false;
   const findUnits = strip => [...strip.querySelectorAll(':scope > .find-tabwrap, :scope > .find-tab[data-find-tab]')];
   const unitKey = u => { const b = u.hasAttribute('data-find-tab') ? u : u.querySelector('[data-find-tab]'); return b ? b.getAttribute('data-find-tab') : null; };
+  menu.addEventListener('scroll', e => { if (e.target && e.target.classList && e.target.classList.contains('find-tabs')) updateFindTabsFade(); }, true);
   menu.addEventListener('pointerdown', e => {
     if (e.button !== undefined && e.button > 0) return;
     if (e.target.closest('[data-find-manage], [data-find-new]')) return;
@@ -15841,6 +15863,9 @@ function initFind(){
       try { menu.setPointerCapture(e.pointerId); } catch (err) {}
     }
     const strip = findDrag.unit.parentElement; if (!strip) return;
+    const sr0 = strip.getBoundingClientRect();
+    if (e.clientX < sr0.left + 40) strip.scrollLeft -= 12;
+    else if (e.clientX > sr0.right - 40) strip.scrollLeft += 12;
     const others = findUnits(strip).filter(u => u !== findDrag.unit);
     const after = others.find(u => { const r = u.getBoundingClientRect(); return e.clientY < r.top - 2 || (e.clientY <= r.bottom + 2 && e.clientX < r.left + r.width / 2); });
     if (after) strip.insertBefore(findDrag.unit, after);
