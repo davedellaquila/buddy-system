@@ -4435,15 +4435,26 @@ function cbSwitchHtml(){
     + '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
 }
+function setBarHtml(bar, html){
+  /* Dave 2026-12-30 (flash fix): renderNav calls the header render on
+     every nav refresh - including opening the buddy panel, where the
+     bar's content does not change. Rebuilding anyway destroyed and
+     recreated the pills in one frame, so the info icon blinked out
+     under the click (the open-only flash; closing never re-renders,
+     so it never flashed). Write only on a real change. */
+  if (bar._cbHtml === html) return;
+  bar._cbHtml = html;
+  bar.innerHTML = html;
+}
 function renderCanvasHeader(){
   const bar = document.getElementById('canvas-bar');
   if (!bar) return;
   const v = S.view || 'tree';
   if (isSysView(v) || v === 'plans' || v === 'collection') {
     const collHdr = v === 'collection' ? currentCollection() : null;
-    bar.innerHTML = '<div class="cb-crumb"><b>' + escHtml(collHdr ? collHdr.name : viewLabel(v)) + '</b><span class="cb-dot">\u00b7</span><span class="cb-count">' + (collHdr ? 'Collection' : 'System') + '</span>'
+    setBarHtml(bar, '<div class="cb-crumb"><b>' + escHtml(collHdr ? collHdr.name : viewLabel(v)) + '</b><span class="cb-dot">\u00b7</span><span class="cb-count">' + (collHdr ? 'Collection' : 'System') + '</span>'
       + '<button type="button" class="cb-clear" data-cb-back title="Back to ' + escHtml(viewLabel(S.lastCompView || 'tree')) + '" aria-label="Back">\u00d7</button></div>'
-      + cbSwitchHtml();
+      + cbSwitchHtml());
       return;
   }
     /* Dave 2026-12-30: the crumb/status line is gone ("this info is not
@@ -4468,7 +4479,7 @@ function renderCanvasHeader(){
     }
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
   }
-  bar.innerHTML = h + cbSwitchHtml();
+  setBarHtml(bar, h + cbSwitchHtml());
 }
 function galleryStatusLine(b){
   const un = unseenItems(b);
