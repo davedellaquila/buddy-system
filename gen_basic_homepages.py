@@ -61,8 +61,11 @@ by_id = {b['id']: b for b in d['buddies']}
 BASE_URL = 'https://davedellaquila.github.io/buddy-system/'
 CRUMB_STYLE = ("padding:14px 20px 0;font-family:-apple-system,BlinkMacSystemFont,"
                "'Segoe UI',sans-serif;font-size:14px;line-height:1.4;")
-KIDS_STYLE = ("padding:6px 20px 0;font-family:-apple-system,BlinkMacSystemFont,"
-              "'Segoe UI',sans-serif;font-size:14px;line-height:1.9;")
+KIDS_STYLE = ("padding:18px 20px 26px;font-family:-apple-system,BlinkMacSystemFont,"
+              "'Segoe UI',sans-serif;font-size:14px;line-height:1.4;"
+              "border-top:1px solid rgba(127,127,127,.25);margin-top:28px;")
+KIDS_ROW_STYLE = ("display:block;padding:7px 10px;border-radius:8px;"
+                  "color:inherit;text-decoration:none;")
 
 def eff_parents(b):
     ps = list(b.get('parents') or [])
@@ -86,19 +89,27 @@ def family_nav(b):
         parts.append('<nav data-buddy-crumb style="%s">'
                      '<a href="%sastro/" style="color:inherit;opacity:.65;text-decoration:none;">← Astro</a>'
                      '</nav>' % (CRUMB_STYLE, BASE_URL))
+    return '\n'.join(parts)
+
+def family_kids(b):
+    """Children of this buddy as a LIST at the foot of the homepage
+    (Dave 2026-12-30: the family tree sits near the bottom of the
+    admin page, one child per row - not a wrapped run of names at the
+    top). Slotted into the template after the footer."""
+    bid = b['id']
     kids = sorted(
         (x for x in d['buddies'] if bid in eff_parents(x)),
         key=lambda x: x.get('name', ''))
-    if kids:
-        links = ' '.join(
-            '<a href="%s%s/" style="color:inherit;text-decoration:none;margin-right:14px;white-space:nowrap;">%s %s</a>'
-            % (BASE_URL, k['id'], k.get('icon', ''),
-               html.escape(k.get('name', k['id'])))
-            for k in kids)
-        parts.append('<nav data-buddy-kids style="%s">'
-                     '<span style="opacity:.65;">Children:</span> %s</nav>'
-                     % (KIDS_STYLE, links))
-    return '\n'.join(parts)
+    if not kids:
+        return ''
+    rows = '\n'.join(
+        '<a href="%s%s/" style="%s">%s %s</a>'
+        % (BASE_URL, k['id'], KIDS_ROW_STYLE, k.get('icon', ''),
+           html.escape(k.get('name', k['id'])))
+        for k in kids)
+    return ('<nav data-buddy-kids style="%s">'
+            '<div style="opacity:.65;margin:0 0 6px;">Children:</div>%s</nav>'
+            % (KIDS_STYLE, rows))
 
 # ---------------------------------------------------------------------------
 # Dump box: self-contained brain-dump snippet (HTML+CSS+JS).
@@ -1350,6 +1361,7 @@ h2 {{ font-size: 22px; margin: 32px 0 16px; }}
 Generated {date} · Part of the Buddy System<br>
 <a href="about.html">About · the full record →</a>
 </div>
+{family_kids}
 {dumpbox_js}
 {attn_js}
 {files_js}
@@ -1793,6 +1805,7 @@ for b in d['buddies']:
         tagline=tagline,
         mission=mission,
         family_nav=family_nav(b),
+        family_kids=family_kids(b),
         attention_section=attention_section,
         skills_section=skills_section,
         children_section=children_section,
