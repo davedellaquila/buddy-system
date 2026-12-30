@@ -7669,13 +7669,28 @@ function renderPrivateHomepage(pv, b){
       frame.title = b.name + ' homepage';
       frame.style.opacity = '0';
       frame.style.transition = 'opacity 180ms ease-in';
-      frame.addEventListener('load', () => { frame.style.opacity = '1'; });
+      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); });
       note.replaceWith(frame);
       frame.src = privBlobUrl;
     })
     .catch(err => {
       note.textContent = 'Could not load the private homepage (' + (err.message || err) + '). Check the token on this device, or use the GitHub link below.';
     });
+}
+/* Dave 2026-12-30: a framed homepage's own tip jar is suppressed
+   while it is framed - the header carries the dashboard's jar, and
+   the framed jar (the bottom-right .tipjar pages above all) sits
+   under the dashboard's + button. Direct visits are untouched:
+   the page itself is never modified, only its framed rendering. */
+function suppressFrameJar(frame){
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    doc.querySelectorAll('.header-tip, .tipjar').forEach(el => { el.style.display = 'none'; });
+    doc.querySelectorAll('a[href*="ko-fi.com"]').forEach(el => {
+      if (frame.contentWindow.getComputedStyle(el).position === 'fixed') el.style.display = 'none';
+    });
+  } catch (e) {}
 }
 function renderProjectView(){
   const pv = document.getElementById('view-project');
@@ -7736,6 +7751,7 @@ function renderProjectView(){
         // silently and keeps parent-only behavior).
         if (window.__bindPullToRefresh && frame.contentDocument) window.__bindPullToRefresh(frame.contentDocument);
         if (window.__bindEdgeSwipes && frame.contentDocument){ try { window.__bindEdgeSwipes(frame.contentDocument, frame, b.id); } catch (err2) {} }
+        suppressFrameJar(frame);
       } catch (err) {}
     });
     frame.src = pageUrl;
