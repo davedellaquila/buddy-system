@@ -3229,6 +3229,16 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row:hover{background:var(--ghost)}
 .find-row:focus{background:var(--wash);outline:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
 .find-row.current{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.find-add{flex:0 0 auto;width:26px;height:26px;margin-left:8px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;opacity:.55;cursor:pointer}
+.find-add:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
+.find-addmenu{position:fixed;z-index:10010;min-width:216px;max-width:290px;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 34px var(--shadow);padding:6px}
+.fam-row{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border:none;background:none;color:var(--text);font:inherit;font-size:.85rem;border-radius:8px;cursor:pointer;text-align:left}
+.fam-row:hover{background:var(--ghost)}
+.fam-check{width:16px;flex:0 0 auto;text-align:center;color:var(--accent);font-weight:700}
+.fam-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fam-count{color:var(--muted);font-size:.75rem}
+.fam-new{border-top:1px solid var(--border);border-radius:0 0 8px 8px;margin-top:4px;padding-top:9px;color:var(--accent)}
+.fam-empty{padding:8px 10px;color:var(--muted);font-size:.85rem}
 .find-row:focus::after{content:'\21B5';margin-left:12px;color:var(--muted);font-size:.875rem;flex:0 0 auto}
 .find-row-ic{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--hover);display:flex;align-items:center;justify-content:center;font-size:1.125rem}
 .find-row-tx{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -14999,12 +15009,21 @@ function findRowHtml(b, words, picked){
   const akaHit = words.length && aka.some(a => words.some(w => a.toLowerCase().includes(w)));
   const sub = akaHit ? 'a.k.a. ' + aka.join(', ') : (b.tagline || (aka.length ? 'a.k.a. ' + aka.join(', ') : ''));
   const isCur = (picked === null || picked === undefined) && b.id === projectId();
-  return '<button type="button" class="find-row' + (picked === null || picked === undefined ? '' : (picked ? ' picked' : ' pick')) + (isCur ? ' current' : '') + '" data-find-buddy="' + b.id + '" role="option">'
+  /* The row is a div, not a button (Dave 2026-12-30): a real
+     <button> cannot host the add-to-collection control - the
+     browser retargets clicks on a button's inner content to the
+     button itself, so a nested control could never be tapped.
+     Delegated clicks, .click() and .focus() all work the same on
+     the div (tabindex=-1 keeps it programmatically focusable for
+     the panel's row cycling, out of the tab order as before). */
+  return '<div class="find-row' + (picked === null || picked === undefined ? '' : (picked ? ' picked' : ' pick')) + (isCur ? ' current' : '') + '" data-find-buddy="' + b.id + '" role="option" tabindex="-1">'
     + (picked === null || picked === undefined ? '' : '<span class="find-check" aria-hidden="true">&#10003;</span>')
     + '<span class="find-row-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '•') + '</span>'
     + '<span class="find-row-tx"><span class="find-row-name">' + findHi(dispName(b), words) + '</span>'
     + (sub ? '<span class="find-row-sub">' + findHi(sub, words) + '</span>' : '')
-    + '</span></button>';
+    + '</span>'
+    + ((picked === null || picked === undefined) ? '<button type="button" class="find-add" data-add-to="' + b.id + '" title="Add to a collection" aria-label="Add ' + escHtml(dispName(b)) + ' to a collection">+</button>' : '')
+    + '</div>';
 }
 /* Dave 2026-12-30: the find panel's collections are a pill TAB row
    where the static Recent label used to sit - Recent plus the other
@@ -15327,6 +15346,72 @@ async function syncCollections(){
   } catch (e) {}
 }
 
+/* Add-to-collection row control (Dave 2026-12-30, approved spec):
+   every browse-mode object row carries a small + control, ALWAYS
+   visible in quiet styling (no hover on the iPad, so hover-only
+   would be undiscoverable by touch; it brightens on hover where
+   hover exists). Tapping it hangs a small menu from the row listing
+   Dave's stored collections - the built-ins are computed and never
+   appear as targets, and Favorites keeps its own star. A collection
+   the object already belongs to carries a checkmark; tapping a
+   checked one removes the object, so the one control adds, removes,
+   and shows where an object lives. "New collection..." at the end
+   creates one with the object as its first member. The menu
+   confirms in place (it re-renders its own checkmarks and stays
+   open); an outside tap dismisses it, and Esc dismisses it before
+   the panel's own Esc. Pick mode is untouched: the control is for
+   one-off filing while browsing; pick mode stays for building a
+   set. A collection's own menu never offers itself (the self-guard
+   in addMenuHtml); the transitive loop guard lands with nesting
+   itself, where the stored form of a nested reference is defined. */
+let addMenuEl = null;
+function closeAddMenu(){
+  if (!addMenuEl) return;
+  addMenuEl.remove(); addMenuEl = null;
+  document.removeEventListener('pointerdown', addMenuOutside, true);
+}
+function addMenuOutside(e){ if (addMenuEl && !addMenuEl.contains(e.target) && !e.target.closest('[data-add-to]')) closeAddMenu(); }
+function addMenuHtml(objId){
+  const rows = userCollections().filter(c => c.id !== objId).map(c => {
+    const member = (c.ids || []).includes(objId);
+    return '<button type="button" class="fam-row" data-add-target="' + c.id + '" role="menuitemcheckbox" aria-checked="' + member + '"><span class="fam-check" aria-hidden="true">' + (member ? '&#10003;' : '') + '</span><span class="fam-name">' + escHtml(c.name) + '</span><span class="fam-count">' + (c.ids || []).length + '</span></button>';
+  }).join('');
+  return (rows || '<div class="fam-empty">No collections yet</div>')
+    + '<button type="button" class="fam-row fam-new" data-add-target="__new" role="menuitem"><span class="fam-check" aria-hidden="true">+</span><span class="fam-name">New collection\u2026</span></button>';
+}
+function toggleAddToCollection(objId, target){
+  if (target === '__new') {
+    if (!Array.isArray(S.collections)) S.collections = [];
+    S.collections.push({ id: 'c' + Date.now().toString(36), name: autoCollectionName(), ids: [objId], kind: 'stored', display: 'quilt', pinned: { find: true, sidebar: false }, created: Date.now(), updated: Date.now() });
+    save(); scheduleCollectionsPush();
+    try { renderNav(); } catch (e) {}
+    return;
+  }
+  const c = findCollection(target); if (!c) return;
+  if (!Array.isArray(c.ids)) c.ids = [];
+  if (c.ids.includes(objId)) c.ids = c.ids.filter(x => x !== objId); else c.ids.push(objId);
+  touchCollection(c); save();
+  try { renderNav(); } catch (e) {}
+}
+function openAddMenu(objId, anchor){
+  if (addMenuEl && addMenuEl.dataset.obj === objId) { closeAddMenu(); return; }
+  closeAddMenu();
+  const el = document.createElement('div');
+  el.className = 'find-addmenu'; el.setAttribute('role', 'menu'); el.dataset.obj = objId;
+  el.innerHTML = addMenuHtml(objId);
+  document.body.appendChild(el);
+  const r = anchor.getBoundingClientRect();
+  el.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+  el.style.top = (r.bottom + 6) + 'px';
+  if (r.bottom + 6 + el.offsetHeight > window.innerHeight - 8) el.style.top = Math.max(8, r.top - 6 - el.offsetHeight) + 'px';
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-add-target]'); if (!t) return;
+    toggleAddToCollection(objId, t.getAttribute('data-add-target'));
+    el.innerHTML = addMenuHtml(objId);
+  });
+  addMenuEl = el;
+  document.addEventListener('pointerdown', addMenuOutside, true);
+}
 const panelCache = new Map();
 function panelLocalFacet(p){
   if (!p.local) return null;
@@ -15460,6 +15545,7 @@ function openFindView(v){ closeFind(); show('view:' + v); }
 function renderFindMenu(){
 
   const menu = document.getElementById('find-menu'); if (!menu) return;
+  closeAddMenu();
   const input = document.getElementById('find-input');
   const q = input ? input.value : '';
   const words = (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -15515,7 +15601,7 @@ function openFind(){
   const input = document.getElementById('find-input');
   if (input) { input.focus(); input.select(); }
 }
-function closeFind(){ document.body.classList.remove('find-open'); }
+function closeFind(){ closeAddMenu(); document.body.classList.remove('find-open'); }
 function toggleFind(){ if (isFindOpen()) closeFind(); else openFind(); }
 /* Dave 2026-10-24: keyboard map — ⌘F is the footer Find icon (toggleFind),
    ⌘I toggles the info panel (collapse/expand, or open it like #panel-open).
@@ -15651,6 +15737,8 @@ function initFind(){
   menu.addEventListener('click', e => { if (findDragSwallow) { findDragSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
   menu.addEventListener('click', e => {
+    const addBtn = e.target.closest('[data-add-to]');
+    if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
     const newb = e.target.closest('[data-find-new]');
     if (newb) { startPick(null, true); return; }
     const gear = e.target.closest('[data-find-manage]');
@@ -15705,7 +15793,7 @@ function initFind(){
   scrim.addEventListener('click', closeFind);
   window.addEventListener('resize', () => { if (isFindOpen()) positionFind(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isFindOpen()) { e.preventDefault(); e.stopPropagation(); if (findMode !== 'browse') { findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null; renderFindMenu(); } else closeFind(); }
+    if (e.key === 'Escape' && isFindOpen()) { e.preventDefault(); e.stopPropagation(); if (addMenuEl) { closeAddMenu(); return; } if (findMode !== 'browse') { findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null; renderFindMenu(); } else closeFind(); }
   }, true);
 }
 function isDrawerNav(){ return window.matchMedia('(max-width:639px)').matches; }
