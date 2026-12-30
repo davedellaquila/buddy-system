@@ -3228,6 +3228,7 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:none;background:none;color:var(--text);font:inherit;cursor:pointer;text-align:left;border-radius:10px;box-sizing:border-box}
 .find-row:hover{background:var(--ghost)}
 .find-row:focus{background:var(--wash);outline:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.find-row.current{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .find-row:focus::after{content:'\21B5';margin-left:12px;color:var(--muted);font-size:.875rem;flex:0 0 auto}
 .find-row-ic{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--hover);display:flex;align-items:center;justify-content:center;font-size:1.125rem}
 .find-row-tx{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -4212,6 +4213,7 @@ function projectId(){
 }
 function selectProject(id){
   if (!byId[id]) return;
+  if (!navCtxKeep) navCtx = null;
   if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
   S.homeMode = 'single';
   S.projectId = id; save();
@@ -4251,6 +4253,7 @@ function recordRecent(id){
 }
 function selectBuddy(id){
   if (!byId[id]) return;
+  if (!navCtxKeep) navCtx = null;
   if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
   const b = byId[id];
   recordRecent(id);
@@ -7705,7 +7708,26 @@ function renderProjectView(){
    the current collection: the sidebar buddy list's displayed order, deduped
    (multi-parent buddies render once per parent there). No wrap at the ends —
    the button for the missing direction dims instead. */
+/* Navigation context (Dave 2026-12-30): the collection the
+   current buddy was opened FROM - a find-panel tab, or a tile on a
+   collection's front page. Prev/next steps through THIS collection's
+   members in its order; without a context (or when the current buddy
+   is not in it) stepping falls back to the sidebar list below, the
+   long-standing global behavior. Ends STOP, as they always have -
+   updateHpNav disables the buttons there. A buddy in several
+   collections steps through the one it was opened from. */
+let navCtx = null, navCtxKeep = false;
+function navCollectionIds(){
+  if (!navCtx || !navCtx.tab) return null;
+  const tab = navCtx.tab;
+  let ids;
+  if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); if (!c) return null; ids = (c.ids || []).filter(id => byId[id]); }
+  else ids = findTabIds(tab).filter(id => byId[id]);
+  return ids.length ? ids : null;
+}
 function hpCollection(){
+  const nav = navCollectionIds();
+  if (nav && nav.includes(projectId())) return nav;
   const seen = {}, out = [];
   document.querySelectorAll('#buddy-nav [data-buddy]').forEach(r => {
     const id = r.getAttribute('data-buddy');
@@ -7738,7 +7760,9 @@ function hpStep(dir){
   if (i < 0) return;
   const j = i + dir;
   if (j < 0 || j >= ids.length) return;
+  navCtxKeep = true;
   selectBuddy(ids[j]);
+  navCtxKeep = false;
   updateHpNav();
 }
 /* ---- Attr-row pattern (Dave 2026-10-14): › LABEL: value  or  › LABEL (N) ---- */
@@ -14974,7 +14998,8 @@ function findRowHtml(b, words, picked){
   const aka = effAka(b);
   const akaHit = words.length && aka.some(a => words.some(w => a.toLowerCase().includes(w)));
   const sub = akaHit ? 'a.k.a. ' + aka.join(', ') : (b.tagline || (aka.length ? 'a.k.a. ' + aka.join(', ') : ''));
-  return '<button type="button" class="find-row' + (picked === null || picked === undefined ? '' : (picked ? ' picked' : ' pick')) + '" data-find-buddy="' + b.id + '" role="option">'
+  const isCur = (picked === null || picked === undefined) && b.id === projectId();
+  return '<button type="button" class="find-row' + (picked === null || picked === undefined ? '' : (picked ? ' picked' : ' pick')) + (isCur ? ' current' : '') + '" data-find-buddy="' + b.id + '" role="option">'
     + (picked === null || picked === undefined ? '' : '<span class="find-check" aria-hidden="true">&#10003;</span>')
     + '<span class="find-row-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '•') + '</span>'
     + '<span class="find-row-tx"><span class="find-row-name">' + findHi(dispName(b), words) + '</span>'
@@ -15463,13 +15488,30 @@ function positionFind(){
   if (bar) { bar.style.left = ''; bar.style.width = ''; }
   if (menu) { menu.style.left = ''; menu.style.width = ''; }
 }
+/* The panel opens on the current selection's tab (Dave
+   2026-12-30): the collection being navigated, when the current
+   buddy is actually in it - a collection's front page first, then
+   the navigation context. Recent is only the no-context default. */
+function findInitialTab(){
+  const cur = projectId();
+  const candidates = [];
+  if (S.view === 'collection' && S.collectionId) candidates.push(S.collectionId);
+  if (navCtx && navCtx.tab) candidates.push(navCtx.tab);
+  for (const tab of candidates) {
+    if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); if (c && (!c.pinned || c.pinned.find !== false) && (c.ids || []).includes(cur)) return tab; }
+    else if (FIND_TABS.some(t => t[0] === tab) && findTabIds(tab).includes(cur)) return tab;
+  }
+  return 'recents';
+}
 function openFind(){
   closeRailViewPop(); closeRecentsPop();
   positionFind();
   document.body.classList.add('find-open');
-  findTab = 'recents';
+  findTab = findInitialTab();
   findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null;
   renderFindMenu();
+  const curRow = document.querySelector('#find-menu .find-row.current');
+  if (curRow) curRow.scrollIntoView({ block: 'nearest' });
   const input = document.getElementById('find-input');
   if (input) { input.focus(); input.select(); }
 }
@@ -15511,6 +15553,11 @@ document.addEventListener('keydown', function(e){
   if (k === 'i') { e.preventDefault(); toggleInfoPanel(); }
 });
 function pickFindResult(id){
+  /* The context is read before the panel closes: a pick from the
+     find panel belongs to the tab it was picked on; a pick from a
+     collection's front-page tile belongs to that collection. */
+  const ctxTab = document.body.classList.contains('find-open') ? findTab
+    : (S.view === 'collection' && S.collectionId) ? S.collectionId : null;
   closeFind();
   if (!byId[id]) return;
   /* One landing everywhere: the found buddy's homepage, docks closed. */
@@ -15518,6 +15565,7 @@ function pickFindResult(id){
   const vb = document.getElementById('view-buddy');
   if (vb && vb.classList.contains('active') && (vb.classList.contains('panel') || vb.classList.contains('sheet'))) closeDetail();
   selectBuddy(id);
+  navCtx = ctxTab ? { tab: ctxTab } : null;
   if (S.view !== 'project') show('view:project', false); else renderProjectView();
 }
 function initFind(){
