@@ -604,19 +604,30 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 #sb-toggle svg{transition:transform .3s}
 body:not(.sb-closed) #sb-toggle svg{transform:rotate(180deg)}
 body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
-#cb-hpseg{display:none}
-body.hp-rail:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #cb-hpseg,
-body.hp-rail:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #cb-hpseg,
-body.hp-rail:not(.standalone):has(#view-tree.active) #cb-hpseg,
-body.hp-rail:not(.standalone):has(#view-buddy.sheet.active) #cb-hpseg{display:inline-flex}
-body.hp-rail:has(#field-settings.show) #cb-hpseg{display:none!important}
-body.ph-left-open #cb-hpseg,body.ph-right-open #cb-hpseg{display:none!important}
-body.standalone .cb-left,body.standalone #sb-gear,body.standalone #cb-hpseg{display:none!important}
+/* Dave 2026-12-30 (refinement of the rail retirement): prev/next
+   and the gear do not join the bar after all - they FLOAT over the
+   page background at the left, where the rail carried them: the
+   pair centered vertically, the gear at the lower left. Glass discs
+   in the phone rail's own style. Both step aside while the sidebar
+   is open (its own nav and tools take over), as the rail's did. */
+#float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
+#float-hpnav button,#sb-gear{width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
+#float-hpnav button{display:flex}
+#float-hpnav button:disabled{opacity:.38;cursor:default}
+#sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}
+body.sb-closed:not(.standalone) #sb-gear{display:flex}
+body.hp-rail.sb-closed:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
+body.hp-rail.sb-closed:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
+body.hp-rail.sb-closed:not(.standalone):has(#view-tree.active) #float-hpnav,
+body.hp-rail.sb-closed:not(.standalone):has(#view-buddy.sheet.active) #float-hpnav{display:flex}
+body.hp-rail:has(#field-settings.show) #float-hpnav{display:none!important}
+body.ph-left-open #float-hpnav,body.ph-right-open #float-hpnav{display:none!important}
+body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{display:none!important}
 @media (min-width:640px){
-  body.hp-rail:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #hp-nav,
-  body.hp-rail:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #hp-nav,
-  body.hp-rail:not(.standalone):has(#view-tree.active) #hp-nav,
-  body.hp-rail:not(.standalone):has(#view-buddy.sheet.active) #hp-nav{display:none}
+  body.hp-rail.sb-closed:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #hp-nav,
+  body.hp-rail.sb-closed:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #hp-nav,
+  body.hp-rail.sb-closed:not(.standalone):has(#view-tree.active) #hp-nav,
+  body.hp-rail.sb-closed:not(.standalone):has(#view-buddy.sheet.active) #hp-nav{display:none}
 }
 /* Dave 2026-12-30: the canvas bar's pill is the Recents pill (the
    .cb-pill family). The view switcher does NOT live in the bar - Dave
@@ -3497,6 +3508,11 @@ html.light .wc-got{background:#007AFF}
   #canvas-bar{gap:6px}
   #canvas-bar .cb-pill{padding:6px 8px}
   .cb-left,.cb-center,.cb-right{gap:4px}
+  body:not(.standalone):not(.ph-left-open) #sb-gear{display:flex}
+  body.hp-rail:not(.standalone):not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
+  body.hp-rail:not(.standalone):not(.ph-left-open):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
+  body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-tree.active) #float-hpnav,
+  body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-buddy.sheet.active) #float-hpnav{display:flex}
   #find-card{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top, 0px));transform:none;width:auto}
   body.find-open #find-card{animation-name:findInFlat}
   @keyframes findInFlat{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
@@ -3729,6 +3745,10 @@ html.light .wc-got{background:#007AFF}
   <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">🫙</span> <span class="tiptext">Tip the jar</span></a></div>
 </aside>
 <div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
+<!-- Dave 2026-12-30: the rail's last heirs float over the page - prev/next centered at the left edge, the views/settings gear at the lower left. -->
+<div id="float-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<button type="button" id="sb-gear" title="Views and settings" aria-label="Views and settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+
 <button type="button" id="sb-tab" title="Open sidebar" aria-label="Open sidebar"></button>
 <button type="button" id="sb-to-top" title="Scroll sidebar to top" aria-label="Scroll sidebar to top">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
@@ -4836,7 +4856,7 @@ function cbSwitchHtml(){
   return '<div class="cb-center">'
     + '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>'
-    + '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="cb-seg" id="cb-hpseg" role="group" aria-label="Previous and next buddy homepage"><button type="button" class="cb-segbtn" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5L9 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="cb-segbtn" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div><div class="cb-right"><button type="button" class="cb-pill" id="sb-gear" title="Views and settings" aria-label="Views and settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><a class="cb-pill cb-tippill" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Tip the jar - support the buddy system" aria-label="Tip the jar">🫙</a>' + '<button type="button" class="cb-pill cb-infopill" id="panel-open" title="Open buddy details (\u2318I)" aria-label="Open buddy details"><span class="pi-serif" aria-hidden="true">i</span></button></div>';
+    + '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><div class="cb-right"><a class="cb-pill cb-tippill" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Tip the jar - support the buddy system" aria-label="Tip the jar">🫙</a>' + '<button type="button" class="cb-pill cb-infopill" id="panel-open" title="Open buddy details (\u2318I)" aria-label="Open buddy details"><span class="pi-serif" aria-hidden="true">i</span></button></div>';
 }
 function setBarHtml(bar, html){
   /* Dave 2026-12-30 (flash fix): renderNav calls the header render on
@@ -6054,7 +6074,7 @@ const SETTING_DEFS = [
   {id:'fontScale', label:'Text size', type:'slider', def:100, min:80, max:130, step:5, advanced:true, tip:'Scales text throughout the app — layout, dialogs and buttons keep their size.', unit:'%'},
   {id:'sidebarStyle', label:'Panel style', type:'choice', options:['floating','anchored'], def:'floating', tip:'One style for both panels — the sidebar and the info panel. Floating: inset cards; drag a panel by its gripper to move it, and resize it from any side. Anchored: both panels sit flush to their edge in the same squared-off style, the main view resizes to make room, and neither panel can be dragged.'},
   {id:'panelTranslucency', label:'Panel translucency', type:'choice', options:['standard','glass'], def:'standard', tip:'Glass: the sidebar and buddy panel go deeply translucent — the page behind them tints the glass (Apple Weather style). Standard: the usual soft frost.'},
-  {id:'hpNavRail', label:'Homepage nav in the header', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons also appear in the header bar, beside Find — and on desktop the footer cluster steps aside wherever the header pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
+  {id:'hpNavRail', label:'Homepage nav as floating buttons', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons float over the page at the left edge — and on desktop the footer cluster steps aside wherever the floating pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
   {id:'sectionToggleStyle', label:'Section toggle style', type:'choice', options:['chevron','section-icon','plus-minus','caret','arrow','dot','triangle','double-chevron','none'], def:'section-icon', tip:'How section headers show their expand/collapse control: classic chevron, the section’s own icon, plus/minus, and more.'},
   {id:'sectionIconBehavior', label:'Section icon behavior', type:'choice', options:['rotate','spin','bounce','flip','pulse','none'], def:'rotate', tip:'What the section icon does when you expand/collapse: tips on its side, spins around, bounces, flips, pulses, or stays still.'},
@@ -6206,7 +6226,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2233';
+  const buildNum = '20261230.2239';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9077,7 +9097,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2233</div>'
+    + '<div class="bp-build">Build 20261230.2239</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12233,7 +12253,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2233</div>'
+    + '<div class="bp-build">Build 20261230.2239</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -16816,14 +16836,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2233') {
+      if (serverBuild && serverBuild !== '20261230.2239') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2233';
+      const myBuild = '20261230.2239';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2233' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2239' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16893,7 +16913,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2233';
+  const myBuild = '20261230.2239';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
