@@ -3172,6 +3172,7 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 #find-input::-webkit-search-cancel-button,#find-input::-webkit-search-decoration{display:none;-webkit-appearance:none}
 #find-clear{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:none;background:var(--ghost);color:var(--text2);font-size:.875rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #find-clear:hover{color:var(--text)}
+#find-clear[hidden]{display:none} /* the flex above would otherwise beat the hidden attribute - the clear shows only while the box has text (Dave 2026-12-30) */
 #find-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #find-close:hover{border-color:var(--accent);color:var(--accent)}
 #find-menu{max-height:min(46vh,420px);overflow-y:auto;border-top:1px solid var(--border);padding:6px;box-sizing:border-box;scrollbar-width:none}
@@ -9761,7 +9762,7 @@ function chartSwitcherHtml(){
     + orientSeg
     + dots
     + zoom
-    + '<div class="atlas-find"><input type="text" id="atlas-find" placeholder="Find a buddy…" aria-label="Find a buddy in the Atlas" autocomplete="off"><div class="atlas-find-list" id="atlas-find-list" hidden></div></div>'
+    + '<div class="atlas-find"><input type="text" id="atlas-find" placeholder="Find..." aria-label="Find a buddy in the Atlas" autocomplete="off"><div class="atlas-find-list" id="atlas-find-list" hidden></div></div>'
     + '<div class="atlas-legend" id="atlas-legend" hidden><h4>Legend</h4>'
     + '<div class="al-row"><span class="al-swatch al-tile"></span><span><b>Tile color</b> — every tile wears the tile color, on the background color; both are set by the two dots in this row.</span></div>'
     + '<div class="al-row"><span class="al-swatch al-strata"></span><span><b>Strata shading</b> — in the Strata lens, segments lighten with each generation: deeper band, paler tint.</span></div>'
@@ -14939,7 +14940,7 @@ function initFind(){
   const scrim = document.createElement('div'); scrim.id = 'find-scrim';
   const bar = document.createElement('div'); bar.id = 'find-bar';
   bar.innerHTML = '<span class="find-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>'
-    + '<input type="search" id="find-input" placeholder="Find a buddy…" aria-label="Find a buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
+    + '<input type="search" id="find-input" placeholder="Find..." aria-label="Find a buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<button type="button" id="find-clear" aria-label="Clear search" title="Clear search" hidden>×</button>'
     + '<button type="button" id="find-close" aria-label="Dismiss find panel" title="Dismiss (esc)">' + plainX(15) + '</button>';
   const menu = document.createElement('div'); menu.id = 'find-menu'; menu.setAttribute('role', 'listbox');
