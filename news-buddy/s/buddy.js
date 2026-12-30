@@ -1080,6 +1080,7 @@ window.NBVoice = (function(){
           if (window.__nbDecorate.listen) window.__nbDecorate.listen(stack);
           if (window.__nbDecorate.vote) window.__nbDecorate.vote(stack);
         }
+        if (window.__nbReadMark) window.__nbReadMark.decorate(stack);
         if (window.__nbWireSeccount) {
           sec.querySelectorAll('.seccount').forEach(function(ctl){ window.__nbWireSeccount(ctl); });
         }
@@ -1286,4 +1287,165 @@ window.NBVoice = (function(){
   }
   document.addEventListener('touchend', endPull, {passive: true});
   document.addEventListener('touchcancel', endPull, {passive: true});
+})();
+;
+/* Mark as read (Dave, 2026-12-30): every story card (homepage) and
+   section item (section pages) carries a "✓ Mark read" control in its
+   top row — visible without hover, since Dave reads on the iPad.
+   Marking stores the state on this device (localStorage
+   "nb-read:<article path>") and the card leaves the page: .is-read
+   takes it out of the flow and the article-count sliders exclude it.
+   The state is keyed by the edition-dated article path, so it is
+   scoped to the live edition — archived editions stay as they ran —
+   and read keys older than 21 days are pruned. Judgment calls (named
+   in the delivery report): the control sits in the card's top row at
+   the left, labeled "✓ Mark read"; emptying a section or an outlet
+   group leaves an honest "All caught up" note in its place rather
+   than collapsing the section; escape hatches are an Undo toast after
+   each mark and a "Show read (N)" toggle in the dateline / mini-mast
+   that brings read cards back dimmed with a "Mark unread" control.
+   window.__nbReadMark.decorate(root) is re-runnable — the bench swap
+   calls it before re-wiring the sliders. */
+(function(){
+  if (window.__nbReadMark) return;
+  var PREFIX = "nb-read:";
+  function keyOf(el){
+    var p = el.getAttribute("data-article");
+    if (p) return p;
+    var a = el.querySelector("h3 a[href]");
+    if (a) { var h = a.getAttribute("href") || ""; return h.replace(/^\.\.\//, ""); }
+    return null;
+  }
+  function isRead(k){ try { return localStorage.getItem(PREFIX + k) === "1"; } catch(e){ return false; } }
+  function setRead(k, on){ try { if (on) localStorage.setItem(PREFIX + k, "1"); else localStorage.removeItem(PREFIX + k); } catch(e){} }
+  function prune(){
+    try {
+      var cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
+      var drop = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX + "articles/") === 0) {
+          var d = k.slice(PREFIX.length + 9, PREFIX.length + 19);
+          if (d && d < cut) drop.push(k);
+        }
+      }
+      drop.forEach(function(k){ localStorage.removeItem(k); });
+    } catch(e){}
+  }
+  function rewire(){
+    if (window.__nbWireSeccount) {
+      document.querySelectorAll(".seccount").forEach(function(ctl){ window.__nbWireSeccount(ctl); });
+    }
+    if (window.__nbWireSeccountPage) window.__nbWireSeccountPage();
+  }
+  function refreshNotes(){
+    document.querySelectorAll(".stack, .outlet-group").forEach(function(box){
+      if (box.closest(".sec-bench")) return;
+      var direct = box.querySelectorAll(":scope > article.card.story");
+      if (!direct.length) return;
+      var live = box.querySelectorAll(":scope > article.card.story:not(.is-read)").length;
+      var note = box.querySelector(":scope > .read-empty");
+      if (live === 0 && !note) {
+        note = document.createElement("p");
+        note.className = "read-empty";
+        note.textContent = "All caught up — every story here is marked read.";
+        box.appendChild(note);
+      }
+      if (note) note.style.display = live === 0 ? "" : "none";
+    });
+    var main = document.querySelector("main.secpage");
+    if (main) {
+      var live2 = main.querySelectorAll(".storyitem:not(.is-read)").length;
+      var note2 = main.querySelector(":scope > .read-empty");
+      if (live2 === 0 && !note2) {
+        note2 = document.createElement("p");
+        note2.className = "read-empty";
+        note2.textContent = "All caught up — every story in this section is marked read.";
+        var sb = main.querySelector(".suggestbox");
+        if (sb) main.insertBefore(note2, sb); else main.appendChild(note2);
+      }
+      if (note2) note2.style.display = live2 === 0 ? "" : "none";
+    }
+  }
+  var toggle = null;
+  function readCount(){
+    return document.querySelectorAll("article.card.story.is-read, .secpage .storyitem.is-read").length;
+  }
+  function syncToggle(){
+    if (!toggle) return;
+    var showing = document.body.classList.contains("nb-show-read");
+    toggle.textContent = showing ? "Hide read" : "Show read (" + readCount() + ")";
+    toggle.style.display = (readCount() === 0 && !showing) ? "none" : "";
+  }
+  function mountToggle(){
+    var host = document.querySelector(".dateline") || document.querySelector(".mini-mast");
+    if (!host || host.querySelector(".read-toggle")) { toggle = host ? host.querySelector(".read-toggle") : null; return; }
+    toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "read-toggle";
+    toggle.addEventListener("click", function(){
+      document.body.classList.toggle("nb-show-read");
+      syncToggle();
+    });
+    host.appendChild(toggle);
+    syncToggle();
+  }
+  var toast = null, toastTimer = null, lastAction = null;
+  function hideToast(){ if (toast) toast.classList.remove("show"); lastAction = null; }
+  function showToast(card, key){
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "read-toast";
+      toast.setAttribute("role", "status");
+      toast.innerHTML = "<span>Marked read.</span> <button type=\"button\">Undo</button>";
+      toast.querySelector("button").addEventListener("click", function(){
+        if (lastAction) unmark(lastAction.card, lastAction.key);
+        hideToast();
+      });
+      document.body.appendChild(toast);
+    }
+    lastAction = { card: card, key: key };
+    requestAnimationFrame(function(){ toast.classList.add("show"); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 6000);
+  }
+  function afterChange(){ rewire(); refreshNotes(); syncToggle(); }
+  function mark(card, key){
+    setRead(key, true);
+    card.classList.add("is-read");
+    var b = card.querySelector(".read-btn"); if (b) b.textContent = "Mark unread";
+    afterChange();
+    showToast(card, key);
+  }
+  function unmark(card, key){
+    setRead(key, false);
+    card.classList.remove("is-read");
+    var b = card.querySelector(".read-btn"); if (b) b.textContent = "✓ Mark read";
+    afterChange();
+  }
+  function decorate(root){
+    (root || document).querySelectorAll("article.card.story, .secpage .storyitem").forEach(function(card){
+      var k = keyOf(card);
+      if (!k) return;
+      if (isRead(k)) card.classList.add("is-read");
+      var top = card.querySelector(".card-top");
+      if (!top || top.querySelector(".read-btn")) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "read-btn";
+      b.textContent = card.classList.contains("is-read") ? "Mark unread" : "✓ Mark read";
+      b.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (card.classList.contains("is-read")) unmark(card, k); else mark(card, k);
+      });
+      top.appendChild(b);
+    });
+    refreshNotes();
+    syncToggle();
+  }
+  window.__nbReadMark = { decorate: decorate };
+  prune();
+  decorate(document);
+  rewire();
+  mountToggle();
 })();

@@ -112,6 +112,27 @@
   .card.desk-note .dek{font-style:italic}
   .desk-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent-ink);background:var(--card);border:1px solid var(--accent);padding:2px 9px;border-radius:999px}
   .desk-banner{font-size:13px;font-weight:600;color:var(--accent-ink);border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;margin:10px 0}
+  /* Mark as read (Dave, 2026-12-30): every story card carries a
+     "✓ Mark read" control in its top row; marking takes the card off
+     the page and the state persists on the reader's device
+     (localStorage nb-read:<article path>), scoped to the live edition —
+     archived editions stay as they ran. Read cards leave the flow via
+     .is-read and the article-count sliders exclude them. Escape
+     hatches: an Undo toast after each mark, and a "Show read" toggle
+     in the dateline / mini-mast that brings read cards back dimmed. */
+  .card-top .read-btn{margin-right:auto}
+  .read-btn{font:inherit;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:var(--muted);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:3px 11px;cursor:pointer;white-space:nowrap}
+  .read-btn:hover{color:var(--accent-ink);border-color:var(--accent)}
+  .card.is-read{display:none}
+  body.nb-show-read .card.is-read{display:block;opacity:.55}
+  .secpage .storyitem.is-read{display:none}
+  body.nb-show-read .secpage .storyitem.is-read{display:block;opacity:.55}
+  .read-empty{color:var(--muted);font-style:italic;font-size:14px;border:1px dashed var(--rule);border-radius:10px;padding:12px 16px;margin:6px 0}
+  .read-toggle{border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer;letter-spacing:.5px;text-transform:uppercase}
+  .read-toggle:hover{border-color:var(--accent)}
+  .read-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 10px 9px 18px;font-size:14px;z-index:90;opacity:0;transition:transform .25s,opacity .25s;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
+  .read-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .read-toast button{font:inherit;font-size:13px;font-weight:700;color:var(--paper);background:var(--accent);border:none;border-radius:999px;padding:4px 14px;cursor:pointer}
 
   .outlet-sub{font-family:Georgia,serif;font-size:15px;font-style:italic;color:var(--accent);margin:22px 0 -4px;letter-spacing:.5px}
   .outlet-sub:first-child{margin-top:6px}
@@ -491,6 +512,6 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
   apply();
 })();
 </script>
-<script id="seccount-script">(function(){var ctl=document.getElementById("seccount");if(!ctl)return;var items=Array.prototype.slice.call(document.querySelectorAll("main.secpage .storyitem"));var N=items.length;if(N<2)return;var range=document.getElementById("seccount-range");var num=document.getElementById("seccount-num");var key="nb-sec-count:"+(ctl.getAttribute("data-sec-slug")||"");var val=N;try{var raw=localStorage.getItem(key);if(raw!==null){var p=parseInt(raw,10);if(!isNaN(p))val=p;}}catch(e){}if(val<1)val=1;if(val>N)val=N;range.max=N;range.value=val;function apply(){var v=parseInt(range.value,10);for(var i=0;i<N;i++){items[i].style.display=i<v?"":"none";}num.textContent=v+" of "+N;}range.addEventListener("input",function(){apply();try{localStorage.setItem(key,range.value);}catch(e){}});ctl.hidden=false;apply();})();</script>
+<script id="seccount-script">(function(){function wire(){var ctl=document.getElementById("seccount");if(!ctl)return;var items=Array.prototype.slice.call(document.querySelectorAll("main.secpage .storyitem")).filter(function(it){return !it.classList.contains("is-read");});var N=items.length;var range=document.getElementById("seccount-range");var num=document.getElementById("seccount-num");if(N<2){ctl.hidden=true;return;}var key="nb-sec-count:"+(ctl.getAttribute("data-sec-slug")||"");var val=N;try{var raw=localStorage.getItem(key);if(raw!==null){var p=parseInt(raw,10);if(!isNaN(p))val=p;}}catch(e){}if(val<1)val=1;if(val>N)val=N;range.max=N;range.value=val;function apply(){var v=parseInt(range.value,10);for(var i=0;i<N;i++){items[i].style.display=i<v?"":"none";}num.textContent=v+" of "+N;}ctl.__nbApply=apply;if(!ctl.__nbBound){ctl.__nbBound=true;range.addEventListener("input",function(){if(ctl.__nbApply)ctl.__nbApply();try{localStorage.setItem(key,range.value);}catch(e){}});}ctl.hidden=false;apply();}window.__nbWireSeccountPage=wire;wire();})();</script>
 </body>
 </html>
