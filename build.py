@@ -1094,7 +1094,11 @@ body:has(#field-settings.show) #new-buddy-fab{display:none}
    (bottom:76 = pill top edge 50 + 26px of air), still one tap away,
    while the pill keeps its canonical corner, fully visible and tappable.
    Pure CSS — no frame access, so it holds for cross-origin frames too. */
-body:has(#view-project.active) #new-buddy-fab{bottom:76px;transition:bottom .25s ease-out}
+/* Dave 2026-12-30: the lift is retired. The Tip Jar pill moved to the
+   frame's TOP-right corner the same day, so the bottom-right corner is
+   free again - and Dave ruled the FAB's bottom edge match the Back
+   button's: bottom:20, one baseline across the bottom of the shell. */
+body:has(#view-project.active) #new-buddy-fab{bottom:20px;transition:bottom .25s ease-out}
 #new-buddy-fab:active{transform:scale(.94)}
 /* Homepage navigation (Dave 2026-10-20): the three buttons are distributed
    along the bottom. Back sits in the lower-left corner, the mirror image of
