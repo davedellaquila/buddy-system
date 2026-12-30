@@ -106,7 +106,7 @@ body.sb-closed #sidebar{width:64px;padding:12px 8px;overflow:visible;height:auto
   border:1px solid var(--border);box-shadow:0 10px 34px var(--shadow)} /* Dave 2026-10-18: collapsed rail floats vertically centered, not top-anchored. Jonny rail-glass crit, Dave 2026-10-29: the floating collapsed rail is glass (30% fill since Dave's 2026-10-29 follow-up - Jonny's floor; was 42% earlier that day - blur 24, deeper shadow - definition from border + shadow + blur, not fill). Anchored stays solid: the body.sb-anchored rule below re-specifies all three for that mode. */
 body.sb-closed #sidebar .brand, body.sb-closed #sidebar .sb-search-sticky,
 body.sb-closed #sidebar #buddies-sec, body.sb-closed #sidebar #plans-sec,
-body.sb-closed #sidebar .sb-tipjar, body.sb-closed #sidebar #sb-tools #sb-gear, body.sb-closed #sidebar #sb-tools #sb-recents,
+body.sb-closed #sidebar .sb-tipjar, body.sb-closed #sidebar #sb-tools #sb-gear,
 body.sb-closed #sidebar .navbtn .nlab, body.sb-closed #sidebar .navbtn .navgrip, body.sb-closed #sidebar .nav-sec h3,
 body.sb-closed #sidebar #views-sec h3{display:none}
 body.sb-closed #sidebar .sb-brand-sticky{display:none} /* Dave 2026-10-15: empty bar serves no purpose on the collapsed rail */
@@ -183,15 +183,23 @@ body.glass-panels #view-buddy.panel, body.glass-panels #view-buddy.sheet{
 #treezoom .node.wiggle{animation:node-wiggle .55s ease-in-out;transform-origin:center}
 /* Dave 2026-10-16: view controls are centered horizontally in the visible
    area (clear of the sidebar) while the chart content runs full-bleed underneath. */
-#tree-chrome-main{display:flex;flex-direction:column;align-items:center;gap:8px;padding-left:348px}
-body.sb-closed #tree-chrome-main{padding-left:76px}
+#tree-chrome-main{display:flex;flex-direction:column;align-items:center;gap:8px;padding-left:0}
+body.sb-closed #tree-chrome-main{padding-left:0} /* Dave 2026-12-30: same double-count as the list views below - #main owns the clearance now, in every mode. */
 /* Dave 2026-10-24 (bug report): the list views share the tree chrome's
    sidebar clearance. In floating mode their centered 860px columns slid
    under the fixed sidebar, so the Projects rows' chevron/grip sat beneath
    sidebar rows and collapse clicks never reached them. Anchored mode
-   yields via the #main padding instead, so the clearance drops there. */
-#view-projects,#view-plans,#view-manifest,#view-changelog{padding-left:calc(var(--sbw, 336px) + 12px)} /* tracks the sidebar's real width — a drag-widened sidebar must not re-cover the rows */
-body.sb-closed #view-projects,body.sb-closed #view-plans,body.sb-closed #view-manifest,body.sb-closed #view-changelog{padding-left:76px}
+   yields via the #main padding instead, so the clearance drops there.
+   Dave 2026-12-30: #main now yields in EVERY mode (348px open, 88px
+   collapsed - the rail clearance), so this second helping of clearance
+   only pushed the content right: on his iPad the stat cards started at
+   ~180px with a dead band down the left ("make better use of the
+   horizontal space - reduce the left margin"). The view padding is 0 in
+   all modes now: #main owns the clearance, the views own none. The
+   860px columns also align left instead of centering, so the slack
+   falls on the content's right, not its left. */
+#view-projects,#view-plans,#view-manifest,#view-changelog{padding-left:0}
+body.sb-closed #view-projects,body.sb-closed #view-plans,body.sb-closed #view-manifest,body.sb-closed #view-changelog{padding-left:0}
 @media (max-width:639px){#view-projects,#view-plans,#view-manifest,#view-changelog{padding-left:0}}
 @media (min-width:640px){body.sb-anchored:not(.sb-closed) #view-projects,body.sb-anchored:not(.sb-closed) #view-plans,body.sb-anchored:not(.sb-closed) #view-manifest,body.sb-anchored:not(.sb-closed) #view-changelog{padding-left:0}}
 #tree-chrome-main #quick-answers{width:100%;max-width:900px}
@@ -408,15 +416,26 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .cb-clear:hover{color:var(--text);border-color:var(--accent)}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
-.cb-switch{margin-left:auto;display:flex;background:transparent;border:1px solid transparent;border-radius:999px;overflow:visible;gap:6px;flex:none}
-.cb-switch button{border:1px solid var(--border);background:var(--panel);color:var(--text2);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:999px;box-shadow:0 2px 14px var(--shadow)}
-.cb-switch button.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
-.cb-switch button:hover:not(.sel){color:var(--text)}
+.cb-switch{margin-left:auto;display:flex;background:transparent;border:1px solid transparent;flex:none;gap:6px}
+/* Dave 2026-12-30: the view switch is ONE pill naming the current view,
+   not a pill per option - the idea is to reduce the noise on the main
+   view. Tapping the pill opens the view menu hanging from it (the fleet
+   pill-menu pattern; same open/close mechanics as the rail's
+   current-view popover), and picking a row switches the view - the pill
+   relabels on the header re-render. The menu rows stay in the bar's DOM
+   (hidden) so the 1-4 view shortcuts keep their targets. */
+.cb-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:999px;box-shadow:0 2px 14px var(--shadow);white-space:nowrap}
+.cb-pill:hover{border-color:var(--accent)}
+.cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
+#cb-viewmenu{position:fixed;z-index:120;min-width:196px;max-height:calc(100dvh - 16px);overflow-y:auto;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
+#cb-viewmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:.875rem;border-radius:8px;cursor:pointer;text-align:left}
+#cb-viewmenu button:hover{background:var(--ghost)}
+#cb-viewmenu button.sel{color:var(--accent);font-weight:600}
+#cb-viewmenu .rv-ic{width:22px;text-align:center;flex:0 0 auto}
 @media (max-width:639px){
   #canvas-bar{padding:8px 68px 8px 12px;gap:8px}
-  .cb-switch{margin-left:0;background:transparent;border:0;gap:6px;flex-wrap:wrap;overflow:visible}
-  .cb-switch button{border:1px solid var(--border);border-radius:999px;background:var(--panel);padding:6px 12px;box-shadow:0 2px 14px var(--shadow)}
-  .cb-switch button.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .cb-switch{margin-left:0;background:transparent;border:0}
+  .cb-pill{padding:6px 12px}
 }
 /* Link-a-buddy type-ahead (Dave 2026-11-19): the picker is a text input
    with a suggestion list, not a <select> -- a dropdown menu does not
@@ -2453,9 +2472,9 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
        rail showed three different styles at once. The line icons inside
        are one weight (24px, stroke 2); the current-view slot keeps the
        view's own icon, sized by the same font-size, inside the same disc. */
-    #rail-expand, #rail-recents, #rail-curview, #rail-dump, #rail-find, #rail-prev, #rail-next{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb, var(--text) 24%, transparent);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 14px var(--shadow);color:var(--text); /* Dave 2026-10-31 contrast fix: the floating discs' fill goes 16% -> 78% panel (the strength #sb-to-top and #bp-to-top already used), glyphs go full-strength var(--text), and the border picks up a text-tinted edge — at 16% the backdrop decided the disc's lightness, so a light framed page washed the discs and their glyphs out entirely (his TV Buddy screenshot: 9 of 10 discs illegible). The disc now reads as its own surface on any page, light or dark. */cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.25rem;padding:0}
-    #rail-expand:hover, #rail-recents:hover, #rail-curview:hover, #rail-dump:hover, #rail-find:hover, #rail-prev:hover, #rail-next:hover{color:var(--accent);border-color:var(--accent)}
-    #rail-expand:active, #rail-recents:active, #rail-curview:active, #rail-dump:active, #rail-find:active, #rail-prev:active, #rail-next:active{transform:scale(.96)}
+    #rail-expand, #rail-curview, #rail-dump, #rail-find, #rail-prev, #rail-next{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb, var(--text) 24%, transparent);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 14px var(--shadow);color:var(--text); /* Dave 2026-10-31 contrast fix: the floating discs' fill goes 16% -> 78% panel (the strength #sb-to-top and #bp-to-top already used), glyphs go full-strength var(--text), and the border picks up a text-tinted edge — at 16% the backdrop decided the disc's lightness, so a light framed page washed the discs and their glyphs out entirely (his TV Buddy screenshot: 9 of 10 discs illegible). The disc now reads as its own surface on any page, light or dark. */cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.25rem;padding:0}
+    #rail-expand:hover, #rail-curview:hover, #rail-dump:hover, #rail-find:hover, #rail-prev:hover, #rail-next:hover{color:var(--accent);border-color:var(--accent)}
+    #rail-expand:active, #rail-curview:active, #rail-dump:active, #rail-find:active, #rail-prev:active, #rail-next:active{transform:scale(.96)}
     /* Rail split (Dave 2026-10-29): the collapsed rail is TWO glass cards,
        not one - the expand chevron alone in a card fixed to the top-left
        corner, and the navigation cluster (Recents, current-view) in its
@@ -2624,8 +2643,8 @@ body:has(#token-pill) #bp-close-x.bpx-on{right:148px}
 #view-plans h2,#view-plans p.sub,#view-manifest h2,#view-manifest p.sub{max-width:860px;margin-left:auto;margin-right:auto;padding:0 16px;box-sizing:border-box}
 section.changelog{padding:0 16px;box-sizing:border-box}
 /* ---------- Project view: stat tiles + buddy homepage embed ---------- */
-#project-tiles{display:flex;gap:14px;margin:2px auto 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 16px;box-sizing:border-box}
-#project-status-tiles{display:flex;gap:12px;margin:2px auto 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 28px 0 16px;box-sizing:border-box;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
+#project-tiles{display:flex;gap:14px;margin:2px 0 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 16px;box-sizing:border-box}
+#project-status-tiles{display:flex;gap:12px;margin:2px 0 20px;max-width:860px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0 28px 0 16px;box-sizing:border-box;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
 .ptile{flex:none;width:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 /* Dave 2026-10-14: top row — four EQUAL tiles distributed across the full
    content width, edges aligned with the content area. */
@@ -2805,7 +2824,7 @@ body.proj-dragging,body.proj-dragging *{cursor:grabbing !important}
     box-shadow:0 6px 20px var(--shadow);border-bottom:1px solid var(--border)}
 }
 .proj-controls{display:flex;gap:8px;align-items:center}
-.proj-column{max-width:860px;margin:0 auto;padding:0 16px}
+.proj-column{max-width:860px;margin:0;padding:0 16px}
 .proj-controls #proj-search{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 30px 7px 10px;font-size:.8125rem}
 .proj-controls #proj-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);font-size:1.125rem;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px}
 .proj-controls #proj-search-clear:hover{color:var(--text);background:rgba(127,127,127,.18)}
@@ -4289,15 +4308,23 @@ function setCompView(v){
 function viewLabel(v){ const d = VIEW_DEFS.find(x => x[0] === v); return d ? d[1] : v; }
 function cbSwitchHtml(){
   const cur = S.view || 'tree';
-  return '<div class="cb-switch" role="tablist" aria-label="View">'
-    + COMP_VIEWS.filter(id => isViewVisible(id)).map(id => {
-      const d = VIEW_DEFS.find(x => x[0] === id);
-      return '<button type="button" role="tab" data-cview="' + id + '"' + (cur === id ? ' class="sel"' : '') + ' aria-selected="' + (cur === id) + '">' + d[1] + '</button>';
-    }).join('') + '</div>';
+  const d = VIEW_DEFS.find(x => x[0] === cur) || VIEW_DEFS[0];
+  const rows = COMP_VIEWS.filter(id => isViewVisible(id)).map(id => {
+    const vd = VIEW_DEFS.find(x => x[0] === id);
+    return '<button type="button" role="menuitemradio" aria-checked="' + (cur === id) + '" data-cview="' + id + '"' + (cur === id ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + vd[2] + '</span>' + vd[1] + '</button>';
+  }).join('');
+  /* Dave 2026-12-30: the Recents pill rides in the same group, left of
+     the view pill - the Recent menu's one home now (rail disc and
+     sidebar tools button removed). */
+  return '<div class="cb-switch">'
+    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg>Recents<span class="cb-caret" aria-hidden="true">▾</span></button>'
+    + '<button type="button" class="cb-pill" id="cb-viewpill" aria-haspopup="menu" aria-expanded="false" title="Current view: ' + escHtml(d[1]) + ' - tap to switch views"><span aria-hidden="true">' + d[2] + '</span>' + escHtml(d[1]) + '<span class="cb-caret" aria-hidden="true">▾</span></button>'
+    + '<div id="cb-viewmenu" role="menu" aria-label="View" hidden>' + rows + '</div></div>';
 }
 function renderCanvasHeader(){
   const bar = document.getElementById('canvas-bar');
   if (!bar) return;
+  closeCbViewMenu();
   const v = S.view || 'tree';
   if (isSysView(v) || v === 'plans') {
     bar.innerHTML = '<div class="cb-crumb"><b>' + escHtml(viewLabel(v)) + '</b><span class="cb-dot">\u00b7</span><span class="cb-count">System</span>'
@@ -4314,6 +4341,32 @@ function renderCanvasHeader(){
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
   }
   bar.innerHTML = h + '</div>' + cbSwitchHtml();
+}
+/* View pill menu (Dave 2026-12-30): the pill in cbSwitchHtml opens this
+   menu; mechanics mirror the rail view popover - Esc and outside
+   pointerdown close it, a header re-render closes it (renderCanvasHeader
+   calls closeCbViewMenu before replacing the bar), and picking a row
+   rides the existing [data-cview] delegation into setCompView, whose
+   re-render both closes the menu and relabels the pill. */
+function closeCbViewMenu(){
+  const m = document.getElementById('cb-viewmenu'); if (m) m.hidden = true;
+  const pill = document.getElementById('cb-viewpill'); if (pill) pill.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('pointerdown', cbMenuOutside, true);
+  document.removeEventListener('keydown', cbMenuEsc, true);
+}
+function cbMenuEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeCbViewMenu(); } }
+function cbMenuOutside(e){ const m = document.getElementById('cb-viewmenu'); if (m && !m.contains(e.target) && !e.target.closest('#cb-viewpill')) closeCbViewMenu(); }
+function toggleCbViewMenu(){
+  const m = document.getElementById('cb-viewmenu'); const pill = document.getElementById('cb-viewpill');
+  if (!m || !pill) return;
+  if (!m.hidden) { closeCbViewMenu(); return; }
+  m.hidden = false;
+  pill.setAttribute('aria-expanded', 'true');
+  const r = pill.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px';
+  m.style.left = Math.max(8, Math.min(Math.round(r.left + r.width / 2 - m.offsetWidth / 2), window.innerWidth - m.offsetWidth - 8)) + 'px';
+  document.addEventListener('pointerdown', cbMenuOutside, true);
+  document.addEventListener('keydown', cbMenuEsc, true);
 }
 function galleryStatusLine(b){
   const un = unseenItems(b);
@@ -6623,7 +6676,7 @@ function toggleDumpPop(){
   ta.focus();
 }
 function recentsPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeRecentsPop(); } }
-function recentsPopOutside(e){ const p = document.getElementById('recents-pop'); if (p && !p.contains(e.target) && !e.target.closest('#sb-recents, #rail-recents')) closeRecentsPop(); }
+function recentsPopOutside(e){ const p = document.getElementById('recents-pop'); if (p && !p.contains(e.target) && !e.target.closest('#cb-recentspill')) closeRecentsPop(); }
 function recentsFrameTap(){ closeRecentsPop(); }
 function recentsPopBlur(){ closeRecentsPop(); }
 function recentsPopFrameAttach(){
@@ -6645,9 +6698,10 @@ function closeRecentsPop(){
 }
 function toggleRecentsPop(anchorBtn){
   if (document.getElementById('recents-pop')) { closeRecentsPop(); return; }
-  /* Dave 2026-10-28: the rail carries Recents too — the same list, anchored
-     to whichever button opened it. */
-  const btn = anchorBtn || document.getElementById('sb-recents') || document.getElementById('rail-recents'); if (!btn) return;
+  /* Dave 2026-12-30: Recents lives in the canvas bar's pill group now
+     (the #cb-recentspill pill) - its rail disc and sidebar tools button
+     are gone, one home. The menu is the same list, anchored to the pill. */
+  const btn = anchorBtn || document.getElementById('cb-recentspill'); if (!btn) return;
   /* Dave 2026-10-29: the menu shows the latest 15 visits, total - no
      paging, no "Show more" (supersedes the 2026-10-25 paging, which
      opened at the recentsCount setting and grew 10 more per tap). The
@@ -6684,7 +6738,7 @@ function toggleRecentsPop(anchorBtn){
     if (top + p.offsetHeight > visH - 8) top = r.top - 8 - p.offsetHeight;
     if (top + p.offsetHeight > visH - 8) top = visH - 8 - p.offsetHeight;
     if (top < 8) top = 8;
-    let left = (btn.id === 'rail-recents') ? (r.right + 8) : Math.max(8, r.left);
+    let left = Math.max(8, r.left);
     if (left + p.offsetWidth > visW - 8) left = visW - 8 - p.offsetWidth;
     if (left < 8) left = 8;
     p.style.left = left + 'px'; p.style.top = top + 'px';
@@ -10804,9 +10858,11 @@ function renderProjects(){
     scopeSetP.forEach(id => { let x = byId[id]; while (x) { ss[x.id] = true; const p = effParent(x); x = p ? byId[p] : null; } });
     showIds = showIds ? Object.keys(showIds).filter(id => ss[id]).reduce((o, id) => (o[id] = true, o), {}) : ss;
   }
+  // Dave 2026-12-30: alpha rows carry no chevron slot - in the flat
+  // A-Z list the hidden 32px slot was pure indent, and the rows' icons
+  // now align with the search box above them.
   const projRowHtml = b => '<div class="proj-row" data-buddy="' + b.id + '">'
       + '<div class="proj-row-head">'
-      + '<span class="parrow leaf" aria-hidden="true"></span>'
       + '<span class="pname">' + iconName(b) + '</span>'
       + '<span class="pdesc">' + escHtml(b.tagline || '') + '</span>'
       + '<span class="pstatus"><span class="status ' + (b.statusClass || 'st-idea') + '">' + escHtml(b.status || 'Unknown') + '</span></span>'
@@ -16173,7 +16229,6 @@ document.addEventListener('click', e => {
     playVoiceSample(voiceId, e.target.closest('#bp-voice-preview'));
     return;
   }
-  if (e.target.closest && e.target.closest('#sb-recents')) { toggleRecentsPop(document.getElementById('sb-recents')); return; }
   if (e.target.closest && e.target.closest('#rail-expand')) { closeDumpPop(); setSidebarOpen(true); return; }
   if (e.target.closest && e.target.closest('#panel-open')) {
     /* Dave 2026-10-21 (regression fix): reopening from the collapsed
@@ -16185,8 +16240,9 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest && e.target.closest('#rail-curview')) { closeDumpPop(); toggleRailViewPop(); return; }
-  if (e.target.closest && e.target.closest('#rail-recents')) { closeRailViewPop(); closeDumpPop(); toggleRecentsPop(document.getElementById('rail-recents')); return; }
   if (e.target.closest && e.target.closest('#rail-dump')) { closeRailViewPop(); closeRecentsPop(); toggleDumpPop(); return; }
+  if (e.target.closest && e.target.closest('#cb-viewpill')) { closeRecentsPop(); toggleCbViewMenu(); return; }
+  if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); closeCbViewMenu(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
   if (e.target.closest && e.target.closest('#sb-close')) { setSidebarOpen(document.body.classList.contains('sb-closed')); return; }
   if (e.target.closest && e.target.closest('#hp-back')) { goBack(); return; }
   if (e.target.closest && e.target.closest('#hp-find')) { toggleFind(); return; }
@@ -16794,7 +16850,7 @@ flushDumpQueue();
   <div id="rail-top"><button type="button" id="rail-expand" title="Expand sidebar" aria-label="Expand sidebar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>
   <div class="sb-scroll">
   <div class="sb-brand-sticky">
-    <div id="sb-tools"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" id="sb-recents" title="Recent buddies" aria-label="Recent buddies"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg></button><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
+    <div id="sb-tools"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
     <div class="brand"><div class="eyebrow">Project Buddy</div><h1 id="brand-name" title="Click to rename">Buddy Dashboard</h1><div class="bcount">NBUD buddies &middot; one family &middot; part of the Buddy System &middot; <button type="button" id="bv-pill" title="Visitor counts \u2014 full report on Analytics Buddy\u2019s page">👁️ <span data-visitor-count data-count-path="/buddy-system">–</span> visitors · <span id="bv-today">–</span> today</button></div></div>
   </div>
   <div class="sb-search-sticky">
@@ -16810,7 +16866,7 @@ flushDumpQueue();
   <div class="nav-sec" id="plans-sec"><h3 style="cursor:pointer" id="plans-toggle"><span id="plans-arrow">\u203a</span> Business Plans</h3><div id="plan-nav"></div></div>
   </div>
   <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">\U0001FAD9</span> <span class="tiptext">Tip the jar</span></a></div>
-  <div id="rail-mid"><button type="button" id="rail-recents" title="Recent buddies" aria-label="Recent buddies"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg></button><div class="rail-div" aria-hidden="true"></div><button type="button" id="rail-curview" title="Current view" aria-label="Current view - tap to switch views"></button><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-find" title="Find a buddy" aria-label="Find a buddy"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+  <div id="rail-mid"><button type="button" id="rail-curview" title="Current view" aria-label="Current view - tap to switch views"></button><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-find" title="Find a buddy" aria-label="Find a buddy"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 </aside>
 <div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
 <button type="button" id="sb-tab" title="Open sidebar" aria-label="Open sidebar"></button>
