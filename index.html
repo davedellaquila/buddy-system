@@ -3352,6 +3352,10 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 #find-menu::-webkit-scrollbar{display:none}
 #find-foot{border-top:1px solid var(--border);padding:8px 14px;font-size:.71875rem;color:var(--muted)}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
+.find-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 12px 6px}
+.find-tab{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;box-shadow:0 2px 14px var(--shadow)}
+.find-tab:hover{border-color:var(--accent)}
+.find-tab.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
 .find-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:none;background:none;color:var(--text);font:inherit;cursor:pointer;text-align:left;border-radius:10px;box-sizing:border-box}
 .find-row:hover{background:var(--ghost)}
 .find-row:focus{background:var(--wash);outline:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -6068,7 +6072,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2022';
+  const buildNum = '20261230.2026';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8891,7 +8895,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2022</div>'
+    + '<div class="bp-build">Build 20261230.2026</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12047,7 +12051,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2022</div>'
+    + '<div class="bp-build">Build 20261230.2026</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15212,20 +15216,49 @@ function findRowHtml(b, words){
     + (sub ? '<span class="find-row-sub">' + findHi(sub, words) + '</span>' : '')
     + '</span></button>';
 }
+/* Dave 2026-12-30: the find panel's collections are a pill TAB row
+   where the static Recent label used to sit - Recent plus the other
+   collections the shell maintains (the sidebar's scopes): Favorites,
+   Flagged, Plans, All. Exactly one tab is selected; typing filters
+   within the selected tab; Recent is the default on every open. */
+const FIND_TABS = [['recents', 'Recent'], ['favorites', 'Favorites'], ['flagged', 'Flagged'], ['plans', 'Plans'], ['all', 'All']];
+let findTab = 'recents';
+function findTabIds(tab){
+  switch (tab) {
+    case 'favorites': return favoriteIds();
+    case 'flagged': return flaggedIds();
+    case 'plans': return planBuddyIds();
+    case 'all': return BUDDIES.map(b => b.id);
+    default: return recentsIds();
+  }
+}
+function findTabLabel(tab){ const d = FIND_TABS.find(t => t[0] === tab); return d ? d[1] : 'Recent'; }
+function findTabEmpty(tab){
+  switch (tab) {
+    case 'favorites': return 'No favorites yet. Star a buddy from its panel and it will live here.';
+    case 'flagged': return 'No flagged buddies yet. Open a buddy and tap the flag toggle in its panel.';
+    case 'plans': return 'No buddies are linked to a business plan yet.';
+    case 'all': return 'No buddies yet.';
+    default: return 'No recent buddies yet.';
+  }
+}
 function renderFindMenu(){
   const menu = document.getElementById('find-menu'); if (!menu) return;
   const input = document.getElementById('find-input');
   const q = input ? input.value : '';
   const words = (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const clear = document.getElementById('find-clear'); if (clear) clear.hidden = !q;
-  if (!words.length) {
-    let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10;
-    const ids = (Array.isArray(S.recentBuddies) ? S.recentBuddies : []).filter(id => byId[id]).slice(0, Math.min(6, n));
-    menu.innerHTML = '<div class="find-head">Recent</div>' + (ids.length ? ids.map(id => findRowHtml(byId[id], [])).join('') : '<div class="find-empty">No recent buddies yet.</div>');
-    return;
-  }
-  const hits = BUDDIES.filter(b => b && buddyMatchesQuery(b, q));
-  menu.innerHTML = '<div class="find-head">Suggestions</div>' + (hits.length ? hits.map(b => findRowHtml(b, words)).join('') : '<div class="find-empty">' + `No buddy matches '${escHtml(q.trim())}'.` + '</div>');
+  const tabs = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
+    + FIND_TABS.map(t => '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+  let ids = findTabIds(findTab).filter(id => byId[id]);
+  if (words.length) ids = ids.filter(id => buddyMatchesQuery(byId[id], q));
+  else if (findTab === 'recents') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
+  else ids = ids.slice(0, 30);
+  let body;
+  if (ids.length) body = ids.map(id => findRowHtml(byId[id], words)).join('');
+  else if (words.length) body = '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '</div>';
+  else body = '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
+  menu.innerHTML = tabs + body;
 }
 /* Dave 2026-10-28, later the same day (superseding the morning's
    main-view centring): the palette centres on the WINDOW — placement is
@@ -15242,6 +15275,7 @@ function openFind(){
   closeRailViewPop(); closeRecentsPop();
   positionFind();
   document.body.classList.add('find-open');
+  findTab = 'recents';
   renderFindMenu();
   const input = document.getElementById('find-input');
   if (input) { input.focus(); input.select(); }
@@ -15321,7 +15355,11 @@ function initFind(){
   });
   document.getElementById('find-clear').addEventListener('click', () => { input.value = ''; renderFindMenu(); input.focus(); });
   document.getElementById('find-close').addEventListener('click', closeFind);
-  menu.addEventListener('click', e => { const row = e.target.closest('[data-find-buddy]'); if (row) pickFindResult(row.getAttribute('data-find-buddy')); });
+  menu.addEventListener('click', e => {
+    const tab = e.target.closest('[data-find-tab]');
+    if (tab) { findTab = tab.getAttribute('data-find-tab'); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
+    const row = e.target.closest('[data-find-buddy]'); if (row) pickFindResult(row.getAttribute('data-find-buddy'));
+  });
   /* Dave 2026-10-25: Tab cycles the suggestion list, like the buddy panel —
      Tab/Shift+Tab and the arrow keys move through the rows and wrap around;
      typing a character while a row is focused jumps back to the input. */
@@ -15985,14 +16023,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2022') {
+      if (serverBuild && serverBuild !== '20261230.2026') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2022';
+      const myBuild = '20261230.2026';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2022' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2026' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16062,7 +16100,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2022';
+  const myBuild = '20261230.2026';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
