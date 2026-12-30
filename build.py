@@ -2540,6 +2540,7 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
     #rail-viewpop button.sel{color:var(--accent);font-weight:600}
     #rail-viewpop .rv-ic{width:22px;text-align:center;flex:0 0 auto}
 #rail-viewpop .rv-head{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:6px 10px 4px}
+#rail-viewpop .rv-sep{height:1px;background:var(--border);margin:6px 4px}
     /* Views section docked at the sidebar footer, above the Tip Jar, resizable.
        Dave 2026-10-21: the Views surface is SOLID \u2014 var(--hover), one step
        up the surface ladder from the buddy list's var(--panel) in both
@@ -6475,16 +6476,11 @@ function syncBpResize(){
 }
 /* Icon strip: current view + popover picker; panel narrow state; Views-section
    sizing (Dave, 2026-10-21). */
-function syncRailCurView(){
-  const btn = document.getElementById('rail-curview'); if (!btn) return;
-  if (S.view === 'collection') { const cc = currentCollection(); btn.innerHTML = '<span aria-hidden="true">🧺</span><span class="view-caret" aria-hidden="true">\u25be</span>'; btn.title = 'Current view: ' + (cc ? cc.name + ' (collection)' : 'Collection') + ' \u00b7 Scope: ' + scopeLabel() + ' - tap to switch views'; btn.setAttribute('aria-label', btn.title); return; }
-  const def = VIEW_DEFS.find(v => v[0] === S.view) || VIEW_DEFS[0];
-  btn.innerHTML = '<span aria-hidden="true">' + def[2] + '</span><span class="view-caret" aria-hidden="true">▾</span>';
-  btn.title = 'Current view: ' + def[1] + ' \u00b7 Scope: ' + scopeLabel() + ' - tap to switch views';
-  btn.setAttribute('aria-label', 'Current view: ' + def[1] + '. Tap to switch views.');
-}
+/* Dave 2026-12-30: the rail's current-view disc is removed - the
+   view menu merged into the Settings gear (toggleGearMenu below),
+   so nothing renders a current-view disc any more. */
 function railPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeRailViewPop(); } }
-function railPopOutside(e){ const p = document.getElementById('rail-viewpop'); if (p && !p.contains(e.target) && !e.target.closest('#rail-curview')) closeRailViewPop(); }
+function railPopOutside(e){ const p = document.getElementById('rail-viewpop'); if (p && !p.contains(e.target) && !e.target.closest('#sb-gear')) closeRailViewPop(); }
 /* Dave 2026-12-30: the outside-tap close above only listened on the
    parent document - a tap landing in the homepage frame (the main
    canvas, where an outside tap naturally lands) never reached it,
@@ -6511,24 +6507,23 @@ function closeRailViewPop(){
   railPopFrameDetach();
   window.removeEventListener('blur', railPopBlur);
 }
-function viewPopHtml(){
-  /* Scope x View (2026-11-15): the popover header names the current
-     scope - tapping it opens the sidebar to change it. Below: the four
-     composition views. */
+function gearMenuHtml(){
+  /* Dave 2026-12-30: the view menu merged into the Settings gear -
+     ONE menu: the composition views (the current one marked .sel,
+     as the old view popover marked it), a separator, then
+     Settings... The old popover's scope head retires with the disc:
+     the menu carries exactly what Dave specced. */
   const vrow = v => '<button type="button" data-cview="' + v[0] + '"' + (S.view === v[0] ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + v[2] + '</span>' + v[1] + '</button>';
   const vs = COMP_VIEWS.map(id => VIEW_DEFS.find(v => v[0] === id)).filter(Boolean);
-  /* Dave 2026-12-30: the system documents (Manifest, Change Log,
-     Release Notes) leave the view menu - they live in the find
-     panel's System tab now, as openable rows above the system
-     buddies. Exactly one home: the panel. */
-  return '<button type="button" class="rv-scopehead" id="rv-scopehead">' + escHtml(scopeLabel()) + ' \u2014 tap to change</button>'
-       + (vs.length ? '<div class="rv-head">Views</div>' + vs.map(vrow).join('') : '')
+  return vs.map(vrow).join('')
+       + '<div class="rv-sep" role="separator"></div>'
+       + '<button type="button" id="rv-settings"><span class="rv-ic" aria-hidden="true">\u2699</span>Settings...</button>';
 }
-function toggleRailViewPop(){
+function toggleGearMenu(){
   if (document.getElementById('rail-viewpop')) { closeRailViewPop(); return; }
-  const btn = document.getElementById('rail-curview'); if (!btn) return;
+  const btn = document.getElementById('sb-gear'); if (!btn) return;
   const p = document.createElement('div'); p.id = 'rail-viewpop'; p.setAttribute('role', 'menu');
-  p.innerHTML = viewPopHtml();
+  p.innerHTML = gearMenuHtml();
   document.body.appendChild(p);
   document.body.classList.add('viewpop-open');
   const r = btn.getBoundingClientRect();
@@ -6548,7 +6543,7 @@ function toggleRailViewPop(){
     p.style.top = '8px';
     p.style.maxHeight = Math.max(140, Math.round(visHPop) - 16) + 'px';
   }
-  p.addEventListener('click', e => { if (e.target.closest('[data-view]') || e.target.closest('[data-cview]')) closeRailViewPop(); });
+  p.addEventListener('click', e => { if (e.target.closest('#rv-settings')) { closeRailViewPop(); openFieldSettings(); return; } if (e.target.closest('[data-view]') || e.target.closest('[data-cview]')) closeRailViewPop(); });
   document.addEventListener('pointerdown', railPopOutside, true);
   document.addEventListener('keydown', railPopEsc, true);
   railPopFrameAttach();
@@ -11991,7 +11986,6 @@ function show(sel, push){
   S.sel = sel;
   if (sel.indexOf('view:') === 0) S.view = sel.slice(5);
   if (sel.indexOf('view:') === 0 && isCompView(sel.slice(5))) S.lastCompView = sel.slice(5);
-  syncRailCurView();
   // Selecting a buddy (by any means) also makes it the homepage buddy, so the
   // homepage/project view follows the selection (Dave 2026-10-14).
   if (sel.indexOf('buddy:') === 0) {
@@ -14701,7 +14695,7 @@ function initSbBrandSticky(){
 }
 function initGear(){
   const g = document.getElementById('sb-gear');
-  if (g && !g.dataset.init) { g.dataset.init = '1'; g.addEventListener('click', () => openFieldSettings()); }
+  if (g && !g.dataset.init) { g.dataset.init = '1'; g.addEventListener('click', () => { closeDumpPop(); toggleGearMenu(); }); }
 }
 /* Floating control at the bottom of the left sidebar — jump back to brand/search. */
 function initSbToTop(){
@@ -16773,7 +16767,6 @@ document.addEventListener('click', e => {
     openBuddy(id);
     return;
   }
-  if (e.target.closest && e.target.closest('#rail-curview')) { closeDumpPop(); toggleRailViewPop(); return; }
   if (e.target.closest && e.target.closest('#rail-dump')) { closeRailViewPop(); closeRecentsPop(); toggleDumpPop(); return; }
   if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
   if (e.target.closest && e.target.closest('#sb-close')) { setSidebarOpen(document.body.classList.contains('sb-closed')); return; }
@@ -17345,7 +17338,6 @@ initSbFloat();
 reconcileSbFloat();
 initViewsResize();
 initCollectionsResize();
-syncRailCurView();
 flushDumpQueue();
 """
     js = js.replace("BUDDIES_JSON", buddies_js).replace("ORDER_JSON", order_js).replace("PLANS_JSON", plans_js).replace("PERSONA_ROSTER_JSON", roster_js).replace("VOICES_JSON", voices_js).replace("BAKED_SAMPLES_JSON", sampled_js)
@@ -17397,8 +17389,8 @@ flushDumpQueue();
   <div class="nav-sec" id="collections-sec" hidden><h3>Collections</h3><div id="collection-nav"></div></div>
   </div>
   <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">\U0001FAD9</span> <span class="tiptext">Tip the jar</span></a></div>
-  <div id="rail-mid"><button type="button" id="rail-curview" title="Current view" aria-label="Current view - tap to switch views"></button><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button></div><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<div id="rail-bottom"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+  <div id="rail-mid"><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button></div><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div id="rail-bottom"><button id="sb-gear" title="Views and settings" aria-label="Views and settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 </aside>
 <div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
 <button type="button" id="sb-tab" title="Open sidebar" aria-label="Open sidebar"></button>
