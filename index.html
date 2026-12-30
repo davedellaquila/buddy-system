@@ -550,7 +550,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
-  padding:10px 68px 10px 0;background:transparent;border-bottom:1px solid transparent}
+  padding:10px 0;background:transparent;border-bottom:1px solid transparent}
 /* Dave 2026-12-28 (the minibar treatment, from the database pages'
    minimized filter bar): the bar paints no band of its own - background
    and hairline transparent, box size unchanged - so the crumb text and
@@ -566,7 +566,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
    the corner at every width and wraps inside its own box when tight.
    With the token pill present the button shifts to right:148px, so the
    reserve grows to clear its left edge there too (148 + 44 + 12). */
-body:has(#token-pill) #canvas-bar{padding-right:204px}
+body:has(#token-pill) #canvas-bar{padding-right:148px}
 @media (min-width:640px){
   body:not(.standalone):not(.sb-anchored):not(.sb-closed) #canvas-bar{margin-left:324px}
   body:not(.standalone).sb-closed:has(#main.homepage-mode) #canvas-bar{margin-left:56px}
@@ -580,7 +580,7 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
      Phone (<640px) keeps the flex bar + loose-pill switch untouched. */
   #canvas-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
   #canvas-bar .cb-crumb{justify-self:start}
-  #canvas-bar .cb-switch{margin-left:0;justify-self:center}
+  #canvas-bar .cb-switch{margin-left:0;justify-self:end;grid-column:3}
 }
 .cb-crumb{display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--text);min-width:0;flex-wrap:wrap}
 .cb-crumb b{font-weight:700}
@@ -602,11 +602,22 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .cb-findpill{padding:7px 12px}
 .cb-backpill{padding:7px 12px}
 .cb-tippill{padding:7px 12px;text-decoration:none;font-size:1rem}
+/* Dave 2026-12-30: the info icon lives in the pill group now - in
+   the group it is a 36px pill-height circle, the
+   group's right-most member; its fixed-corner base rules apply only
+   before the first header render places it. */
+.cb-switch #panel-open{position:static;width:36px;height:36px;flex:none;box-shadow:0 2px 14px var(--shadow)}
+.cb-switch #panel-open .pi-serif{font-size:21px;transform:translateY(-1px)}
+.cb-switch #panel-open:hover{transform:none}
+.cb-seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px;box-shadow:0 2px 14px var(--shadow);margin-left:2px;flex:none}
+.cb-segbtn{display:flex;align-items:center;justify-content:center;width:38px;height:28px;border:0;background:none;color:var(--muted);border-radius:999px;cursor:pointer;padding:0}
+.cb-segbtn.on{background:var(--active);color:var(--text)}
+.cb-segbtn:hover{color:var(--text)}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
-  #canvas-bar{padding:8px 68px 8px 0;gap:8px}
-  .cb-switch{margin-left:0;background:transparent;border:0}
+  #canvas-bar{padding:8px 0;gap:8px}
+  .cb-switch{margin-left:auto;background:transparent;border:0}
   .cb-pill{padding:6px 12px}
 }
 /* Link-a-buddy type-ahead (Dave 2026-11-19): the picker is a text input
@@ -3357,6 +3368,7 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 .find-tab{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;box-shadow:0 2px 14px var(--shadow)}
 .find-tab:hover{border-color:var(--accent)}
 .find-tab.sel{background:var(--text);color:var(--bg);border-color:var(--text)}
+.find-tab-badge{background:var(--amber-bg);color:var(--amber-tx);border:1px solid var(--amber-bd);border-radius:999px;padding:0 6px;font-size:.72rem;font-weight:700;margin-left:2px}
 .find-tabwrap{display:inline-flex;align-items:center;gap:2px}
 .find-tab-gear{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:none;background:none;color:var(--muted);font-size:.75rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .find-tab-gear:hover{color:var(--accent);background:var(--ghost)}
@@ -3660,9 +3672,6 @@ html.light .wc-got{background:#007AFF}
 <script>try{if(window.matchMedia&&window.matchMedia('(max-width:639px)').matches)document.body.classList.add('boot-hold');if(!localStorage.getItem('buddyTree.v3'))document.body.classList.add('first-open');}catch(e){}</script>
 <div class="app">
 <button id="menu-btn" aria-label="Open sidebar">›</button>
-<button type="button" id="panel-open" title="Open buddy details (⌘I)" aria-label="Open buddy details">
-  <span class="pi-serif" aria-hidden="true">i</span>
-</button>
 <div id="sb-scrim"></div>
 <aside id="sidebar">
   <div id="ph-strip" role="navigation" aria-label="Buddy strip"></div>
@@ -4779,7 +4788,7 @@ function cbSwitchHtml(){
   return '<div class="cb-switch">'
     + '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>'
-    + '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="cb-pill cb-tippill" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Tip the jar - support the buddy system" aria-label="Tip the jar">🫙</a></div>';
+    + '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><a class="cb-pill cb-tippill" href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Tip the jar - support the buddy system" aria-label="Tip the jar">🫙</a>' + '<button type="button" class="cb-pill cb-infopill" id="panel-open" title="Open buddy details (\u2318I)" aria-label="Open buddy details"><span class="pi-serif" aria-hidden="true">i</span></button></div>';
 }
 function renderCanvasHeader(){
   const bar = document.getElementById('canvas-bar');
@@ -4790,7 +4799,7 @@ function renderCanvasHeader(){
     bar.innerHTML = '<div class="cb-crumb"><b>' + escHtml(collHdr ? collHdr.name : viewLabel(v)) + '</b><span class="cb-dot">·</span><span class="cb-count">' + (collHdr ? 'Collection' : 'System') + '</span>'
       + '<button type="button" class="cb-clear" data-cb-back title="Back to ' + escHtml(viewLabel(S.lastCompView || 'tree')) + '" aria-label="Back">×</button></div>'
       + cbSwitchHtml();
-    return;
+      return;
   }
     /* Dave 2026-12-30: the crumb/status line is gone ("this info is not
      adding much value"). The bar keeps its controls - the needs-attention
@@ -4805,11 +4814,11 @@ function renderCanvasHeader(){
       /* The paperwork never goes invisible (Dave 2026-12-30): the
          buddy's needs-attention count rides the shell chrome on the
          front page and the homepage alike. */
-      const un = unseenItems(b).length;
-      if (un) h += '<span class="cb-attn" title="Waiting on Dave - the items themselves live on the buddy homepage">' + un + (un === 1 ? ' item' : ' items') + ' waiting on you</span>';
       if (getFront(b)) {
-        if (hpShowHomeId === b.id) h += '<button type="button" class="cb-pill cb-frontpill" data-front-page title="Go to the front page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="M7 9h7M7 13h7M7 17h7"/><path d="M18 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/></svg>Front page</button>';
-        else h += '<button type="button" class="cb-pill cb-frontpill" data-buddy-home title="Go to the buddy homepage - tasks, files and paperwork"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/></svg>Buddy home</button>';
+        const onFront = hpShowHomeId !== b.id;
+        h += '<span class="cb-seg" role="group" aria-label="Front page or Buddy home">'
+          + '<button type="button" class="cb-segbtn' + (onFront ? ' on' : '') + '" data-front-page title="Front page" aria-label="Front page" aria-pressed="' + onFront + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="M7 9h7M7 13h7M7 17h7"/><path d="M18 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/></svg></button>'
+          + '<button type="button" class="cb-segbtn' + (!onFront ? ' on' : '') + '" data-buddy-home title="Buddy home" aria-label="Buddy home" aria-pressed="' + (!onFront) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/></svg></button></span>';
       }
     }
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>‹ Gallery</button>';
@@ -6138,7 +6147,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2105';
+  const buildNum = '20261230.2115';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8986,7 +8995,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2105</div>'
+    + '<div class="bp-build">Build 20261230.2115</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12142,7 +12151,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2105</div>'
+    + '<div class="bp-build">Build 20261230.2115</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15360,9 +15369,16 @@ function findTabEmpty(tab){
     default: return 'No recent buddies yet.';
   }
 }
+function attentionBadgeHtml(){
+  /* Dave 2026-12-30: the attention count's interim home after the
+     header banner's removal - the total items waiting, on the tab
+     that lists the buddies they belong to. */
+  const n = BUDDIES.reduce((sum, b) => sum + unseenItems(b).length, 0);
+  return n ? ' <span class="find-tab-badge">' + n + '</span>' : '';
+}
 function findTabsHtml(){
   let h = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
-    + FIND_TABS.map(t => '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + '</button>').join('');
+    + FIND_TABS.map(t => '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + (t[0] === 'attention' ? attentionBadgeHtml() : '') + '</button>').join('');
   h += userCollections().filter(c => !c.pinned || c.pinned.find !== false).map(c => {
     const val = 'u:' + c.id;
     const pill = '<button type="button" class="find-tab' + (findTab === val ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === val ? 'true' : 'false') + '" data-find-tab="' + val + '">' + escHtml(c.name) + '</button>';
@@ -16457,14 +16473,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2105') {
+      if (serverBuild && serverBuild !== '20261230.2115') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2105';
+      const myBuild = '20261230.2115';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2105' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2115' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16534,7 +16550,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2105';
+  const myBuild = '20261230.2115';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
