@@ -424,6 +424,8 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
    current-view pill, then out altogether; switching lives in the rail's
    current-view disc popover and the sidebar's Views section. */
 .cb-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:999px;box-shadow:0 2px 14px var(--shadow);white-space:nowrap}
+.cb-attn{display:inline-flex;align-items:center;background:var(--amber-bg);color:var(--amber-tx);border:1px solid var(--amber-bd);border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.cb-frontpill{margin-left:2px}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
@@ -3888,6 +3890,19 @@ function homepageUrl(b){
   const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/');
   return base + hp.replace(/^\//, '');
 }
+/* Front page (Dave 2026-12-30): a buddy may lead with a product page
+   instead of its homepage - one registry field, b.front, unset by
+   default. getFront returns it only when it names a DIFFERENT page
+   than the homepage (News Buddy's paper already lives at its homepage
+   URL, so its flag records the intent without a second destination). */
+function getFront(b){
+  if (!b || !b.front) return '';
+  return b.front !== getHomepage(b) ? b.front : '';
+}
+/* The one buddy whose homepage Dave is viewing instead of its front
+   page (set by the canvas bar's Buddy home pill). Fresh navigation to
+   a buddy clears it - every route in lands on the front page. */
+let hpShowHomeId = null;
 /* Done state lives in two maps in the same on-device store: S.seen (marked
    in the dashboard) and S.attnDone (marked on a buddy's homepage, keyed
    bid|attnId). An item counts as done if EITHER surface recorded it —
@@ -4089,6 +4104,7 @@ function projectId(){
 }
 function selectProject(id){
   if (!byId[id]) return;
+  if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
   S.homeMode = 'single';
   S.projectId = id; save();
   show('view:project');
@@ -4127,6 +4143,7 @@ function recordRecent(id){
 }
 function selectBuddy(id){
   if (!byId[id]) return;
+  if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
   const b = byId[id];
   recordRecent(id);
   // Select the buddy and update the main view, WITHOUT opening the right-side panel.
@@ -4336,7 +4353,18 @@ function renderCanvasHeader(){
   h += '<span class="cb-count">\u2014 ' + scopeCount() + (scopeCount() === 1 ? ' buddy' : ' buddies') + '</span>';
   if (v === 'project' && S.homeMode !== 'gallery') {
     const b = byId[projectId()];
-    if (b) h += '<span class="cb-count">\u2014 ' + escHtml(dispName(b)) + '</span>';
+    if (b) {
+      h += '<span class="cb-count">\u2014 ' + escHtml(dispName(b)) + '</span>';
+      /* The paperwork never goes invisible (Dave 2026-12-30): the
+         buddy's needs-attention count rides the shell chrome on the
+         front page and the homepage alike. */
+      const un = unseenItems(b).length;
+      if (un) h += '<span class="cb-attn" title="Waiting on Dave - the items themselves live on the buddy homepage">' + un + (un === 1 ? ' item' : ' items') + ' waiting on you</span>';
+      if (getFront(b)) {
+        if (hpShowHomeId === b.id) h += '<button type="button" class="cb-pill cb-frontpill" data-front-page title="Go to the front page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="M7 9h7M7 13h7M7 17h7"/><path d="M18 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/></svg>Front page</button>';
+        else h += '<button type="button" class="cb-pill cb-frontpill" data-buddy-home title="Go to the buddy homepage - tasks, files and paperwork"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/></svg>Buddy home</button>';
+      }
+    }
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
   }
   bar.innerHTML = h + '</div>' + cbSwitchHtml();
@@ -7444,16 +7472,19 @@ function renderProjectView(){
   }
   if (b.private) { renderPrivateHomepage(pv, b); return; }
   const hp = getHomepage(b);
+  const front = getFront(b);
+  const showFront = !!(front && hpShowHomeId !== b.id);
+  const pageUrl = showFront ? front : hp;
   document.getElementById('main').classList.add('homepage-mode');
   const bar2 = document.getElementById('journal-bar');
   if (bar2) bar2.classList.remove('show');
   const wrap = document.createElement('div');
   wrap.id = 'homepage-wrap';
-  if (hp) {
+  if (pageUrl) {
     // Custom homepage URL: load in iframe (the "open in a new tab" link lives below the frame)
     const frame = document.createElement('iframe');
     frame.id = 'homepage-frame';
-    frame.title = b.name + ' homepage';
+    frame.title = b.name + (showFront ? ' front page' : ' homepage');
     /* Dave 2026-10-16: start invisible, fade in on load — the browser paints the
        iframe white during navigation; this keeps the white flash from ever showing. */
     frame.style.opacity = '0';
@@ -7487,11 +7518,11 @@ function renderProjectView(){
         if (window.__bindEdgeSwipes && frame.contentDocument){ try { window.__bindEdgeSwipes(frame.contentDocument, frame, b.id); } catch (err2) {} }
       } catch (err) {}
     });
-    frame.src = hp;
+    frame.src = pageUrl;
     wrap.appendChild(frame);
     const open = document.createElement('a');
     open.id = 'homepage-open';
-    open.href = b.homepageSource || hp;
+    open.href = showFront ? front : (b.homepageSource || hp);
     open.target = '_blank';
     open.rel = 'noopener';
     open.textContent = 'Open in a new tab';
@@ -16303,6 +16334,10 @@ document.addEventListener('click', e => {
   if (cbb) { show('view:' + (S.lastCompView || 'tree')); return; }
   const gbk = e.target.closest('[data-gal-back]');
   if (gbk) { S.homeMode = 'gallery'; save(); renderProjectView(); renderCanvasHeader(); return; }
+  const bhm = e.target.closest('[data-buddy-home]');
+  if (bhm) { hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
+  const fpg = e.target.closest('[data-front-page]');
+  if (fpg) { hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
   const gal = e.target.closest('[data-gal]');
   if (gal && !e.target.closest('[data-buddy-info]')) { S.homeFromGallery = S.scope || 'all'; S.homeMode = 'single'; selectProject(gal.dataset.gal); renderCanvasHeader(); return; }
   const rsh = e.target.closest('#rv-scopehead');
