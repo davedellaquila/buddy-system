@@ -3464,6 +3464,7 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row-name{font-size:.9375rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .find-row-name b{font-weight:800}
 .find-row-sub{font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.find-docgroup{padding:10px 12px 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .find-row-sub b{color:var(--text2)}
 .find-empty{padding:20px 14px;color:var(--muted);font-size:.875rem;text-align:center}
 .find-addobj{margin-top:12px;padding:8px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
@@ -6255,7 +6256,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2341';
+  const buildNum = '20261230.2349';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9142,7 +9143,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2341</div>'
+    + '<div class="bp-build">Build 20261230.2349</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12298,7 +12299,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2341</div>'
+    + '<div class="bp-build">Build 20261230.2349</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -15975,11 +15976,23 @@ function renderCollectionNav(){
   const nav = document.getElementById('collection-nav'); if (!nav) return;
   nav.innerHTML = pinned.map(c => '<button class="navbtn" data-collnav="' + c.id + '"><span class="nic">🧺</span><span class="nlab">' + escHtml(c.name) + ' <span class="attn-count">(' + (c.ids || []).filter(id => byId[id]).length + ')</span></span></button>').join('');
 }
-function findDocRowsHtml(words){
-  if (findTab !== 'system' || findMode !== 'browse') return '';
-  return SYS_VIEWS.map(id => {
+function findDocMatches(words){
+  /* Dave 2026-12-30: the system documents are findable objects - a
+     search that matches a document's name surfaces it in ANY tab,
+     not just the System tab's unfiltered list. Matching is
+     space-insensitive ('changelog' finds Change Log) and also
+     reads the document's subtitle. */
+  if (!words.length) return [];
+  const squash = s => (s || '').toLowerCase().replace(/\s+/g, '');
+  return SYS_VIEWS.filter(id => {
+    const def = VIEW_DEFS.find(v => v[0] === id); if (!def) return false;
+    const hay = squash(def[1] + ' ' + id + ' ' + (FIND_DOC_SUB[id] || ''));
+    return words.every(w => hay.includes(squash(w)));
+  });
+}
+function findDocRowsHtml(ids, words){
+  return ids.map(id => {
     const def = VIEW_DEFS.find(v => v[0] === id); if (!def) return '';
-    if (words.length && !words.every(w => (def[1] + ' ' + id).toLowerCase().includes(w))) return '';
     return '<button type="button" class="find-row find-doc" data-find-view="' + id + '" role="option">'
       + '<span class="find-row-ic" aria-hidden="true">' + def[2] + '</span>'
       + '<span class="find-row-tx"><span class="find-row-name">' + findHi(def[1], words) + '</span>'
@@ -16018,7 +16031,9 @@ function renderFindMenu(){
   if (words.length) ids = ids.filter(id => buddyMatchesQuery(byId[id], q));
   else if (findTab === 'recents' && findMode === 'browse') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
   else ids = ids.slice(0, 30);
-  const docHtml = findDocRowsHtml(words);
+  let docHtml = '';
+  if (findMode === 'browse' && words.length) { const dm = findDocMatches(words); if (dm.length) docHtml = '<div class="find-docgroup">Documents</div>' + findDocRowsHtml(dm, words); }
+  else if (findMode === 'browse' && findTab === 'system') docHtml = findDocRowsHtml(SYS_VIEWS, words);
   if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
   /* Dave 2026-12-30: a filtered dead end offers the way out - the
      Add button carries the typed term into the new-buddy flow as
@@ -16954,14 +16969,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2341') {
+      if (serverBuild && serverBuild !== '20261230.2349') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2341';
+      const myBuild = '20261230.2349';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2341' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2349' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -17031,7 +17046,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2341';
+  const myBuild = '20261230.2349';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
