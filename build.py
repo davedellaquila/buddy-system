@@ -107,7 +107,7 @@ body.sb-closed #sidebar{width:64px;padding:12px 8px;overflow:visible;height:auto
   border:1px solid var(--border);box-shadow:0 10px 34px var(--shadow)} /* Dave 2026-10-18: collapsed rail floats vertically centered, not top-anchored. Jonny rail-glass crit, Dave 2026-10-29: the floating collapsed rail is glass (30% fill since Dave's 2026-10-29 follow-up - Jonny's floor; was 42% earlier that day - blur 24, deeper shadow - definition from border + shadow + blur, not fill). Anchored stays solid: the body.sb-anchored rule below re-specifies all three for that mode. */
 body.sb-closed #sidebar .brand, body.sb-closed #sidebar .sb-search-sticky,
 body.sb-closed #sidebar #buddies-sec, body.sb-closed #sidebar #plans-sec,
-body.sb-closed #sidebar .sb-tipjar, body.sb-closed #sidebar #sb-tools #sb-gear,
+body.sb-closed #sidebar .sb-tipjar,
 body.sb-closed #sidebar .navbtn .nlab, body.sb-closed #sidebar .navbtn .navgrip, body.sb-closed #sidebar .nav-sec h3,
 body.sb-closed #sidebar #views-sec h3{display:none}
 body.sb-closed #sidebar .sb-brand-sticky{display:none} /* Dave 2026-10-15: empty bar serves no purpose on the collapsed rail */
@@ -1108,20 +1108,25 @@ body:has(#view-project.active) #new-buddy-fab{bottom:76px;transition:bottom .25s
    History: on 2026-10-19 the cluster lived next to the + button in the
    lower-right; Dave redistributed it the next morning. */
 #hp-nav{position:fixed;left:50%;transform:translate(-50%, calc(-1 * var(--kb-lift, 0px)));transition:transform .25s ease-out;bottom:20px;z-index:9000;display:none;gap:12px}
-#hp-back{position:fixed;left:20px;bottom:20px;z-index:9000;display:none}
 body:has(#main.homepage-mode):has(#view-project.active) #hp-nav,
-body:has(#main.homepage-mode):has(#view-project.active) #hp-back,
 body:not(.bp-collapsed):has(#view-buddy.panel.active) #hp-nav,
-body:not(.bp-collapsed):has(#view-buddy.panel.active) #hp-back,
-body:has(#view-tree.active) #hp-nav,
-body:has(#view-tree.active) #hp-back{display:flex}
+body:has(#view-tree.active) #hp-nav{display:flex}
 @media (min-width:640px){
-body:not(.sb-closed):not(.standalone) #hp-nav,
-body:not(.sb-closed):not(.standalone) #hp-back{display:flex}
+body:not(.sb-closed):not(.standalone) #hp-nav{display:flex}
 }
-body:has(#view-buddy.sheet.active) #hp-nav,
+body:has(#view-buddy.sheet.active) #hp-nav{display:flex}
+body:has(#field-settings.show) #hp-nav{display:none !important}
+/* Dave 2026-12-30: the Back button left the floating cluster for the
+   left icon rail - second disc from the top, inside #rail-top under the
+   expand chevron, wearing the rail's glass disc. It keeps its
+   contextual visibility (homepage, buddy panel, Atlas, buddy sheet;
+   hidden under Settings) but only where the rail itself shows - with
+   the sidebar expanded there is no rail, and no floating Back. */
+#hp-back{display:none}
+body:has(#main.homepage-mode):has(#view-project.active) #hp-back,
+body:not(.bp-collapsed):has(#view-buddy.panel.active) #hp-back,
+body:has(#view-tree.active) #hp-back,
 body:has(#view-buddy.sheet.active) #hp-back{display:flex}
-body:has(#field-settings.show) #hp-nav,
 body:has(#field-settings.show) #hp-back{display:none !important}
 /* Homepage nav on the left rail (Dave 2026-11-20, setting hpNavRail): the
    footer trio (Find / Previous / Next) appended under the rail's own buttons.
@@ -1156,7 +1161,7 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   box-shadow:0 4px 16px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
 #hp-nav button{display:flex}
-html.light #hp-nav button, html.light #hp-back{background:rgba(255,255,255,.78);color:#1c1c1e;border-color:rgba(0,0,0,.18)}
+html.light #hp-nav button{background:rgba(255,255,255,.78);color:#1c1c1e;border-color:rgba(0,0,0,.18)}
 #hp-nav button:active, #hp-back:active{transform:scale(.94)}
 #hp-nav button:disabled{opacity:.35;cursor:default}
 #hp-nav button:disabled:active{transform:none}
@@ -1893,8 +1898,8 @@ body.no-write .pdel,body.no-write [data-dump-del],body.no-write [data-dump-edit]
   cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;transition:border-color .15s,color .15s,background .15s}
 #sb-tools button:hover{background:color-mix(in srgb, var(--panel) 58%, rgba(255,255,255,.16));color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),0 2px 14px var(--shadow)}
 #sb-tools button svg{display:block}
-#sb-gear{color:red}
-#sb-gear:hover{color:red}
+#rail-bottom #sb-gear{color:red}
+#rail-bottom #sb-gear:hover{color:red}
 /* Dave 2026-10-19: THE circled-✕ (see circleX()) — one shared close mark in
    every panel; the inline SVG renders block so it centers identically. */
 .cx-svg{display:block;flex:none}
@@ -2445,7 +2450,10 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
        live in that popover's Collections group.  The info icon is NOT here - it lives at the
        page's fixed top-right, swapping pixel-for-pixel with the panel's
        close x, so the corner button must stay visible while the rail shows
-       too. Strip only - phones keep their Door A corner button. */
+       too. Strip only - phones keep their Door A corner button.
+       Dave 2026-12-30: the Back button joins #rail-top as the second
+       disc from the top, and the Settings gear returns to the rail in
+       its own bottom slot (#rail-bottom), out of the expanded panel. */
     #rail-top{display:none}
     body.sb-closed #rail-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0}
         /* Phone widths: the rail hides only while the dock is open (the buddy
@@ -2455,6 +2463,9 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
     /* The mid slot carries the current-view icon alone under the
        rail's single divider. */
     #rail-mid{display:none}
+    /* Dave 2026-12-30: the Settings gear moved out of the expanded panel to the BOTTOM of the rail - its own slot, foot of the strip. */
+    #rail-bottom{display:none}
+    body.sb-closed #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:12px;left:0;right:0}
     body.sb-closed #rail-mid{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 2px;margin-top:4px;border-top:1px solid var(--border)}
     /* One icon family (Dave, 2026-10-30): all four rail slots wear the
        SAME glass disc - the cluster's standing shell (16% panel, blur
@@ -2466,9 +2477,9 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
        rail showed three different styles at once. The line icons inside
        are one weight (24px, stroke 2); the current-view slot keeps the
        view's own icon, sized by the same font-size, inside the same disc. */
-    #rail-expand, #rail-curview, #rail-dump, #rail-find, #rail-prev, #rail-next{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb, var(--text) 24%, transparent);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 14px var(--shadow);color:var(--text); /* Dave 2026-10-31 contrast fix: the floating discs' fill goes 16% -> 78% panel (the strength #sb-to-top and #bp-to-top already used), glyphs go full-strength var(--text), and the border picks up a text-tinted edge — at 16% the backdrop decided the disc's lightness, so a light framed page washed the discs and their glyphs out entirely (his TV Buddy screenshot: 9 of 10 discs illegible). The disc now reads as its own surface on any page, light or dark. */cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.25rem;padding:0}
-    #rail-expand:hover, #rail-curview:hover, #rail-dump:hover, #rail-find:hover, #rail-prev:hover, #rail-next:hover{color:var(--accent);border-color:var(--accent)}
-    #rail-expand:active, #rail-curview:active, #rail-dump:active, #rail-find:active, #rail-prev:active, #rail-next:active{transform:scale(.96)}
+    #rail-expand, #rail-curview, #rail-dump, #rail-find, #rail-prev, #rail-next, #hp-back, #rail-bottom button{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb, var(--text) 24%, transparent);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 2px 14px var(--shadow);color:var(--text); /* Dave 2026-10-31 contrast fix: the floating discs' fill goes 16% -> 78% panel (the strength #sb-to-top and #bp-to-top already used), glyphs go full-strength var(--text), and the border picks up a text-tinted edge — at 16% the backdrop decided the disc's lightness, so a light framed page washed the discs and their glyphs out entirely (his TV Buddy screenshot: 9 of 10 discs illegible). The disc now reads as its own surface on any page, light or dark. */cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.25rem;padding:0}
+    #rail-expand:hover, #rail-curview:hover, #rail-dump:hover, #rail-find:hover, #rail-prev:hover, #rail-next:hover, #hp-back:hover, #rail-bottom button:hover{color:var(--accent);border-color:var(--accent)}
+    #rail-expand:active, #rail-curview:active, #rail-dump:active, #rail-find:active, #rail-prev:active, #rail-next:active, #hp-back:active, #rail-bottom button:active{transform:scale(.96)}
     /* Rail split (Dave 2026-10-29): the collapsed rail is TWO glass cards,
        not one - the expand chevron alone in a card fixed to the top-left
        corner, and the navigation cluster (Recents, current-view) in its
@@ -2481,10 +2492,10 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
        solid card, unchanged - every rule here is :not(.sb-anchored). */
     .rail-div{display:none}
     body.sb-closed:not(.sb-anchored) #sidebar{top:12px;bottom:12px;height:auto;max-height:none;transform:none;padding:0;background:none;border:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-    body.sb-closed:not(.sb-anchored) #rail-top,body.sb-closed:not(.sb-anchored) #rail-mid{pointer-events:none}
-    body.sb-closed:not(.sb-anchored) #rail-top button,body.sb-closed:not(.sb-anchored) #rail-mid button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
+    body.sb-closed:not(.sb-anchored) #rail-top,body.sb-closed:not(.sb-anchored) #rail-mid,body.sb-closed:not(.sb-anchored) #rail-bottom{pointer-events:none}
+    body.sb-closed:not(.sb-anchored) #rail-top button,body.sb-closed:not(.sb-anchored) #rail-mid button,body.sb-closed:not(.sb-anchored) #rail-bottom button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
     body.sb-closed:not(.sb-anchored) #rail-top{padding:0 8px}
-    body.sb-closed #rail-mid{position:absolute;top:56px;left:0;right:0;transform:none;margin-top:0;border-top:none;padding:0 8px;gap:12px} /* Dave 2026-10-30: the mid cluster rides directly under the expand disc (44px disc + 12px gap = 56, the footer cluster's spacing) - one tight top cluster, no longer vertically centered. Scoped to both panel styles since the card-drop below: anchored collapsed uses this same geometry. */
+    body.sb-closed #rail-mid{position:absolute;top:104px;left:0;right:0;transform:none;margin-top:0;border-top:none;padding:0 8px;gap:12px} /* Dave 2026-10-30: the mid cluster rides directly under the expand disc (44px disc + 12px gap = 56, the footer cluster's spacing) - one tight top cluster, no longer vertically centered. Scoped to both panel styles since the card-drop below: anchored collapsed uses this same geometry. Dave 2026-12-30: the top is 104 now, not 56 - the Back disc joined #rail-top under the expand chevron (44 + 12 + 44 + 12), and the mid cluster starts below it instead of on top of it. */
     #rail-viewpop{position:fixed;z-index:120;min-width:196px;max-height:calc(100dvh - 16px);overflow-y:auto;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
     #rail-viewpop button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:.875rem;border-radius:8px;cursor:pointer;text-align:left}
     #rail-viewpop button:hover{background:var(--ghost)}
@@ -3229,10 +3240,11 @@ html.light .wc-got{background:#007AFF}
      44px button) sits on the info icon's center line (top:12px + 22px
      = 34px). The card still hugs its cluster; only the anchor moved. */
   body:not(.standalone):not(.ph-left-open) #sidebar{top:1px;bottom:0;height:auto;max-height:none;left:6px;width:60px;transform:none;border:none;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-  body:not(.standalone):not(.ph-left-open) #rail-top,body:not(.standalone):not(.ph-left-open) #rail-mid{pointer-events:none}
-  body:not(.standalone):not(.ph-left-open) #rail-top button,body:not(.standalone):not(.ph-left-open) #rail-mid button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
+  body:not(.standalone):not(.ph-left-open) #rail-top,body:not(.standalone):not(.ph-left-open) #rail-mid,body:not(.standalone):not(.ph-left-open) #rail-bottom{pointer-events:none}
+  body:not(.standalone):not(.ph-left-open) #rail-top button,body:not(.standalone):not(.ph-left-open) #rail-mid button,body:not(.standalone):not(.ph-left-open) #rail-bottom button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
   body:not(.standalone):not(.ph-left-open) #rail-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 0 0}
-  body:not(.standalone):not(.ph-left-open) #rail-mid{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;border-top:none;margin-top:0;position:absolute;top:67px;left:0;right:0;transform:none} /* Dave 2026-10-30: same tight top cluster as desktop, footer-matched spacing - 67 = 11px rail-top pad + 44px disc + 12px gap (sidebar-relative; the disc itself sits at viewport 12..56, center y=34) */
+  body:not(.standalone):not(.ph-left-open) #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:12px;left:0;right:0}
+  body:not(.standalone):not(.ph-left-open) #rail-mid{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;border-top:none;margin-top:0;position:absolute;top:115px;left:0;right:0;transform:none} /* Dave 2026-10-30: same tight top cluster as desktop, footer-matched spacing - 67 = 11px rail-top pad + 44px disc + 12px gap (sidebar-relative; the disc itself sits at viewport 12..56, center y=34). Dave 2026-12-30: 115 now - the Back disc joined #rail-top (11 + 44 + 4 gap + 44 + 12). */
   /* Dave 2026-10-31: on phone the floating rail discs sat ON the framed
      homepage's own text (Nancy's "Who Nan is" heading lost its W to the
      home disc; card titles were covered too) — the desktop full-bleed
@@ -16808,10 +16820,12 @@ flushDumpQueue();
 <div id="sb-scrim"></div>
 <aside id="sidebar">
   <div id="ph-strip" role="navigation" aria-label="Buddy strip"></div>
-  <div id="rail-top"><button type="button" id="rail-expand" title="Expand sidebar" aria-label="Expand sidebar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div>
+  <div id="rail-top"><button type="button" id="rail-expand" title="Expand sidebar" aria-label="Expand sidebar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><button type="button" id="hp-back" title="Back" aria-label="Back">
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button></div>
   <div class="sb-scroll">
   <div class="sb-brand-sticky">
-    <div id="sb-tools"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
+    <div id="sb-tools"><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
     <div class="brand"><div class="eyebrow">Project Buddy</div><h1 id="brand-name" title="Click to rename">Buddy Dashboard</h1><div class="bcount">NBUD buddies &middot; one family &middot; part of the Buddy System &middot; <button type="button" id="bv-pill" title="Visitor counts \u2014 full report on Analytics Buddy\u2019s page">👁️ <span data-visitor-count data-count-path="/buddy-system">–</span> visitors · <span id="bv-today">–</span> today</button></div></div>
   </div>
   <div class="sb-search-sticky">
@@ -16828,6 +16842,7 @@ flushDumpQueue();
   </div>
   <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">\U0001FAD9</span> <span class="tiptext">Tip the jar</span></a></div>
   <div id="rail-mid"><button type="button" id="rail-curview" title="Current view" aria-label="Current view - tap to switch views"></button><button type="button" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button><div id="rail-hpnav" role="group" aria-label="Previous and next buddy homepage"><button type="button" id="rail-find" title="Find a buddy" aria-label="Find a buddy"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button type="button" id="rail-prev" title="Previous homepage" aria-label="Previous buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rail-next" title="Next homepage" aria-label="Next buddy homepage"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+<div id="rail-bottom"><button id="sb-gear" title="Settings (⌘,)" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 </aside>
 <div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
 <button type="button" id="sb-tab" title="Open sidebar" aria-label="Open sidebar"></button>
@@ -16839,9 +16854,6 @@ flushDumpQueue();
 </button>
 <button type="button" id="new-buddy-fab" title="New buddy" aria-label="New buddy">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-</button>
-<button type="button" id="hp-back" title="Back" aria-label="Back">
-  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 <div id="hp-nav" role="group" aria-label="Previous and next buddy homepage">
 <button type="button" id="hp-prev" title="Previous homepage" aria-label="Previous buddy homepage">
