@@ -427,6 +427,7 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .cb-attn{display:inline-flex;align-items:center;background:var(--amber-bg);color:var(--amber-tx);border:1px solid var(--amber-bd);border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
 .cb-frontpill{margin-left:2px}
 .cb-findpill{padding:7px 12px}
+.cb-tippill{padding:7px 12px;text-decoration:none;font-size:1rem}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
@@ -4337,7 +4338,7 @@ function viewLabel(v){ const d = VIEW_DEFS.find(x => x[0] === v); return d ? d[1
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
   return '<div class="cb-switch">'
-    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button></div>';
+    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a></div>';
 }
 function renderCanvasHeader(){
   const bar = document.getElementById('canvas-bar');
