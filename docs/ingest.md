@@ -238,3 +238,7 @@ DONE — Dave marked this done on the homepage: "Job req ready for Dave's review
 
 the oil change info for the Mercedes should be in the Airtable service history database
 
+## 12/30/2026, 3:45:12 PM
+
+add details for the 2 controls on my fireplace on the fireplaces' front page
+
