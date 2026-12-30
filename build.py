@@ -5957,7 +5957,6 @@ function openFieldSettings(){
       + '<section class="fset-sec"><h3 class="fset-sec-h">Preferences</h3><div id="fset-settings"></div></section>'
       + '<div class="fset-cols">'
       + '<section class="fset-sec"><h3 class="fset-sec-h">Main views</h3><p class="fineprint">Uncheck to hide a view from the canvas switch. Number keys 1-4 follow the switch order.</p><div id="vset-list"></div></section>'
-      + '<section class="fset-sec"><h3 class="fset-sec-h">System documents</h3><p class="fineprint">Documents about the system itself - not scopes or views of buddies.</p><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><button type="button" class="linkbtn" data-view="manifest">\u2713 New-Project Manifest</button><button type="button" class="linkbtn" data-view="changelog">\U0001F558 Change Log</button><button type="button" class="linkbtn" data-view="releases">\U0001F381 Release Notes</button></div></section>'
       + '<section class="fset-sec"><h3 class="fset-sec-h">Buddy fields</h3><p class="fineprint">Drag to reorder. Uncheck to hide.</p><p class="fineprint">Power-user tip: in the info panel, drag a section by its name to rearrange the panel.</p><div id="fset-list"></div></section>'
       + '</div>'
       + '<section class="fset-sec"><h3 class="fset-sec-h">Advanced</h3><div id="fset-advanced"></div></section>'
@@ -6418,14 +6417,15 @@ function closeRailViewPop(){
 function viewPopHtml(){
   /* Scope x View (2026-11-15): the popover header names the current
      scope - tapping it opens the sidebar to change it. Below: the four
-     composition views, then the system documents. */
+     composition views. */
   const vrow = v => '<button type="button" data-cview="' + v[0] + '"' + (S.view === v[0] ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + v[2] + '</span>' + v[1] + '</button>';
-  const srow = v => '<button type="button" data-view="' + v[0] + '"' + (S.view === v[0] ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + v[2] + '</span>' + v[1] + '</button>';
   const vs = COMP_VIEWS.map(id => VIEW_DEFS.find(v => v[0] === id)).filter(Boolean);
-  const ss = SYS_VIEWS.map(id => VIEW_DEFS.find(v => v[0] === id)).filter(Boolean);
+  /* Dave 2026-12-30: the system documents (Manifest, Change Log,
+     Release Notes) leave the view menu - they live in the find
+     panel's System tab now, as openable rows above the system
+     buddies. Exactly one home: the panel. */
   return '<button type="button" class="rv-scopehead" id="rv-scopehead">' + escHtml(scopeLabel()) + ' \u2014 tap to change</button>'
        + (vs.length ? '<div class="rv-head">Views</div>' + vs.map(vrow).join('') : '')
-       + (ss.length ? '<div class="rv-head">System</div>' + ss.map(srow).join('') : '');
 }
 function toggleRailViewPop(){
   if (document.getElementById('rail-viewpop')) { closeRailViewPop(); return; }
@@ -15036,7 +15036,21 @@ function manageAction(act){
   renderFindMenu();
   const fi = document.getElementById('find-input'); if (fi) fi.focus();
 }
+const FIND_DOC_SUB = { manifest: 'The checklist every new buddy gets', changelog: 'History of everything that changed', releases: 'What shipped, newest first' };
+function findDocRowsHtml(words){
+  if (findTab !== 'system' || findMode !== 'browse') return '';
+  return SYS_VIEWS.map(id => {
+    const def = VIEW_DEFS.find(v => v[0] === id); if (!def) return '';
+    if (words.length && !words.every(w => (def[1] + ' ' + id).toLowerCase().includes(w))) return '';
+    return '<button type="button" class="find-row find-doc" data-find-view="' + id + '" role="option">'
+      + '<span class="find-row-ic" aria-hidden="true">' + def[2] + '</span>'
+      + '<span class="find-row-tx"><span class="find-row-name">' + findHi(def[1], words) + '</span>'
+      + '<span class="find-row-sub">' + FIND_DOC_SUB[id] + '</span></span></button>';
+  }).join('');
+}
+function openFindView(v){ closeFind(); show('view:' + v); }
 function renderFindMenu(){
+
   const menu = document.getElementById('find-menu'); if (!menu) return;
   const input = document.getElementById('find-input');
   const q = input ? input.value : '';
@@ -15049,7 +15063,8 @@ function renderFindMenu(){
   if (words.length) ids = ids.filter(id => buddyMatchesQuery(byId[id], q));
   else if (findTab === 'recents' && findMode === 'browse') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
   else ids = ids.slice(0, 30);
-  if (ids.length) body += ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
+  const docHtml = findDocRowsHtml(words);
+  if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
   else if (words.length) body += '<div class="find-empty">' + `No buddy in ${findTabLabel(findTab)} matches '${escHtml(q.trim())}'.` + '</div>';
   else body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
   menu.innerHTML = body;
@@ -15141,7 +15156,7 @@ function initFind(){
   const input = document.getElementById('find-input');
   input.addEventListener('input', renderFindMenu);
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const row = document.querySelector('#find-menu .find-row'); if (row) { if (findMode === 'pick') togglePick(row.getAttribute('data-find-buddy')); else if (findMode === 'browse') pickFindResult(row.getAttribute('data-find-buddy')); } }
+    if (e.key === 'Enter') { const row = document.querySelector('#find-menu .find-row'); if (row) { const vid = row.getAttribute('data-find-view'); if (vid) { if (findMode === 'browse') openFindView(vid); } else if (findMode === 'pick') togglePick(row.getAttribute('data-find-buddy')); else if (findMode === 'browse') pickFindResult(row.getAttribute('data-find-buddy')); } }
     else if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!findRows().length) return;
       e.preventDefault();
@@ -15161,6 +15176,8 @@ function initFind(){
     if (pk) { if (pk.getAttribute('data-pick-act') === 'save') savePick(); else { findMode = 'browse'; pickEditId = null; renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); } return; }
     const tab = e.target.closest('[data-find-tab]');
     if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
+    const vrow = e.target.closest('[data-find-view]');
+    if (vrow) { if (findMode === 'browse') openFindView(vrow.getAttribute('data-find-view')); return; }
     const row = e.target.closest('[data-find-buddy]');
     if (row) { const id = row.getAttribute('data-find-buddy'); if (findMode === 'pick') togglePick(id); else if (findMode === 'browse') pickFindResult(id); return; }
   });
@@ -15187,7 +15204,7 @@ function initFind(){
     (i < 0 ? (dir > 0 ? rows[0] : rows[rows.length - 1]) : rows[(i + dir + rows.length) % rows.length]).focus();
   }
   menu.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { const row = e.target.closest('[data-find-buddy]'); if (row) { e.preventDefault(); pickFindResult(row.getAttribute('data-find-buddy')); } }
+    if (e.key === 'Enter') { const vrow = e.target.closest('[data-find-view]'); if (vrow) { e.preventDefault(); if (findMode === 'browse') openFindView(vrow.getAttribute('data-find-view')); } else { const row = e.target.closest('[data-find-buddy]'); if (row) { e.preventDefault(); pickFindResult(row.getAttribute('data-find-buddy')); } } }
     else if (e.key === 'Tab') { e.preventDefault(); cycleFindRow(e.shiftKey ? -1 : 1); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); cycleFindRow(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); cycleFindRow(-1); }
