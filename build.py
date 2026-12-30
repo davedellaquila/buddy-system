@@ -397,17 +397,19 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 @media (min-width:640px){
   body:not(.standalone):not(.sb-anchored):not(.sb-closed) #canvas-bar{margin-left:324px}
   body:not(.standalone).sb-closed:has(#main.homepage-mode) #canvas-bar{margin-left:56px}
-  /* Dave 2026-11-24: center the view switch (.cb-switch) in the content
-     area instead of gluing it to the right edge (margin-left:auto). The
-     bar becomes a 3-column grid - crumb left, switch dead center of the
-     bar's content box, empty right column - so the switch stays centered
-     at any width and the crumb wraps inside its own column when tight
-     rather than colliding. The (i)-button / token-pill right padding
-     reserves above still apply (centering is inside the content box).
-     Phone (<640px) keeps the flex bar + loose-pill switch untouched. */
+  /* Dave 2026-11-24, revised 2026-12-30: the bar becomes a 3-column
+     grid - crumb/seg left, the Back/Recents/Find trio dead center of
+     the bar's content box, and the Tip Jar + info cluster flush right
+     in column 3 - so the trio stays centered at any width and the
+     crumb wraps inside its own column when tight rather than
+     colliding. The token-pill right padding reserve above still
+     applies (centering is inside the content box). Phone (<640px)
+     keeps the flex bar and centers the trio absolutely instead. */
   #canvas-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
   #canvas-bar .cb-crumb{justify-self:start}
-  #canvas-bar .cb-switch{margin-left:0;justify-self:end;grid-column:3}
+  #canvas-bar .cb-center{grid-column:2;justify-self:center}
+  #canvas-bar .cb-seg, #canvas-bar .cb-galback{justify-self:start}
+  #canvas-bar .cb-right{margin-left:0;justify-self:end;grid-column:3}
 }
 .cb-crumb{display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--text);min-width:0;flex-wrap:wrap}
 .cb-crumb b{font-weight:700}
@@ -417,7 +419,8 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-clear:hover{color:var(--text);border-color:var(--accent)}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
-.cb-switch{margin-left:auto;display:flex;background:transparent;border:1px solid transparent;flex:none;gap:6px}
+.cb-center{display:flex;gap:6px;align-items:center;flex:none}
+.cb-right{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
 /* Dave 2026-12-30: the canvas bar's pill is the Recents pill (the
    .cb-pill family). The view switcher does NOT live in the bar - Dave
    removed it from the main view the same day, first to a single
@@ -429,13 +432,13 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-findpill{padding:7px 12px}
 .cb-backpill{padding:7px 12px}
 .cb-tippill{padding:7px 12px;text-decoration:none;font-size:1rem}
-/* Dave 2026-12-30: the info icon lives in the pill group now - in
-   the group it is a 36px pill-height circle, the
-   group's right-most member; its fixed-corner base rules apply only
+/* Dave 2026-12-30: the info icon lives in the bar's right cluster
+   now - a 36px pill-height circle, the cluster's right-most member,
+   flush right in the view; its fixed-corner base rules apply only
    before the first header render places it. */
-.cb-switch #panel-open{position:static;width:36px;height:36px;flex:none;box-shadow:0 2px 14px var(--shadow)}
-.cb-switch #panel-open .pi-serif{font-size:21px;transform:translateY(-1px)}
-.cb-switch #panel-open:hover{transform:none}
+.cb-right #panel-open{position:static;width:36px;height:36px;flex:none;box-shadow:0 2px 14px var(--shadow)}
+.cb-right #panel-open .pi-serif{font-size:21px;transform:translateY(-1px)}
+.cb-right #panel-open:hover{transform:none}
 .cb-seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px;box-shadow:0 2px 14px var(--shadow);margin-left:2px;flex:none}
 .cb-segbtn{display:flex;align-items:center;justify-content:center;width:38px;height:28px;border:0;background:none;color:var(--muted);border-radius:999px;cursor:pointer;padding:0}
 .cb-segbtn.on{background:var(--active);color:var(--text)}
@@ -444,7 +447,8 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
   #canvas-bar{padding:8px 0;gap:8px}
-  .cb-switch{margin-left:auto;background:transparent;border:0}
+  .cb-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:4px}
+  .cb-center .cb-pill{padding:6px 10px}
   .cb-pill{padding:6px 12px}
 }
 /* Link-a-buddy type-ahead (Dave 2026-11-19): the picker is a text input
@@ -4429,11 +4433,17 @@ function setCompView(v){
   show('view:' + v);
 }
 function viewLabel(v){ const d = VIEW_DEFS.find(x => x[0] === v); return d ? d[1] : v; }
+/* Dave 2026-12-30 (later): the bar's pills split in two - Back,
+     Recents and Find sit CENTERED as a group, and the Tip Jar + info
+     icon form a separate right cluster with the info icon flush
+     right. cbSwitchHtml returns the two clusters; the bar's layout
+     (3-column grid on desktop, absolute centering on phone) places
+     them. */
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
-  return '<div class="cb-switch">'
+  return '<div class="cb-center">'
     + '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button><button type=\"button\" class=\"cb-pill cb-findpill\" id=\"cb-find\" title=\"Find a buddy (Cmd-F)\" aria-label=\"Find a buddy\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><path d=\"M15.5 15.5L21 21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg></button></div><div class=\"cb-right\"><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
 }
 function setBarHtml(bar, html){
   /* Dave 2026-12-30 (flash fix): renderNav calls the header render on
