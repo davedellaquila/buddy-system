@@ -14994,8 +14994,9 @@ function findRowHtml(b, words, picked){
    System (the system's own buddies: kind root/meta, or living in
    the buddy-system repo itself), Favorites, Flagged, All - and
    readers can save their OWN collections alongside them, persisted
-   in S.collections (the shell's per-device store, the same place
-   Recents and arrangements live). */
+   in S.collections - the shell's local cache of the shared,
+   cross-device collections store (collections.json; see
+   syncCollections below). */
 const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order; Recent stays the default tab on open) */
 let findTab = 'recents';
 let findMode = 'browse'; /* browse | pick | manage */
@@ -15127,12 +15128,13 @@ function savePick(){
   let cid;
   if (pickEditId) {
     const c = findCollection(pickEditId);
-    if (c) { c.name = name; c.ids = ids; }
+    if (c) { c.name = name; c.ids = ids; touchCollection(c); }
     cid = pickEditId;
   } else {
     cid = 'c' + Date.now().toString(36);
     if (!Array.isArray(S.collections)) S.collections = [];
-    S.collections.push({ id: cid, name: name, ids: ids, kind: 'stored', display: 'quilt', pinned: { find: true, sidebar: false }, created: Date.now() });
+    S.collections.push({ id: cid, name: name, ids: ids, kind: 'stored', display: 'quilt', pinned: { find: true, sidebar: false }, created: Date.now(), updated: Date.now() });
+    scheduleCollectionsPush();
   }
   save();
   findMode = 'browse'; pickEditId = null;
@@ -15148,15 +15150,18 @@ function openManage(cid){
 }
 function manageAction(act){
   if (act === 'open') { const cid = manageId; closeFind(); openCollectionPage('u:' + cid); return; }
-  if (act === 'pin-find') { const c = findCollection(manageId); if (c) { if (!c.pinned) c.pinned = { find: true, sidebar: false }; c.pinned.find = !c.pinned.find; if (!c.pinned.find && findTab === 'u:' + c.id) findTab = 'recents'; save(); } renderFindMenu(); return; }
-  if (act === 'pin-sidebar') { const c = findCollection(manageId); if (c) { if (!c.pinned) c.pinned = { find: true, sidebar: false }; c.pinned.sidebar = !c.pinned.sidebar; save(); renderNav(); } renderFindMenu(); return; }
+  if (act === 'pin-find') { const c = findCollection(manageId); if (c) { if (!c.pinned) c.pinned = { find: true, sidebar: false }; c.pinned.find = !c.pinned.find; if (!c.pinned.find && findTab === 'u:' + c.id) findTab = 'recents'; touchCollection(c); save(); } renderFindMenu(); return; }
+  if (act === 'pin-sidebar') { const c = findCollection(manageId); if (c) { if (!c.pinned) c.pinned = { find: true, sidebar: false }; c.pinned.sidebar = !c.pinned.sidebar; touchCollection(c); save(); renderNav(); } renderFindMenu(); return; }
   if (act === 'rename') { startPick(manageId, true); return; }
   if (act === 'edit') { startPick(manageId, false); return; }
   if (act === 'delete') { manageConfirm = true; renderFindMenu(); return; }
   if (act === 'delete-yes') {
     const cid = manageId;
     S.collections = userCollections().filter(c => c.id !== cid);
+    if (!S.collectionsDeleted || typeof S.collectionsDeleted !== 'object') S.collectionsDeleted = {};
+    S.collectionsDeleted[cid] = Date.now();
     save();
+    scheduleCollectionsPush();
     findMode = 'browse'; manageId = null; manageConfirm = false;
     if (findTab === 'u:' + cid) findTab = 'recents';
     renderFindMenu();
@@ -15176,7 +15181,8 @@ const FIND_DOC_SUB = { manifest: 'The checklist every new buddy gets', changelog
    findTabIds, no stored list). Membership v1 is hand-picked only;
    the stored shape keeps members in `ids`, with room for a rule to
    sit beside the list in a later kind. Stored collections live in
-   S.collections; built-in display choices live in S.collectionDisplay. */
+   S.collections (the local cache of the synced collections.json
+   store); built-in display choices live in S.collectionDisplay. */
 let findStartPick = null, findOpenManage = null;
 function migrateCollections(){
   if (!Array.isArray(S.collections)) S.collections = [];
@@ -15190,6 +15196,7 @@ function migrateCollections(){
     if (typeof c.pinned.find !== 'boolean') { c.pinned.find = true; changed = true; }
     if (typeof c.pinned.sidebar !== 'boolean') { c.pinned.sidebar = false; changed = true; }
     if (!c.created) { c.created = 0; changed = true; }
+    if (!c.updated) { c.updated = c.created || Date.now(); changed = true; }
   });
   if (changed) save();
 }
@@ -15208,11 +15215,93 @@ function collectionDisplayOf(coll){
   return coll.kind === 'stored' ? (coll.stored.display || 'quilt') : ((S.collectionDisplay || {})[coll.source] || 'list');
 }
 function setCollectionDisplay(coll, mode){
-  if (coll.kind === 'stored') coll.stored.display = mode;
+  if (coll.kind === 'stored') { coll.stored.display = mode; touchCollection(coll.stored); }
   else { if (!S.collectionDisplay) S.collectionDisplay = {}; S.collectionDisplay[coll.source] = mode; }
   save(); renderCollectionPage();
 }
 function openCollectionPage(id){ S.collectionId = id; save(); show('view:collection'); }
+/* Cross-device collections (Dave 2026-12-30): "if I create a
+   collection I'd expect it to be available on all my devices."
+   Stored collections therefore sync through collections.json in the
+   buddy-system repo - a sibling store to buddies.json - over the
+   same token-gated GitHub write path as marks.json
+   (ghGetFile/ghPutFile); S.collections remains the local cache every
+   renderer reads. Each record carries `updated` (epoch ms); merges
+   are per-id, newest stamp wins, and deletions leave tombstones in
+   S.collectionsDeleted so a delete on one device is not resurrected
+   by another device's stale copy. Boot merges the shared store in
+   (GitHub API when this device has a token, else the published
+   collections.json) and pushes the merged union back when a token
+   is present - which is also the migration: Dave's existing
+   per-device collections join the shared store on first load
+   instead of being orphaned. No token on a device: collections
+   still work locally there, and sync resumes once a token exists -
+   the marks contract. Built-in computed collections are unaffected
+   (derived live, never stored). */
+if (!S.collectionsDeleted || typeof S.collectionsDeleted !== 'object') S.collectionsDeleted = {};
+function collectionsSnapshot(){
+  const map = {};
+  userCollections().forEach(c => { map[c.id] = c; });
+  return { v: 1, collections: map, deleted: S.collectionsDeleted };
+}
+function touchCollection(c){ if (c) { c.updated = Date.now(); scheduleCollectionsPush(); } }
+function mergeCollections(remote){
+  if (!remote || typeof remote !== 'object') return false;
+  if (!Array.isArray(S.collections)) S.collections = [];
+  if (!S.collectionsDeleted || typeof S.collectionsDeleted !== 'object') S.collectionsDeleted = {};
+  let changed = false;
+  const rCols = remote.collections && typeof remote.collections === 'object' ? remote.collections : {};
+  const rDel = remote.deleted && typeof remote.deleted === 'object' ? remote.deleted : {};
+  Object.keys(rDel).forEach(cid => {
+    const at = rDel[cid]; if (typeof at !== 'number') return;
+    if (!(S.collectionsDeleted[cid] >= at)) S.collectionsDeleted[cid] = at;
+    const i = S.collections.findIndex(c => c.id === cid);
+    if (i >= 0 && (S.collections[i].updated || 0) <= at) { S.collections.splice(i, 1); changed = true; }
+  });
+  Object.keys(rCols).forEach(cid => {
+    const r = rCols[cid]; if (!r || typeof r !== 'object' || !Array.isArray(r.ids)) return;
+    const delAt = Math.max(S.collectionsDeleted[cid] || 0, rDel[cid] || 0);
+    if (delAt && delAt >= (r.updated || 0)) return;
+    const i = S.collections.findIndex(c => c.id === cid);
+    if (i < 0) { S.collections.push(r); changed = true; }
+    else if ((r.updated || 0) > (S.collections[i].updated || 0)) { S.collections[i] = r; changed = true; }
+  });
+  return changed;
+}
+let collectionsPushTimer = null;
+function scheduleCollectionsPush(){
+  if (!ghToken()) return;
+  if (collectionsPushTimer) clearTimeout(collectionsPushTimer);
+  collectionsPushTimer = setTimeout(pushCollections, 700);
+}
+async function pushCollections(){
+  if (!ghToken()) return;
+  try {
+    const cur = await ghGetFile('buddy-system', 'collections.json');
+    if (cur) { try { mergeCollections(JSON.parse(cur)); } catch (e) {} }
+    await ghPutFile('buddy-system', 'collections.json', b64encode(JSON.stringify(collectionsSnapshot(), null, 1)), 'Dashboard: sync collections');
+    save();
+  } catch (e) {}
+}
+async function syncCollections(){
+  try {
+    migrateCollections();
+    let txt = null;
+    if (ghToken()) txt = await ghGetFile('buddy-system', 'collections.json');
+    if (!txt) { try { const r = await fetch('collections.json', { cache: 'no-store' }); if (r.ok) txt = await r.text(); } catch (e) {} }
+    if (txt) {
+      const changed = mergeCollections(JSON.parse(txt));
+      save();
+      if (changed) {
+        try { renderNav(); } catch (e) {}
+        if (document.getElementById('find-card')) { try { renderFindMenu(); } catch (e) {} }
+        if (S.view === 'collection') { try { renderCollectionPage(); } catch (e) {} }
+      }
+    }
+    if (ghToken()) scheduleCollectionsPush();
+  } catch (e) {}
+}
+
 const panelCache = new Map();
 function panelLocalFacet(p){
   if (!p.local) return null;
@@ -15318,7 +15407,7 @@ function renderCollectionPage(){
         if (act === 'edit') { if (findStartPick) { openFind(); findStartPick(c.id); } }
         else if (act === 'rename' || act === 'delete') { if (findOpenManage) findOpenManage(c.id); }
         else if (act === 'pin-find') { c.pinned.find = !c.pinned.find; save(); renderCollectionPage(); }
-        else if (act === 'pin-sidebar') { c.pinned.sidebar = !c.pinned.sidebar; save(); renderCollectionPage(); renderNav(); }
+        else if (act === 'pin-sidebar') { c.pinned.sidebar = !c.pinned.sidebar; touchCollection(c); save(); renderCollectionPage(); renderNav(); }
       }
     });
   }
@@ -17375,6 +17464,7 @@ flushAttnClear();
 flushNbQueue();
 // Pull the global flags + favorites and merge (Job C, Dave 2026-10-21)
 syncMarks();
+syncCollections();
 tipPoof();
 initTipJar();
 setTimeout(tipJarRace, 2500);
