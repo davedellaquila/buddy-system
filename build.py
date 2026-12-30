@@ -3242,6 +3242,17 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 .coll-row-name{font-weight:650}
 .coll-row-sub{color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .coll-minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+.coll-panel-body{width:100%}
+.coll-panel-title{font-weight:700;font-size:.95rem;margin:2px 0 6px}
+.coll-stat{display:flex;justify-content:space-between;gap:10px;width:100%;font-size:.86rem;padding:2px 0}
+.coll-stat span{color:var(--muted)}
+.coll-stat b{font-weight:700;text-align:right}
+.coll-facet{width:100%;margin-top:7px}
+.coll-facet-lab{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.coll-facet-items{display:flex;flex-wrap:wrap;gap:4px}
+.coll-fchip{background:var(--ghost);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:.76rem}
+.coll-minis .coll-tile{align-self:start}
+
 .coll-mini{position:relative;height:190px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel);cursor:pointer}
 .coll-mini iframe{width:400%;height:400%;transform:scale(.25);transform-origin:top left;border:0;pointer-events:none}
 .coll-mini-label{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;background:var(--panel);border-top:1px solid var(--border);font-size:.83rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -15148,7 +15159,43 @@ function setCollectionDisplay(coll, mode){
   save(); renderCollectionPage();
 }
 function openCollectionPage(id){ S.collectionId = id; save(); show('view:collection'); }
+const panelCache = new Map();
+function panelLocalFacet(p){
+  if (!p.local) return null;
+  try {
+    const store = JSON.parse(localStorage.getItem(p.local.key) || '{}');
+    const sub = store[p.local.field] || {};
+    const n = Object.keys(sub).length;
+    const tot = (p.stats || []).find(s => s.label === p.local.totalStat);
+    const total = tot ? parseInt(tot.value, 10) : NaN;
+    if (isNaN(total)) return null;
+    return { label: p.local.label, items: [[p.local.label, n], [p.local.restLabel, Math.max(0, total - n)]] };
+  } catch (e) { return null; }
+}
+function panelBodyHtml(p){
+  let h = '<div class="coll-panel-title">' + escHtml(p.title || '') + '</div>';
+  (p.stats || []).forEach(s => { h += '<div class="coll-stat"><span>' + escHtml(s.label) + '</span><b>' + escHtml(String(s.value)) + '</b></div>'; });
+  const facets = (p.facets || []).slice();
+  const lf = panelLocalFacet(p); if (lf) facets.push(lf);
+  facets.forEach(f => { h += '<div class="coll-facet"><div class="coll-facet-lab">' + escHtml(f.label) + '</div><div class="coll-facet-items">' + (f.items || []).map(it => '<span class="coll-fchip">' + escHtml(it[0]) + ' ' + escHtml(String(it[1])) + '</span>').join('') + '</div></div>'; });
+  return h;
+}
+function fillPanels(root){
+  root.querySelectorAll('[data-panel-body]').forEach(el => {
+    const b = byId[el.getAttribute('data-panel-body')]; if (!b || !b.panel) return;
+    const url = b.panel;
+    const done = (p) => { if (el.isConnected) el.innerHTML = p ? panelBodyHtml(p) : '<span class="coll-tile-tag">' + escHtml(b.tagline || '') + '</span>'; };
+    if (panelCache.has(url)) { done(panelCache.get(url)); return; }
+    fetch(url).then(r => { if (!r.ok) throw new Error('panel ' + r.status); return r.json(); })
+      .then(p => { panelCache.set(url, p); done(p); })
+      .catch(() => { panelCache.set(url, null); done(null); });
+  });
+}
 function collTileHtml(b){
+  if (b.panel) return '<div class="coll-tile coll-panel" data-coll-open="' + b.id + '" role="button" tabindex="0" title="Open ' + escHtml(dispName(b)) + '">'
+    + '<span class="coll-tile-ic" aria-hidden="true">' + escHtml(b.icon || '') + '</span>'
+    + '<span class="coll-tile-name">' + escHtml(dispName(b)) + '</span>'
+    + '<div class="coll-panel-body" data-panel-body="' + b.id + '"><span class="coll-tile-tag">Loading its published panel\u2026</span></div></div>';
   const un = unseenItems(b).length;
   const parent = b.parent && byId[b.parent] ? dispName(byId[b.parent]) : '';
   return '<button type="button" class="coll-tile" data-coll-open="' + b.id + '">'
@@ -15165,6 +15212,10 @@ function collRowHtml(b){
     + (b.tagline ? '<span class="coll-row-sub">' + escHtml(b.tagline) + '</span>' : '') + '</span></button>';
 }
 function collMiniHtml(b){
+  if (b.panel) return '<div class="coll-tile coll-panel coll-panel-mini" data-coll-open="' + b.id + '" role="button" tabindex="0" title="Open ' + escHtml(dispName(b)) + '">'
+    + '<span class="coll-tile-ic" aria-hidden="true">' + escHtml(b.icon || '') + '</span>'
+    + '<span class="coll-tile-name">' + escHtml(dispName(b)) + '</span>'
+    + '<div class="coll-panel-body" data-panel-body="' + b.id + '"><span class="coll-tile-tag">Loading its published panel\u2026</span></div></div>';
   const url = !b.private ? (getFront(b) || getHomepage(b)) : null;
   if (!url) return collTileHtml(b);
   return '<div class="coll-mini" data-coll-open="' + b.id + '" role="button" tabindex="0" title="Open ' + escHtml(dispName(b)) + '">'
@@ -15198,6 +15249,7 @@ function renderCollectionPage(){
   else if (mode === 'mini') h += '<div class="coll-minis">' + ids.map(id => collMiniHtml(byId[id])).join('') + '</div>';
   else h += '<div class="coll-list">' + ids.map(id => collRowHtml(byId[id])).join('') + '</div>';
   sec.innerHTML = h + '</div>';
+  fillPanels(sec);
   if (!sec.dataset.init) {
     sec.dataset.init = '1';
     sec.addEventListener('click', e => {
