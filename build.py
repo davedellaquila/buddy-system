@@ -1932,7 +1932,7 @@ body.no-write .pdel,body.no-write [data-dump-del],body.no-write [data-dump-edit]
   cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;transition:border-color .15s,color .15s,background .15s}
 #sb-tools button:hover{background:color-mix(in srgb, var(--panel) 58%, rgba(255,255,255,.16));color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),0 2px 14px var(--shadow)}
 #sb-tools button svg{display:block}
-#rail-bottom #sb-gear{color:red}
+#rail-bottom #sb-gear{color:red;transform:translateX(-2px)} /* Dave 2026-12-30: the gear and the + fab are one matched pair with the same 20px insets - gear bottom is the sidebar card inset 12 plus rail-bottom 8, gear left is the card inset 12 plus centering 10 minus this 2px shift */
 #rail-bottom #sb-gear:hover{color:red}
 /* Dave 2026-10-19: THE circled-✕ (see circleX()) — one shared close mark in
    every panel; the inline SVG renders block so it centers identically. */
@@ -2499,7 +2499,7 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
     #rail-mid{display:none}
     /* Dave 2026-12-30: the Settings gear moved out of the expanded panel to the BOTTOM of the rail - its own slot, foot of the strip. */
     #rail-bottom{display:none}
-    body.sb-closed #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:12px;left:0;right:0}
+    body.sb-closed #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:8px;left:0;right:0}
     body.sb-closed #rail-mid{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 2px;margin-top:4px;border-top:1px solid var(--border)}
     /* One icon family (Dave, 2026-10-30): all four rail slots wear the
        SAME glass disc - the cluster's standing shell (16% panel, blur
@@ -3345,7 +3345,7 @@ html.light .wc-got{background:#007AFF}
   body:not(.standalone):not(.ph-left-open) #rail-top,body:not(.standalone):not(.ph-left-open) #rail-mid,body:not(.standalone):not(.ph-left-open) #rail-bottom,body:not(.standalone):not(.ph-left-open) #rail-hpnav{pointer-events:none}
   body:not(.standalone):not(.ph-left-open) #rail-top button,body:not(.standalone):not(.ph-left-open) #rail-mid button,body:not(.standalone):not(.ph-left-open) #rail-bottom button,body:not(.standalone):not(.ph-left-open) #rail-hpnav button{pointer-events:auto;background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);border-radius:50%;box-shadow:0 2px 14px var(--shadow)}
   body:not(.standalone):not(.ph-left-open) #rail-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 0 0}
-  body:not(.standalone):not(.ph-left-open) #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:12px;left:0;right:0}
+  body:not(.standalone):not(.ph-left-open) #rail-bottom{display:flex;flex-direction:column;align-items:center;position:absolute;bottom:8px;left:0;right:0}
   body:not(.standalone):not(.ph-left-open) #rail-mid{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0;border-top:none;margin-top:0;position:absolute;top:67px;left:0;right:0;transform:none} /* Dave 2026-10-30: same tight top cluster as desktop, footer-matched spacing - 67 = 11px rail-top pad + 44px disc + 12px gap (sidebar-relative; the disc itself sits at viewport 12..56, center y=34). Dave 2026-12-30: 115 now - the Back disc joined #rail-top (11 + 44 + 4 gap + 44 + 12). */
   /* Dave 2026-10-31: on phone the floating rail discs sat ON the framed
      homepage's own text (Nancy's "Who Nan is" heading lost its W to the
