@@ -23,3 +23,16 @@ Social Media Buddy custom homepage in commit e209ba2. Thread-owned pages must
 avoid that exact phrase everywhere (footer, comments, JS strings). Case-sensitive
 match, so "part of Dave's buddy system" is safe — but simplest is to never use
 the phrase at all.
+
+## Collapsible sections on every homepage (Dave's standing rule, 2026-12-30)
+
+**Every section on every buddy homepage is collapsible, and the state persists.**
+
+- The heading row toggles the section (Gazette pattern); a section a reader
+  collapsed stays collapsed on their next visit — on-device persistence
+  (localStorage key `buddysec:v1:` + page path). Sections start expanded.
+- Canonical copy: [docs/collapse-snippet.html](docs/collapse-snippet.html).
+  `gen_basic_homepages.py` and `gen_default_homepages.py` inject it before
+  `</body>` automatically — never hand-edit it into a generated page.
+- Thread-owned custom homepages carry the same block verbatim (style +
+  script before `</body>`); a rebuild that drops it is a regression.

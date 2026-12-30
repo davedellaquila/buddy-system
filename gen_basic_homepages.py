@@ -40,6 +40,20 @@ def _tipjar_parts():
             break
     return style, anchor
 
+def _collapse_block():
+    """Canonical collapsible-sections block (docs/collapse-snippet.html):
+    the <style>+<script> pieces injected before </body> so every section
+    on the homepage is collapsible with on-device persistence (Dave's
+    standing rule, 2026-12-30). '' if unreadable."""
+    try:
+        txt = open(os.path.join(HERE, 'docs', 'collapse-snippet.html'), encoding='utf-8').read()
+    except OSError:
+        return ''
+    txt = re.sub(r'<!--.*?-->', '', txt, flags=re.S)  # strip comments first:
+    # the usage prose mentions the tags and must not poison extraction
+    parts = re.findall(r'<style>.*?</style>|<script>.*?</script>', txt, re.S)
+    return '\n'.join(parts)
+
 os.chdir(HERE)
 
 # Optional: --only <buddy-id> regenerates a single page (used to test
@@ -1838,6 +1852,15 @@ for b in d['buddies']:
         if _tanchor and 'Buddy System dashboard</a></div>' in page:
             page = page.replace('Buddy System dashboard</a></div>',
                                 'Buddy System dashboard</a>' + _tanchor + '</div>', 1)
+
+    # Collapsible sections (Dave's standing rule, 2026-12-30): every
+    # section collapsible, the choice persistent on the reader's device.
+    # Canonical copy: docs/collapse-snippet.html, read live so the fleet
+    # never drifts - injected before </body> when absent.
+    if 'buddysec:v1:' not in page and '</body>' in page:
+        _cb = _collapse_block()
+        if _cb:
+            page = page.replace('</body>', _cb + '\n</body>', 1)
 
     # Write to <bid>/index.html
     os.makedirs(dirpath, exist_ok=True)

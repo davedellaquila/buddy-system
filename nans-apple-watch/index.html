@@ -1061,5 +1061,102 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--border);color
 })();
 </script>
 
+<!-- buddy-collapse:v1 -->
+<style>
+.bsec-h{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bsec-h .bsec-chev{display:inline-block;margin-left:.45em;font-size:.7em;color:var(--muted,#8b949e);transition:transform .18s ease;vertical-align:.1em}
+.bsec-h.collapsed .bsec-chev,.bsec.collapsed .bsec-h .bsec-chev{transform:rotate(-90deg)}
+.bsec-h.collapsed + .bsec-body{display:none}
+.bsec.collapsed > .bsec-body{display:none}
+.bsec-h:focus-visible{outline:2px solid var(--accent,#58a6ff);outline-offset:2px}
+</style>
+<script>
+(function(){
+  var KEY = 'buddysec:v1:' + location.pathname;
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+  function slug(t){ var s = (t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48); return s || 'section'; }
+  function isRoot(el){ return !!el && (el === document.body || el.tagName === 'MAIN' || el.tagName === 'ARTICLE'); }
+  function isWrap(el){ return !!el && el.tagName === 'DIV' && isRoot(el.parentElement); }
+  function flowParent(el){ return isRoot(el) || isWrap(el); }
+  var units = [], boundary = [], seen = {}, seenHeads = [];
+  function reg(root, head, inner){
+    if (seenHeads.indexOf(head) !== -1) return;
+    seenHeads.push(head);
+    var base = slug(head.textContent), id = base, n = 2;
+    while (seen[id]) { id = base + '-' + n; n++; }
+    seen[id] = true;
+    units.push({ root: root, head: head, inner: inner, id: id });
+    boundary.push(root);
+  }
+  var h2s = document.querySelectorAll('h2');
+  for (var i = 0; i < h2s.length; i++) {
+    var h = h2s[i], p = h.parentElement;
+    if (!p || (h.closest && h.closest('details'))) continue;
+    if (p.tagName === 'SECTION' && flowParent(p.parentElement)) reg(p, h, true);
+    else if (flowParent(p)) reg(h, h, false);
+  }
+  var cards = document.querySelectorAll('.card');
+  for (var j = 0; j < cards.length; j++) {
+    var c = cards[j];
+    if (c.classList.contains('bsec') || !flowParent(c.parentElement)) continue;
+    var f = c.firstElementChild;
+    if (f && f.classList.contains('kicker')) reg(c, f, true);
+  }
+  if (!units.length) return;
+  function makeBody(u){
+    var body = document.createElement('div');
+    body.className = 'bsec-body';
+    var node, nxt;
+    if (u.inner) {
+      node = u.head.nextSibling;
+      while (node) { nxt = node.nextSibling; body.appendChild(node); node = nxt; }
+      u.root.appendChild(body);
+    } else {
+      u.head.parentElement.insertBefore(body, u.head.nextSibling);
+      node = body.nextSibling;
+      while (node) {
+        if (boundary.indexOf(node) !== -1) break;
+        if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE' || node.tagName === 'FOOTER') break;
+        if (node.classList && node.classList.contains('footer')) break;
+        nxt = node.nextSibling; body.appendChild(node); node = nxt;
+      }
+    }
+    return body;
+  }
+  units.forEach(function(u){
+    makeBody(u);
+    u.head.classList.add('bsec-h');
+    u.root.classList.add('bsec');
+    var chev = document.createElement('span');
+    chev.className = 'bsec-chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '▾';
+    u.head.appendChild(chev);
+    u.head.setAttribute('role', 'button');
+    u.head.setAttribute('tabindex', '0');
+    function apply(){
+      var collapsed = !!store[u.id];
+      if (u.inner) u.root.classList.toggle('collapsed', collapsed);
+      else u.head.classList.toggle('collapsed', collapsed);
+      u.head.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+    function toggle(){
+      if (store[u.id]) delete store[u.id]; else store[u.id] = 1;
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+      apply();
+    }
+    u.head.addEventListener('click', function(e){
+      if (e.target.closest && e.target.closest('a, button, input, select, textarea, summary')) return;
+      toggle();
+    });
+    u.head.addEventListener('keydown', function(e){
+      if (e.target !== u.head) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+    apply();
+  });
+})();
+</script>
 </body>
 </html>
