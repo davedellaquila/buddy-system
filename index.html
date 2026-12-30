@@ -1925,7 +1925,7 @@ body.ub-nomotion #update-banner{transition:none}
   padding:6px 10px;font-size:.8125rem;font-family:inherit}
 .fset-choice input[type=password]{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;
   padding:6px 10px;font-size:.8125rem;font-family:inherit;min-width:0}
-.fset-filterbar{position:sticky;top:0;z-index:5;background:var(--panel);padding:2px 0 10px}
+.fset-filterbar{position:sticky;top:0;z-index:8;background:var(--panel);padding:2px 0 10px}
 .fset-filterbar input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;
   padding:10px 12px;font-size:.875rem;font-family:inherit}
 .fset-filterbar input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
@@ -1937,7 +1937,7 @@ body.ub-nomotion #update-banner{transition:none}
 /* Attention-effect live preview (Advanced settings): a mini attention header running the selected fx */
 .attnfx-preview{margin:10px 2px 4px;padding:12px;border:1px dashed var(--border);border-radius:10px;background:var(--panel)}
 .attnfx-preview .bp-sec{margin:0}
-.attnfx-preview .bp-sec>h3{margin:0}
+.attnfx-preview .bp-sec>h3{margin:0;position:static;z-index:auto} /* the preview header is a swatch, not a section header: the panel's sticky h3 rule (top:118px, z 5) must not leak into the sheet - it tied the filter bar's z-index and painted over the filter input (Dave 2026-12-30) */
 .attnfx-preview .fineprint{margin:8px 0 0}
 /* Narrow settings sheet: stack labels above controls instead of scrunching them */
 @container (max-width:440px){
@@ -6239,7 +6239,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.2254';
+  const buildNum = '20261230.2259';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9126,7 +9126,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.2254</div>'
+    + '<div class="bp-build">Build 20261230.2259</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12282,7 +12282,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.2254</div>'
+    + '<div class="bp-build">Build 20261230.2259</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -16917,14 +16917,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.2254') {
+      if (serverBuild && serverBuild !== '20261230.2259') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.2254';
+      const myBuild = '20261230.2259';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.2254' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.2259' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16994,7 +16994,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.2254';
+  const myBuild = '20261230.2259';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');

@@ -1752,7 +1752,7 @@ body.ub-nomotion #update-banner{transition:none}
   padding:6px 10px;font-size:.8125rem;font-family:inherit}
 .fset-choice input[type=password]{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:8px;
   padding:6px 10px;font-size:.8125rem;font-family:inherit;min-width:0}
-.fset-filterbar{position:sticky;top:0;z-index:5;background:var(--panel);padding:2px 0 10px}
+.fset-filterbar{position:sticky;top:0;z-index:8;background:var(--panel);padding:2px 0 10px}
 .fset-filterbar input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;
   padding:10px 12px;font-size:.875rem;font-family:inherit}
 .fset-filterbar input:focus{outline:2px solid var(--accent);border-color:var(--accent)}
@@ -1764,7 +1764,7 @@ body.ub-nomotion #update-banner{transition:none}
 /* Attention-effect live preview (Advanced settings): a mini attention header running the selected fx */
 .attnfx-preview{margin:10px 2px 4px;padding:12px;border:1px dashed var(--border);border-radius:10px;background:var(--panel)}
 .attnfx-preview .bp-sec{margin:0}
-.attnfx-preview .bp-sec>h3{margin:0}
+.attnfx-preview .bp-sec>h3{margin:0;position:static;z-index:auto} /* the preview header is a swatch, not a section header: the panel's sticky h3 rule (top:118px, z 5) must not leak into the sheet - it tied the filter bar's z-index and painted over the filter input (Dave 2026-12-30) */
 .attnfx-preview .fineprint{margin:8px 0 0}
 /* Narrow settings sheet: stack labels above controls instead of scrunching them */
 @container (max-width:440px){
