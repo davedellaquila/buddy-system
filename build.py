@@ -11750,15 +11750,12 @@ document.addEventListener('keydown', e => {
       return;
     }
   }
-  // Cmd+F (Mac) or Ctrl+F focuses the buddy search instead of the
-  // browser's native find — fleet standing rule (Dave 2026-12-16).
-  if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F')) {
-    e.preventDefault();
-    if (!isSidebarOpen()) setSidebarOpen(true);
-    const bs = document.getElementById('buddy-search');
-    if (bs) requestAnimationFrame(() => { bs.focus(); bs.select(); });
-    return;
-  }
+  // Cmd+F / Ctrl+F are NOT handled here: the Find overlay owns them -
+  // its own keydown handler toggles the panel and focuses the panel's
+  // input. This handler used to also focus #buddy-search a frame later
+  // (a leftover of the Dec 16 sidebar-filter era), which stole the
+  // panel's focus - Dave's 2026-12-30 bug: the panel opened, but his
+  // typing landed in the sidebar box behind the scrim.
   // Cmd+, (Mac) or Ctrl+, toggles Settings
   if ((e.metaKey || e.ctrlKey) && e.key === ',') {
     e.preventDefault();
