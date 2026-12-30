@@ -125,6 +125,10 @@
   .db-pill:hover { border-color: var(--accent); }
   .db-pill.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
   .db-pill .n { opacity: .65; font-size: 12px; margin-left: 4px; }
+  .wl-count { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 16px; }
+  .db-pill .wl-x { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 9px; font-weight: 700; line-height: 1; margin-left: 7px; vertical-align: 1px; }
+  .wl-empty { text-align: center; color: var(--muted); padding: 20px 8px 10px; font-size: 14.5px; }
+  .wl-empty .db-pill { margin-top: 12px; }
   .db-searchwrap { position: relative; margin-top: 12px; }
   .db-search { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px 40px 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
   .db-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) scale(.6); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 14px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
@@ -326,6 +330,15 @@
   <div class="card pick-only">
     <h2>Watch list (<span id="watch-count">…</span>)</h2>
     <p style="margin-bottom:6px">Things Dave wants to get to — films, shows, and the occasional great read. <span style="color:var(--faint)">Tell me a title and I'll queue it.</span></p>
+    <div id="wl-filters" hidden>
+      <div id="wl-service-block" hidden>
+        <div class="db-grouplabel">Where to watch</div>
+        <div class="db-pills" id="wl-service-pills"></div>
+      </div>
+      <div class="db-grouplabel">Genre</div>
+      <div class="db-pills" id="wl-genre-pills"></div>
+      <div class="wl-count" id="wl-count" role="status"></div>
+    </div>
     <div id="watch-list" style="margin-top:12px"></div>
   </div>
 
@@ -4387,8 +4400,10 @@ const WATCH_FALLBACK = [
   }
 ];
 function renderWatch(list){
+  WL_ALL = list;
+  var shown = wlApply(list);
   document.getElementById("watch-count").textContent = list.length;
-  document.getElementById("watch-list").innerHTML = list.map(x => {
+  document.getElementById("watch-list").innerHTML = shown.length ? shown.map(x => {
     const badge = x.type === "read" ? "\u{1F4D6} Read" : "\u{1F3AC} Watch";
     const when = x.queuedFor ? "Queued for " + esc(x.queuedFor) : "Added " + esc(x.added || "");
     const meta = [esc(x.source || ""), x.author ? "by " + esc(x.author) : "", when].filter(Boolean).join(" \u00B7 ");
@@ -4408,7 +4423,8 @@ function renderWatch(list){
       watchHtml +
       (x.note ? '<div class="seen-reaction">' + esc(x.note) + '</div>' : '') +
       '</div>';
-  }).join("");
+  }).join("") : wlEmptyHtml();
+  wlSync(shown.length, list.length);
 }
 async function loadWatch(){
   let list = WATCH_FALLBACK;
@@ -4668,6 +4684,86 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
 </script>
 
 <script>
+/* ================= Watch list filter pills (Where to watch + Genre) =================
+   Facets come from the list's own data: genres ride on the watch entries
+   themselves; services join from catalog.json — the same records Browse uses.
+   Single-select per group; tapping the active pill again (or its circled-x)
+   returns that group to All. Session-only: the list always opens whole. */
+var WL_ALL = [], WL_META = {}, WL_META_READY = false, WL = { service: null, genre: null };
+function wlKey(t, y){ return String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim() + '|' + (y || ''); }
+function wlMeta(x){
+  var m = {};
+  if (x.year) m = WL_META[wlKey(x.title, x.year)] || {};
+  else m = WL_META[wlKey(x.title, null)] || {};
+  return { services: m.services || [], genres: (x.genres && x.genres.length) ? x.genres : (m.genres || []) };
+}
+function wlApply(list){
+  return list.filter(function(x){
+    var m = wlMeta(x);
+    if (WL.service && m.services.indexOf(WL.service) === -1) return false;
+    if (WL.genre && m.genres.indexOf(WL.genre) === -1) return false;
+    return true;
+  });
+}
+function wlPill(group, v, n){
+  var on = (v === '__all__') ? !WL[group] : (WL[group] === v);
+  return '<button type="button" class="db-pill' + (on ? ' on' : '') + '" data-wl-group="' + group + '" data-wl-v="' + esc(v) + '">' + esc(v === '__all__' ? 'All' : v) + '<span class="n">' + n + '</span>' + (on && v !== '__all__' ? '<span class="wl-x" data-wl-clear="' + group + '" title="Clear this filter">\u2715</span>' : '') + '</button>';
+}
+function wlCounts(field){
+  var c = {};
+  WL_ALL.forEach(function(x){ wlMeta(x)[field].forEach(function(v){ c[v] = (c[v] || 0) + 1; }); });
+  return Object.keys(c).map(function(k){ return [k, c[k]]; }).sort(function(a, b){ return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); });
+}
+function wlBuildRow(rowId, group, values){
+  var row = document.getElementById(rowId); if (!row) return;
+  var html = wlPill(group, '__all__', WL_ALL.length);
+  values.forEach(function(pair){ html += wlPill(group, pair[0], pair[1]); });
+  row.innerHTML = html;
+}
+function wlSync(shown, total){
+  var wrap = document.getElementById('wl-filters'); if (!wrap || !WL_ALL.length) return;
+  wrap.hidden = false;
+  wlBuildRow('wl-genre-pills', 'genre', wlCounts('genres').slice(0, 12));
+  if (WL_META_READY) wlBuildRow('wl-service-pills', 'service', wlCounts('services'));
+  var parts = [];
+  if (WL.service) parts.push(WL.service);
+  if (WL.genre) parts.push(WL.genre);
+  document.getElementById('wl-count').textContent = parts.length ? ('Showing ' + shown + ' of ' + total + ' \u00B7 ' + parts.join(' + ')) : '';
+}
+function wlEmptyHtml(){
+  var parts = [];
+  if (WL.service) parts.push(WL.service);
+  if (WL.genre) parts.push(WL.genre);
+  return '<div class="wl-empty">Nothing on your watch list matches ' + esc(parts.join(' + ')) + '.<br><button type="button" class="db-pill" data-wl-clearall="1">Clear filters</button></div>';
+}
+window.__tvWatchFacets = function(d){
+  (d.records || []).forEach(function(r){
+    if (!r.lists || r.lists.indexOf('watch') === -1) return;
+    var meta = { services: r.services || [], genres: r.genres || [] };
+    WL_META[wlKey(r.title, r.year)] = meta;
+    var nk = wlKey(r.title, null);
+    if (!WL_META[nk]) WL_META[nk] = meta;
+  });
+  WL_META_READY = true;
+  var sb = document.getElementById('wl-service-block'); if (sb) sb.hidden = false;
+  if (WL_ALL.length) renderWatch(WL_ALL);
+};
+document.addEventListener('click', function(ev){
+  var t = ev.target;
+  if (!t || !t.closest) return;
+  var ca = t.closest('[data-wl-clearall]');
+  if (ca) { WL.service = null; WL.genre = null; renderWatch(WL_ALL); return; }
+  var cx = t.closest('[data-wl-clear]');
+  if (cx) { WL[cx.getAttribute('data-wl-clear')] = null; renderWatch(WL_ALL); return; }
+  var p = t.closest('[data-wl-group]');
+  if (!p) return;
+  var g = p.getAttribute('data-wl-group'), v = p.getAttribute('data-wl-v');
+  WL[g] = (v === '__all__' || WL[g] === v) ? null : v;
+  renderWatch(WL_ALL);
+});
+</script>
+
+<script>
 /* Movie database browser — catalog.json (watch + seen + streaming pools), Burgers-style filters */
 (function () {
   var LS_KEY = 'tvBuddyDb.v1';
@@ -4907,6 +5003,7 @@ const PROFILE_DATA = {"generatedAt": "2026-11-09", "totalEntries": 350, "uniqueT
     document.getElementById('db-breakout').textContent =
       'Watch list ' + d.counts.watch + ' · Seen ' + d.counts.seen + ' · Streaming pool ' + d.counts.pool +
       ' — a title can sit in more than one.';
+    if (window.__tvWatchFacets) window.__tvWatchFacets(d);
     wire(); renderAll(); routeDetail();
   }
 
