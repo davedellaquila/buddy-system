@@ -4523,7 +4523,7 @@ function cbLeftHtml(){
      edge, the gear at the lower left - all under their rail-era
      ids, which the wiring (and the pops' outside-tap dismissal)
      still knows. */
-  return '<button type=\"button\" class=\"cb-pill\" id=\"sb-toggle\" title=\"Toggle sidebar\" aria-label=\"Toggle sidebar\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.5 5.5L16 12l-6.5 6.5\"/></svg></button>';
+  return ''; /* the toggle retired with the panel; the .cb-left wrapper and its margin stay - they hold the crumb clear of the floating Dump disc */;
 }
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
@@ -5096,6 +5096,7 @@ function setPanelTab(tab){
   save(); syncPanelTabs(); renderNav();
 }
 function renderNav(){
+  if (!document.getElementById('sidebar')) return; /* Dave 2026-12-30: panel retired - the roster, scopes, plans and attention pill live in the find panel and the views now. */
   /* Dave 2026-10-30 bug fix: selecting a buddy must not move the buddy
      list. Capture .sb-scroll's live position before the rebuild below
      replaces the list HTML (WebKit can clamp it while content swaps);
@@ -5121,7 +5122,7 @@ function renderNav(){
   renderCollectionNav();
   const rl = document.getElementById('roster-label');
   if (rl) rl.textContent = (!S.scope || S.scope === 'all') ? 'Buddy Dashboard' : scopeLabel();
-  const q = (document.getElementById('buddy-search').value || '').toLowerCase().trim();
+  const q = ((document.getElementById('buddy-search') || {}).value || '').toLowerCase().trim();
   const words = q.split(/\s+/).filter(Boolean);
   let h = '';
   function matches(b){ return buddyMatchesQuery(b, q); }
@@ -5746,7 +5747,7 @@ const SETTING_DEFS = [
   {id:'nbSheetWidth', label:'New buddy sheet width', type:'number', def:560, min:320, max:900, advanced:true, tip:'Fixed width of the New Buddy bottom sheet, in pixels. Height follows the content; drag the grab handle to resize vertically.', unit:'px'},
   {id:'shiftLeftAction', label:'Shift+← action', type:'choice', options:['promote','go to parent','nothing'], def:'promote', advanced:true, tip:'What Shift+Left arrow does for the selected buddy. Promote moves it up one level; Go to parent just navigates there.'},
   {id:'fontScale', label:'Text size', type:'slider', def:100, min:80, max:130, step:5, advanced:true, tip:'Scales text throughout the app — layout, dialogs and buttons keep their size.', unit:'%'},
-  {id:'sidebarStyle', label:'Panel style', type:'choice', options:['floating','anchored'], def:'floating', tip:'One style for both panels — the sidebar and the info panel. Floating: inset cards; drag a panel by its gripper to move it, and resize it from any side. Anchored: both panels sit flush to their edge in the same squared-off style, the main view resizes to make room, and neither panel can be dragged.'},
+  {id:'sidebarStyle', label:'Panel style', type:'choice', options:['floating','anchored'], def:'floating', tip:'The info panel style (it governed the left panel too, until that retired). Floating: an inset card; drag it by its gripper to move it, and resize it from any side. Anchored: the panel sits flush to its edge in the squared-off style, the main view resizes to make room, and it cannot be dragged.'},
   {id:'panelTranslucency', label:'Panel translucency', type:'choice', options:['standard','glass'], def:'standard', tip:'Glass: the sidebar and buddy panel go deeply translucent — the page behind them tints the glass (Apple Weather style). Standard: the usual soft frost.'},
   {id:'hpNavRail', label:'Homepage nav as floating buttons', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons float over the page at the left edge \u2014 and on desktop the footer cluster steps aside wherever the floating pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
@@ -7832,9 +7833,11 @@ function navCollectionIds(){
 function hpCollection(){
   const nav = navCollectionIds();
   if (nav && nav.includes(projectId())) return nav;
+  /* Dave 2026-12-30: the fallback used to read the sidebar roster's
+     DOM rows; with the panel retired it reads the same order from the
+     data - the current scope's ids, or the full registry order. */
   const seen = {}, out = [];
-  document.querySelectorAll('#buddy-nav [data-buddy]').forEach(r => {
-    const id = r.getAttribute('data-buddy');
+  (scopeIds() || BUDDIES.map(b => b.id)).forEach(id => {
     if (id && byId[id] && !seen[id]) { seen[id] = 1; out.push(id); }
   });
   return out;
@@ -11351,10 +11354,14 @@ function setTreePane(which, show){
   applyTreeSplit();
 })();
 (function initBrand(){
+  /* Dave 2026-12-30: the brand block retired with the left panel. The
+     app name still titles the browser tab (applyBrand keeps it
+     current); the click-to-rename went with the panel. */
   const bn = document.getElementById('brand-name');
   const name = S.appName || 'Buddy Dashboard';
-  bn.textContent = name;
   document.title = name;
+  if (!bn) return;
+  bn.textContent = name;
   bn.setAttribute('contenteditable', 'true');
   bn.setAttribute('spellcheck', 'false');
   bn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bn.blur(); } });
@@ -11888,6 +11895,7 @@ document.getElementById('view-tree').addEventListener('wheel', e => {
 let dragId = null;
 (function initDrag(){
   const nav = document.getElementById('buddy-nav');
+  if (!nav) return; /* roster retired with the left panel; hierarchy drag lives in the Atlas */
   nav.addEventListener('dragstart', e => {
     const r = e.target.closest('[data-buddy]');
     if (!r || r.dataset.buddy === ROOT_ID) { e.preventDefault(); return; }
@@ -12010,12 +12018,9 @@ document.addEventListener('keydown', e => {
   if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
     if (e.key === '/') {
       e.preventDefault();
-      // Dave 2026-10-18: / opens the collapsed panel AND lands focus in search.
-      // Focus waits a frame so the input is laid out and focusable (focusing
-      // synchronously after un-hiding can silently fail).
-      if (!isSidebarOpen()) setSidebarOpen(true);
-      const bs = document.getElementById('buddy-search');
-      if (bs) requestAnimationFrame(() => { bs.focus(); bs.select(); });
+      // Dave 2026-12-30: / opens the find panel (until the left panel
+      // retired it focused the sidebar search; find is the one search now).
+      openFind();
       return;
     }
     if (e.key === 'n' || e.key === 'N') {
@@ -12316,7 +12321,7 @@ document.addEventListener('keydown', e => {
   applyFontScale();
   applySidebarStyle();
   updateAppBadge();
-  const h = document.getElementById('sb-resize');
+  const h = document.getElementById('sb-resize') || document.createElement('div'); /* panel retired: a detached dummy absorbs the resize wiring below */
   let sx = null, sw = 0, sdrag = false, snapped = false;
   const SNAP_SHUT = 140; /* drag narrower than this → snap the sidebar closed */
   /* Dave 2026-10-29: capture on pointerdown, not after the slop below.
@@ -14349,7 +14354,7 @@ function centerOnBuddy(id, instant){
   return true;
 }
 function firstSearchMatch(){
-  const q = (document.getElementById('buddy-search').value || '').toLowerCase().trim();
+  const q = ((document.getElementById('buddy-search') || {}).value || '').toLowerCase().trim();
   const words = q.split(/\s+/).filter(Boolean);
   if (!words.length) return null;
   for (const b of BUDDIES) {
@@ -17838,41 +17843,14 @@ flushDumpQueue();
 </head>
 <body>
 <script>try{var _s=JSON.parse(localStorage.getItem('buddyTree.v3')||'{}');if(window.matchMedia&&window.matchMedia('(min-width:640px)').matches){if(_s.sbClosed)document.body.classList.add('sb-closed');if(_s.bpCollapsed)document.body.classList.add('bp-collapsed');}}catch(e){}</script>
-<script>try{if(window.matchMedia&&window.matchMedia('(max-width:639px)').matches)document.body.classList.add('boot-hold');if(!localStorage.getItem('buddyTree.v3'))document.body.classList.add('first-open');}catch(e){}</script>
+<script>try{if(window.matchMedia&&window.matchMedia('(max-width:639px)').matches)document.body.classList.add('boot-hold');document.body.classList.add('sb-closed');if(!localStorage.getItem('buddyTree.v3'))document.body.classList.add('first-open');}catch(e){}</script>
 <div class="app">
-<div id="sb-scrim"></div>
-<aside id="sidebar">
-  <div id="ph-strip" role="navigation" aria-label="Buddy strip"></div>
-  <div class="sb-scroll">
-  <div class="sb-brand-sticky">
-    <div id="sb-tools"><button id="sb-close" title="Collapse sidebar" aria-label="Collapse sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button></div>
-    <div class="brand"><div class="eyebrow">Project Buddy</div><h1 id="brand-name" title="Click to rename">Buddy Dashboard</h1><div class="bcount">NBUD buddies &middot; one family &middot; part of the Buddy System &middot; <button type="button" id="bv-pill" title="Visitor counts \u2014 full report on Analytics Buddy\u2019s page">👁️ <span data-visitor-count data-count-path="/buddy-system">–</span> visitors · <span id="bv-today">–</span> today</button></div></div>
-  </div>
-  <div class="sb-search-sticky">
-    <div class="sb-search-wrap">
-    <input type="search" id="buddy-search" placeholder="Search buddies\u2026" aria-label="Search buddies"
-      title="Search all buddies by name or tagline. Filters the sidebar list as you type. Arrow keys navigate results." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>
-    <button type="button" id="buddy-search-clear" aria-label="Clear search" title="Clear search" hidden>×</button>
-    </div>
-  </div>
-  <div class="nav-sec" id="scope-sec"><h3>Scope</h3><div id="scope-nav"></div></div>
-  <div class="nav-sec" id="buddies-sec">
-  <h3 style="cursor:pointer" id="buddies-toggle"><span class="nav-arrow" id="buddies-arrow">\u203a</span> <span id="roster-label">Buddies</span> <span id="attn-pill" class="zero">0</span></h3><div class="sb-listwrap"><div id="buddy-nav"></div></div></div>
-  <div class="nav-sec" id="plans-sec"><h3 style="cursor:pointer" id="plans-toggle"><span id="plans-arrow">\u203a</span> Business Plans</h3><div id="plan-nav"></div></div>
-  <div class="nav-sec" id="collections-sec" hidden><h3>Collections</h3><div id="collection-nav"></div></div>
-  </div>
-  <div class="sb-tipjar"><a href="https://ko-fi.com/davedellaquila" target="_blank" rel="noopener" title="Support the buddy system"><span class="jar">\U0001FAD9</span> <span class="tiptext">Tip the jar</span></a></div>
-</aside>
-<div id="sb-resize" title="Drag left or right to resize the sidebar. Double-click to close."></div>
+<!-- Dave 2026-12-30: the left panel is retired. Its functions live in the find panel and the views; the canvas keeps the full view. -->
 <!-- Dave 2026-12-30: the rail's last heirs float over the page - Dump parked at the top-left corner, prev/next centered at the left edge, the views/settings gear at the lower left. -->
 <div id=\"float-hpnav\" role=\"group\" aria-label=\"Previous and next buddy homepage\"><button type=\"button\" id=\"rail-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type=\"button\" id=\"rail-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <button type=\"button\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button>
 <button type=\"button\" id=\"sb-gear\" title=\"Views and settings\" aria-label=\"Views and settings\"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 
-<button type="button" id="sb-tab" title="Open sidebar" aria-label="Open sidebar"></button>
-<button type="button" id="sb-to-top" title="Scroll sidebar to top" aria-label="Scroll sidebar to top">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
-</button>
 <button type="button" id="bp-to-top" title="Scroll panel to top" aria-label="Scroll panel to top">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
 </button>
