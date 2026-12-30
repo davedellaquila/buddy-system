@@ -141,8 +141,8 @@ body.sb-anchored #sidebar{left:0;background:var(--panel);border-left:none;border
    identically in both panel styles (and like the footer discs). The
    OPEN anchored sidebar keeps its solid panel (the rule above). */
 body.sb-closed.sb-anchored #sidebar{top:12px;bottom:12px;left:12px;height:auto;max-height:none;transform:none;padding:0;background:none;border:none;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;pointer-events:none}
-body.sb-closed.sb-anchored #rail-top, body.sb-closed.sb-anchored #rail-mid, body.sb-closed.sb-anchored #rail-hpnav{pointer-events:none}
-body.sb-closed.sb-anchored #rail-top button, body.sb-closed.sb-anchored #rail-mid button, body.sb-closed.sb-anchored #rail-hpnav button{pointer-events:auto}
+body.sb-closed.sb-anchored #rail-top, body.sb-closed.sb-anchored #rail-mid, body.sb-closed.sb-anchored #rail-hpnav, body.sb-closed.sb-anchored #rail-bottom{pointer-events:none}
+body.sb-closed.sb-anchored #rail-top button, body.sb-closed.sb-anchored #rail-mid button, body.sb-closed.sb-anchored #rail-hpnav button, body.sb-closed.sb-anchored #rail-bottom button{pointer-events:auto} /* Dave 2026-12-30: #rail-bottom joined the re-enable list - the gear moved there this morning (build 20261230.1920) and the anchored rail leaves its containers click-through, so the gear painted but every click fell through to #main */
 body.sb-anchored #sidebar .brand, body.sb-anchored #sidebar .sb-tipjar{background:var(--panel)}
 body.sb-anchored #sb-resize{left:calc(var(--sbw, 336px) - 20px)} /* anchored sidebar is flush to the viewport edge (left:0) — no 12px offset to add (2026-10-28) */
 /* Anchored sidebar yield (Dave, 2026-10-20): in Anchored the sidebar is a
