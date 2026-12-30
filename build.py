@@ -3206,7 +3206,7 @@ body.find-open #find-scrim{display:block}
    in the upper third on a full scrim; bar + menu + hint footer are static
    children, so placement is invariant across sidebar/panel states. */
 #find-card{display:none;position:fixed;top:max(64px,min(14vh,120px));left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));z-index:10004;border-radius:16px;border:1px solid var(--border);background:color-mix(in srgb, var(--panel) 88%, transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 24px 70px rgba(0,0,0,.45),0 4px 18px rgba(0,0,0,.22);box-sizing:border-box;overflow:hidden}
-body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.72,.35,1)}
+body.find-open #find-card{display:flex;flex-direction:column;animation:findIn .14s cubic-bezier(.32,.72,.35,1)}
 @keyframes findIn{from{opacity:0;transform:translate(-50%,-6px) scale(.995)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 #find-bar{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;box-sizing:border-box}
 #find-bar .find-ic{display:flex;flex:0 0 auto;color:var(--muted)}
@@ -3217,9 +3217,15 @@ body.find-open #find-card{display:block;animation:findIn .14s cubic-bezier(.32,.
 #find-clear[hidden]{display:none} /* the flex above would otherwise beat the hidden attribute - the clear shows only while the box has text (Dave 2026-12-30) */
 #find-close{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #find-close:hover{border-color:var(--accent);color:var(--accent)}
-#find-menu{max-height:min(46vh,420px);overflow-y:auto;border-top:1px solid var(--border);padding:6px;box-sizing:border-box;scrollbar-width:none}
+#find-menu{flex:1 1 auto;min-height:0;max-height:min(46vh,420px);overflow-y:auto;border-top:1px solid var(--border);padding:6px;box-sizing:border-box;scrollbar-width:none}
 #find-menu::-webkit-scrollbar{display:none}
 #find-foot{border-top:1px solid var(--border);padding:8px 14px;font-size:.71875rem;color:var(--muted)}
+#find-bar,#find-foot{flex:none}
+body.find-sized #find-menu{max-height:none}
+/* Dave 2026-12-30: the find panel is resizable - a corner grip,
+   bottom-right, in the platform dialog manner. */
+#find-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;z-index:5}
+#find-grip::before{content:'';position:absolute;right:4px;bottom:4px;width:14px;height:14px;background:linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 57%, transparent 57%, transparent 71%, var(--muted) 71%, var(--muted) 78%, transparent 78%, transparent 92%, var(--muted) 92%);opacity:.8}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
 .find-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 12px 6px}
 .find-tab{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;box-shadow:0 2px 14px var(--shadow)}
@@ -3346,6 +3352,7 @@ html.light .wc-got{background:#007AFF}
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-tree.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-buddy.sheet.active) #float-hpnav{display:flex}
   #find-card{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top, 0px));transform:none;width:auto}
+  #find-grip{display:none}
   body.find-open #find-card{animation-name:findInFlat}
   @keyframes findInFlat{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
   /* The old drawer opener retires at phone widths: Recents owns the first
@@ -15622,11 +15629,26 @@ function renderFindMenu(){
    the stylesheet's (upper third, invariant across sidebar/panel states).
    positionFind() remains only to clear any inline left/width an older
    build may have set; it positions nothing. */
+const FIND_MIN_W = 340, FIND_MIN_H = 300;
+function findClampSize(w, h){
+  return { w: Math.round(Math.min(Math.max(w, FIND_MIN_W), window.innerWidth - 16)),
+           h: Math.round(Math.min(Math.max(h, FIND_MIN_H), window.innerHeight - 16)) };
+}
 function positionFind(){
   const bar = document.getElementById('find-bar');
   const menu = document.getElementById('find-menu');
   if (bar) { bar.style.left = ''; bar.style.width = ''; }
   if (menu) { menu.style.left = ''; menu.style.width = ''; }
+  /* Dave 2026-12-30: the panel is resizable (grip, bottom-right);
+     the chosen size persists per device in S.findSize and is
+     re-applied here, re-centered, on every open. */
+  const card = document.getElementById('find-card');
+  if (card) {
+    card.style.left = ''; card.style.top = ''; card.style.transform = '';
+    const sz = (window.innerWidth >= 640 && S.findSize && S.findSize.w) ? findClampSize(S.findSize.w, S.findSize.h) : null;
+    if (sz) { card.style.width = sz.w + 'px'; card.style.height = sz.h + 'px'; document.body.classList.add('find-sized'); }
+    else { card.style.width = ''; card.style.height = ''; document.body.classList.remove('find-sized'); }
+  }
 }
 /* The panel opens on the current selection's tab (Dave
    2026-12-30): the collection being navigated, when the current
@@ -15722,6 +15744,43 @@ function initFind(){
   card.appendChild(bar);
   card.appendChild(menu);
   card.appendChild(foot);
+  const grip = document.createElement('div'); grip.id = 'find-grip';
+  grip.title = 'Drag to resize the find panel';
+  card.appendChild(grip);
+  /* Dave 2026-12-30: drag the corner grip to resize the panel.
+     Pointer based, so mouse and touch both work. The first press
+     pins the card to its current rect so the corner tracks the
+     pointer exactly; the size clamps to sensible bounds and to
+     the viewport, and saves to S.findSize on release.
+     positionFind re-centers the stored size on the next open. */
+  let findResize = null;
+  grip.addEventListener('pointerdown', e => {
+    if (window.innerWidth < 640) return;
+    e.preventDefault();
+    const r = card.getBoundingClientRect();
+    findResize = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top };
+    card.style.left = r.left + 'px'; card.style.top = r.top + 'px'; card.style.transform = 'none';
+    card.style.width = r.width + 'px'; card.style.height = r.height + 'px';
+    document.body.classList.add('find-sized');
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  grip.addEventListener('pointermove', e => {
+    if (!findResize) return;
+    const maxW = window.innerWidth - findResize.left - 8;
+    const maxH = window.innerHeight - findResize.top - 8;
+    const w = Math.min(Math.max(findResize.w + (e.clientX - findResize.x), FIND_MIN_W), maxW);
+    const h = Math.min(Math.max(findResize.h + (e.clientY - findResize.y), FIND_MIN_H), maxH);
+    card.style.width = w + 'px'; card.style.height = h + 'px';
+  });
+  const endFindResize = () => {
+    if (!findResize) return;
+    findResize = null;
+    const r = card.getBoundingClientRect();
+    S.findSize = { w: Math.round(r.width), h: Math.round(r.height) };
+    save();
+  };
+  grip.addEventListener('pointerup', endFindResize);
+  grip.addEventListener('pointercancel', endFindResize);
   document.body.appendChild(scrim);
   document.body.appendChild(card);
   const input = document.getElementById('find-input');
