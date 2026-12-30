@@ -14999,7 +14999,7 @@ function findRowHtml(b, words, picked){
    readers can save their OWN collections alongside them, persisted
    in S.collections (the shell's per-device store, the same place
    Recents and arrangements live). */
-const FIND_TABS = [['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged'], ['all', 'All']];
+const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order; Recent stays the default tab on open) */
 let findTab = 'recents';
 let findMode = 'browse'; /* browse | pick | manage */
 let manageId = null, manageConfirm = false;
