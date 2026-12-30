@@ -590,21 +590,14 @@ body:has(#token-pill) #canvas-bar{padding-right:204px}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-switch{margin-left:auto;display:flex;background:transparent;border:1px solid transparent;flex:none;gap:6px}
-/* Dave 2026-12-30: the view switch is ONE pill naming the current view,
-   not a pill per option - the idea is to reduce the noise on the main
-   view. Tapping the pill opens the view menu hanging from it (the fleet
-   pill-menu pattern; same open/close mechanics as the rail's
-   current-view popover), and picking a row switches the view - the pill
-   relabels on the header re-render. The menu rows stay in the bar's DOM
-   (hidden) so the 1-4 view shortcuts keep their targets. */
+/* Dave 2026-12-30: the canvas bar's pill is the Recents pill (the
+   .cb-pill family). The view switcher does NOT live in the bar - Dave
+   removed it from the main view the same day, first to a single
+   current-view pill, then out altogether; switching lives in the rail's
+   current-view disc popover and the sidebar's Views section. */
 .cb-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:999px;box-shadow:0 2px 14px var(--shadow);white-space:nowrap}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
-#cb-viewmenu{position:fixed;z-index:120;min-width:196px;max-height:calc(100dvh - 16px);overflow-y:auto;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
-#cb-viewmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:.875rem;border-radius:8px;cursor:pointer;text-align:left}
-#cb-viewmenu button:hover{background:var(--ghost)}
-#cb-viewmenu button.sel{color:var(--accent);font-weight:600}
-#cb-viewmenu .rv-ic{width:22px;text-align:center;flex:0 0 auto}
 @media (max-width:639px){
   #canvas-bar{padding:8px 68px 8px 12px;gap:8px}
   .cb-switch{margin-left:0;background:transparent;border:0}
@@ -4657,24 +4650,17 @@ function setCompView(v){
 }
 function viewLabel(v){ const d = VIEW_DEFS.find(x => x[0] === v); return d ? d[1] : v; }
 function cbSwitchHtml(){
-  const cur = S.view || 'tree';
-  const d = VIEW_DEFS.find(x => x[0] === cur) || VIEW_DEFS[0];
-  const rows = COMP_VIEWS.filter(id => isViewVisible(id)).map(id => {
-    const vd = VIEW_DEFS.find(x => x[0] === id);
-    return '<button type="button" role="menuitemradio" aria-checked="' + (cur === id) + '" data-cview="' + id + '"' + (cur === id ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + vd[2] + '</span>' + vd[1] + '</button>';
-  }).join('');
-  /* Dave 2026-12-30: the Recents pill rides in the same group, left of
-     the view pill - the Recent menu's one home now (rail disc and
-     sidebar tools button removed). */
+  /* Dave 2026-12-30: the bar's pill group is the Recents pill alone.
+     The Recent menu's one home (rail disc and sidebar tools button
+     removed) - and no view switcher here at all: Dave took it off the
+     main view the same day. Switching lives in the rail's current-view
+     disc popover and the sidebar's Views section. */
   return '<div class="cb-switch">'
-    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg>Recents<span class="cb-caret" aria-hidden="true">▾</span></button>'
-    + '<button type="button" class="cb-pill" id="cb-viewpill" aria-haspopup="menu" aria-expanded="false" title="Current view: ' + escHtml(d[1]) + ' - tap to switch views"><span aria-hidden="true">' + d[2] + '</span>' + escHtml(d[1]) + '<span class="cb-caret" aria-hidden="true">▾</span></button>'
-    + '<div id="cb-viewmenu" role="menu" aria-label="View" hidden>' + rows + '</div></div>';
+    + '<button type="button" class="cb-pill" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg>Recents<span class="cb-caret" aria-hidden="true">▾</span></button></div>';
 }
 function renderCanvasHeader(){
   const bar = document.getElementById('canvas-bar');
   if (!bar) return;
-  closeCbViewMenu();
   const v = S.view || 'tree';
   if (isSysView(v) || v === 'plans') {
     bar.innerHTML = '<div class="cb-crumb"><b>' + escHtml(viewLabel(v)) + '</b><span class="cb-dot">·</span><span class="cb-count">System</span>'
@@ -4691,32 +4677,6 @@ function renderCanvasHeader(){
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>‹ Gallery</button>';
   }
   bar.innerHTML = h + '</div>' + cbSwitchHtml();
-}
-/* View pill menu (Dave 2026-12-30): the pill in cbSwitchHtml opens this
-   menu; mechanics mirror the rail view popover - Esc and outside
-   pointerdown close it, a header re-render closes it (renderCanvasHeader
-   calls closeCbViewMenu before replacing the bar), and picking a row
-   rides the existing [data-cview] delegation into setCompView, whose
-   re-render both closes the menu and relabels the pill. */
-function closeCbViewMenu(){
-  const m = document.getElementById('cb-viewmenu'); if (m) m.hidden = true;
-  const pill = document.getElementById('cb-viewpill'); if (pill) pill.setAttribute('aria-expanded', 'false');
-  document.removeEventListener('pointerdown', cbMenuOutside, true);
-  document.removeEventListener('keydown', cbMenuEsc, true);
-}
-function cbMenuEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeCbViewMenu(); } }
-function cbMenuOutside(e){ const m = document.getElementById('cb-viewmenu'); if (m && !m.contains(e.target) && !e.target.closest('#cb-viewpill')) closeCbViewMenu(); }
-function toggleCbViewMenu(){
-  const m = document.getElementById('cb-viewmenu'); const pill = document.getElementById('cb-viewpill');
-  if (!m || !pill) return;
-  if (!m.hidden) { closeCbViewMenu(); return; }
-  m.hidden = false;
-  pill.setAttribute('aria-expanded', 'true');
-  const r = pill.getBoundingClientRect();
-  m.style.top = (r.bottom + 6) + 'px';
-  m.style.left = Math.max(8, Math.min(Math.round(r.left + r.width / 2 - m.offsetWidth / 2), window.innerWidth - m.offsetWidth - 8)) + 'px';
-  document.addEventListener('pointerdown', cbMenuOutside, true);
-  document.addEventListener('keydown', cbMenuEsc, true);
 }
 function galleryStatusLine(b){
   const un = unseenItems(b);
@@ -6039,7 +5999,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261230.1858';
+  const buildNum = '20261230.1904';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8859,7 +8819,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261230.1858</div>'
+    + '<div class="bp-build">Build 20261230.1904</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12015,7 +11975,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261230.1858</div>'
+    + '<div class="bp-build">Build 20261230.1904</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -12164,10 +12124,11 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key >= '1' && e.key <= '9') {
+    // Dave 2026-12-30: the switcher rows left the canvas bar with the
+    // view pill - the digit shortcuts resolve from COMP_VIEWS directly.
     const idx = parseInt(e.key, 10) - 1;
-    const btns = Array.from(document.querySelectorAll('#canvas-bar [data-cview]'));
-    const btn = btns[idx];
-    if (btn && btn.dataset.cview) { setCompView(btn.dataset.cview); e.preventDefault(); }
+    const ids = COMP_VIEWS.filter(id => isViewVisible(id));
+    if (ids[idx]) { setCompView(ids[idx]); e.preventDefault(); }
   }
   // I or Return toggles the right-side detail panel for the selected buddy
   if (e.key === 'i' || e.key === 'I' || e.key === 'Enter') {
@@ -12347,9 +12308,9 @@ document.addEventListener('keydown', e => {
   if (e.key === '-' || e.key === '_') { S.zoom = Math.max(5, (S.zoom || 100) - 5); save(); applyZoom(); return; }
   if (e.key === '0') { zoomToFit(); return; }
   if (/^[1-9]$/.test(e.key)) {
-    const vbtns = Array.from(document.querySelectorAll('#canvas-bar [data-cview]'));
+    const vids = COMP_VIEWS.filter(id => isViewVisible(id));
     const vi = parseInt(e.key, 10) - 1;
-    if (vi < vbtns.length) { e.preventDefault(); setCompView(vbtns[vi].dataset.cview); }
+    if (vi < vids.length) { e.preventDefault(); setCompView(vids[vi]); }
     return;
   }
   // Homepage Prev/Next (Dave 2026-10-19): on a buddy homepage, Left/Right
@@ -15955,14 +15916,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261230.1858') {
+      if (serverBuild && serverBuild !== '20261230.1904') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261230.1858';
+      const myBuild = '20261230.1904';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261230.1858' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261230.1904' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -16032,7 +15993,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261230.1858';
+  const myBuild = '20261230.1904';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
@@ -16591,8 +16552,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest && e.target.closest('#rail-curview')) { closeDumpPop(); toggleRailViewPop(); return; }
   if (e.target.closest && e.target.closest('#rail-dump')) { closeRailViewPop(); closeRecentsPop(); toggleDumpPop(); return; }
-  if (e.target.closest && e.target.closest('#cb-viewpill')) { closeRecentsPop(); toggleCbViewMenu(); return; }
-  if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); closeCbViewMenu(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
+  if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
   if (e.target.closest && e.target.closest('#sb-close')) { setSidebarOpen(document.body.classList.contains('sb-closed')); return; }
   if (e.target.closest && e.target.closest('#hp-back')) { goBack(); return; }
   if (e.target.closest && e.target.closest('#hp-find')) { toggleFind(); return; }
