@@ -4799,6 +4799,15 @@ function selectBuddy(id){
   if (!navCtxKeep) navCtx = null;
   if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
   if (hpAdminId && hpAdminId !== id) hpAdminId = null;
+  /* Dave 2026-12-31: leaving a gallery-entered homepage by any
+     route other than the Gallery pill itself clears the
+     came-from-the-gallery flag, so the pill goes away at that
+     moment. selectBuddy is the choke point: Find picks, prev/next
+     stepping, Recents and collection-menu picks, tree picks and
+     keyboard cycling all pass through here. The gallery entry
+     itself goes through selectProject and never passes through
+     here, so the flag survives exactly the one arrival it marks. */
+  S.homeFromGallery = null;
   const b = byId[id];
   recordRecent(id);
   // Select the buddy and update the main view, WITHOUT opening the right-side panel.
@@ -6452,7 +6461,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.2041';
+  const buildNum = '20261231.2047';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -7725,6 +7734,10 @@ function markAllNotifRead(){
 }
 function openNotifEntry(id){
   const e = notifEntries().find(x => x.id === id); if (!e) return;
+  /* A notification tap is a navigation away (Dave 2026-12-31):
+     clear the gallery flag even for the routes that do not pass
+     through selectBuddy (shipped and due landings). */
+  S.homeFromGallery = null;
   closeNotifPop();
   if (e.kind === 'needs-you') { landOnAttentionItem(e); return; }
   markNotifRead(e.id);
@@ -9851,7 +9864,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.2041</div>'
+    + '<div class="bp-build">Build 20261231.2047</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13023,7 +13036,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.2041</div>'
+    + '<div class="bp-build">Build 20261231.2047</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -16479,7 +16492,7 @@ function pinGo(k, id){
     return;
   }
   if (k === 'collection') { closeFind(); openCollectionPage('u:' + id); return; }
-  if (k === 'plan') { closeFind(); S.sel = 'plan:' + id; save(); show('view:plans'); return; }
+  if (k === 'plan') { closeFind(); S.homeFromGallery = null; S.sel = 'plan:' + id; save(); show('view:plans'); return; }
   pickFindResult(id);
 }
 function setFindType(t){
@@ -16717,7 +16730,7 @@ function setCollectionDisplay(coll, mode){
   else { if (!S.collectionDisplay) S.collectionDisplay = {}; S.collectionDisplay[coll.source] = mode; }
   save(); renderCollectionPage();
 }
-function openCollectionPage(id){ S.collectionId = id; save(); show('view:collection'); }
+function openCollectionPage(id){ S.homeFromGallery = null; S.collectionId = id; save(); show('view:collection'); }
 /* Cross-device collections (Dave 2026-12-30): "if I create a
    collection I'd expect it to be available on all my devices."
    Stored collections therefore sync through collections.json in the
@@ -18303,7 +18316,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.2041';
+  const myBuild = '20261231.2047';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18414,7 +18427,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.2041';
+  const myBuild = '20261231.2047';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
@@ -19077,7 +19090,7 @@ document.addEventListener('click', e => {
   const cbb = e.target.closest('[data-cb-back]');
   if (cbb) { show('view:' + (S.lastCompView || 'tree')); return; }
   const gbk = e.target.closest('[data-gal-back]');
-  if (gbk) { S.homeMode = 'gallery'; save(); renderProjectView(); renderCanvasHeader(); return; }
+  if (gbk) { S.homeMode = 'gallery'; S.homeFromGallery = null; save(); renderProjectView(); renderCanvasHeader(); return; }
   const bhm = e.target.closest('[data-buddy-home]');
   if (bhm) { hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const fpg = e.target.closest('[data-front-page]');

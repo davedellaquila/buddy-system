@@ -4479,6 +4479,15 @@ function selectBuddy(id){
   if (!navCtxKeep) navCtx = null;
   if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
   if (hpAdminId && hpAdminId !== id) hpAdminId = null;
+  /* Dave 2026-12-31: leaving a gallery-entered homepage by any
+     route other than the Gallery pill itself clears the
+     came-from-the-gallery flag, so the pill goes away at that
+     moment. selectBuddy is the choke point: Find picks, prev/next
+     stepping, Recents and collection-menu picks, tree picks and
+     keyboard cycling all pass through here. The gallery entry
+     itself goes through selectProject and never passes through
+     here, so the flag survives exactly the one arrival it marks. */
+  S.homeFromGallery = null;
   const b = byId[id];
   recordRecent(id);
   // Select the buddy and update the main view, WITHOUT opening the right-side panel.
@@ -7405,6 +7414,10 @@ function markAllNotifRead(){
 }
 function openNotifEntry(id){
   const e = notifEntries().find(x => x.id === id); if (!e) return;
+  /* A notification tap is a navigation away (Dave 2026-12-31):
+     clear the gallery flag even for the routes that do not pass
+     through selectBuddy (shipped and due landings). */
+  S.homeFromGallery = null;
   closeNotifPop();
   if (e.kind === 'needs-you') { landOnAttentionItem(e); return; }
   markNotifRead(e.id);
@@ -16159,7 +16172,7 @@ function pinGo(k, id){
     return;
   }
   if (k === 'collection') { closeFind(); openCollectionPage('u:' + id); return; }
-  if (k === 'plan') { closeFind(); S.sel = 'plan:' + id; save(); show('view:plans'); return; }
+  if (k === 'plan') { closeFind(); S.homeFromGallery = null; S.sel = 'plan:' + id; save(); show('view:plans'); return; }
   pickFindResult(id);
 }
 function setFindType(t){
@@ -16397,7 +16410,7 @@ function setCollectionDisplay(coll, mode){
   else { if (!S.collectionDisplay) S.collectionDisplay = {}; S.collectionDisplay[coll.source] = mode; }
   save(); renderCollectionPage();
 }
-function openCollectionPage(id){ S.collectionId = id; save(); show('view:collection'); }
+function openCollectionPage(id){ S.homeFromGallery = null; S.collectionId = id; save(); show('view:collection'); }
 /* Cross-device collections (Dave 2026-12-30): "if I create a
    collection I'd expect it to be available on all my devices."
    Stored collections therefore sync through collections.json in the
@@ -18757,7 +18770,7 @@ document.addEventListener('click', e => {
   const cbb = e.target.closest('[data-cb-back]');
   if (cbb) { show('view:' + (S.lastCompView || 'tree')); return; }
   const gbk = e.target.closest('[data-gal-back]');
-  if (gbk) { S.homeMode = 'gallery'; save(); renderProjectView(); renderCanvasHeader(); return; }
+  if (gbk) { S.homeMode = 'gallery'; S.homeFromGallery = null; save(); renderProjectView(); renderCanvasHeader(); return; }
   const bhm = e.target.closest('[data-buddy-home]');
   if (bhm) { hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const fpg = e.target.closest('[data-front-page]');
