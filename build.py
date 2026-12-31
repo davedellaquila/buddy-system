@@ -13674,6 +13674,37 @@ async function ghApi(path, method, body){
   return r.status === 204 ? null : await r.json();
 }
 async function ghPutFile(repo, path, b64, msg){
+  /* Registry write-back stamp (Dave 2026-12-31): every buddies.json
+     write-back stamps `updated` (and `created` for a brand-new
+     record) with today's date on exactly the records it changed -
+     diffed against the snapshot ghGetFile took when the writer
+     fetched the registry - so the Recently Modified lens stays
+     truthful without another backfill. Unchanged records and
+     unchanged files pass through byte-identical. */
+  if (repo === 'buddy-system' && path === 'buddies.json' && registryFetchSnapshot) {
+    try {
+      const text = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+      const data = JSON.parse(text);
+      if (data && Array.isArray(data.buddies)) {
+        let stamped = false;
+        const today = registryToday();
+        const bare = (o) => { const c = { ...o }; delete c.updated; return JSON.stringify(c); };
+        for (const b of data.buddies) {
+          if (!b || !b.id) continue;
+          const before = registryFetchSnapshot[b.id];
+          if (before === undefined) {
+            if (!b.created) { b.created = today; stamped = true; }
+            if (b.updated !== today) { b.updated = today; stamped = true; }
+          } else if (bare(JSON.parse(before)) !== bare(b) && b.updated !== today) { b.updated = today; stamped = true; }
+          if (b.updated === today && typeof BUDDIES !== 'undefined') {
+            const mem = BUDDIES.find(x => x.id === b.id);
+            if (mem) { mem.updated = today; if (b.created && !mem.created) mem.created = b.created; }
+          }
+        }
+        if (stamped) b64 = b64encode(JSON.stringify(data, null, 1));
+      }
+    } catch (e) {}
+  }
   let sha;
   try { const ex = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path); sha = ex.sha; } catch (e) {}
   const body = {message: msg, content: b64}; if (sha) body.sha = sha;
@@ -14325,10 +14356,17 @@ async function ghDeleteFile(repo, path, msg){
   });
   if (!d.ok) throw new Error('Delete failed: ' + d.status);
 }
+let registryFetchSnapshot = null;
 async function ghGetFile(repo, path){
   try {
     const j = await ghApi('/repos/davedellaquila/' + repo + '/contents/' + path);
-    if (j && j.content) return new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\\n/g, '')), c => c.charCodeAt(0)));
+    if (j && j.content) {
+      const text = new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\\n/g, '')), c => c.charCodeAt(0)));
+      if (repo === 'buddy-system' && path === 'buddies.json') {
+        try { registryFetchSnapshot = {}; for (const b of (JSON.parse(text).buddies || [])) if (b && b.id) registryFetchSnapshot[b.id] = JSON.stringify(b); } catch (e) {}
+      }
+      return text;
+    }
   } catch (e) {}
   return null;
 }
@@ -15945,7 +15983,7 @@ function findRowHtml(b, words, picked){
    in S.collections - the shell's local cache of the shared,
    cross-device collections store (collections.json; see
    syncCollections below). */
-const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order) and is the first-ever default; the panel persists the last used tab */
+const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'Recently Added'], ['modified', 'Recently Modified'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order) and is the first-ever default; the panel persists the last used tab */
 let findTab = 'all';
 let findMode = 'browse'; /* browse | pick | manage */
 let manageId = null, manageConfirm = false;
@@ -15962,7 +16000,8 @@ function findTabIds(tab){
     case 'flagged': return flaggedIds();
     case 'attention': return BUDDIES.filter(b => unseenItems(b).length > 0)
       .sort((a, b2) => (unseenItems(b2).length - unseenItems(a).length) || dispName(a).localeCompare(dispName(b2))).map(b => b.id);
-    case 'new': return BUDDIES.slice(-12).reverse().map(b => b.id);
+    case 'new': return recentByDate(BUDDIES, 'created');
+    case 'modified': return recentByDate(BUDDIES, 'updated', true);
     case 'system': return BUDDIES.filter(b => b.kind === 'root' || b.kind === 'meta' || b.repo === 'buddy-system').map(b => b.id);
     case 'all': return BUDDIES.map(b => b.id);
     default: return recentsIds();
@@ -15993,8 +16032,22 @@ function typeRecords(type){
 function lensDefs(type){
   if (type === 'plans') return [['all', 'All']];
   if (type === 'collections') return [['all', 'All'], ['recents', 'Recent']];
-  if (type === 'people') return [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['favorites', 'Favorites'], ['flagged', 'Flagged']];
+  if (type === 'people') return [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'Recently Added'], ['modified', 'Recently Modified'], ['favorites', 'Favorites'], ['flagged', 'Flagged']];
   return FIND_TABS;
+}
+function registryToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function registryCutoff(days){ const d = new Date(); d.setDate(d.getDate() - days); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+/* Recently Added / Recently Modified (Dave 2026-12-31, his pick of
+   the git-history backfill): both lenses read the registry's real
+   created/updated dates - backfilled from buddies.json's git
+   history in this build, and kept current from here on by the
+   write-back stamp in ghPutFile. The window is the last 30 days,
+   newest first. Modified means changed after the day it was
+   created, so a brand-new record shows under Added, not both. */
+function recentByDate(pool, field, changedOnly){
+  const cutoff = registryCutoff(30);
+  return pool.filter(b => b[field] && b[field] >= cutoff && (!changedOnly || !b.created || b.updated > b.created))
+    .sort((a, b2) => (b2[field] > a[field] ? 1 : b2[field] < a[field] ? -1 : dispName(a).localeCompare(dispName(b2)))).map(b => b.id);
 }
 function lensIds(type, lens){
   if (type === 'plans') return PLANS.map(p => p.id);
@@ -16010,7 +16063,8 @@ function lensIds(type, lens){
     case 'flagged': return flaggedIds().filter(id => inPool.has(id));
     case 'attention': return pool.filter(b => unseenItems(b).length > 0)
       .sort((a, b2) => (unseenItems(b2).length - unseenItems(a).length) || dispName(a).localeCompare(dispName(b2))).map(b => b.id);
-    case 'new': return pool.slice(-12).reverse().map(b => b.id);
+    case 'new': return recentByDate(pool, 'created');
+    case 'modified': return recentByDate(pool, 'updated', true);
     case 'system': return pool.filter(b => b.kind === 'root' || b.kind === 'meta' || b.repo === 'buddy-system').map(b => b.id);
     case 'all': return pool.map(b => b.id);
     default: return recentsIds().filter(id => inPool.has(id));
@@ -16028,6 +16082,10 @@ function ensureFindState(){
   if (!Array.isArray(S.pins)) S.pins = [{ k: 'view', id: 'attention' }];
   if (!S.findLensByType || typeof S.findLensByType !== 'object') S.findLensByType = {};
   if (S.findType && FIND_TYPES.some(t => t[0] === S.findType)) findType = S.findType;
+  for (const key of ['findTabOrder', 'findLensOrderPeople']) {
+    const arr = S[key];
+    if (Array.isArray(arr) && arr.includes('new') && !arr.includes('modified')) arr.splice(arr.indexOf('new') + 1, 0, 'modified');
+  }
 }
 function pinResolvable(p){
   if (!p) return false;
@@ -16100,7 +16158,8 @@ function findTabEmpty(tab){
     case 'favorites': return 'No favorites yet. Star a buddy from its panel and it will live here.';
     case 'flagged': return 'No flagged buddies yet. Open a buddy and tap the flag toggle in its panel.';
     case 'attention': return 'Nothing needs your attention right now.';
-    case 'new': return 'No new buddies yet.';
+    case 'new': return 'Nothing added in the last 30 days.';
+    case 'modified': return 'Nothing modified in the last 30 days.';
     case 'system': return 'No system buddies.';
     case 'all': return 'No buddies yet.';
     default: return 'No recent buddies yet.';
