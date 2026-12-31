@@ -15874,7 +15874,7 @@ function pinGo(k, id){
     S.findLensByType[findType] = id; save();
     findMode = 'browse'; manageId = null;
     renderFindMenu();
-    const fi = document.getElementById('find-input'); if (fi) fi.focus();
+    focusFindInput();
     return;
   }
   if (k === 'collection') { closeFind(); openCollectionPage('u:' + id); return; }
@@ -15892,7 +15892,7 @@ function setFindType(t){
   if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; }
   save();
   renderFindMenu();
-  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+  focusFindInput();
 }
 function pinChipHtml(p){
   let ic = '', label = '', badge = '';
@@ -16000,12 +16000,12 @@ function startPick(editId, focusName){
   renderFindMenu();
   const ni = document.getElementById('find-coll-name');
   if (ni && focusName) { ni.focus(); ni.select(); return; }
-  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+  focusFindInput();
 }
 function togglePick(id){
   if (pickSet.has(id)) pickSet.delete(id); else pickSet.add(id);
   renderFindMenu();
-  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+  focusFindInput();
 }
 function autoCollectionName(){
   const taken = new Set(userCollections().map(c => c.name));
@@ -16033,12 +16033,12 @@ function savePick(){
   findMode = 'browse'; pickEditId = null;
   findType = 'collections'; findTab = 'all'; S.findType = 'collections';
   renderFindMenu();
-  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+  focusFindInput();
 }
 function openManage(cid){
   findMode = 'manage'; manageId = cid || null; manageConfirm = false;
   renderFindMenu();
-  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+  focusFindInput();
 }
 function manageAction(act){
   if (act === 'open') { const cid = manageId; closeFind(); openCollectionPage('u:' + cid); return; }
@@ -16057,12 +16057,12 @@ function manageAction(act){
     scheduleCollectionsPush();
     findMode = 'browse'; manageId = null; manageConfirm = false;
     renderFindMenu();
-    const fi = document.getElementById('find-input'); if (fi) fi.focus();
+    focusFindInput();
     return;
   }
   findMode = 'browse'; manageId = null; manageConfirm = false;
   renderFindMenu();
-  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+  focusFindInput();
 }
 const FIND_DOC_SUB = { manifest: 'The checklist every new buddy gets', changelog: 'History of everything that changed', releases: 'What shipped, newest first' };
 /* Collection objects (Dave 2026-12-30): a Collection is a
@@ -16571,6 +16571,20 @@ function findInitialState(){
   const defs = lensDefs(t).map(d => d[0]);
   return { type: t, lens: (remembered && defs.includes(remembered)) ? remembered : 'all' };
 }
+function focusFindInput(){
+  /* Dave 2026-12-31: the find input renders readonly (the
+     no-autofill guard); iOS raises the keyboard only when the
+     field is editable at the moment focus lands. openFind's focus
+     call came from the Find button's tap - no gesture ever touched
+     the input, so the field was still readonly when focus landed:
+     cursor in the field, no keyboard (Dave's iPad report). Every
+     programmatic focus of the find field goes through here, so the
+     guard lifts in the same call stack as the focus, inside the
+     tap gesture when there is one. The boot gesture lifters stay
+     as backstops for direct taps into the field. */
+  const fi = document.getElementById('find-input');
+  if (fi) { fi.removeAttribute('readonly'); fi.focus(); }
+}
 function openFind(){
   closeRailViewPop(); closeRecentsPop(); closeCollPop(); closeNotifPop();
   positionFind();
@@ -16582,7 +16596,7 @@ function openFind(){
   const curRow = document.querySelector('#find-menu .find-row.current');
   if (curRow) curRow.scrollIntoView({ block: 'nearest' });
   const input = document.getElementById('find-input');
-  if (input) { input.focus(); input.select(); }
+  if (input) { input.removeAttribute('readonly'); input.focus(); input.select(); }
 }
 function closeFind(){ closeAddMenu(); document.body.classList.remove('find-open'); }
 function toggleFind(){ if (isFindOpen()) closeFind(); else openFind(); }
@@ -16865,7 +16879,7 @@ function initFind(){
     const mact = e.target.closest('[data-manage-act]');
     if (mact) { manageAction(mact.getAttribute('data-manage-act')); return; }
     const pk = e.target.closest('[data-pick-act]');
-    if (pk) { if (pk.getAttribute('data-pick-act') === 'save') savePick(); else { findMode = 'browse'; pickEditId = null; renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); } return; }
+    if (pk) { if (pk.getAttribute('data-pick-act') === 'save') savePick(); else { findMode = 'browse'; pickEditId = null; renderFindMenu(); focusFindInput(); } return; }
     const pdel = e.target.closest('[data-pin-del]');
     if (pdel) { setPinned(pdel.getAttribute('data-pin-k'), pdel.getAttribute('data-pin-id'), false); renderFindMenu(); return; }
     const pgo = e.target.closest('[data-pin-go]');
@@ -16885,7 +16899,7 @@ function initFind(){
     const pcr = e.target.closest('[data-pick-coll]');
     if (pcr) { togglePick('c:' + pcr.getAttribute('data-pick-coll')); return; }
     const tab = e.target.closest('[data-find-tab]');
-    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); ensureFindState(); S.findLensByType[findType] = findTab; save(); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
+    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); ensureFindState(); S.findLensByType[findType] = findTab; save(); renderFindMenu(); focusFindInput(); return; }
     const vrow = e.target.closest('[data-find-view]');
     if (vrow) { if (findMode === 'browse') openFindView(vrow.getAttribute('data-find-view')); return; }
     const row = e.target.closest('[data-find-buddy]');
