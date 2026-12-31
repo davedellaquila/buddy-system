@@ -8273,8 +8273,16 @@ function suppressFrameJar(frame){
    background paints its padding box, so the surface still bleeds
    behind the buttons - only the content moves. Cross-origin custom
    homes cannot be reached and keep their own layout. */
-const FRAME_SAFE_CSS = 'body{padding-left:56px !important;padding-right:56px !important;padding-bottom:76px !important}'
-  + '@media (min-width:640px) and (max-width:1100px){body{padding-left:64px !important;padding-right:64px !important;padding-bottom:84px !important}}';
+/* Bottom clearance (Dave 2026-12-31, phone screenshot): the bottom
+   padding must lift a page's last controls clear of the bottom-center
+   nav cluster AND the frame's overhang past the visible viewport
+   (the frame extends ~53-65px below it, behind the browser's bottom
+   bar on the phone). Measured per tier: the cluster reaches 108px
+   (phone) / 129px (iPad) / 113px (desktop) up from the frame's bottom
+   edge; each bottom value is that reach plus a 12-15px gap. */
+const FRAME_SAFE_CSS = 'body{padding-left:56px !important;padding-right:56px !important;padding-bottom:128px !important}'
+  + '@media (min-width:640px) and (max-width:1100px){body{padding-left:64px !important;padding-right:64px !important;padding-bottom:144px !important}}'
+  + '@media (max-width:639px){body{padding-bottom:120px !important}}';
 function applyFrameSafeArea(frame){
   try {
     const doc = frame.contentDocument;
