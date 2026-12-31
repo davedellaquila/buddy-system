@@ -7777,8 +7777,14 @@ function initPanelFloat(){
   vb.dataset.floatInit = '1';
   const fr = document.createElement('div');
   fr.id = 'bp-frame';
+  /* Dave 2026-12-31: the info panel resizes from exactly two places -
+     this frame's lower-right corner, and the gripper on its left edge
+     centred vertically (the docked panel's #bp-resize). Every other
+     resize zone comes off the frame: no top, right or bottom edge,
+     no other corners. The grip above still drags to MOVE the panel -
+     movement is not resizing. The sidebar's frame keeps its own set. */
   fr.innerHTML = '<div id="bp-grip" title="Drag to move the panel. Double-click to dock it again."></div>'
-    + ['n','s','e','w','ne','nw','se','sw'].map(d => '<div class="bp-rsz" data-dir="' + d + '"></div>').join('');
+    + ['se'].map(d => '<div class="bp-rsz" data-dir="' + d + '"></div>').join('');
   document.body.appendChild(fr);
   const grip = fr.querySelector('#bp-grip');
   grip.addEventListener('pointerdown', e => {
