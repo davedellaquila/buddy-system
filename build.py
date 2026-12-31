@@ -4715,7 +4715,8 @@ function dumpBtnHtml(){
   return '<button type=\"button\" class=\"cb-pill\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v7\"/><path d=\"m8.2 6.8 3.8 3.8 3.8-3.8\"/><path d=\"M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4\"/><path d=\"M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5\"/></svg></button>';
 }
 function backBtnHtml(){
-  return '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>';
+  /* Dave 2026-12-31: the caret that marked this button as a menu comes off - the left chevron alone remains. The hold-for-Recents behavior is untouched; only the glyph is removed. */
+  return '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
 }
 function controlsPlacement(){
   const v = getSetting('controlsPlacement');
