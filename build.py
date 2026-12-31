@@ -16106,7 +16106,7 @@ function findRowHtml(b, words, picked){
    in S.collections - the shell's local cache of the shared,
    cross-device collections store (collections.json; see
    syncCollections below). */
-const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'Recently Added'], ['modified', 'Recently Modified'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order) and is the first-ever default; the panel persists the last used tab */
+const FIND_TABS = [['all', 'All Objects'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'Recently Added'], ['modified', 'Recently Modified'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order) and is the first-ever default; the panel persists the last used tab */
 let findTab = 'all';
 let findMode = 'browse'; /* browse | pick | manage */
 let manageId = null, manageConfirm = false;
@@ -16153,9 +16153,9 @@ function typeRecords(type){
   return [];
 }
 function lensDefs(type){
-  if (type === 'plans') return [['all', 'All']];
-  if (type === 'collections') return [['all', 'All'], ['recents', 'Recent']];
-  if (type === 'people') return [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'Recently Added'], ['modified', 'Recently Modified'], ['favorites', 'Favorites'], ['flagged', 'Flagged']];
+  if (type === 'plans') return [['all', 'All Objects']];
+  if (type === 'collections') return [['all', 'All Objects'], ['recents', 'Recent']];
+  if (type === 'people') return [['all', 'All Objects'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'Recently Added'], ['modified', 'Recently Modified'], ['favorites', 'Favorites'], ['flagged', 'Flagged']];
   return FIND_TABS;
 }
 function registryToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
