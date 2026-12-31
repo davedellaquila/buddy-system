@@ -3346,6 +3346,7 @@ body.find-sized #find-menu{max-height:none}
 .find-ddmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px;display:flex;flex-direction:column}
 .find-ddmenu .find-dditem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:none;color:var(--text);font-size:.8125rem;font-weight:600;cursor:pointer;flex:none;box-shadow:none}
 .find-ddmenu .find-dditem:hover{background:var(--hover)}
+.find-ddmenu .find-ddn{opacity:.75}
 .find-ddmenu .find-dditem.sel{background:var(--wash);color:var(--accent)} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
 .find-head{margin:0;padding:0} /* Dave 2026-12-30: no background on the filter pills' sticky head - no fill, no backdrop blur, no band; the pills sit directly on the find panel's own background (the fleet minibar standard). The glass treatment from builds 0055/0107 is removed. */
 .find-types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
@@ -16014,6 +16015,15 @@ function orderedFindTabKeys(){
   for (const k of [...builtins, ...users]) if (!out.includes(k)) out.push(k);
   return out;
 }
+/* Dave 2026-12-31: every Find menu item carries its count, the
+     notifications dropdown's presentation (muted number after the
+     label, omitted at zero) - live from the same pools the panel
+     renders, never hard-coded. */
+function findTypeCount(v){
+  if (v === 'plans') return PLANS.length;
+  if (v === 'collections') return userCollections().length;
+  return typeRecords(v).length;
+}
 function findTypesHtml(){
   if (findMode !== 'browse') return '';
   /* Dave 2026-12-31: the type row is a dropdown menu pill now, the
@@ -16023,7 +16033,7 @@ function findTypesHtml(){
   const label = findType === 'all' ? 'All types' : cur[1];
   let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-typepill aria-haspopup="menu" aria-expanded="' + (findTypeOpen ? 'true' : 'false') + '">' + escHtml(label) + ' <span class="find-ddcaret">\u25BE</span></button>';
   if (findTypeOpen) {
-    h += '<span class="find-ddmenu" role="menu">' + FIND_TYPES.map(([v, lab]) => '<button type="button" class="find-dditem' + (findType === v ? ' sel' : '') + '" role="menuitem" data-find-type="' + v + '">' + lab + '</button>').join('') + '</span>';
+    h += '<span class="find-ddmenu" role="menu">' + FIND_TYPES.map(([v, lab]) => { const n = findTypeCount(v); return '<button type="button" class="find-dditem' + (findType === v ? ' sel' : '') + '" role="menuitem" data-find-type="' + v + '">' + lab + (n ? ' <span class="find-ddn">' + n + '</span>' : '') + '</button>'; }).join('') + '</span>';
   }
   return h + '</span>';
 }
@@ -16041,8 +16051,8 @@ function lensRowHtml(){
   let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-lenspill aria-haspopup="menu" aria-expanded="' + (findLensOpen ? 'true' : 'false') + '">' + escHtml(curLab) + (findTab === 'attention' ? attentionBadgeHtml(attnCount) : '') + ' <span class="find-ddcaret">\u25BE</span></button>';
   if (findLensOpen) {
     h += '<span class="find-ddmenu" role="menu">' + orderedLensKeys(findType).map(k => {
-      const d = defs.find(x => x[0] === k); if (!d) return '';
-      return '<button type="button" class="find-tab find-dditem' + (findTab === k ? ' sel' : '') + '" role="menuitem" data-find-tab="' + k + '">' + d[1] + (k === 'attention' ? attentionBadgeHtml(attnCount) : '') + '</button>';
+      const d = defs.find(x => x[0] === k); if (!d) return ''; const n = k === 'attention' ? 0 : lensIds(findType, k).length;
+      return '<button type="button" class="find-tab find-dditem' + (findTab === k ? ' sel' : '') + '" role="menuitem" data-find-tab="' + k + '">' + d[1] + (k === 'attention' ? attentionBadgeHtml(attnCount) : '') + (n ? ' <span class="find-ddn">' + n + '</span>' : '') + '</button>';
     }).join('') + '</span>';
   }
   h += '</span>';
