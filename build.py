@@ -15460,8 +15460,8 @@ function findRowHtml(b, words, picked){
    in S.collections - the shell's local cache of the shared,
    cross-device collections store (collections.json; see
    syncCollections below). */
-const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order; Recent is only the first-ever default - the panel persists the last used tab) */
-let findTab = 'recents';
+const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order) and is the first-ever default; the panel persists the last used tab */
+let findTab = 'all';
 let findMode = 'browse'; /* browse | pick | manage */
 let manageId = null, manageConfirm = false;
 let pickSet = new Set(), pickEditId = null, pickNameDraft = '';
@@ -15675,7 +15675,7 @@ function setFindType(t){
   ensureFindState();
   const remembered = S.findLensByType[t];
   const defs = lensDefs(t).map(d => d[0]);
-  findTab = (remembered && defs.includes(remembered)) ? remembered : (t === 'buddies' || t === 'people' ? 'recents' : 'all');
+  findTab = (remembered && defs.includes(remembered)) ? remembered : 'all';
   if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; }
   save();
   renderFindMenu();
@@ -16319,12 +16319,12 @@ function findInitialState(){
      navigation context no longer chooses the opening tab (it still
      drives prev/next stepping and the long-press Find menu, which are
      navigation state, not panel state). First-ever open, nothing
-     stored: Recent is the starting default. */
+     stored: the first-run default is All (Dave's amendment, same day: Recent as a first landing puts the panel's context on the Recent list and breaks the prev/next stepping he expects; All is the full roster in roster order, the same order prev/next steps with no collection context). */
   ensureFindState();
   const t = findType;
   const remembered = S.findLensByType[t];
   const defs = lensDefs(t).map(d => d[0]);
-  return { type: t, lens: (remembered && defs.includes(remembered)) ? remembered : (t === 'buddies' || t === 'people' ? 'recents' : 'all') };
+  return { type: t, lens: (remembered && defs.includes(remembered)) ? remembered : 'all' };
 }
 function openFind(){
   closeRailViewPop(); closeRecentsPop(); closeCollPop(); closeNotifPop();
