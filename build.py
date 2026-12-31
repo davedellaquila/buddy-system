@@ -3353,8 +3353,8 @@ body.find-sized #find-menu{max-height:none}
 .find-ddrow{display:flex;gap:6px;align-items:center;padding:10px 12px 8px;flex-wrap:wrap}
 .find-dd{position:relative;display:inline-block}
 .find-ddcaret{opacity:.55;font-size:.7em}
-.find-ddmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px;display:flex;flex-direction:column}
-.find-ddmenu .find-dditem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:none;color:var(--text);font-size:.8125rem;font-weight:600;cursor:pointer;flex:none;box-shadow:none}
+.find-ddmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:170px;width:max-content;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px;display:flex;flex-direction:column}
+.find-ddmenu .find-dditem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:none;color:var(--text);font-size:.8125rem;font-weight:600;cursor:pointer;flex:none;box-shadow:none;white-space:nowrap}
 .find-ddmenu .find-dditem:hover{background:var(--hover)}
 .find-ddmenu .find-ddn{opacity:.75}
 .find-ddmenu .find-dditem.sel{background:var(--wash);color:var(--accent)} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
