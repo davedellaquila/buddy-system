@@ -395,6 +395,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:36px;box-sizing:border-box}
 #canvas-bar .cb-seg{align-items:stretch}
 #canvas-bar .cb-segbtn{height:100%}
+#float-hpnav button svg,#sb-gear svg,#hp-nav button svg{width:20px;height:20px}
 /* Dave 2026-12-30: spacing to the right of the info icon - homepage mode
    zeroes #main's padding (the framed page runs full-bleed), which left
    the bar's right cluster flush against the view's right edge on his
@@ -456,7 +457,7 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
    in the phone rail's own style. Both step aside while the sidebar
    is open (its own nav and tools take over), as the rail's did. */
 #float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
-#float-hpnav button,#sb-gear{width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
+#float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
 #float-hpnav button:disabled{opacity:.38;cursor:default}
 #sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}
@@ -1249,7 +1250,7 @@ body.hp-rail.sb-closed:not(.standalone):has(#view-buddy.sheet.active) #hp-nav{di
    rail cluster is actually on screen. Everywhere else the footer stays. */
 body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-tree.active) #hp-nav{display:none}
 }
-#hp-nav button{width:44px;height:44px;border-radius:50%;padding:0; /* Dave 2026-10-30: the footer discs shrink to the rail discs' 44px - one disc diameter across the chrome. (Was 56px. #hp-back shares this rule and the footer family, so it matches too.) Icons, gap (12px), glass, and the --kb-lift transform on the container are untouched. */
+#hp-nav button{width:36px;height:36px;border-radius:50%;padding:0; /* Dave 2026-12-30: the whole disc family (footer cluster, floating prev/next pair, settings gear) takes the header controls' 36px - one height across the shell. (Was 44px, Dave 2026-10-30.) Icons, gap (12px), glass, and the --kb-lift transform on the container are untouched. */
   background:rgba(50,50,52,.55);color:#fff;border:.5px solid rgba(255,255,255,.38);cursor:pointer;
   align-items:center;justify-content:center;
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);

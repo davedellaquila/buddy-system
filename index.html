@@ -568,6 +568,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:36px;box-sizing:border-box}
 #canvas-bar .cb-seg{align-items:stretch}
 #canvas-bar .cb-segbtn{height:100%}
+#float-hpnav button svg,#sb-gear svg,#hp-nav button svg{width:20px;height:20px}
 /* Dave 2026-12-30: spacing to the right of the info icon - homepage mode
    zeroes #main's padding (the framed page runs full-bleed), which left
    the bar's right cluster flush against the view's right edge on his
@@ -629,7 +630,7 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
    in the phone rail's own style. Both step aside while the sidebar
    is open (its own nav and tools take over), as the rail's did. */
 #float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
-#float-hpnav button,#sb-gear{width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
+#float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
 #float-hpnav button:disabled{opacity:.38;cursor:default}
 #sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}
@@ -1422,7 +1423,7 @@ body.hp-rail.sb-closed:not(.standalone):has(#view-buddy.sheet.active) #hp-nav{di
    rail cluster is actually on screen. Everywhere else the footer stays. */
 body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-tree.active) #hp-nav{display:none}
 }
-#hp-nav button{width:44px;height:44px;border-radius:50%;padding:0; /* Dave 2026-10-30: the footer discs shrink to the rail discs' 44px - one disc diameter across the chrome. (Was 56px. #hp-back shares this rule and the footer family, so it matches too.) Icons, gap (12px), glass, and the --kb-lift transform on the container are untouched. */
+#hp-nav button{width:36px;height:36px;border-radius:50%;padding:0; /* Dave 2026-12-30: the whole disc family (footer cluster, floating prev/next pair, settings gear) takes the header controls' 36px - one height across the shell. (Was 44px, Dave 2026-10-30.) Icons, gap (12px), glass, and the --kb-lift transform on the container are untouched. */
   background:rgba(50,50,52,.55);color:#fff;border:.5px solid rgba(255,255,255,.38);cursor:pointer;
   align-items:center;justify-content:center;
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
@@ -6234,7 +6235,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.0034';
+  const buildNum = '20261231.0040';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9123,7 +9124,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.0034</div>'
+    + '<div class="bp-build">Build 20261231.0040</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12284,7 +12285,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.0034</div>'
+    + '<div class="bp-build">Build 20261231.0040</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -16951,14 +16952,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261231.0034') {
+      if (serverBuild && serverBuild !== '20261231.0040') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261231.0034';
+      const myBuild = '20261231.0040';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261231.0034' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261231.0040' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -17028,7 +17029,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.0034';
+  const myBuild = '20261231.0040';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
