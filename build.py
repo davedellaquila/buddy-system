@@ -15460,7 +15460,7 @@ function findRowHtml(b, words, picked){
    in S.collections - the shell's local cache of the shared,
    cross-device collections store (collections.json; see
    syncCollections below). */
-const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order; Recent stays the default tab on open) */
+const FIND_TABS = [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['system', 'System'], ['favorites', 'Favorites'], ['flagged', 'Flagged']]; /* Dave 2026-12-30: All leads the find panel's tab row (standing order rule - All first, the rest keep their order; Recent is only the first-ever default - the panel persists the last used tab) */
 let findTab = 'recents';
 let findMode = 'browse'; /* browse | pick | manage */
 let manageId = null, manageConfirm = false;
@@ -16312,15 +16312,14 @@ function positionFind(){
    buddy is actually in it - a collection's front page first, then
    the navigation context. Recent is only the no-context default. */
 function findInitialState(){
-  const cur = projectId();
-  if (navCtx) {
-    const ids = navCollectionIds();
-    if (ids && ids.includes(cur)) {
-      if (navCtx.type) return { type: navCtx.type, lens: navCtx.lens || 'recents' };
-      if (navCtx.collection) return { type: 'collections', lens: 'all' };
-    }
-  }
-  if (S.view === 'collection' && S.collectionId) return { type: 'collections', lens: 'all' };
+  /* Dave 2026-12-30: the panel persists the last used pill - reopening
+     returns to whichever tab was selected last, across closes and
+     reloads (S.findLensByType, per device, beside the panel's size).
+     This supersedes the 20261230.2205 reopen-in-context behavior: the
+     navigation context no longer chooses the opening tab (it still
+     drives prev/next stepping and the long-press Find menu, which are
+     navigation state, not panel state). First-ever open, nothing
+     stored: Recent is the starting default. */
   ensureFindState();
   const t = findType;
   const remembered = S.findLensByType[t];
