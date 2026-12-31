@@ -6398,7 +6398,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1937';
+  const buildNum = '20261231.1942';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8591,7 +8591,7 @@ function renderPrivateHomepage(pv, b){
       frame.title = b.name + ' homepage';
       frame.style.opacity = '0';
       frame.style.transition = 'opacity 180ms ease-in';
-      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); applyFrameSafeArea(frame); });
+      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); suppressFrameTopbar(frame); applyFrameSafeArea(frame); });
       note.replaceWith(frame);
       frame.src = privBlobUrl;
     })
@@ -8612,6 +8612,22 @@ function suppressFrameJar(frame){
     doc.querySelectorAll('a[href*="ko-fi.com"]').forEach(el => {
       if (frame.contentWindow.getComputedStyle(el).position === 'fixed') el.style.display = 'none';
     });
+  } catch (e) {}
+}
+/* Dave 2026-12-31: the current-object header card goes entirely.
+   Every homepage carries a top bar (icon, name, path, a reload
+   button) with a parent breadcrumb line under it; framed, that
+   card is shell chrome Dave removed - a framed page starts at its
+   own content. Dashboard-side only, like the jar suppression: the
+   page itself is never modified and direct visits keep their bar.
+   (The card's reload button was the framed page's own reload;
+   pull-to-refresh inside the frame and the browser's reload of the
+   whole dashboard remain.) */
+function suppressFrameTopbar(frame){
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    doc.querySelectorAll('.topbar, .crumb, [data-buddy-crumb]').forEach(el => { el.style.display = 'none'; });
   } catch (e) {}
 }
 /* Dave 2026-12-31: framed pages bleed edge to edge (build
@@ -8705,6 +8721,7 @@ function renderProjectView(){
         if (window.__bindPullToRefresh && frame.contentDocument) window.__bindPullToRefresh(frame.contentDocument);
         if (window.__bindEdgeSwipes && frame.contentDocument){ try { window.__bindEdgeSwipes(frame.contentDocument, frame, b.id); } catch (err2) {} }
         suppressFrameJar(frame);
+        suppressFrameTopbar(frame);
         applyFrameSafeArea(frame);
       } catch (err) {}
     });
@@ -9765,7 +9782,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1937</div>'
+    + '<div class="bp-build">Build 20261231.1942</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12937,7 +12954,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1937</div>'
+    + '<div class="bp-build">Build 20261231.1942</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18187,7 +18204,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1937';
+  const myBuild = '20261231.1942';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18298,7 +18315,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1937';
+  const myBuild = '20261231.1942';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;

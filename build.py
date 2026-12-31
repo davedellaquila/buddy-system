@@ -8264,7 +8264,7 @@ function renderPrivateHomepage(pv, b){
       frame.title = b.name + ' homepage';
       frame.style.opacity = '0';
       frame.style.transition = 'opacity 180ms ease-in';
-      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); applyFrameSafeArea(frame); });
+      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); suppressFrameTopbar(frame); applyFrameSafeArea(frame); });
       note.replaceWith(frame);
       frame.src = privBlobUrl;
     })
@@ -8285,6 +8285,22 @@ function suppressFrameJar(frame){
     doc.querySelectorAll('a[href*="ko-fi.com"]').forEach(el => {
       if (frame.contentWindow.getComputedStyle(el).position === 'fixed') el.style.display = 'none';
     });
+  } catch (e) {}
+}
+/* Dave 2026-12-31: the current-object header card goes entirely.
+   Every homepage carries a top bar (icon, name, path, a reload
+   button) with a parent breadcrumb line under it; framed, that
+   card is shell chrome Dave removed - a framed page starts at its
+   own content. Dashboard-side only, like the jar suppression: the
+   page itself is never modified and direct visits keep their bar.
+   (The card's reload button was the framed page's own reload;
+   pull-to-refresh inside the frame and the browser's reload of the
+   whole dashboard remain.) */
+function suppressFrameTopbar(frame){
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    doc.querySelectorAll('.topbar, .crumb, [data-buddy-crumb]').forEach(el => { el.style.display = 'none'; });
   } catch (e) {}
 }
 /* Dave 2026-12-31: framed pages bleed edge to edge (build
@@ -8378,6 +8394,7 @@ function renderProjectView(){
         if (window.__bindPullToRefresh && frame.contentDocument) window.__bindPullToRefresh(frame.contentDocument);
         if (window.__bindEdgeSwipes && frame.contentDocument){ try { window.__bindEdgeSwipes(frame.contentDocument, frame, b.id); } catch (err2) {} }
         suppressFrameJar(frame);
+        suppressFrameTopbar(frame);
         applyFrameSafeArea(frame);
       } catch (err) {}
     });
