@@ -3104,6 +3104,10 @@ input.bp-name{background:transparent;border-top:none;border-right:none;border-le
 #addbuddy-modal .ab-err{color:#e5484d;font-size:.8125rem;margin-top:10px;min-height:18px}
 /* What's-new modal (from the update banner) */
 #whatsnew-modal{position:fixed;inset:0;z-index:10000}
+.wn-loadbar{position:sticky;top:0;z-index:4;background:var(--panel);padding:8px 0;margin:0 0 4px}
+.wn-loadbar button{padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+body.wn-pending .bp-build::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#b8860b;margin-left:6px;vertical-align:1px;animation:wnPulse 1.6s ease-in-out infinite}
+@keyframes wnPulse{0%,100%{opacity:1}50%{opacity:.25}}
 .cl-type-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:0 0 12px}
 .cl-type-stat{display:block;width:100%;box-sizing:border-box;font:inherit;appearance:none;-webkit-appearance:none;
   text-align:center;border:1px solid;border-radius:10px;padding:8px 6px;min-width:0;cursor:pointer;background:var(--panel)}
@@ -17605,6 +17609,61 @@ function whatsnewMarkSeen(md){
     if (header) localStorage.setItem('whatsnewSeen', header + '|' + whatsnewHash(section.join(String.fromCharCode(10))));
   } catch (e) {}
 }
+/* Money Buddy update method, adopted 2026-12-31 (Dave's order): the
+   What's New sheet shows the DELTA since the build you are running -
+   per-bullet (build ...) stamps decide what is new, skipped builds
+   included - with earlier history collapsed below; the banner's
+   dismissal is remembered per build stamp; the sheet auto-opens once
+   when an update first appears; and this browser's last-used build is
+   tracked so browsing What's New shows a personal delta. */
+const WN_RUNNING_KEY = 'wnRunningBuild', WN_LASTUSED_KEY = 'wnLastUsedBuild', WN_SEEN_KEY = 'wnLastSeenBuild', WN_DISMISS_KEY = 'wnDismissedBuild';
+function wnStored(k){ try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function wnStore(k, v){ try { if (v) localStorage.setItem(k, String(v)); } catch (e) {} }
+function wnTrackRunningBuild(myBuild){
+  const prev = wnStored(WN_RUNNING_KEY);
+  if (prev && prev !== myBuild) wnStore(WN_LASTUSED_KEY, prev);
+  if (!prev) { wnStore(WN_LASTUSED_KEY, myBuild); wnStore(WN_SEEN_KEY, myBuild); }
+  wnStore(WN_RUNNING_KEY, myBuild);
+}
+function wnSetPulse(on){ document.body.classList.toggle('wn-pending', !!on); }
+function wnDeltaSplitMd(md, sinceBuild){
+  /* Line-based split of the changelog at a build stamp: a bullet unit
+     (its '- ' line plus continuation lines) is NEW when its first line
+     carries a (build ...) stamp newer than sinceBuild; section
+     preamble (### heads, blanks) travels with the unit that follows
+     it. Returns {newMd, oldMd, hasNew}. */
+  const NL = String.fromCharCode(10);
+  const lines = String(md || '').split(NL);
+  const sections = [];
+  let cur = null;
+  for (const line of lines) {
+    if (/^## /.test(line)) { cur = { header: line, units: [] }; sections.push(cur); }
+    else if (cur) cur.units.push(line);
+    else { cur = { header: '', units: [line] }; sections.push(cur); }
+  }
+  const newParts = [], oldParts = [];
+  let hasNew = false;
+  for (const s of sections) {
+    const newUnits = [], oldUnits = [];
+    let pending = [], unit = null;
+    const flush = () => { if (unit) { (unit.isNew ? newUnits : oldUnits).push(...unit.lines); unit = null; } };
+    for (const line of s.units) {
+      if (/^- /.test(line)) {
+        flush();
+        const mm = /\(build (\d{8}\.\d{4})\)/.exec(line);
+        unit = { isNew: !!(mm && isNewerBuild(mm[1], sinceBuild)), lines: [...pending, line] };
+        pending = [];
+        if (unit.isNew) hasNew = true;
+      } else if (unit) unit.lines.push(line);
+      else pending.push(line);
+    }
+    flush();
+    if (pending.length) oldUnits.push(...pending);
+    if (newUnits.length) newParts.push(s.header, ...newUnits);
+    if (oldUnits.length) oldParts.push(s.header, ...oldUnits);
+  }
+  return { newMd: newParts.join(NL), oldMd: oldParts.join(NL), hasNew };
+}
 function whatsnewSplit(md){
   const seen = whatsnewSeenKey();
   const NL = String.fromCharCode(10);
@@ -17656,7 +17715,15 @@ function whatsnewSplit(md){
   }
   return { newMd: newLines.join(NL), oldMd: oldLines.join(NL), hasNew: newLines.some(l => /^- /.test(l)) };
 }
-function openWhatsNew(){
+let wnAutoOpenedFor = '';
+function wnLoadNew(){
+  try { sessionStorage.setItem('updateClicked', String(Date.now())); } catch (e) {}
+  location.href = location.pathname + '?v=' + Date.now() + location.hash;
+}
+function openWhatsNew(updateStamp, opts){
+  const auto = !!(opts && opts.auto);
+  const myBuild = '20261231.1834';
+  const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
   m = document.createElement('div');
@@ -17671,65 +17738,70 @@ function openWhatsNew(){
   m.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   const body = m.querySelector('.wn-body');
   const head = m.querySelector('.wn-head');
-  // Update button (only shows if a newer build is actually available)
   const updBtn = document.createElement('button');
   updBtn.textContent = 'Update';
   updBtn.style.cssText = 'margin-left:auto;margin-right:8px;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer;display:none';
-  updBtn.addEventListener('click', () => {
-    try { sessionStorage.setItem('updateClicked', String(Date.now())); } catch (e) {}
-    location.href = location.pathname + '?v=' + Date.now() + location.hash;
-  });
+  updBtn.addEventListener('click', wnLoadNew);
   head.insertBefore(updBtn, head.querySelector('.wn-x'));
+  /* Money Buddy: opening What's New yourself clears the pulse;
+     the one-time auto-open does not. */
+  if (!auto) wnSetPulse(false);
+  let serverBuild = (updateStamp && /^\d{8}\.\d{4}$/.test(updateStamp)) ? updateStamp : '';
+  const renderWith = (md) => {
+    let html = '';
+    if (updateMode) {
+      const sp = wnDeltaSplitMd(md, myBuild);
+      html += '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.' + (serverBuild ? ' Build ' + escHtml(serverBuild) + ' is available.' : ' A newer build is available.') + '</p>';
+      html += '<p class="fineprint wn-sub">Changes since the version you\u2019re running \u2014 older history stays collapsed below.</p>';
+      html += '<div class="wn-loadbar"><button type="button" id="wn-load">Load new version</button></div>';
+      html += '<h4 style="margin-top:0">New since your version</h4>';
+      if (sp.hasNew) {
+        html += '<p class="fineprint">Everything below is newer than your build, including any builds you skipped.</p>' + changelogMdToHtml(sp.newMd, true);
+      } else {
+        html += '<p class="fineprint">No changelog entries newer than your build. Load the new version to pick up the latest build.</p>';
+      }
+      if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + changelogMdToHtml(sp.oldMd, true) + '</details>';
+    } else {
+      const lastUsed = wnStored(WN_LASTUSED_KEY) || myBuild;
+      const lastSeen = wnStored(WN_SEEN_KEY);
+      const hasPersonalNew = !!lastSeen && isNewerBuild(myBuild, lastSeen);
+      const sp = wnDeltaSplitMd(md, lastUsed);
+      html += '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.</p>';
+      if (sp.hasNew) {
+        html += '<p class="fineprint wn-sub">' + (hasPersonalNew ? 'What changed since the last version you used on this browser.' : 'No new version \u2014 showing the last delta from the version you used.') + '</p>';
+        html += '<h4 style="margin-top:0">New since your last version</h4>' + changelogMdToHtml(sp.newMd, true);
+      } else {
+        html += '<p class="fineprint" style="margin-top:0">You\u2019re up to date \u2014 nothing new since the last version you used on this browser.</p>';
+      }
+      if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + changelogMdToHtml(sp.oldMd, true) + '</details>';
+      wnStore(WN_SEEN_KEY, myBuild);
+    }
+    html += '<p class="fineprint"><a href="https://github.com/davedellaquila/buddy-system/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Full changelog on GitHub</a></p>';
+    body.innerHTML = html;
+    const lb = body.querySelector('#wn-load');
+    if (lb) lb.addEventListener('click', wnLoadNew);
+    wireChangelogTypeFilter(body);
+    const wnH = body.querySelector(':scope > h4');
+    const wnStats = wnH ? wnH.nextElementSibling : null;
+    if (wnH && wnStats && wnStats.classList.contains('cl-type-stats')) {
+      const wnWrap = document.createElement('div');
+      wnWrap.className = 'wn-sticky';
+      body.insertBefore(wnWrap, wnH);
+      wnWrap.appendChild(wnH);
+      wnWrap.appendChild(wnStats);
+    }
+    whatsnewMarkSeen(md);
+  };
   fetch('version.txt?_=' + Date.now(), {cache: 'no-store'})
     .then(r => r.ok ? r.text() : '')
     .then(t => {
-      const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '__BUILD__') {
-        updBtn.style.display = '';
-        updBtn.title = 'Update to build ' + serverBuild;
-      }
-      // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '__BUILD__';
-      let buildLine = '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '__BUILD__' && isNewerBuild(serverBuild, myBuild)) {
-        buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
-      }
-      buildLine += '</p>';
-      body.insertAdjacentHTML('afterbegin', buildLine);
+      const sb = (t || '').trim();
+      if (sb && sb !== myBuild) { updBtn.style.display = ''; updBtn.title = 'Update to build ' + sb; if (isNewerBuild(sb, myBuild)) serverBuild = sb; }
     })
     .catch(() => {});
   fetch('https://raw.githubusercontent.com/davedellaquila/buddy-system/master/CHANGELOG.md?_' + Date.now(), {cache: 'no-store'})
     .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.text(); })
-    .then(md => {
-      const sp = whatsnewSplit(md);
-      let html = '';
-      if (sp.hasNew) {
-        html += '<h4 style="margin-top:0">New since you last looked</h4>' + changelogMdToHtml(sp.newMd, true);
-      } else {
-        html += '<p class="fineprint" style="margin-top:0">You\u2019re up to date \u2014 nothing new since you last looked.</p>';
-      }
-      if (sp.oldMd.trim()) {
-        html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier history</summary>'
-          + changelogMdToHtml(sp.oldMd, true) + '</details>';
-      }
-      html += '<p class="fineprint"><a href="https://github.com/davedellaquila/buddy-system/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Full changelog on GitHub</a></p>';
-      body.innerHTML = html;
-      wireChangelogTypeFilter(body);
-      // Dave 2026-10-19: pin the summary heading + type filter pills to the
-      // top of the sheet while the entries scroll beneath them (.wn-sticky).
-      const wnH = body.querySelector(':scope > h4');
-      const wnStats = wnH ? wnH.nextElementSibling : null;
-      if (wnH && wnStats && wnStats.classList.contains('cl-type-stats') && /^New since/.test(wnH.textContent)) {
-        const wnWrap = document.createElement('div');
-        wnWrap.className = 'wn-sticky';
-        body.insertBefore(wnWrap, wnH);
-        wnWrap.appendChild(wnH);
-        wnWrap.appendChild(wnStats);
-      }
-      // Mark seen only AFTER the split + render, so the "new" section is
-      // computed against the previous visit — not the one that just happened.
-      whatsnewMarkSeen(md);
-    })
+    .then(renderWith)
     .catch(() => { body.innerHTML = '<p class="fineprint">Couldn\u2019t load the changelog. <a href="https://github.com/davedellaquila/buddy-system/blob/master/CHANGELOG.md" target="_blank" rel="noopener">View it on GitHub</a>.</p>'; });
   const x = m.querySelector('.wn-x');
   if (x) x.focus();
@@ -17761,36 +17833,45 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '__BUILD__';
+  const myBuild = '20261231.1834';
+  wnTrackRunningBuild(myBuild);
+  let wnBootHash = '';
+  let wnLastCheck = 0;
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
     b.id = 'update-banner';
     b.innerHTML = '<span class="ub-dot" aria-hidden="true"></span>'
-      + '<span class="ub-msg-full">You\u2019re on build ' + escHtml(myBuild) + '. Build ' + escHtml(serverBuild) + ' is available.</span>'
+      + '<span class="ub-msg-full">A newer version is available. Review what\u2019s new, then update when you\u2019re ready.</span>'
       + '<span class="ub-msg-short">A new version is ready.</span>'
       + '<button id="update-whatsnew" class="ub-wn" style="margin-left:12px;background:none;border:none;color:var(--accent);font-size:.875rem;cursor:pointer;text-decoration:underline;padding:6px 4px">What\u2019s new</button>'
       + '<button id="update-whatsnew-pill" class="ub-wn-pill" style="background:none;border:none;color:var(--accent);font-size:.875rem;cursor:pointer;padding:6px 4px">Update ready</button>'
       + '<button id="update-now" style="margin-left:12px;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer"><span class="ub-now-full">Update now</span><span class="ub-now-short">Update</span></button>'
       + '<button id="update-dismiss" aria-label="Dismiss" style="margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center">' + circleX(20) + '</button>';
     b.dataset.state = 'full';
-    /* Banner geometry lives in the stylesheet (Jonny verdict 2026-10-20,
-       The Banner Steps Aside) — no more centered card sitting over the
-       panel's corner. Classify against the panel right away. */
     if (typeof syncUpdateBanner === 'function') syncUpdateBanner();
     document.body.appendChild(b);
-    document.getElementById('update-whatsnew').addEventListener('click', () => { openWhatsNew(); });
-    document.getElementById('update-whatsnew-pill').addEventListener('click', () => { openWhatsNew(); });
+    document.getElementById('update-whatsnew').addEventListener('click', () => { openWhatsNew(serverBuild); });
+    document.getElementById('update-whatsnew-pill').addEventListener('click', () => { openWhatsNew(serverBuild); });
     document.getElementById('update-now').addEventListener('click', () => {
+      wnSetPulse(false);
       b.remove();
-      try { sessionStorage.setItem('updateClicked', String(Date.now())); } catch (e) {}
-      location.href = location.pathname + '?v=' + Date.now() + location.hash;
+      wnLoadNew();
     });
     document.getElementById('update-dismiss').addEventListener('click', () => {
+      /* Money Buddy: dismissal is per build stamp - this stamp stays
+         dismissed until a newer one appears. */
+      wnStore(WN_DISMISS_KEY, serverBuild);
+      wnSetPulse(false);
       b.remove();
     });
+    wnSetPulse(true);
+    /* Money Buddy: What's new auto-opens once when the banner first
+       appears for a stamp; closing it does not re-open it. */
+    if (wnAutoOpenedFor !== serverBuild) { wnAutoOpenedFor = serverBuild; openWhatsNew(serverBuild, { auto: true }); }
   }
   async function checkForUpdate(){
+    wnLastCheck = Date.now();
     try {
       const r = await fetch('version.txt?_=' + Date.now(), {cache: 'no-store'});
       if (!r.ok) return 'error';
@@ -17800,15 +17881,34 @@ function initVersionCheck(){
         const clicked = parseInt(sessionStorage.getItem('updateClicked') || '0', 10);
         if (clicked && Date.now() - clicked < 10 * 60 * 1000) return 'suppressed';
       } catch (e) {}
+      if (serverBuild && wnStored(WN_DISMISS_KEY) === serverBuild) return 'dismissed';
       if (serverBuild && isNewerBuild(serverBuild, myBuild)) {
         showUpdateBanner(serverBuild);
         return 'new';
       }
+      /* Hash backstop (Money Buddy): an edit that forgot the stamp
+         bump still trips the banner, keyed by content hash. */
+      try {
+        const hr = await fetch(location.pathname + '?_=' + Date.now(), {cache: 'no-store'});
+        if (hr.ok) {
+          const h = whatsnewHash(await hr.text());
+          if (!wnBootHash) wnBootHash = h;
+          else if (h !== wnBootHash) {
+            const stamp = 'h:' + h;
+            if (wnStored(WN_DISMISS_KEY) === stamp) return 'dismissed';
+            showUpdateBanner(stamp);
+            return 'new';
+          }
+        }
+      } catch (e) {}
       return 'current';
     } catch (e) { return 'error'; }
   }
   window.__buddyUpdateCheck = checkForUpdate;
   window.addEventListener('resize', () => syncUpdateBanner());
+  const throttled = () => { if (Date.now() - wnLastCheck >= 120000) checkForUpdate(); };
+  window.addEventListener('focus', throttled);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) throttled(); });
   checkForUpdate();
   setInterval(checkForUpdate, 5 * 60 * 1000);
 }
