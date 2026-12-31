@@ -94,14 +94,14 @@ def family_nav(b):
     parents = eff_parents(b)
     if parents:
         links = ' · '.join(
-            '<a href="%s%s/" style="color:inherit;opacity:.65;text-decoration:none;">← %s</a>'
+            '<a href="%s%s/" style="color:inherit;opacity:.65;text-decoration:none;">↑ %s</a>'
             % (BASE_URL, p, html.escape(by_id[p].get('name', p)))
             for p in parents)
         parts.append('<nav data-buddy-crumb style="%s">%s</nav>' % (CRUMB_STYLE, links))
     elif bid != 'astro':
         # Top-level buddies link to Astro (root)
         parts.append('<nav data-buddy-crumb style="%s">'
-                     '<a href="%sastro/" style="color:inherit;opacity:.65;text-decoration:none;">← Astro</a>'
+                     '<a href="%sastro/" style="color:inherit;opacity:.65;text-decoration:none;">↑ Astro</a>'
                      '</nav>' % (CRUMB_STYLE, BASE_URL))
     return '\n'.join(parts)
 

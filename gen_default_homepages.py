@@ -400,13 +400,13 @@ def family_nav(buddies, b):
     parents = eff_parents(buddies, b)
     if parents:
         links = ' · '.join(
-            '<a href="%s%s/" style="color:var(--muted);text-decoration:none;">← %s</a>'
+            '<a href="%s%s/" style="color:var(--muted);text-decoration:none;">↑ %s</a>'
             % (BASE_URL, p, esc(buddies[p].get('name', p)))
             for p in parents)
         parts.append('<nav data-buddy-crumb style="margin-bottom:14px;font-size:14px;">%s</nav>' % links)
     elif bid != 'astro':
         parts.append('<nav data-buddy-crumb style="margin-bottom:14px;font-size:14px;">'
-                     '<a href="%sastro/" style="color:var(--muted);text-decoration:none;">← Astro</a></nav>' % BASE_URL)
+                     '<a href="%sastro/" style="color:var(--muted);text-decoration:none;">↑ Astro</a></nav>' % BASE_URL)
     kids = sorted(
         (x for x in buddies.values() if bid in eff_parents(buddies, x)),
         key=lambda x: x.get('name', ''))
