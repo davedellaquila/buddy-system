@@ -620,7 +620,7 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-center{display:flex;gap:6px;align-items:center;flex:none}
 .cb-right{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
-.cb-left{display:flex;gap:6px;align-items:center;flex:none}
+.cb-left{display:flex;gap:6px;align-items:center;flex:none;padding-left:12px} /* Dave 2026-12-31: the left cell starts at 12px so the Dump pill shares the floating discs' left edge - one clean column down the left side */
 #sb-toggle svg{transition:transform .3s}
 body:not(.sb-closed) #sb-toggle svg{transform:rotate(180deg)}
 body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
@@ -1327,7 +1327,7 @@ body.sb-closed #sb-resize{display:none}
   -webkit-tap-highlight-color:transparent}
 #bp-to-top.show{opacity:1;pointer-events:auto;transform:none}
 /* Floating + button — iOS frosted-glass translucency (Jonny-approved look, Dave 2026-10-13) */
-#new-buddy-fab{position:fixed;right:20px;bottom:20px;z-index:9000;width:36px;height:36px;border-radius:50%; /* Dave 2026-12-30: the + joins the footer unification at 36px - it never joined the Dec 30 unification and sat at 44px on its own baseline. One size and one bottom anchor across gear, cluster, and +; the iPad tier restores 44px for the whole family. (44px here dates to 2026-10-31.) */
+#new-buddy-fab{position:fixed;right:16px;bottom:20px;z-index:9000;width:36px;height:36px;border-radius:50%; /* Dave 2026-12-30: the + joins the footer unification at 36px - it never joined the Dec 30 unification and sat at 44px on its own baseline. One size and one bottom anchor across gear, cluster, and +; the iPad tier restores 44px for the whole family. (44px here dates to 2026-10-31.) */
   background:rgba(50,50,52,.55);color:#fff;border:.5px solid rgba(255,255,255,.38);cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
@@ -6374,7 +6374,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1856';
+  const buildNum = '20261231.1900';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9734,7 +9734,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1856</div>'
+    + '<div class="bp-build">Build 20261231.1900</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12906,7 +12906,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1856</div>'
+    + '<div class="bp-build">Build 20261231.1900</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18124,7 +18124,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1856';
+  const myBuild = '20261231.1900';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18235,7 +18235,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1856';
+  const myBuild = '20261231.1900';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;

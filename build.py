@@ -447,7 +447,7 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-center{display:flex;gap:6px;align-items:center;flex:none}
 .cb-right{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
-.cb-left{display:flex;gap:6px;align-items:center;flex:none}
+.cb-left{display:flex;gap:6px;align-items:center;flex:none;padding-left:12px} /* Dave 2026-12-31: the left cell starts at 12px so the Dump pill shares the floating discs' left edge - one clean column down the left side */
 #sb-toggle svg{transition:transform .3s}
 body:not(.sb-closed) #sb-toggle svg{transform:rotate(180deg)}
 body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
@@ -1154,7 +1154,7 @@ body.sb-closed #sb-resize{display:none}
   -webkit-tap-highlight-color:transparent}
 #bp-to-top.show{opacity:1;pointer-events:auto;transform:none}
 /* Floating + button — iOS frosted-glass translucency (Jonny-approved look, Dave 2026-10-13) */
-#new-buddy-fab{position:fixed;right:20px;bottom:20px;z-index:9000;width:36px;height:36px;border-radius:50%; /* Dave 2026-12-30: the + joins the footer unification at 36px - it never joined the Dec 30 unification and sat at 44px on its own baseline. One size and one bottom anchor across gear, cluster, and +; the iPad tier restores 44px for the whole family. (44px here dates to 2026-10-31.) */
+#new-buddy-fab{position:fixed;right:16px;bottom:20px;z-index:9000;width:36px;height:36px;border-radius:50%; /* Dave 2026-12-30: the + joins the footer unification at 36px - it never joined the Dec 30 unification and sat at 44px on its own baseline. One size and one bottom anchor across gear, cluster, and +; the iPad tier restores 44px for the whole family. (44px here dates to 2026-10-31.) */
   background:rgba(50,50,52,.55);color:#fff;border:.5px solid rgba(255,255,255,.38);cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
