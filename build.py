@@ -3337,7 +3337,8 @@ body.find-sized #find-menu{max-height:none}
 #find-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;z-index:5}
 #find-grip::before{content:'';position:absolute;right:4px;bottom:4px;width:14px;height:14px;background:linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 57%, transparent 57%, transparent 71%, var(--muted) 71%, var(--muted) 78%, transparent 78%, transparent 92%, var(--muted) 92%);opacity:.8}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
-.find-head{position:sticky;top:0;z-index:3;margin:-6px -6px 0} /* Dave 2026-12-30: no background on the filter pills' sticky head - no fill, no backdrop blur, no band; the pills sit directly on the find panel's own background (the fleet minibar standard). The glass treatment from builds 0055/0107 is removed. */
+#find-minibar{flex:0 0 auto} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
+.find-head{margin:0;padding:0} /* Dave 2026-12-30: no background on the filter pills' sticky head - no fill, no backdrop blur, no band; the pills sit directly on the find panel's own background (the fleet minibar standard). The glass treatment from builds 0055/0107 is removed. */
 .find-types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
 .find-types .find-tab.sel{background:var(--text);color:var(--bg);border-color:transparent}
 .find-pins{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 12px 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -3359,7 +3360,7 @@ body.find-sized #find-menu{max-height:none}
 .find-tabwrap{display:inline-flex;align-items:center;gap:2px}
 .find-tab-gear{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:none;background:none;color:var(--muted);font-size:.75rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .find-tab, .find-tabwrap{touch-action:none}
-#find-menu .dragging{opacity:.5;outline:2px dashed var(--accent);outline-offset:1px}
+#find-menu .dragging,#find-minibar .dragging{opacity:.5;outline:2px dashed var(--accent);outline-offset:1px}
 body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-tab-gear:hover{color:var(--accent);background:var(--ghost)}
 .find-newtab{border-style:dashed;color:var(--text2)}
@@ -16537,7 +16538,7 @@ function findDocRowsHtml(ids, words){
 }
 function openFindView(v){ closeFind(); show('view:' + v); }
 function updateFindTabsFade(){
-  const strip = document.querySelector('#find-menu .find-tabs'); if (!strip) return;
+  const strip = document.querySelector('#find-minibar .find-tabs') || document.querySelector('#find-menu .find-tabs'); if (!strip) return;
   const fits = strip.scrollWidth <= strip.clientWidth + 2;
   strip.classList.toggle('fits', fits);
   strip.classList.toggle('scrolled', !fits && strip.scrollLeft > 4);
@@ -16545,7 +16546,8 @@ function updateFindTabsFade(){
 }
 function afterFindTabsRender(menu){
   updateFindTabsFade();
-  const strip = menu.querySelector('.find-tabs'); if (!strip) return;
+  const mbq = document.getElementById('find-minibar');
+  const strip = (mbq && mbq.querySelector('.find-tabs')) || menu.querySelector('.find-tabs'); if (!strip) return;
   const sel = strip.querySelector('.find-tab.sel'); if (!sel) return;
   const sr = strip.getBoundingClientRect(), pr = sel.getBoundingClientRect();
   if (pr.left < sr.left + 2) strip.scrollLeft -= (sr.left - pr.left + 10);
@@ -16560,8 +16562,10 @@ function renderFindMenu(){
   const q = input ? input.value : '';
   const words = (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const clear = document.getElementById('find-clear'); if (clear) clear.hidden = !q;
-  let body = findHeadHtml();
-  if (findMode === 'manage') { menu.innerHTML = body + manageHtml(); afterFindTabsRender(menu); return; }
+  const mbEl = document.getElementById('find-minibar');
+  if (mbEl) mbEl.innerHTML = findHeadHtml();
+  let body = '';
+  if (findMode === 'manage') { menu.innerHTML = manageHtml(); afterFindTabsRender(menu); return; }
   if (findMode === 'pick') {
     body += pickBarHtml();
     const ex = pickExcludedCollections(pickEditId);
@@ -16871,10 +16875,12 @@ function initFind(){
     + '<input type="search" id="find-input" placeholder="Find..." aria-label="Find a buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<button type="button" id="find-clear" aria-label="Clear search" title="Clear search" hidden>×</button>'
     + '<button type="button" id="find-close" aria-label="Dismiss find panel" title="Dismiss (esc)">' + plainX(15) + '</button>';
+  const minibar = document.createElement('div'); minibar.id = 'find-minibar';
   const menu = document.createElement('div'); menu.id = 'find-menu'; menu.setAttribute('role', 'listbox');
   const card = document.createElement('div'); card.id = 'find-card';
   const foot = document.createElement('div'); foot.id = 'find-foot'; foot.textContent = '\u2191\u2193 navigate \u00B7 \u21B5 open \u00B7 esc dismiss';
   card.appendChild(bar);
+  card.appendChild(minibar);
   card.appendChild(menu);
   card.appendChild(foot);
   const grip = document.createElement('div'); grip.id = 'find-grip';
@@ -16942,22 +16948,22 @@ function initFind(){
   let findDrag = null, findDragSwallow = false;
   const findUnits = strip => [...strip.querySelectorAll(':scope > .find-tabwrap, :scope > .find-tab[data-find-tab]')];
   const unitKey = u => { const b = u.hasAttribute('data-find-tab') ? u : u.querySelector('[data-find-tab]'); return b ? b.getAttribute('data-find-tab') : null; };
-  menu.addEventListener('scroll', e => { if (e.target && e.target.classList && e.target.classList.contains('find-tabs')) updateFindTabsFade(); }, true);
-  menu.addEventListener('pointerdown', e => {
+  card.addEventListener('scroll', e => { if (e.target && e.target.classList && e.target.classList.contains('find-tabs')) updateFindTabsFade(); }, true);
+  card.addEventListener('pointerdown', e => {
     if (e.button !== undefined && e.button > 0) return;
     if (e.target.closest('[data-find-manage], [data-find-new]')) return;
     const btn = e.target.closest('[data-find-tab]'); if (!btn) return;
     if (findType !== 'buddies' && findType !== 'people') return;
     findDrag = { unit: btn.closest('.find-tabwrap') || btn, x: e.clientX, y: e.clientY, pid: e.pointerId, moved: false };
   });
-  menu.addEventListener('pointermove', e => {
+  card.addEventListener('pointermove', e => {
     if (!findDrag || e.pointerId !== findDrag.pid) return;
     if (!findDrag.moved) {
       if (Math.hypot(e.clientX - findDrag.x, e.clientY - findDrag.y) < 7) return;
       findDrag.moved = true;
       findDrag.unit.classList.add('dragging');
       document.body.classList.add('find-dragging');
-      try { menu.setPointerCapture(e.pointerId); } catch (err) {}
+      try { card.setPointerCapture(e.pointerId); } catch (err) {}
     }
     const strip = findDrag.unit.parentElement; if (!strip) return;
     const sr0 = strip.getBoundingClientRect();
@@ -16984,11 +16990,11 @@ function initFind(){
     findDragSwallow = true;
     renderFindMenu();
   };
-  menu.addEventListener('pointerup', () => findDragEnd(true));
-  menu.addEventListener('pointercancel', () => findDragEnd(false));
-  menu.addEventListener('click', e => { if (findDragSwallow) { findDragSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  card.addEventListener('pointerup', () => findDragEnd(true));
+  card.addEventListener('pointercancel', () => findDragEnd(false));
+  card.addEventListener('click', e => { if (findDragSwallow) { findDragSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
-  menu.addEventListener('click', e => {
+  card.addEventListener('click', e => {
     const addBtn = e.target.closest('[data-add-to]');
     if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
     const addObj = e.target.closest('[data-find-add]');
