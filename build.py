@@ -5141,7 +5141,7 @@ function setPanelTab(tab){
   save(); syncPanelTabs(); renderNav();
 }
 function renderNav(){
-  if (!document.getElementById('sidebar')) return; /* Dave 2026-12-30: panel retired - the roster, scopes, plans and attention pill live in the find panel and the views now. */
+  if (!document.getElementById('sidebar')) { renderCanvasHeader(); return; } /* Dave 2026-12-30: panel retired - the roster, scopes, plans and attention pill live in the find panel and the views now. The canvas header still renders from here: renderCanvasHeader was this function's tail call, and the boot landing reaches the bar only through renderNav - an unconditional return left a cold start with an empty header band (Dave's screenshot, Dec 30). */
   /* Dave 2026-10-30 bug fix: selecting a buddy must not move the buddy
      list. Capture .sb-scroll's live position before the rebuild below
      replaces the list HTML (WebKit can clamp it while content swaps);
