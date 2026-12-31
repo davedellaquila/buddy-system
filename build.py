@@ -4427,6 +4427,10 @@ function openBuddy(id){
   const b = byId[id];
   if (S.view === 'project' || inView) {
     const vb = document.getElementById('view-buddy');
+    /* Dave 2026-12-30: the info panel's open/closed state is ONE global
+       state for the shell (S.bpOpen). openBuddy is an explicit open -
+       it sets the state; navigation on its own never does. */
+    S.bpOpen = true; save();
     vb.classList.add('active');
     vb.classList.toggle('panel', window.innerWidth >= 640);
     vb.classList.toggle('sheet', window.innerWidth < 640);
@@ -5315,6 +5319,8 @@ function playVoiceSample(voiceId, btn){
   audio.play().catch(() => { if (bpSampleAudio === audio){ stopVoiceSample(); const st = document.getElementById('bp-voice-status'); if (st) st.textContent = 'Could not play the preview.'; } });
 }
 function closeDetail(noRestore){
+  /* Dave 2026-12-30: an explicit close clears the one global state. */
+  if (S.bpOpen) { S.bpOpen = false; save(); }
   stopVoiceSample();
   const vb = document.getElementById('view-buddy');
   setTimeout(() => { if (typeof syncUpdateBanner === 'function') syncUpdateBanner(); }, 60);
@@ -12297,20 +12303,20 @@ function hashFor(sel){ return '#/' + sel + (isStandalone() ? '/standalone' : '')
    (Atlas lens), and whether the detail panel was open. */
 let suppressHist = false;
 function navState(){
-  const vb = (typeof document !== 'undefined') ? document.getElementById('view-buddy') : null;
+  /* Dave 2026-12-30: history entries no longer record the panel's
+     open/closed state - it is one global state (S.bpOpen), not a
+     per-navigation memory that back/forward could resurrect. */
   return {
     sel: S.sel, projectId: S.projectId, view: S.view,
     scope: S.scope || 'all', homeMode: S.homeMode || 'single',
-    chartType: S.chartType || null,
-    panel: !!(vb && vb.classList.contains('active'))
+    chartType: S.chartType || null
   };
 }
 function sameNavState(a, b){
   return !!(a && b && a.sel === b.sel && a.projectId === b.projectId &&
     a.view === b.view && (a.scope || 'all') === (b.scope || 'all') &&
     (a.homeMode || 'single') === (b.homeMode || 'single') &&
-    (a.chartType || null) === (b.chartType || null) &&
-    !!a.panel === !!b.panel);
+    (a.chartType || null) === (b.chartType || null));
 }
 /* Scope x View: deep links carry both values (?scope=favorites&view=atlas)
    alongside the hash route, so a composed state is shareable + restorable. */
@@ -12460,11 +12466,16 @@ function show(sel, push){
   document.body.classList.toggle('standalone', isStandalone());
   const vb = document.getElementById('view-buddy');
   const asOverlay = sel.startsWith('buddy:') && !isStandalone();
-  if (asOverlay) {
+  if (asOverlay && S.bpOpen) {
     vb.classList.add('active');
     vb.classList.toggle('panel', window.innerWidth >= 640);
     vb.classList.toggle('sheet', window.innerWidth < 640);
     renderBuddy(sel.slice(6));
+  } else if (asOverlay) {
+    /* Dave 2026-12-30: navigating to a buddy never opens the panel -
+       closed stays closed on every object. (The selection and homepage
+       updates above still run; only the panel's visibility is gated.) */
+    vb.classList.remove('active', 'panel', 'sheet');
   } else {
     // View-menu clicks switch the center view but never dismiss the buddy
     // detail panel: its visibility is controlled only by buddy selection.
@@ -18283,6 +18294,18 @@ refreshViews();
   else if (S.sel && S.sel.indexOf('view:') !== 0) show(S.sel, false);
   else if (deepComp) show('view:' + S.view, false);
   else firstOpenLanding();
+  /* Dave 2026-12-30: restore the panel's one global state at boot -
+     open if Dave left it open, closed if he closed it, whichever
+     object the session lands on. */
+  if (S.bpOpen && S.projectId && byId[S.projectId] && !document.body.classList.contains('standalone')) {
+    const vb0 = document.getElementById('view-buddy');
+    if (vb0 && !vb0.classList.contains('active')) {
+      vb0.classList.add('active');
+      vb0.classList.toggle('panel', window.innerWidth >= 640);
+      vb0.classList.toggle('sheet', window.innerWidth < 640);
+      renderBuddy(S.projectId);
+    }
+  }
   window.addEventListener('hashchange', () => {
     const mm = locHash().match(/^#\/(buddy:[^\/]+|view:[^\/]+|plan:[^\/]+)(\/standalone)?$/);
     if (!mm) return;
@@ -18307,14 +18330,14 @@ refreshViews();
         show(st.sel, false);
         const vb = document.getElementById('view-buddy');
         if (vb) {
-          const wantOpen = !!st.panel && st.projectId && byId[st.projectId] && !isStandalone();
+          const wantOpen = !!S.bpOpen && st.projectId && byId[st.projectId] && !isStandalone();
           if (wantOpen) {
             vb.classList.add('active');
             vb.classList.toggle('panel', window.innerWidth >= 640);
             vb.classList.toggle('sheet', window.innerWidth < 640);
             renderBuddy(st.projectId);
             renderNav();
-          } else if (!st.sel.startsWith('buddy:')) {
+          } else if (!S.bpOpen) {
             vb.classList.remove('active', 'panel', 'sheet');
           }
         }
