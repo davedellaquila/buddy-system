@@ -2777,7 +2777,7 @@ section.changelog{padding:0;box-sizing:border-box}
 #project-status-tiles .ptile-sub{font-size:.5625rem}
 .ptile:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.12)}
 .ptile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tint)}
-/* ---- Business Plans cards ---- */
+/* ---- Plans cards ---- */
 .plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;max-width:860px;margin:0 auto}
 .plan-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:transform .15s ease,box-shadow .15s ease}
 .plan-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
@@ -3732,13 +3732,13 @@ def build():
         f'<div class="ptile" data-tile="{esc(s)}" style="--tint:{status_tints.get(s, "#8b949e")};flex:1 1 140px">'
         f'<div class="ptile-label">{esc(s.upper())}</div>'
         f'<div class="ptile-num">{status_counts[s]}</div>'
-        f'<div class="ptile-sub">business plans</div></div>'
+        f'<div class="ptile-sub">plans</div></div>'
         for s in status_order if s in status_counts
     )
     vpl = ('<div id="view-plans" class="view"><section class="projects-view" style="margin-top:24px">'
            f'<div id="plans-tiles" style="display:flex;gap:14px;margin:2px auto 20px;max-width:860px;flex-wrap:wrap">{plan_tiles}</div>'
-           '<h2>Business Plans</h2>'
-           '<p class="sub">BRDs and business plans \u2014 real-world ventures, separate from the buddy-app '
+           '<h2>Plans</h2>'
+           '<p class="sub">BRDs and plans \u2014 real-world ventures, separate from the buddy-app '
            'software projects. Plans link to the buddies that build them.</p>'
            f'<div class="plan-grid">{plan_rows}</div></section></div>')
 
@@ -4194,7 +4194,7 @@ const VIEW_DEFS = [
   ['flagged','Flagged','🚩'],
   ['favorites','Favorites','⭐'],
   ['orgchart','Org Chart','🏢'],
-  ['plans','Business Plans','💼'],
+  ['plans','Plans','💼'],
   ['manifest','Manifest','✓'],
   ['project','Homepage','🏠'],
   ['changelog','Change Log','🕘'],
@@ -4236,7 +4236,7 @@ const VIEW_TIPS = {
   flagged: 'Flagged — your working set: buddies you flagged from their info panel because they need your attention. Unflag from the panel or right here.',
   favorites: 'Favorites — your shortcut shelf: buddies you starred from their info panel. Open one and go straight there, no searching.',
   orgchart: 'Org Chart — the whole staff as a classic top-down chart: Dave at the top, Astro under him, then everyone by who they report to. Click a box to open that buddy; the +/\u2212 chip folds a team away.',
-  plans: 'Business Plans — real-world ventures as cards. Click a status tile to filter. Each card links to its mission statement and related buddies.',
+  plans: 'Plans — real-world ventures as cards. Click a status tile to filter. Each card links to its mission statement and related buddies.',
   manifest: 'New-Project Manifest — the checklist every new buddy gets. Click AUTOMATIC or PLANNED tiles to filter the steps.',
   project: 'Homepage — loads the selected buddy homepage full-bleed in the main view. Clicking a buddy with a homepage swaps it; clicking one without keeps the current page.',
   changelog: 'Change Log — history of everything that changed. Click a tile to filter by change type. Click a row to open the changed buddy.',
@@ -5362,7 +5362,7 @@ const FIELD_DEFS = [
   {id:'docs', label:'Documents'},
   {id:'tree', label:'The Buddy Tree'},
   {id:'artifacts', label:'Artifacts'},
-  {id:'plans', label:'Business plans'},
+  {id:'plans', label:'Plans'},
   {id:'notes', label:'Private notes'},
   {id:'shared', label:'Shared notes'},
   {id:'mission', label:'About'},
@@ -8870,7 +8870,7 @@ function renderBuddy(id){
   const linkedPlans = PLANS.filter(p => (p.buddies || []).includes(id));
   let planSec = '';
   if (linkedPlans.length) {
-    planSec = '<div class="bp-sec" data-field="plans"><h3>Business plans <span class="attn-count">('+linkedPlans.length+')</span></h3>' + linkedPlans.map(p =>
+    planSec = '<div class="bp-sec" data-field="plans"><h3>Plans <span class="attn-count">('+linkedPlans.length+')</span></h3>' + linkedPlans.map(p =>
       '<a class="art-row" href="#" data-plan="'+p.id+'">'
       + '<span class="art-ic">'+escHtml(p.icon||'💼')+'</span>'
       + '<span><span class="art-label">'+escHtml(p.name)+'</span><div class="art-sub">BRD / business plan · '+escHtml(p.status)+'</div></span>'
@@ -10486,7 +10486,7 @@ function dvBentoHtml(b){
     const plans = allPlans.filter(p => (p.buddies || []).includes(b.id)).length;
     h += '<div class="dv-btile dv-bmini"><div class="dv-bnum">' + docs + '</div><div class="dv-bname">Docs</div><div class="dv-bstate">linked documents</div></div>';
     h += '<div class="dv-btile dv-bmini"><div class="dv-bnum">' + arts + '</div><div class="dv-bname">Artifacts</div><div class="dv-bstate">shipped things</div></div>';
-    h += '<div class="dv-btile dv-bmini"><div class="dv-bnum">' + plans + '</div><div class="dv-bname">Plans</div><div class="dv-bstate">business plans</div></div>';
+    h += '<div class="dv-btile dv-bmini"><div class="dv-bnum">' + plans + '</div><div class="dv-bname">Plans</div><div class="dv-bstate">plans</div></div>';
     h += '<div class="dv-btile dv-bmini"><div class="dv-bnum">' + attn.length + '</div><div class="dv-bname">Attention</div><div class="dv-bstate">open items</div></div>';
   }
   h += '</div></div>';
@@ -12263,7 +12263,7 @@ function renderPlan(id){
     + '<span class="art-go">→</span></a>').join('');
   document.getElementById('buddy-home').innerHTML =
     '<div class="bp-wrap">'
-    + '<div class="bp-crumb"><button class="linkbtn" data-view="plans">Business Plans</button> <span style="color:var(--faint)">/</span> <b>'+escHtml(p.name)+'</b></div>'
+    + '<div class="bp-crumb"><button class="linkbtn" data-view="plans">Plans</button> <span style="color:var(--faint)">/</span> <b>'+escHtml(p.name)+'</b></div>'
     + '<div class="bp-sticky-head"><div class="bp-top"><span class="bp-icon">'+escHtml(p.icon||'')+'</span>'
     + '<h2 class="bp-name">'+escHtml(p.name)+'</h2>'
     + '<span class="status '+p.statusClass+'">'+escHtml(p.status)+'</span></div></div>'
@@ -15483,12 +15483,12 @@ function findTabIds(tab){
   }
 }
 /* Collection package (Dave 2026-12-30): the find panel is organized
-   by TYPE (Buddies / People / Business Plans / Collections) with a
+   by TYPE (Buddies / People / Plans / Collections) with a
    metadata LENS inside each type, and a quick row of PINNED objects
    under the lens row. Stored collections can contain collections
    (member refs 'c:<cid>' inside ids) with a hard no-cycles guard.
    The full design lives in the Collection spec. */
-const FIND_TYPES = [['buddies', 'Buddies'], ['people', 'People'], ['plans', 'Business Plans'], ['collections', 'Collections']];
+const FIND_TYPES = [['buddies', 'Buddies'], ['people', 'People'], ['plans', 'Plans'], ['collections', 'Collections']];
 let findType = 'buddies';
 function isPersonRec(b){ return b.type === 'person' || b.type === 'people-group'; }
 function typeRecords(type){
@@ -15749,7 +15749,7 @@ function manageHubHtml(){
       h += '<div class="find-manage-row"><span>&#129530; ' + escHtml(c.name) + '</span><button type="button" class="find-pickbtn' + (isPinned('collection', c.id) ? '' : ' ghost') + '" data-pin-toggle="collection:' + c.id + '">' + (isPinned('collection', c.id) ? 'Pinned &#10003;' : 'Pin') + '</button></div>';
     }
   }
-  h += '<div class="find-docgroup">Quick row pins &#183; business plans</div>';
+  h += '<div class="find-docgroup">Quick row pins &#183; plans</div>';
   for (const p of PLANS) {
     h += '<div class="find-manage-row"><span>' + escHtml(p.icon || '') + ' ' + escHtml(p.name) + '</span><button type="button" class="find-pickbtn' + (isPinned('plan', p.id) ? '' : ' ghost') + '" data-pin-toggle="plan:' + p.id + '">' + (isPinned('plan', p.id) ? 'Pinned &#10003;' : 'Pin') + '</button></div>';
   }
@@ -16250,7 +16250,7 @@ function renderFindMenu(){
   if (findType === 'plans') {
     let ps = PLANS.slice();
     if (words.length) ps = ps.filter(p => (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q.trim().toLowerCase()));
-    body += ps.length ? ps.map(p => findPlanRowHtml(p, words)).join('') : '<div class="find-empty">No business plans match.</div>';
+    body += ps.length ? ps.map(p => findPlanRowHtml(p, words)).join('') : '<div class="find-empty">No plans match.</div>';
     menu.innerHTML = body;
     afterFindTabsRender(menu);
     return;
