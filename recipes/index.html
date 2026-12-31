@@ -124,6 +124,9 @@
   .src-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border:1.5px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:14.5px;text-decoration:none}
   .src-btn:active{transform:scale(.98)}
   .src-plain{display:inline-flex;align-items:center;min-height:44px;padding:8px 2px;font-size:13.5px;color:var(--dim);font-weight:600}
+  .notes{margin-top:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+  .notes .ntitle{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+  .notes ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
   .body .srcrow{margin-top:12px}
   .idea{font-size:14.5px;margin:7px 0 0;line-height:1.45}
   .expander{margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
@@ -242,7 +245,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261230.1648';
+var BUILD = '20261230.1740';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -521,6 +524,17 @@ function srcRowHTML(r) {
   if (r.source.url) return '<div class="srcrow"><a class="src-btn" href="' + esc(r.source.url) + '" target="_blank" rel="noopener" aria-label="View source: ' + esc(r.source.name) + '">View source: ' + esc(r.source.name) + ' \u2197</a></div>';
   return '<div class="srcrow"><span class="src-plain">Source: ' + esc(r.source.name) + ' \u00b7 ' + esc(r.source.kind) + ' \u2014 no link</span></div>';
 }
+/* Dave's cook notes (from the record's cookNotes): shown on the card and in
+   the expanded view so they're in front of him next time he cooks it. */
+function cookNotesHTML(r) {
+  if (!r.cookNotes || !r.cookNotes.length) return '';
+  var h = '';
+  r.cookNotes.forEach(function (n) {
+    h += '<div class="notes"><div class="ntitle">\ud83d\udcdd My notes \u00b7 ' + fmtDate(n.date) + '</div><ul>' +
+      n.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>';
+  });
+  return h;
+}
 function cardHTML(r) {
   var tried = isTried(r), fav = isFav(r), sel = store.sel.indexOf(r.id) !== -1, open = store.open.indexOf(r.id) !== -1;
   var h = '<article class="card' + (sel ? ' selected' : '') + '" data-card="' + esc(r.id) + '">';
@@ -530,6 +544,7 @@ function cardHTML(r) {
     '<button type="button" class="star' + (fav ? ' on' : '') + '" data-act="fav" aria-pressed="' + fav + '" aria-label="Favorite">★</button></div>';
   h += '<div class="meta">' + esc(r.source.name) + ' · ' + esc(r.source.kind) + ' · Added ' + fmtDate(r.added) + (r.prepTime ? ' · Prep · ' + esc(r.prepTime) : '') + '</div>';
   h += srcRowHTML(r);
+  h += cookNotesHTML(r);
   h += '<p class="idea">' + esc(r.idea) + '</p>';
   h += '<div class="expander"><button type="button" class="head" data-act="expand" aria-expanded="' + open + '">Ingredients &amp; method ' + (open ? '▾' : '▸') + '</button>';
   if (open) {
@@ -538,6 +553,7 @@ function cardHTML(r) {
       '</ul><h3>Method</h3>' +
       r.method.map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') +
       (r.amountsNote ? '<p class="note">' + esc(r.amountsNote) + '</p>' : '') +
+      cookNotesHTML(r) +
       srcRowHTML(r) +
       '</div>';
   }
