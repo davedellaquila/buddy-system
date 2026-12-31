@@ -1686,6 +1686,11 @@ body.standalone #panel-open{display:none}
 #notif-pop .notif-allread{margin-left:auto;border:1px solid var(--border);background:var(--wash);color:var(--text);border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
 #notif-pop .notif-close{border:none;background:none;color:var(--muted);cursor:pointer;padding:4px;display:flex}
 #notif-pop .notif-rows{max-height:60vh;overflow-y:auto;padding:6px}
+/* Dave 2026-12-31: a minibar for the notification panel - kind pills under the header, backgroundless like the fleet's other minibars (no band of its own; the panel shows through). */
+#notif-pop .notif-minibar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px 2px}
+#notif-pop .notif-pill{border:1px solid var(--border);background:none;color:var(--text2);border-radius:999px;padding:4px 10px;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+#notif-pop .notif-pill.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+#notif-pop .notif-pill-n{opacity:.75;font-weight:700}
 .notif-row{display:flex;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--text);font:inherit;align-items:flex-start;box-sizing:border-box}
 .notif-row:hover{background:var(--hover)}
 .notif-row .n-ic{font-size:1.125rem;line-height:1.35;flex:none}
@@ -7217,12 +7222,26 @@ function notifRowHtml(e){
     + '<span class="n-text">' + escHtml(e.text) + '</span></span>'
     + (e.read ? '' : '<span class="n-dot" aria-hidden="true"></span>') + '</button>';
 }
+let notifFilter = 'all';
+function notifMinibarHtml(es){
+  /* Dave 2026-12-31: the panel's minibar - one pill per kind plus All,
+     each with its count. Tapping a pill filters the list to that kind;
+     tapping the selected pill again deselects it and All is reselected
+     (the fleet pill rule). */
+  const kinds = [['all', 'All'], ['needs-you', 'Needs you'], ['shipped', 'Shipped'], ['due', 'Due']];
+  return kinds.map(([k, lab]) => {
+    const n = k === 'all' ? es.length : es.filter(e => e.kind === k).length;
+    return '<button type="button" class="notif-pill' + (notifFilter === k ? ' sel' : '') + '" data-notif-filter="' + k + '">' + lab + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>';
+  }).join('');
+}
 function renderNotifPop(){
   const p = document.getElementById('notif-pop'); if (!p) return;
   const es = notifEntries();
   const unread = es.filter(e => !e.read).length;
   p.querySelector('.notif-count').textContent = unread ? unread + ' unread' : '';
-  p.querySelector('.notif-rows').innerHTML = es.length ? es.map(notifRowHtml).join('') : '<div class="notif-empty">Nothing waiting. All clear.</div>';
+  const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = notifMinibarHtml(es);
+  const shown = notifFilter === 'all' ? es : es.filter(e => e.kind === notifFilter);
+  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">Nothing in this kind right now.</div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
 }
 function markNotifRead(id){
   if (!S.notifRead || typeof S.notifRead !== 'object') S.notifRead = {};
@@ -7337,6 +7356,7 @@ function toggleNotifPop(anchorBtn){
   p.innerHTML = '<div class="notif-head"><span class="notif-title">Notifications</span><span class="notif-count"></span>'
     + '<button type="button" class="notif-allread" data-notif-allread>Mark all read</button>'
     + '<button type="button" class="notif-close" data-notif-close aria-label="Close notifications">' + plainX(13) + '</button></div>'
+    + '<div class="notif-minibar" role="group" aria-label="Filter notifications by kind"></div>'
     + '<div class="notif-rows"></div>';
   document.body.appendChild(p);
   renderNotifPop();
@@ -7354,6 +7374,8 @@ function toggleNotifPop(anchorBtn){
   p.addEventListener('click', e => {
     if (e.target.closest('[data-notif-close]')) { closeNotifPop(); return; }
     if (e.target.closest('[data-notif-allread]')) { markAllNotifRead(); return; }
+    const pill = e.target.closest('[data-notif-filter]');
+    if (pill) { const k = pill.getAttribute('data-notif-filter'); notifFilter = (k === notifFilter) ? 'all' : k; renderNotifPop(); const rows = p.querySelector('.notif-rows'); if (rows) rows.scrollTop = 0; return; }
     const row = e.target.closest('[data-notif-open]');
     if (row) openNotifEntry(row.getAttribute('data-notif-open'));
   });
