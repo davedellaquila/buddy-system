@@ -4451,9 +4451,11 @@ function selectProject(id){
    keeps Tab focus inside the open panel. Tab NEVER closes the panel — ESC
    is the only closer (Dave's standing spec). */
 let kbCycleMuteAutoClose = false;
-function kbCycleSelect(bid, wantPanel){
+function kbCycleSelect(bid){
   kbCycleMuteAutoClose = true;
-  try { if (wantPanel) openBuddy(bid); else selectBuddy(bid); } catch (e) {}
+  /* Dave 2026-12-31: keyboard cycling is navigation - it selects
+     and never opens the panel. */
+  try { selectBuddy(bid); } catch (e) {}
   kbCycleMuteAutoClose = false;
 }
 /* Dave 2026-10-21 (Job 6): record a visit for the Recents menu.
@@ -5973,7 +5975,6 @@ function isViewVisible(vid){
 }
 const SETTING_DEFS = [
   {id:'hideBuddyWord', label:'Hide the word “Buddy” in names', type:'bool', def:false},
-  {id:'autoOpenPanel', label:'Always open detail panel on buddy click', type:'bool', def:false, tip:'When off (default), the panel auto-opens in every view EXCEPT Homepage — there, use the \u24d8 icon. When on, the panel opens on every click in every view.'},
   {id:'autoCloseSidebar', label:'Auto-close sidebar on buddy select', type:'bool', def:false, tip:'When on, the sidebar collapses to the icon rail every time you select a buddy — so the buddy\u2019s homepage or current view gets the full screen.'},
   {id:'attnEffect', label:'Attention header effect', type:'choice', options:['pulse','glow','shake','blink','wiggle','bounce','swing','none'], def:'pulse', advanced:true, tip:'How the \u201cNeeds your attention\u201d section header grabs your eye when items are waiting.'},
   {id:'recentsCount', label:'Recent items to remember', type:'number', def:10, min:1, max:50, unit:'items', tip:'The Recent menu and the panel Recents tab always show the latest 15 visits (set by Dave 2026-10-29). This number now only caps the short Recent list inside Find (at most 6 shown).'},
@@ -6025,7 +6026,6 @@ function applySidebarStyle(){
 function snapshotSettable(){
   return {
     hideBuddyWord: !!S.hideBuddyWord,
-    autoOpenPanel: !!S.autoOpenPanel,
     fieldOrder: getFieldOrder().slice(),
     fieldHidden: Object.assign({}, S.fieldHidden || {}),
     viewOrder: getViewOrder().slice(),
@@ -6041,7 +6041,6 @@ function snapshotSettable(){
 function resetToFactory(){
   const f = S.factory || {};
   S.hideBuddyWord = !!f.hideBuddyWord;
-  S.autoOpenPanel = !!f.autoOpenPanel;
   S.sidebarStyle = f.sidebarStyle || 'floating';
   S.panelTranslucency = f.panelTranslucency || 'standard';
   S.frameworkButtonsFooter = !!f.frameworkButtonsFooter;
@@ -7500,8 +7499,10 @@ function landOnAttentionItem(e){
       return;
     }
     if (++tries < 24) { setTimeout(hunt, 250); return; }
-    openBuddy(e.target);
-    toast('That item is not on ' + (b ? dispName(b) : 'the buddy') + '\'s page anymore - it may already be handled. Opened the buddy\'s details instead.');
+    /* Dave 2026-12-31: a notification tap is navigation - it never
+       opens the info panel. pickFindResult already landed on the
+       buddy's homepage; the toast is the whole fallback now. */
+    toast('That item is not on ' + (b ? dispName(b) : 'the buddy') + '\'s page anymore - it may already be handled.');
   };
   setTimeout(hunt, 120);
 }
@@ -12987,8 +12988,7 @@ document.addEventListener('keydown', e => {
     if (first) {
       e.preventDefault(); e.target.blur();
       const bid = first.dataset.buddy;
-      const wantPanel = S.autoOpenPanel || S.view !== 'project';
-      kbCycleSelect(bid, wantPanel); /* Job R: keyboard selection never triggers the auto-close */
+      kbCycleSelect(bid); /* Job R: keyboard selection never triggers the auto-close */
     }
     return;
   }
@@ -13006,8 +13006,7 @@ document.addEventListener('keydown', e => {
       idx = idx === -1 ? 0 : (idx + 1) % rows.length;
     }
     const bid = rows[idx].dataset.buddy;
-    const wantPanel = S.autoOpenPanel || S.view !== 'project';
-    kbCycleSelect(bid, wantPanel);
+    kbCycleSelect(bid);
     try { rows[idx].scrollIntoView({block: 'nearest'}); } catch(e2) {}
     return;
   }
@@ -13035,8 +13034,7 @@ document.addEventListener('keydown', e => {
         let idx = rows.indexOf(navRow);
         idx = e.shiftKey ? (idx - 1 + rows.length) % rows.length : (idx + 1) % rows.length;
         const bid = rows[idx].dataset.buddy;
-        const wantPanel = S.autoOpenPanel || S.view !== 'project';
-        kbCycleSelect(bid, wantPanel);
+        kbCycleSelect(bid);
         const nr = document.querySelector('#buddy-nav [data-buddy="' + bid + '"]');
         if (nr) nr.focus();
         return;
@@ -13094,13 +13092,12 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') pos = total - 1;
   if (pos >= 0 && pos < rows.length) {
     const bid = rows[pos].dataset.buddy;
-    const wantPanel = S.autoOpenPanel || S.view !== 'project';
     /* Job R (Dave 2026-10-21): arrow-key selection rode the ordinary
        selectBuddy/openBuddy path, so the auto-close-on-select setting
        collapsed the left panel on every arrow step. Keyboard selection
        goes through kbCycleSelect (Job A's mute) — arrows navigate, the
        panel stays open; click selection keeps the auto-close. */
-    kbCycleSelect(bid, wantPanel);
+    kbCycleSelect(bid);
   }
 });
 /* ---------- sidebar resize ---------- */
@@ -18530,8 +18527,7 @@ function initSearch(){
           const rows = ac.querySelectorAll('.bac-row');
           const bid = rows[acHot] && rows[acHot].dataset.buddy;
           if (bid){
-            const wantPanel = S.autoOpenPanel || S.view !== 'project';
-            kbCycleSelect(bid, wantPanel);
+            kbCycleSelect(bid);
           }
         }
       }
@@ -19077,11 +19073,10 @@ document.addEventListener('click', e => {
       save(); renderProjects();
       return;
     }
-    // Anywhere else on the row toggles this buddy's info panel.
-    const bid = projRow.dataset.buddy;
-    const vb = document.getElementById('view-buddy');
-    if (vb && vb.classList.contains('active') && S.projectId === bid) closeDetail();
-    else openBuddy(bid);
+    // Anywhere else on the row selects the buddy (Dave 2026-12-31:
+    // navigation never opens or closes the info panel - the row's
+    // info icon stays the panel toggle).
+    selectBuddy(projRow.dataset.buddy);
     return;
   }
   const hp = e.target.closest('[data-homepage]');
@@ -19115,9 +19110,12 @@ document.addEventListener('click', e => {
   // or any form control — textarea/input/button clicks must not re-render
   // the panel (Dave 2026-10-16: clicking the dump box flashed the screen and
   // destroyed the textarea before a keystroke could land).
-  // Panel behavior is view-aware: in Homepage view, clicking selects only
-  // (use the ⓘ icon for the panel). In other views, clicking opens the panel.
-  // The autoOpenPanel setting overrides to always open.
+  // Dave 2026-12-31: clicking a buddy row is navigation in EVERY
+  // view - it selects, and the info panel's contents follow if the
+  // panel is open; a closed panel stays closed. Opening the panel
+  // is Dave's explicit act only (the info button, the row's info
+  // icon, Cmd/Ctrl+I). This retires the old view-aware auto-open
+  // and the autoOpenPanel setting with it.
   // Dave 2026-10-16: sidebar rows are <button>s — allow the click when the
   // control IS the buddy row, only skip inner form controls.
   const fc = e.target.closest('[contenteditable="true"],input,textarea,select,button');
@@ -19126,9 +19124,7 @@ document.addEventListener('click', e => {
   // panel and stole focus). Only a BUTTON row may pass through.
   const fcIsButtonRow = !!(fc && fc === bb && fc.tagName === 'BUTTON');
   if (bb && (!fc || fcIsButtonRow)) {
-    const wantPanel = S.autoOpenPanel || S.view !== 'project';
-    if (wantPanel) openBuddy(bb.dataset.buddy);
-    else selectBuddy(bb.dataset.buddy);
+    selectBuddy(bb.dataset.buddy);
     // On iPhone, close the drawer after picking a buddy
     if (window.innerWidth < 640) { const sbo=document.getElementById('sidebar'); if(sbo) sbo.classList.remove('open'); const sco=document.getElementById('sb-scrim'); if(sco) sco.classList.remove('show'); }
     return;
