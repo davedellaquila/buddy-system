@@ -208,7 +208,7 @@
 /* ---- theme variables ---- */
 :root{
   color-scheme:dark; /* native scrollbars/controls match dark theme — kills white flashes */
-  --frameinset:60px; /* Dave 2026-12-30: the framed-homepage gutter - in homepage view the frame starts this far from the left edge, so page content is never under the floating side controls (the 36px discs sit at left:12 and end at 48; 60 clears them with room). One global setting for the framed view, in the spirit of --sidemargin. Supersedes the full-bleed left edge of build 20261231.0005 at Dave's ruling (his Zen Buddy screenshot: the Dump disc sat on the page's first letter). */
+  --frameinset:0px; /* Dave 2026-12-30: the framed-homepage gutter - in homepage view the frame starts this far from the left edge, so page content is never under the floating side controls (the 36px discs sit at left:12 and end at 48; 60 clears them with room). One global setting for the framed view, in the spirit of --sidemargin. Supersedes the full-bleed left edge of build 20261231.0005 at Dave's ruling (his Zen Buddy screenshot: the Dump disc sat on the page's first letter). */
   --sidemargin:16px; /* Dave 2026-12-30: THE global side margin - one value for every dashboard page and view. #main's padding carries it (sidebar yield + this margin); views inside #main add none of their own, and full-bleed escapes (Org Chart) mirror it. Change it here and it changes everywhere. */
   --bg:#0d1117; --panel:#161b22; --hover:#1c2128; --active:#1f6feb33;
   --wash:#1f6feb22; --wash2:#1c2b4a;
@@ -3031,6 +3031,7 @@ a.plan-card-name:hover{text-decoration:underline}
 #main.homepage-mode{padding:0}
 #main.homepage-mode #view-project.active{min-height:100vh}
 #homepage-wrap{flex:1;display:flex;flex-direction:column;min-height:0;margin:0 0 0 var(--frameinset);position:relative}
+/* Dave 2026-12-31: the framed page bleeds all the way to the left edge (--frameinset is 0) and the floating controls float over it, exactly as they already do on the right side. This supersedes the 60px gutter of build 20261231.0144, which Dave ordered after the full-bleed build 0005; his latest word governs. */
 .hp-blocked{margin:auto;max-width:520px;text-align:center;padding:32px 24px;color:var(--text)}
 .hp-blocked h3{margin:0 0 8px;font-size:1.0625rem}
 .hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
@@ -6344,7 +6345,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1735';
+  const buildNum = '20261231.1756';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9619,7 +9620,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1735</div>'
+    + '<div class="bp-build">Build 20261231.1756</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12791,7 +12792,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1735</div>'
+    + '<div class="bp-build">Build 20261231.1756</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -17921,14 +17922,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261231.1735') {
+      if (serverBuild && serverBuild !== '20261231.1756') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261231.1735';
+      const myBuild = '20261231.1756';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261231.1735' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261231.1756' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -17998,7 +17999,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1735';
+  const myBuild = '20261231.1756';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');

@@ -35,7 +35,7 @@ NEW_CSS = """
 /* ---- theme variables ---- */
 :root{
   color-scheme:dark; /* native scrollbars/controls match dark theme — kills white flashes */
-  --frameinset:60px; /* Dave 2026-12-30: the framed-homepage gutter - in homepage view the frame starts this far from the left edge, so page content is never under the floating side controls (the 36px discs sit at left:12 and end at 48; 60 clears them with room). One global setting for the framed view, in the spirit of --sidemargin. Supersedes the full-bleed left edge of build 20261231.0005 at Dave's ruling (his Zen Buddy screenshot: the Dump disc sat on the page's first letter). */
+  --frameinset:0px; /* Dave 2026-12-30: the framed-homepage gutter - in homepage view the frame starts this far from the left edge, so page content is never under the floating side controls (the 36px discs sit at left:12 and end at 48; 60 clears them with room). One global setting for the framed view, in the spirit of --sidemargin. Supersedes the full-bleed left edge of build 20261231.0005 at Dave's ruling (his Zen Buddy screenshot: the Dump disc sat on the page's first letter). */
   --sidemargin:16px; /* Dave 2026-12-30: THE global side margin - one value for every dashboard page and view. #main's padding carries it (sidebar yield + this margin); views inside #main add none of their own, and full-bleed escapes (Org Chart) mirror it. Change it here and it changes everywhere. */
   --bg:#0d1117; --panel:#161b22; --hover:#1c2128; --active:#1f6feb33;
   --wash:#1f6feb22; --wash2:#1c2b4a;
@@ -2858,6 +2858,7 @@ a.plan-card-name:hover{text-decoration:underline}
 #main.homepage-mode{padding:0}
 #main.homepage-mode #view-project.active{min-height:100vh}
 #homepage-wrap{flex:1;display:flex;flex-direction:column;min-height:0;margin:0 0 0 var(--frameinset);position:relative}
+/* Dave 2026-12-31: the framed page bleeds all the way to the left edge (--frameinset is 0) and the floating controls float over it, exactly as they already do on the right side. This supersedes the 60px gutter of build 20261231.0144, which Dave ordered after the full-bleed build 0005; his latest word governs. */
 .hp-blocked{margin:auto;max-width:520px;text-align:center;padding:32px 24px;color:var(--text)}
 .hp-blocked h3{margin:0 0 8px;font-size:1.0625rem}
 .hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
