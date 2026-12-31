@@ -457,6 +457,8 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
    pair centered vertically, the gear at the lower left. Glass discs
    in the phone rail's own style. Both step aside while the sidebar
    is open (its own nav and tools take over), as the rail's did. */
+#rail-dump{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:95;height:auto;padding:12px 9px;border-radius:12px 0 0 12px}
+body.standalone #rail-dump{display:none}
 #float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
 #float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 92%, transparent); /* Dave 2026-12-30 (double-gear defect): no backdrop-filter on the floating discs. The DOM holds exactly one instance of each control (verified in the source and in live probes); the doubled, offset ghosts in Dave's screenshot are the device compositor painting a fixed + backdrop-filter element twice. The glass now comes from a near-opaque panel tint, so there is no backdrop layer to ghost. */border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
@@ -519,8 +521,7 @@ body.controls-header #float-hpnav{display:none !important}
   /* Dave 2026-12-31: on phone the center cell (the Dump pill alone, build 20261231.1929) sits center-RIGHT, not dead center - left:63% puts the pill right of center with clear space before the bell/info cluster; the dump pop anchors to the pill, so it follows. */
   .cb-center{position:absolute;left:63%;top:50%;transform:translate(-50%,-50%);gap:4px}
   body.controls-header .cb-center{left:50%}
-  .cb-dumpabs{position:absolute;left:71%;top:50%;transform:translate(-50%,-50%);display:flex}
-  .cb-center .cb-pill{padding:6px 10px}
+    .cb-center .cb-pill{padding:6px 10px}
   .cb-pill{padding:6px 12px}
 }
 /* Link-a-buddy type-ahead (Dave 2026-11-19): the picker is a text input
@@ -4691,15 +4692,12 @@ function cbLeftHtml(){
      edge, the gear at the lower left - all under their rail-era
      ids, which the wiring (and the pops' outside-tap dismissal)
      still knows. */
-  /* Dave 2026-12-31 (iPhone only): Back takes Dump's top-left spot
-     and Dump moves to the header center, alone - nav and Find live
-     in the footer cluster on the phone. See cbSwitchHtml. */
-  /* Dave 2026-12-31 (later): in the header-center and footer-cluster
-     placements Back joins Dump in the left cell on iPad and desktop
-     too; the classic split keeps Back in the center group there.
-     On the phone Back is here alone in every placement. */
-  if (PHONE_MQ.matches) return backBtnHtml();
-  return controlsPlacement() === 'classic' ? dumpBtnHtml() : dumpBtnHtml() + backBtnHtml();
+  /* Dave 2026-12-31 (latest): Back/Recent takes the Dump pill's
+     old header spot - it is the left cell's button on every tier
+     and in every placement. Dump itself no longer lives in the
+     header: it is the fixed tab on the right edge (the static
+     #rail-dump in the floats markup). */
+  return backBtnHtml();
 }
 const PHONE_MQ = window.matchMedia('(max-width:639px)');
 function dumpBtnHtml(){
@@ -4733,26 +4731,25 @@ function cbRightHtml(){
 }
 function cbSwitchHtml(){
   /* Dave 2026-12-31: one controls placement for every tier, chosen
-     by the controlsPlacement setting. Header center (the default):
-     the navFind cluster - prev, Find, next - sits in the header
-     center on phone, iPad and desktop alike; on the phone Dump
-     keeps a center-right home of its own (.cb-dumpabs at 71
-     percent: between the centered cluster and the bell, the spot
-     the center-right ruling describes, re-measured against the
-     cluster the center now holds). Footer cluster: the header
-     center holds Dump on the phone and nothing on larger screens,
+     by the controlsPlacement setting - and (his latest layout order)
+     Back/Recent holds the left cell in every placement (it took
+     the Dump pill's old header spot; see cbLeftHtml) while Dump
+     lives outside the header entirely, as the fixed tab on the
+     right edge. Header center (the default): the navFind cluster -
+     prev, Find, next - sits in the header center on phone, iPad
+     and desktop alike. Footer cluster: the header center is empty
      and Find and the chevrons live in the #hp-nav footer cluster.
-     Classic split: the pre-setting arrangement - Back and Find
-     grouped in the center on iPad and desktop, the 1929/2017
-     phone layout. */
+     Classic split: Find alone in the header center on iPad and
+     desktop; on the phone the center is empty and Find lives in
+     the footer cluster, as in the 1929 arrangement. */
   const preset = controlsPlacement();
   if (PHONE_MQ.matches) {
-    if (preset === 'header') return '<div class=\"cb-center\">' + navFindClusterHtml() + '</div>' + '<span class=\"cb-dumpabs\">' + dumpBtnHtml() + '</span>' + cbRightHtml();
-    return '<div class=\"cb-center\">' + dumpBtnHtml() + '</div>' + cbRightHtml();
+    if (preset === 'header') return '<div class="cb-center">' + navFindClusterHtml() + '</div>' + cbRightHtml();
+    return '<div class="cb-center"></div>' + cbRightHtml();
   }
-  if (preset === 'header') return '<div class=\"cb-center\">' + navFindClusterHtml() + '</div>' + cbRightHtml();
-  if (preset === 'footer') return '<div class=\"cb-center\"></div>' + cbRightHtml();
-  return '<div class=\"cb-center\">' + '<span class=\"cb-backfind\" role=\"group\" aria-label=\"Back and recent buddies, and find\">' + backBtnHtml() + findBtnHtml() + '</span>' + '</div>' + cbRightHtml();
+  if (preset === 'header') return '<div class="cb-center">' + navFindClusterHtml() + '</div>' + cbRightHtml();
+  if (preset === 'footer') return '<div class="cb-center"></div>' + cbRightHtml();
+  return '<div class="cb-center">' + findBtnHtml() + '</div>' + cbRightHtml();
 }
 
 function setBarHtml(bar, html){
@@ -19306,6 +19303,7 @@ flushDumpQueue();
 <!-- Dave 2026-12-30: the left panel is retired. Its functions live in the find panel and the views; the canvas keeps the full view. -->
 <!-- Dave 2026-12-30: the rail's last heirs float over the page - Dump parked at the top-left corner, prev/next centered at the left edge, the views/settings gear at the lower left. -->
 <div id=\"float-hpnav\" role=\"group\" aria-label=\"Previous and next buddy homepage\"><button type=\"button\" id=\"rail-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type=\"button\" id=\"rail-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<button type=\"button\" class=\"cb-pill cb-dumptab\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\">return '<button type=\\"button\\" class=\\"cb-pill\\" id=\\"rail-dump\\" title=\\"Dump to Astro - a universal inbox, from anywhere\\" aria-label=\\"Dump to Astro\\"><svg width=\\"19\\" height=\\"19\\" viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\" aria-hidden=\\"true\\"><path d=\\"M12 3v7\\"/><path d=\\"m8.2 6.8 3.8 3.8 3.8-3.8\\"/><path d=\\"M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4\\"/><path d=\\"M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5\\"/></svg></button>
 <button type=\"button\" id=\"sb-gear\" title=\"Views and settings\" aria-label=\"Views and settings\"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 
 <button type="button" id="bp-to-top" title="Scroll panel to top" aria-label="Scroll panel to top">
