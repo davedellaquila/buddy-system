@@ -553,7 +553,7 @@ def build_page(buddies, plans, b, about=False):
         chips = ''
         if not stamp and isinstance(a.get('answers'), list) and a['answers']:
             chips = '<div class="attn-answers">' + ''.join('<button type="button" class="attn-chip" data-answer="%s">%s</button>' % (esc(str(x)), esc(str(x))) for x in a['answers']) + '</div>'
-        attn_html += ('<div class="aitem attn%s" data-attn-id="%s"%s><span class="adot">●</span><div>'
+        attn_html += (('<div class="aitem attn%s" data-attn-id="%s"%s><span class="adot">●</span><div>'
                       '<div class="attn-text">%s</div>%s' + chips +
                       '<div class="attn-actions">'
                       '<button type="button" class="attn-btn primary" data-act="done">Done</button>'
@@ -561,7 +561,7 @@ def build_page(buddies, plans, b, about=False):
                       '<button type="button" class="attn-btn" data-act="later">Later</button>'
                       '<button type="button" class="attn-btn" data-act="drop">Drop it</button>'
                       '<button type="button" class="attn-btn" data-act="note">\u270e Add a note\u2026</button>'
-                      '</div><div class="attn-status" role="status">%s</div>%s</div></div>'
+                      '</div><div class="attn-status" role="status">%s</div>%s</div></div>')
                       % ((' resolved' if stamp else ''), aid,
                          (((' ' + sattr[stamp[0]] + '="' + cdate + '"') if stamp else '') + aattr + nattr),
                          txt, date,
