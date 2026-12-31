@@ -126,7 +126,7 @@ body.sb-closed #sidebar #view-nav .navbtn .nic{width:auto;font-size:1.125rem}
    iframe (and main content) must clear it instead of sliding underneath.
    88px = 12px rail offset + 64px rail width + 12px breathing room. */
 body.sb-closed #main{padding-left:var(--sidemargin)}
-body.sb-closed #main.homepage-mode{padding-left:var(--sidemargin)} /* Dave 2026-12-28: the 2026-10-30 full-bleed exemption is REVERSED at Dave's word - his Scanner Buddy screenshot showed the framed page's left edge running under the rail discs (hero text clipped down the whole edge, the "Running a scan" heading under the Back disc) and he asked for the margins back: "increase the margins to leave room for the buttons." Homepage mode now takes the same 88px rail clearance as every other view, so the rail discs and the Back disc sit in the gutter. (The rest of the 2026-10-30 reversal stands: no bottom band - the footer discs still float over the page's bottom edge.) */
+body.sb-closed #main.homepage-mode{padding-left:0} /* Dave 2026-12-30 (later, reversing his Dec 28 margin restore below in this comment's history): eliminate the vertical white strip on the left edge - in homepage mode the framed page runs full-bleed to the left edge and the floating controls float over the page itself. Dec 28 history: the 2026-10-30 full-bleed exemption was reversed then because the framed page's left edge ran under the rail discs; Dave has now seen the resulting white band and chosen full-bleed. */
 /* Dave 2026-12-30: the left rail is RETIRED. The collapsed sidebar
    no longer renders at all and the canvas takes the full width (the
    76px rail clearance above is now just the standard margin). Every
@@ -3449,7 +3449,7 @@ html.light .wc-got{background:#007AFF}
      over the page's left edge. The framed page yields 76px on the left -
      the discs end at x=64, plus the shell's usual 12px of air - so the
      page's content starts clear of both discs. */
-  body:not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #main{padding-left:var(--sidemargin)}
+  body:not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #main{padding-left:0} /* Dave 2026-12-30: full-bleed left edge, as the desktop rule */
   /* Dave 2026-10-31 (issue 2, separate from the discs): the journal
      bar ("What changed? / Revert (n)") rendered flush to #main's
      top-left — at x=0/y=0 over a framed homepage (where #main's
