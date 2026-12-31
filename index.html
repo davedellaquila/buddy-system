@@ -2766,6 +2766,12 @@ body:has(#sidebar.sb-floating) #sb-resize{display:none}
 .bp-rsz[data-dir="sw"]{bottom:-8px;left:-8px;width:22px;height:22px;cursor:nesw-resize}
 .bp-rsz[data-dir="nw"]{top:-8px;left:-8px;width:22px;height:22px;cursor:nwse-resize}
 .bp-rsz[data-dir="se"]{bottom:-8px;right:-8px;width:22px;height:22px;cursor:nwse-resize}
+/* Dave 2026-12-31: no gripper graphics on the info panel - its frame
+   strips paint no dot clusters and the docked left-edge strip paints
+   none either; the edges are the handles, invisibly. (The retired
+   sidebar's strips keep their dots; it never displays.) */
+#bp-frame .bp-rsz::after{display:none}
+#bp-resize::after{display:none}
 /* The dot signature on the floated panels' edges (Jonny verdict 2026-10-21,
    The Edge Is the Handle): the brackets and pills are dead. Left/right
    edges wear the vertical cluster (2 cols x 5 rows); top/bottom wear its
@@ -2959,7 +2965,7 @@ body.sb-measuring #sidebar{transition:none!important}
 /* Job K: the info panel's close x lives on <body> (out of the scrolling,
    backdrop-filtered panel subtree); .bpx-on is its shown state, at the
    exact #panel-open spot — top:12px right:12px, 44px circle. */
-#bp-close-x.bpx-on{display:flex;position:fixed;top:12px;right:12px;z-index:65;margin:0;background:var(--panel);border:1px solid var(--border);border-radius:50%;box-shadow:0 2px 14px var(--shadow);color:var(--muted);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+#bp-close-x.bpx-on{display:flex;position:fixed;top:12px;right:12px;z-index:70;margin:0;background:var(--panel);border:1px solid var(--border);border-radius:50%;box-shadow:0 2px 14px var(--shadow);color:var(--muted);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
 #bp-close-x.bpx-on:hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb, var(--panel) 58%, rgba(255,255,255,.16))}
 #bp-close-x.bpx-on:active{transform:scale(.96)}
 body:has(#token-pill) #bp-close-x.bpx-on{right:148px}
@@ -6458,7 +6464,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.2218';
+  const buildNum = '20261231.2226';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8098,23 +8104,27 @@ function initPanelFloat(){
   vb.dataset.floatInit = '1';
   const fr = document.createElement('div');
   fr.id = 'bp-frame';
-  /* Dave 2026-12-31: the info panel resizes from exactly two places -
-     this frame's lower-right corner, and the gripper on its left edge
-     centred vertically (the docked panel's #bp-resize). Every other
-     resize zone comes off the frame: no top, right or bottom edge,
-     no other corners. The grip above still drags to MOVE the panel -
-     movement is not resizing. The sidebar's frame keeps its own set. */
-  fr.innerHTML = '<div id="bp-grip" title="Drag to move the panel. Double-click to dock it again."></div>'
-    + ['se'].map(d => '<div class="bp-rsz" data-dir="' + d + '"></div>').join('');
+  /* Dave 2026-12-31 (countermand - 'forget the last instruction i
+     gave you'): no grippers are displayed anywhere on the panel. The
+     frame's strips are invisible resize zones - every edge and every
+     corner resizes - and the panel moves by dragging its sticky head
+     directly (wired below). The dot-grip that sat at the frame's top
+     is gone, and with it the doubled dot clusters at the top edge. */
+  fr.innerHTML = ['n','s','e','w','ne','nw','se','sw'].map(d => '<div class="bp-rsz" data-dir="' + d + '"></div>').join('');
   document.body.appendChild(fr);
-  const grip = fr.querySelector('#bp-grip');
-  grip.addEventListener('pointerdown', e => {
+  /* Move by the head (Dave 2026-12-31): a press on the panel's sticky
+     head that does not land on a control drags the floated panel - no
+     grip graphic is drawn. Double-clicking the head docks the panel
+     again, as the grip used to. */
+  vb.addEventListener('pointerdown', e => {
     if (!panelFloatable()) return;
+    if (!(e.target && e.target.closest && e.target.closest('.bp-sticky-head'))) return;
+    if (e.target.closest('button, a, input, select, textarea, [contenteditable="true"]')) return;
+    if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     const r0 = vb.getBoundingClientRect();
     const sx = e.clientX, sy = e.clientY;
     let moved = false;
-    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
     const mv = ev => {
       const dx = ev.clientX - sx, dy = ev.clientY - sy;
       if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
@@ -8122,16 +8132,20 @@ function initPanelFloat(){
       applyPanelFloat(clampPanelPos({ x: r0.left + dx, y: r0.top + dy, w: r0.width, h: r0.height }));
     };
     const up = () => {
-      grip.removeEventListener('pointermove', mv);
-      grip.removeEventListener('pointerup', up);
-      grip.removeEventListener('pointercancel', up);
+      window.removeEventListener('pointermove', mv);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       if (moved) savePanelFloat();
     };
-    grip.addEventListener('pointermove', mv);
-    grip.addEventListener('pointerup', up);
-    grip.addEventListener('pointercancel', up);
+    window.addEventListener('pointermove', mv);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   });
-  grip.addEventListener('dblclick', () => { S.panelFloat = null; save(); clearPanelFloat(); });
+  vb.addEventListener('dblclick', e => {
+    if (!panelFloatable()) return;
+    if (!(e.target && e.target.closest && e.target.closest('.bp-sticky-head'))) return;
+    S.panelFloat = null; save(); clearPanelFloat();
+  });
   fr.querySelectorAll('.bp-rsz').forEach(h => {
     h.addEventListener('pointerdown', e => {
       if (!panelFloatable()) return;
@@ -9919,7 +9933,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.2218</div>'
+    + '<div class="bp-build">Build 20261231.2226</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13091,7 +13105,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.2218</div>'
+    + '<div class="bp-build">Build 20261231.2226</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18466,7 +18480,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.2218';
+  const myBuild = '20261231.2226';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18577,7 +18591,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.2218';
+  const myBuild = '20261231.2226';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
