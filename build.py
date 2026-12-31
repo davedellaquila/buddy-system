@@ -1672,7 +1672,7 @@ body.standalone #panel-open{display:none}
 #canvas-bar #notif-bell{position:relative}
 .cb-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:#b8860b;color:#fff;font-size:.6875rem;font-weight:700;line-height:20px;text-align:center;padding:0 5px;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .cl-row{scroll-margin-top:84px}
-.cl-row.rel-focus{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px;background:color-mix(in srgb, var(--accent) 10%, transparent);transition:background .6s ease,outline-color .6s ease}
+.cl-row.rel-focus{box-shadow:inset 0 0 0 2px var(--accent);border-radius:10px;background:color-mix(in srgb, var(--accent) 10%, transparent);transition:background .6s ease,box-shadow .6s ease}
 .vi-head{display:flex;gap:12px;align-items:center;padding:20px 18px 0}
 .vi-icon{font-size:34px;line-height:1}
 .vi-name{font-size:19px;font-weight:700;color:var(--text)}
@@ -11502,7 +11502,7 @@ function renderReleases(){
       }
       const todayGroups = allGroups.filter(g => g.dateStr === todayStr);
       if (todayGroups.length) {
-        html += '<div data-relsection="today" hidden><h4 style="margin-top:0">Today</h4>' + releaseNotesGroupsToHtml(todayGroups) + '</div>';
+        html += '<div data-relsection="today" hidden><h4 style="margin-top:0">Today</h4>' + releaseNotesGroupsToHtml(todayGroups, true) + '</div>';
       }
       html += '<div data-relsection="all" hidden><h4 style="margin-top:0">All changes</h4>' + releaseNotesGroupsToHtml(allGroups) + '</div>';
       html += '</div>';
@@ -17465,7 +17465,7 @@ function relDescHtml(desc){
   return h;
 }
 /* Release Notes: render pre-parsed groups (used by the filter tiles). */
-function releaseNotesGroupsToHtml(groups){
+function releaseNotesGroupsToHtml(groups, omitDay){
   if (!groups.length) return '<p class="fineprint">Nothing here.</p>';
   return groups.map(g => {
     let dLabel = g.dateStr;
@@ -17483,7 +17483,7 @@ function releaseNotesGroupsToHtml(groups){
       + '<div class="cl-time">' + escHtml(g.release ? g.release + ' · ' : '') + escHtml(it.type) + '</div>'
       + '</div></div>'
     ).join('');
-    return '<h3 class="cl-day">' + escHtml(dLabel) + '</h3>'
+    return (omitDay ? '' : '<h3 class="cl-day">' + escHtml(dLabel) + '</h3>')
       + '<div class="cl-group">' + rows + '</div>';
   }).join('');
 }
