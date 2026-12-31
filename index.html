@@ -3510,7 +3510,13 @@ body.find-sized #find-menu{max-height:none}
 #find-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;z-index:5}
 #find-grip::before{content:'';position:absolute;right:4px;bottom:4px;width:14px;height:14px;background:linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 57%, transparent 57%, transparent 71%, var(--muted) 71%, var(--muted) 78%, transparent 78%, transparent 92%, var(--muted) 92%);opacity:.8}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
-#find-minibar{flex:0 0 auto} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
+#find-minibar{flex:0 0 auto;position:relative;z-index:5}
+.find-ddrow{display:flex;gap:6px;align-items:center;padding:10px 12px 8px;flex-wrap:wrap}
+.find-dd{position:relative;display:inline-block}
+.find-ddcaret{opacity:.55;font-size:.7em}
+.find-ddmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:196px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px var(--shadow);padding:4px;display:flex;flex-direction:column;gap:2px}
+.find-ddmenu .find-dditem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--text);font-size:.8125rem;font-weight:600;cursor:pointer;flex:none}
+.find-ddmenu .find-dditem.sel{background:var(--accent);color:#fff} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
 .find-head{margin:0;padding:0} /* Dave 2026-12-30: no background on the filter pills' sticky head - no fill, no backdrop blur, no band; the pills sit directly on the find panel's own background (the fleet minibar standard). The glass treatment from builds 0055/0107 is removed. */
 .find-types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
 .find-types .find-tab.sel{background:var(--text);color:var(--bg);border-color:transparent}
@@ -6374,7 +6380,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1916';
+  const buildNum = '20261231.1922';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9742,7 +9748,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1916</div>'
+    + '<div class="bp-build">Build 20261231.1922</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12914,7 +12920,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1916</div>'
+    + '<div class="bp-build">Build 20261231.1922</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -16153,6 +16159,8 @@ const FIND_TYPES = [['all', 'All'], ['buddies', 'Buddies'], ['people', 'People']
    S.findType still wins (ensureFindState), so the panel reopens on
    whichever type was left selected, All included. */
 let findType = 'all';
+let findTypeOpen = false;
+let findLensOpen = false;
 function isPersonRec(b){ return b.type === 'person' || b.type === 'people-group'; }
 function typeRecords(type){
   if (type === 'all') return BUDDIES;
@@ -16300,21 +16308,41 @@ function orderedFindTabKeys(){
 }
 function findTypesHtml(){
   if (findMode !== 'browse') return '';
-  return '<div class="find-types" role="tablist" aria-label="Object types">'
-    + FIND_TYPES.map(([v, lab]) => '<button type="button" class="find-tab' + (findType === v ? ' sel' : '') + '" role="tab" aria-selected="' + (findType === v ? 'true' : 'false') + '" data-find-type="' + v + '">' + lab + '</button>').join('') + '</div>';
+  /* Dave 2026-12-31: the type row is a dropdown menu pill now, the
+     notifications panel's pattern (build 20261231.1831) - the pill
+     carries the current selection, the menu hangs from it. */
+  const cur = FIND_TYPES.find(x => x[0] === findType) || FIND_TYPES[0];
+  const label = findType === 'all' ? 'All types' : cur[1];
+  let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-typepill aria-haspopup="menu" aria-expanded="' + (findTypeOpen ? 'true' : 'false') + '">' + escHtml(label) + ' <span class="find-ddcaret">\u25BE</span></button>';
+  if (findTypeOpen) {
+    h += '<span class="find-ddmenu" role="menu">' + FIND_TYPES.map(([v, lab]) => '<button type="button" class="find-dditem' + (findType === v ? ' sel' : '') + '" role="menuitem" data-find-type="' + v + '">' + lab + '</button>').join('') + '</span>';
+  }
+  return h + '</span>';
 }
 function lensRowHtml(){
+  /* Dave 2026-12-31: the lens row is a dropdown menu pill too. The
+     attention count rides on its menu item, and on the pill itself
+     while that lens is selected, so the count is never hidden. The
+     gear (and + New collection) stay beside the pill, as they sat at
+     the end of the old row. Menu items keep the .find-tab class so
+     the drag-to-arrange machinery still finds them in the menu. */
   const defs = lensDefs(findType);
   const attnCount = (findType === 'buddies' || findType === 'people' || findType === 'all') ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
-  const byKey = {};
-  for (const [v, lab] of defs) byKey[v] = '<button type="button" class="find-tab' + (findTab === v ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === v ? 'true' : 'false') + '" data-find-tab="' + v + '">' + lab + (v === 'attention' ? attentionBadgeHtml(attnCount) : '') + '</button>';
-  let h = '<div class="find-tabs" role="tablist" aria-label="Views">'
-    + orderedLensKeys(findType).map(k => byKey[k] || '').join('');
+  const curDef = defs.find(d => d[0] === findTab);
+  const curLab = curDef ? curDef[1] : findTabLabel(findTab);
+  let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-lenspill aria-haspopup="menu" aria-expanded="' + (findLensOpen ? 'true' : 'false') + '">' + escHtml(curLab) + (findTab === 'attention' ? attentionBadgeHtml(attnCount) : '') + ' <span class="find-ddcaret">\u25BE</span></button>';
+  if (findLensOpen) {
+    h += '<span class="find-ddmenu" role="menu">' + orderedLensKeys(findType).map(k => {
+      const d = defs.find(x => x[0] === k); if (!d) return '';
+      return '<button type="button" class="find-tab find-dditem' + (findTab === k ? ' sel' : '') + '" role="menuitem" data-find-tab="' + k + '">' + d[1] + (k === 'attention' ? attentionBadgeHtml(attnCount) : '') + '</button>';
+    }).join('') + '</span>';
+  }
+  h += '</span>';
   if (findMode === 'browse') {
     h += '<button type="button" class="find-tab" data-find-manage="" title="Manage collections and pins" aria-label="Manage collections and pins">&#9881;</button>';
     if (findType === 'collections') h += '<button type="button" class="find-tab find-newtab" data-find-new aria-label="New collection">+ New collection</button>';
   }
-  return h + '</div>';
+  return h;
 }
 function pinGo(k, id){
   if (k === 'view') {
@@ -16360,7 +16388,7 @@ function pinsRowHtml(){
   return '<div class="find-pins" aria-label="Pinned">' + pins.map(pinChipHtml).join('') + '</div>';
 }
 function findHeadHtml(){
-  return '<div class="find-head">' + findTypesHtml() + lensRowHtml() + pinsRowHtml() + '</div>';
+  return '<div class="find-head"><div class="find-ddrow">' + findTypesHtml() + lensRowHtml() + '</div>' + pinsRowHtml() + '</div>';
 }
 function findPlanRowHtml(p, words){
   return '<div class="find-row" data-find-plan="' + p.id + '" role="option" tabindex="-1">'
@@ -16889,8 +16917,13 @@ function afterFindTabsRender(menu){
   else if (pr.right > sr.right - 2) strip.scrollLeft += (pr.right - sr.right + 10);
   updateFindTabsFade();
 }
+function renderFindHead(){
+  const mbEl = document.getElementById('find-minibar');
+  if (mbEl) mbEl.innerHTML = findHeadHtml();
+}
 function renderFindMenu(){
   const menu = document.getElementById('find-menu'); if (!menu) return;
+  findTypeOpen = false; findLensOpen = false;
   closeAddMenu();
   ensureFindState();
   const input = document.getElementById('find-input');
@@ -17328,6 +17361,7 @@ function initFind(){
   card.addEventListener('pointerup', () => findDragEnd(true));
   card.addEventListener('pointercancel', () => findDragEnd(false));
   card.addEventListener('click', e => { if (findDragSwallow) { findDragSwallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  card.addEventListener('click', e => { if ((findTypeOpen || findLensOpen) && !e.target.closest('.find-dd')) { findTypeOpen = false; findLensOpen = false; renderFindHead(); } }, true);
 
   card.addEventListener('click', e => {
     const addBtn = e.target.closest('[data-add-to]');
@@ -17352,6 +17386,10 @@ function initFind(){
     if (mop) { openManage(mop.getAttribute('data-manage-open')); return; }
     const cop = e.target.closest('[data-coll-open-page]');
     if (cop) { const cid2 = cop.getAttribute('data-coll-open-page'); closeFind(); openCollectionPage('u:' + cid2); return; }
+    const tpill = e.target.closest('[data-find-typepill]');
+    if (tpill) { findTypeOpen = !findTypeOpen; findLensOpen = false; renderFindHead(); return; }
+    const lpill = e.target.closest('[data-find-lenspill]');
+    if (lpill) { findLensOpen = !findLensOpen; findTypeOpen = false; renderFindHead(); return; }
     const typ = e.target.closest('[data-find-type]');
     if (typ) { setFindType(typ.getAttribute('data-find-type')); return; }
     const crow = e.target.closest('[data-find-coll]');
@@ -18132,7 +18170,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1916';
+  const myBuild = '20261231.1922';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18243,7 +18281,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1916';
+  const myBuild = '20261231.1922';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
