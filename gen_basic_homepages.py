@@ -924,10 +924,10 @@ ATTN_JS = """
     if (aid && s.seen && s.seen[aid]) return 'done';
     return null;
   }
-  function setLocalState(aid, text, kind, date){
+  function setLocalState(aid, text, kind, date, answer){
     var s = lsGet(); var m = s.attnDone || {}; var st = s.attnState || {}; var k = rkey(aid, text);
     if (kind === 'done') { m[k] = 1; delete st[k]; }
-    else { st[k] = {kind: kind, date: date}; delete m[k]; if (aid && s.seen) delete s.seen[aid]; }
+    else { st[k] = {kind: kind, date: date}; if (answer) st[k].answer = answer; delete m[k]; if (aid && s.seen) delete s.seen[aid]; }
     s.attnDone = m; s.attnState = st; lsSet(s);
   }
   function unsetLocalState(aid, text){
@@ -942,6 +942,7 @@ ATTN_JS = """
      docs/ingest.md through the same token-gated path as Need more info.
      A registry entry may also carry note {text, date}; the generator bakes
      it as data-note attrs and the tile paints it when no local note exists. */
+  function localAnswer(aid, text){ var s = lsGet(); var st = (s.attnState || {})[rkey(aid, text)]; return (st && st.kind === 'answered') ? (st.answer || '') : null; }
   function localNote(aid, text){ var s = lsGet(); return (s.attnNotes || {})[rkey(aid, text)] || null; }
   function setLocalNote(aid, text, noteText, date){ var s = lsGet(); var n = s.attnNotes || {}; n[rkey(aid, text)] = {text: noteText, date: date}; s.attnNotes = n; lsSet(s); }
   function paintNote(tile, note){
@@ -986,7 +987,8 @@ ATTN_JS = """
     if (acts && acts.parentNode) acts.parentNode.insertBefore(wrap, acts.nextSibling); else tile.appendChild(wrap);
     ta.focus();
   }
-  function stateMsg(kind, date){
+  function stateMsg(kind, date, answer){
+    if (kind === 'answered') return 'Answered: ' + (answer || '') + ' \u00b7 ' + date;
     if (kind === 'later') return 'Later \u00b7 ' + date;
     if (kind === 'dropped') return 'Dropped by Dave \u00b7 ' + date;
     return '\u2713 Done \u00b7 ' + date;
@@ -1016,9 +1018,9 @@ ATTN_JS = """
       }
       /* Dispositions are mutually exclusive stamps on the entry — setting one
          clears the others; an Undo removes all three (Dave 2026-11-20). */
-      var ATTN_FIELD = {done: 'cleared', later: 'later', dropped: 'dropped'};
+      var ATTN_FIELD = {done: 'cleared', later: 'later', dropped: 'dropped', answer: 'answered'};
       if (hit) {
-        ['cleared', 'later', 'dropped'].forEach(function(f){ delete hit[f]; });
+        ['cleared', 'later', 'dropped', 'answered'].forEach(function(f){ delete hit[f]; });
         if (obj && kind) hit[ATTN_FIELD[kind]] = obj;
       }
       else if (hitIdx >= 0 && obj && kind) { var nb = {text: bb.attention[hitIdx]}; nb[ATTN_FIELD[kind]] = obj; bb.attention[hitIdx] = nb; }
@@ -1114,6 +1116,8 @@ ATTN_JS = """
     tile.removeAttribute('data-cleared');
     tile.removeAttribute('data-later');
     tile.removeAttribute('data-dropped');
+    tile.removeAttribute('data-answered');
+    tile.removeAttribute('data-answer');
     var st = tile.querySelector('.attn-status');
     if (st) st.textContent = '';
     var db = tile.querySelector('[data-act="done"]');
@@ -1128,10 +1132,11 @@ ATTN_JS = """
     var aid = tile.getAttribute('data-attn-id') || '';
     var textEl = tile.querySelector('.attn-text');
     var text = textEl ? textEl.textContent.trim() : '';
-    var bakedKind = tile.getAttribute('data-cleared') ? 'done' : (tile.getAttribute('data-later') ? 'later' : (tile.getAttribute('data-dropped') ? 'dropped' : null));
-    var bakedDate = tile.getAttribute('data-cleared') || tile.getAttribute('data-later') || tile.getAttribute('data-dropped') || '';
+    var bakedKind = tile.getAttribute('data-cleared') ? 'done' : (tile.getAttribute('data-later') ? 'later' : (tile.getAttribute('data-dropped') ? 'dropped' : (tile.getAttribute('data-answered') ? 'answered' : null)));
+    var bakedDate = tile.getAttribute('data-cleared') || tile.getAttribute('data-later') || tile.getAttribute('data-dropped') || tile.getAttribute('data-answered') || '';
+    var bakedAnswer = tile.getAttribute('data-answer') || '';
     var lk = bakedKind || localState(aid, text);
-    if (lk) paintResolved(tile, bakedKind ? stateMsg(lk, bakedDate) : (lk === 'done' ? 'Marked done' : (lk === 'later' ? 'Marked later — on this device' : 'Dropped — on this device')), true);
+    if (lk) paintResolved(tile, bakedKind ? stateMsg(lk, bakedDate, bakedAnswer) : (lk === 'done' ? 'Marked done' : (lk === 'later' ? 'Marked later — on this device' : (lk === 'answered' ? 'Answered: ' + (localAnswer(aid, text) || '') + ' — on this device' : 'Dropped — on this device'))), true);
     var bakedNote = tile.getAttribute('data-note') ? {text: tile.getAttribute('data-note'), date: tile.getAttribute('data-note-date') || ''} : null;
     var ln = localNote(aid, text);
     if (ln) paintNote(tile, ln); else if (bakedNote) paintNote(tile, bakedNote);
@@ -1148,6 +1153,23 @@ ATTN_JS = """
         setLocalNote(aid, text, val, ndate);
         paintNote(tile, {text: val, date: ndate});
         if (msg) sendNote(aid, text, val, msg);
+        return;
+      }
+      var chip = ev.target.closest ? ev.target.closest('.attn-chip') : null;
+      if (chip && !chip.disabled) {
+        var ans = chip.getAttribute('data-answer') || chip.textContent.trim();
+        var aobj = {answer: ans, date: todayStr(), by: 'Dave'};
+        setLocalState(aid, text, 'answered', aobj.date, ans);
+        paintResolved(tile, stateMsg('answered', aobj.date, ans));
+        if (token()) {
+          regWrite(aid, text, 'answer', aobj).then(function(ok){
+            var st = tile.querySelector('.attn-status');
+            if (st) st.textContent = ok ? 'Answered: ' + ans + ' \u2014 recorded in the registry, so ' + buddyName + ' has your answer on every surface.' : 'Answered on this device \u2014 the registry could not be updated just now, so other surfaces may still show it open.';
+          });
+        } else {
+          var st4 = tile.querySelector('.attn-status');
+          if (st4) st4.textContent = 'Answered on this device \u2014 connect GitHub (Brain dump box above) to record it in the registry for good.';
+        }
         return;
       }
       var btn = ev.target.closest ? ev.target.closest('.attn-btn') : null;
@@ -1288,6 +1310,10 @@ h2 {{ font-size: 22px; margin: 32px 0 16px; }}
 .attn-link a {{ color: var(--accent); font-weight: 600; text-decoration: none; }}
 .attn-link a:hover {{ text-decoration: underline; }}
 .attn-actions {{ display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }}
+.attn-answers {{ display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }}
+.attn-chip {{ border: 1px solid var(--accent); background: var(--bg); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }}
+.attn-chip:hover {{ background: var(--accent); color: #fff; }}
+.attn.resolved .attn-answers {{ display: none; }}
 .attn-btn {{
   border: 1px solid var(--border); background: var(--bg); color: var(--text);
   border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -1352,14 +1378,13 @@ h2 {{ font-size: 22px; margin: 32px 0 16px; }}
 <div class="tagline">{tagline}</div>
 </div>
 
+{attention_section}
 <div class="mission">{mission}</div>
 
 {gallery_section}
 
 {role_audio_section}
 {dumpbox_html}
-
-{attention_section}
 
 {skills_section}
 
@@ -1693,7 +1718,11 @@ for b in d['buddies']:
     # Attention items
     attn_items = b.get('attention', [])
     if attn_items:
-        attn_html = '<h2>Needs Attention</h2>\n'
+        # Dave 2026-12-30 (needs-attention standard): the section sits at
+        # the top of the page, its heading carries the OPEN count, and
+        # the count is the same total the buddy's badge shows everywhere.
+        open_n = sum(1 for a in attn_items if not (isinstance(a, dict) and (a.get('cleared') or a.get('later') or a.get('dropped') or a.get('answered'))))
+        attn_html = ('<h2>Needs Attention (%d)</h2>\n' % open_n) if open_n else '<h2>Needs Attention</h2>\n'
         for a in attn_items[:10]:
             text = html.escape(a.get('text', str(a)) if isinstance(a, dict) else str(a))
             date = html.escape(a.get('date', '') if isinstance(a, dict) else '')
@@ -1704,19 +1733,28 @@ for b in d['buddies']:
                 if a.get('cleared'): stamp = ('done', a['cleared'])
                 elif a.get('later'): stamp = ('later', a['later'])
                 elif a.get('dropped'): stamp = ('dropped', a['dropped'])
+                elif a.get('answered'): stamp = ('answered', a['answered'])
             note = a.get('note') if isinstance(a, dict) else None
             note_attrs = ''
             if isinstance(note, dict) and note.get('text'):
                 note_attrs = ' data-note="%s" data-note-date="%s"' % (html.escape(str(note['text']), quote=True), html.escape(str(note.get('date', '')), quote=True))
             sdate = html.escape(str(stamp[1].get('date', '')), quote=True) if stamp else ''
-            sattr = {'done': 'data-cleared', 'later': 'data-later', 'dropped': 'data-dropped'}
-            attn_html += f'<div class="attn{" resolved" if stamp else ""}" data-attn-id="{aid}"{(" " + sattr[stamp[0]] + "=\"" + sdate + "\"") if stamp else ""}{note_attrs}><div class="attn-text">{text}</div>'
+            sattr = {'done': 'data-cleared', 'later': 'data-later', 'dropped': 'data-dropped', 'answered': 'data-answered'}
+            extra_attrs = ''
+            if stamp and stamp[0] == 'answered':
+                extra_attrs = ' data-answer="%s"' % html.escape(str(stamp[1].get('answer', '')), quote=True)
+            attn_html += f'<div class="attn{" resolved" if stamp else ""}" data-attn-id="{aid}"{(" " + sattr[stamp[0]] + "=\"" + sdate + "\"") if stamp else ""}{extra_attrs}{note_attrs}><div class="attn-text">{text}</div>'
             if url:
                 attn_html += f'<div class="attn-link"><a href="{url}" target="_blank" rel="noopener">Open →</a></div>'
             if date:
                 attn_html += f'<div class="attn-date">{date}</div>'
             stamp_note = {'done': f'✓ Done · {sdate}', 'later': f'Later · {sdate}', 'dropped': f'Dropped by Dave · {sdate}'}
-            attn_html += ('<div class="attn-actions">'
+            if stamp and stamp[0] == 'answered':
+                stamp_note['answered'] = 'Answered: %s · %s' % (html.escape(str(stamp[1].get('answer', ''))), sdate)
+            chips_html = ''
+            if not stamp and isinstance(a, dict) and isinstance(a.get('answers'), list) and a['answers']:
+                chips_html = '<div class="attn-answers">' + ''.join('<button type="button" class="attn-chip" data-answer="%s">%s</button>' % (html.escape(str(x), quote=True), html.escape(str(x))) for x in a['answers']) + '</div>'
+            attn_html += (chips_html + '<div class="attn-actions">'
                           '<button type="button" class="attn-btn primary" data-act="done">Done</button>'
                           '<button type="button" class="attn-btn" data-act="info">Need more info</button>'
                           '<button type="button" class="attn-btn" data-act="later">Later</button>'
@@ -1729,7 +1767,7 @@ for b in d['buddies']:
                           + '</div>\n')
         attention_section = attn_html
     else:
-        attention_section = '<h2>Needs Attention</h2>\n<p class="empty">Nothing needs attention right now.</p>'
+        attention_section = ''  # Dave 2026-12-30: no items, no section - never a hollow shell
 
     # Skills — rendered when the buddy has a skills[] list (Dave 2026-10-16)
     skills_items = b.get('skills', [])

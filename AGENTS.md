@@ -36,3 +36,31 @@ the phrase at all.
   `</body>` automatically — never hand-edit it into a generated page.
 - Thread-owned custom homepages carry the same block verbatim (style +
   script before `</body>`); a rebuild that drops it is a regression.
+
+## Needs attention on every homepage (Dave's standing rule, 2026-12-30)
+
+**If a buddy needs anything from Dave, its homepage shows those items in a
+standard Needs Attention section at the top of the page — the first thing
+he meets — and every item carries quick answers he can tap.**
+
+- Source of truth: the buddy's `attention` array in buddies.json. The
+  homepage list, the dashboard badge, the find panel's attention tab and
+  the notification count all derive from the same array, so the badge
+  total and the homepage list always agree. An item is OPEN until it
+  carries a disposition stamp (cleared / later / dropped / answered).
+- The section heading carries the open count ("Needs Attention (3)").
+  No open or recorded items → no section at all, never a hollow shell.
+- Every item carries the standing controls (Done / Need more info /
+  Later / Drop it with Undo, ✎ Add a note…) PLUS, when the registry item
+  carries an `answers` list, those quick answers as tappable chips above
+  the controls. A tapped chip records an `answered` stamp {answer, date,
+  by} on the registry item through the same token-gated write-back, shows
+  "Answered: X" on the card, and clears the item from the open count on
+  every surface (the dashboard's attnSeen honors `answered`). Undo
+  reopens it. Author `answers` from the choices the item itself poses —
+  never invent choices Dave didn't offer.
+- `gen_basic_homepages.py` and `gen_default_homepages.py` carry all of
+  this by default (shared ATTN_JS lives in gen_basic). Thread-owned
+  custom homepages implement the same standard in their own builds: top
+  placement, counted heading, chips where the item poses choices, the
+  answered stamp honored. A rebuild that drops it is a regression.
