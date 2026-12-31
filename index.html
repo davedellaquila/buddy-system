@@ -3516,9 +3516,10 @@ body.find-sized #find-menu{max-height:none}
 .find-ddrow{display:flex;gap:6px;align-items:center;padding:10px 12px 8px;flex-wrap:wrap}
 .find-dd{position:relative;display:inline-block}
 .find-ddcaret{opacity:.55;font-size:.7em}
-.find-ddmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:196px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px var(--shadow);padding:4px;display:flex;flex-direction:column;gap:2px}
-.find-ddmenu .find-dditem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--text);font-size:.8125rem;font-weight:600;cursor:pointer;flex:none}
-.find-ddmenu .find-dditem.sel{background:var(--accent);color:#fff} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
+.find-ddmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px;display:flex;flex-direction:column}
+.find-ddmenu .find-dditem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 9px;border:0;border-radius:7px;background:none;color:var(--text);font-size:.8125rem;font-weight:600;cursor:pointer;flex:none;box-shadow:none}
+.find-ddmenu .find-dditem:hover{background:var(--hover)}
+.find-ddmenu .find-dditem.sel{background:var(--wash);color:var(--accent)} /* Dave 2026-12-31: the pill rows adopt the notification panel's minibar pattern - in flow under the search bar, backgroundless, never scrolling and never overlaying a result row (supersedes the sticky in-menu head of builds 0055/0636) */
 .find-head{margin:0;padding:0} /* Dave 2026-12-30: no background on the filter pills' sticky head - no fill, no backdrop blur, no band; the pills sit directly on the find panel's own background (the fleet minibar standard). The glass treatment from builds 0055/0107 is removed. */
 .find-types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
 .find-types .find-tab.sel{background:var(--text);color:var(--bg);border-color:transparent}
@@ -6398,7 +6399,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1942';
+  const buildNum = '20261231.1947';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9782,7 +9783,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1942</div>'
+    + '<div class="bp-build">Build 20261231.1947</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12954,7 +12955,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1942</div>'
+    + '<div class="bp-build">Build 20261231.1947</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18204,7 +18205,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1942';
+  const myBuild = '20261231.1947';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18315,7 +18316,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1942';
+  const myBuild = '20261231.1947';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
