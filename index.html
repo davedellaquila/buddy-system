@@ -1837,6 +1837,8 @@ body.standalone #panel-open{display:none}
 #recents-pop .rec-empty{padding:8px 10px;color:var(--text2);font-size:.875rem}
 #canvas-bar #notif-bell{position:relative}
 .cb-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:#b8860b;color:#fff;font-size:.6875rem;font-weight:700;line-height:20px;text-align:center;padding:0 5px;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.cl-row{scroll-margin-top:84px}
+.cl-row.rel-focus{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px;background:color-mix(in srgb, var(--accent) 10%, transparent);transition:background .6s ease,outline-color .6s ease}
 #notif-pop{position:fixed;z-index:10003;width:min(430px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px var(--shadow);box-sizing:border-box;overflow:hidden}
 #notif-pop .notif-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--border)}
 #notif-pop .notif-title{font-weight:700;font-size:.9375rem}
@@ -6326,7 +6328,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.0240';
+  const buildNum = '20261231.0249';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -7458,7 +7460,7 @@ function notifEntries(){
   const out = [];
   for (const b of BUDDIES) for (const a of (b.attention || [])) {
     if (attnSeen(b.id, a)) continue;
-    out.push({ id: 'attn:' + b.id + ':' + a.id, kind: 'needs-you', buddy: b.id, text: a.text || '', when: a.date || '', target: b.id, read: false });
+    out.push({ id: 'attn:' + b.id + ':' + a.id, kind: 'needs-you', buddy: b.id, attnId: a.id, text: a.text || '', when: a.date || '', target: b.id, read: false });
   }
   for (const e of notifShipped) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
   for (const e of notifDue) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
@@ -7539,12 +7541,76 @@ function markAllNotifRead(){
 function openNotifEntry(id){
   const e = notifEntries().find(x => x.id === id); if (!e) return;
   closeNotifPop();
-  if (e.kind === 'needs-you') { pickFindResult(e.target); return; }
+  if (e.kind === 'needs-you') { landOnAttentionItem(e); return; }
   markNotifRead(e.id);
   updateNotifBadge();
+  if (e.kind === 'shipped') { landOnReleaseEntry(e); return; }
+  /* Due entries: follow the entry's own target when it has one; with no
+     target (or a target that no longer exists) say so plainly instead
+     of dead-ending (Dave 2026-12-30). */
   if (e.target && e.target.indexOf('view:') === 0) { show(e.target); return; }
   if (e.target && byId[e.target]) { pickFindResult(e.target); return; }
-  if (e.buddy && byId[e.buddy]) pickFindResult(e.buddy);
+  if (e.buddy && byId[e.buddy]) { pickFindResult(e.buddy); return; }
+  if (e.target || e.buddy) { show('view:attention'); toast('That notification points at something that is no longer there - opened your notifications view instead.'); return; }
+  toast('This due entry has no target page yet - it is a reminder only.');
+}
+/* Shipped tap (Dave 2026-12-30): land on THAT entry in Release Notes -
+   anchored, highlighted, with its full text and links - not the top of
+   the page. The view fetches and renders async, and the entry may sit
+   in a hidden filter section, so: poll for the row, surface its section
+   if needed, then scroll and flash it. If the entry has rotated out of
+   the rendered notes, land on the view and say so. */
+function landOnReleaseEntry(e){
+  show('view:releases');
+  const anchor = 'rel-' + e.id.slice(5).replace(':', '-');
+  let tries = 0;
+  const hunt = () => {
+    const view = document.getElementById('view-releases');
+    const rows = view ? [...view.querySelectorAll('[id="' + anchor + '"]')] : [];
+    if (rows.length) {
+      let row = rows.find(r => { const s = r.closest('[data-relsection]'); return !s || !s.hidden; });
+      if (!row) {
+        const sec = rows[0].closest('[data-relsection]');
+        if (sec) {
+          view.querySelectorAll('[data-relsection]').forEach(s => { s.hidden = s !== sec; });
+          view.querySelectorAll('.rel-tile').forEach(b => b.setAttribute('aria-pressed', b.dataset.relfilter === sec.dataset.relsection ? 'true' : 'false'));
+        }
+        row = rows[0];
+      }
+      row.scrollIntoView({ block: 'center' });
+      row.classList.add('rel-focus');
+      setTimeout(() => row.classList.remove('rel-focus'), 3400);
+      return;
+    }
+    if (++tries < 32) { setTimeout(hunt, 250); return; }
+    toast('That release entry has rotated out of the notes - you are on the Release Notes page.');
+  };
+  setTimeout(hunt, 60);
+}
+/* Needs-you tap (Dave 2026-12-30): land on the buddy's page with its
+   Needs Attention section's specific item scrolled into view and
+   flashed. The item carries data-attn-id on the fleet homepages; the
+   frame loads async, so poll for it. If it is not there (handled
+   meanwhile, or a page without the standard section), open the buddy's
+   details panel - which carries the same items - and say what happened. */
+function landOnAttentionItem(e){
+  pickFindResult(e.target);
+  const b = byId[e.target];
+  let tries = 0;
+  const hunt = () => {
+    const f = document.getElementById('homepage-frame');
+    let item = null;
+    try { if (f && f.contentDocument) item = f.contentDocument.querySelector('[data-attn-id="' + e.attnId + '"]'); } catch (err) {}
+    if (item) {
+      item.scrollIntoView({ block: 'center' });
+      try { item.animate([{ backgroundColor: 'rgba(240,160,32,.38)' }, { backgroundColor: 'transparent' }], { duration: 2000, easing: 'ease-out' }); } catch (err) {}
+      return;
+    }
+    if (++tries < 24) { setTimeout(hunt, 250); return; }
+    openBuddy(e.target);
+    toast('That item is not on ' + (b ? dispName(b) : 'the buddy') + '\'s page anymore - it may already be handled. Opened the buddy\'s details instead.');
+  };
+  setTimeout(hunt, 120);
 }
 function notifPopOutside(e){ const p = document.getElementById('notif-pop'); if (p && !p.contains(e.target) && !e.target.closest('#notif-bell')) closeNotifPop(); }
 function notifPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeNotifPop(); } }
@@ -9514,7 +9580,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.0240</div>'
+    + '<div class="bp-build">Build 20261231.0249</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12686,7 +12752,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.0240</div>'
+    + '<div class="bp-build">Build 20261231.0249</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -17513,6 +17579,19 @@ function parseReleaseGroups(md){
 function releaseNotesToHtml(md){
   return releaseNotesGroupsToHtml(parseReleaseGroups(md));
 }
+/* Release desc HTML: escaped, bolded, and with the entry's links made
+   real - markdown [text](url) links and bare URLs both become anchors,
+   so a notification landing shows the entry with the links it carries
+   (Dave 2026-12-30). Placeholder tokens keep the bare-URL pass from
+   re-wrapping the markdown links' hrefs. */
+function relDescHtml(desc){
+  const links = [];
+  let h = escHtml(desc).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  h = h.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, t, u) => { links.push('<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>'); return '\u0001' + (links.length - 1) + '\u0002'; });
+  h = h.replace(/https?:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
+  h = h.replace(/\u0001(\d+)\u0002/g, (m, n) => links[+n] || '');
+  return h;
+}
 /* Release Notes: render pre-parsed groups (used by the filter tiles). */
 function releaseNotesGroupsToHtml(groups){
   if (!groups.length) return '<p class="fineprint">Nothing here.</p>';
@@ -17524,11 +17603,11 @@ function releaseNotesGroupsToHtml(groups){
       dLabel = dayLabel(d);
     } catch (e) {}
     const rows = g.items.map(it =>
-      '<div class="cl-row">'
+      '<div class="cl-row" id="rel-' + g.dateStr + '-' + notifHash(it.title) + '">'
       + '<span class="cl-ic" aria-hidden="true">' + escHtml(it.icon) + '</span>'
       + '<div class="cl-body">'
       + '<div class="cl-title">' + escHtml(it.title).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</div>'
-      + (it.desc ? '<div class="cl-desc">' + escHtml(it.desc).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>') + '</div>' : '')
+      + (it.desc ? '<div class="cl-desc">' + relDescHtml(it.desc) + '</div>' : '')
       + '<div class="cl-time">' + escHtml(g.release ? g.release + ' · ' : '') + escHtml(it.type) + '</div>'
       + '</div></div>'
     ).join('');
@@ -17656,14 +17735,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261231.0240') {
+      if (serverBuild && serverBuild !== '20261231.0249') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261231.0240';
+      const myBuild = '20261231.0249';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261231.0240' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261231.0249' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -17733,7 +17812,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.0240';
+  const myBuild = '20261231.0249';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
