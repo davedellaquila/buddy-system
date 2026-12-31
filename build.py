@@ -3502,6 +3502,7 @@ html.light .wc-got{background:#007AFF}
 @media (max-width:639px){
   #canvas-bar{gap:6px}
   #canvas-bar .cb-pill{padding:6px 8px}
+  #canvas-bar .cb-findpill{padding:0} /* Dave 2026-12-31: the phone pill padding above would squeeze the enlarged Find glyph (28.5px in an 18px content box, distorting it); the Find pill keeps the zero padding its base rule declares. */
   .cb-left,.cb-center{gap:4px}
   .cb-right{gap:14px}
   body:not(.standalone):not(.ph-left-open) #sb-gear{display:flex}
@@ -4745,7 +4746,7 @@ function applyControlsPlacement(){
   renderCanvasHeader();
 }
 function findBtnHtml(){
-  return '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
+  return '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="28.5" height="28.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
 }
 function navFindClusterHtml(){
   return '<span class=\"cb-navfind\" role=\"group\" aria-label=\"Previous buddy, find, and next buddy\">'
