@@ -3395,6 +3395,8 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row:hover{background:var(--ghost)}
 .find-row:focus{background:var(--wash);outline:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
 .find-row.current{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.find-fav{flex:0 0 auto;width:26px;height:26px;margin-left:6px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.8125rem;line-height:1;cursor:pointer;padding:0}
+.find-fav.on{color:#b8860b;border-color:#b8860b}
 .find-add{flex:0 0 auto;width:26px;height:26px;margin-left:8px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;opacity:.55;cursor:pointer}
 .find-add:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
 .find-addmenu{position:fixed;z-index:10010;min-width:216px;max-width:290px;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 34px var(--shadow);padding:6px}
@@ -4784,7 +4786,11 @@ function setFlagged(id, on){
   save(); scheduleMarksPush(); afterMarkChange(id);
 }
 function setFavorite(id, on){
-  if (!id || !byId[id]) return;
+  /* Dave 2026-12-31: favorites cover every object the Find panel lists -
+     buddies/people (byId), plans, and collections ('u:' refs) - one store
+     (S.favorites + favoritesMeta, synced through marks.json) for all. */
+  if (!id) return;
+  if (!byId[id] && !PLANS.some(p => p.id === id) && !(id.startsWith('u:') && findCollection(id.slice(2)))) return;
   if (!S.favorites || typeof S.favorites !== 'object') S.favorites = {};
   if (on) S.favorites[id] = true; else delete S.favorites[id];
   S.favoritesMeta[id] = { on: !!on, at: Date.now() };
@@ -15795,6 +15801,15 @@ function findHi(text, words){
   });
   return segs.map(seg => seg[2] ? '<b>' + escHtml(text.slice(seg[0], seg[1])) + '</b>' : escHtml(text.slice(seg[0], seg[1]))).join('');
 }
+/* Dave 2026-12-31: the favorite star that sits at a Find row's right
+   end, beside the + control - filled amber when the object is a
+   favorite, outline when it is not, so the state reads at a glance.
+   One store behind it: isFavorite/setFavorite, the same flags the
+   Favorites lens reads, so the row and the lens never disagree. */
+function findFavBtnHtml(ref, name){
+  const on = isFavorite(ref);
+  return '<button type="button" class="find-fav' + (on ? ' on' : '') + '" data-find-fav="' + ref + '" title="' + (on ? 'Remove from favorites' : 'Add to favorites') + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + (on ? 'Remove ' : 'Add ') + escHtml(name) + (on ? ' from favorites' : ' to favorites') + '">' + (on ? '&#9733;' : '&#9734;') + '</button>';
+}
 function findRowHtml(b, words, picked){
   const aka = effAka(b);
   const akaHit = words.length && aka.some(a => words.some(w => a.toLowerCase().includes(w)));
@@ -15814,6 +15829,7 @@ function findRowHtml(b, words, picked){
     + (sub ? '<span class="find-row-sub">' + findHi(sub, words) + '</span>' : '')
     + '</span>'
     + ((picked === null || picked === undefined) ? '<button type="button" class="find-add" data-add-to="' + b.id + '" title="Add to a collection" aria-label="Add ' + escHtml(dispName(b)) + ' to a collection">+</button>' : '')
+    + findFavBtnHtml(b.id, dispName(b))
     + '</div>';
 }
 /* Dave 2026-12-30: the find panel's collections are a pill TAB row
@@ -16112,7 +16128,9 @@ function findPlanRowHtml(p, words){
   return '<div class="find-row" data-find-plan="' + p.id + '" role="option" tabindex="-1">'
     + '<span class="find-row-ic" aria-hidden="true">' + escHtml(p.icon || '•') + '</span>'
     + '<span class="find-row-tx"><span class="find-row-name">' + findHi(p.name, words) + '</span>'
-    + (p.status ? '<span class="find-row-sub">' + escHtml(p.status) + '</span>' : '') + '</span></div>';
+    + (p.status ? '<span class="find-row-sub">' + escHtml(p.status) + '</span>' : '') + '</span>'
+    + findFavBtnHtml(p.id, p.name)
+    + '</div>';
 }
 function findCollRowHtml(c, words){
   const n = collectionEntries({ kind: 'stored', stored: c }).length;
@@ -16121,6 +16139,7 @@ function findCollRowHtml(c, words){
     + '<span class="find-row-ic" aria-hidden="true">&#129530;</span>'
     + '<span class="find-row-tx"><span class="find-row-name">' + findHi(c.name, words) + '</span>'
     + '<span class="find-row-sub">' + n + (n === 1 ? ' member' : ' members') + '</span></span>'
+    + findFavBtnHtml('u:' + c.id, c.name)
     + '<button type="button" class="find-add" data-find-manage="' + c.id + '" title="Manage collection" aria-label="Manage ' + escHtml(c.name) + '">&#9881;</button></div>';
 }
 function findPickCollRowHtml(c, picked){
@@ -16128,7 +16147,9 @@ function findPickCollRowHtml(c, picked){
     + '<span class="find-check" aria-hidden="true">&#10003;</span>'
     + '<span class="find-row-ic" aria-hidden="true">&#129530;</span>'
     + '<span class="find-row-tx"><span class="find-row-name">' + escHtml(c.name) + '</span>'
-    + '<span class="find-row-sub">Collection &#183; ' + collectionEntries({ kind: 'stored', stored: c }).length + ' members</span></span></div>';
+    + '<span class="find-row-sub">Collection &#183; ' + collectionEntries({ kind: 'stored', stored: c }).length + ' members</span></span>'
+    + findFavBtnHtml('u:' + c.id, c.name)
+    + '</div>';
 }
 function pickBarHtml(){
   const n = pickSet.size;
@@ -17082,6 +17103,8 @@ function initFind(){
   card.addEventListener('click', e => { if ((findTypeOpen || findLensOpen) && !e.target.closest('.find-dd')) { findTypeOpen = false; findLensOpen = false; renderFindHead(); } }, true);
 
   card.addEventListener('click', e => {
+    const favBtn = e.target.closest('[data-find-fav]');
+    if (favBtn) { const ref = favBtn.getAttribute('data-find-fav'); const mEl = document.getElementById('find-menu'); const st = mEl ? mEl.scrollTop : 0; setFavorite(ref, !isFavorite(ref)); renderFindMenu(); const mEl2 = document.getElementById('find-menu'); if (mEl2) mEl2.scrollTop = st; return; }
     const addBtn = e.target.closest('[data-add-to]');
     if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
     const addObj = e.target.closest('[data-find-add]');
