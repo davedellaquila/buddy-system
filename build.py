@@ -1666,6 +1666,12 @@ body.standalone #panel-open{display:none}
 .cb-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:#b8860b;color:#fff;font-size:.6875rem;font-weight:700;line-height:20px;text-align:center;padding:0 5px;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .cl-row{scroll-margin-top:84px}
 .cl-row.rel-focus{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px;background:color-mix(in srgb, var(--accent) 10%, transparent);transition:background .6s ease,outline-color .6s ease}
+.vi-head{display:flex;gap:12px;align-items:center;padding:20px 18px 0}
+.vi-icon{font-size:34px;line-height:1}
+.vi-name{font-size:19px;font-weight:700;color:var(--text)}
+.vi-kind{font-size:12.5px;color:var(--muted);margin-top:2px}
+.vi-desc{padding:12px 18px 0;font-size:14px;line-height:1.55;color:var(--text)}
+.vi-fact{font-size:14px;color:var(--text)}
 #notif-pop{position:fixed;z-index:10003;width:min(430px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px var(--shadow);box-sizing:border-box;overflow:hidden}
 #notif-pop .notif-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--border)}
 #notif-pop .notif-title{font-weight:700;font-size:.9375rem}
@@ -8931,7 +8937,7 @@ async function flushPendingLinks(){
 function renderBuddy(id){
   const b = byId[id]; if(!b) return;
   const _sp = document.getElementById('sec-hold-spacer'); if (_sp) _sp.remove(); // stale scroll-hold spacer never survives a re-render (Dave 2026-10-21)
-  const _vb = document.getElementById('view-buddy'); if (_vb) _vb.dataset.buddy = id;
+  const _vb = document.getElementById('view-buddy'); if (_vb) { _vb.dataset.buddy = id; delete _vb.dataset.view; }
   // Direct click binding for the buddy icon (Finder Get Info style)
   setTimeout(() => {
     const _icon = document.getElementById('bp-icon');
@@ -12578,8 +12584,8 @@ document.addEventListener('keydown', e => {
     const vb = document.getElementById('view-buddy');
     if (vb && vb.classList.contains('active')) {
       closeDetail();
-    } else if (S.projectId && byId[S.projectId]) {
-      openBuddy(S.projectId);
+    } else {
+      openInfoPanel();
     }
     e.preventDefault();
   }
@@ -12660,6 +12666,10 @@ function show(sel, push){
       renderBuddy(sel.slice(6));
     }
   }
+  /* Dave 2026-12-30: when the panel rides open beside a view, its
+     content follows the navigation - the panel belongs to the
+     current object, state and content alike. */
+  if (!asOverlay && S.bpOpen && !sel.startsWith('plan:')) syncInfoPanel();
   renderNav();
   document.getElementById('main').scrollTop = 0;
   window.scrollTo(0,0);
@@ -16515,6 +16525,86 @@ function toggleFind(){ if (isFindOpen()) closeFind(); else openFind(); }
    card, invariant across sidebar/panel states. Later still (Dave,
    2026-10-28): the panel search was removed entirely — one filter for
    the whole dashboard (Find); '/' no longer routes to any panel field. */
+/* Dave 2026-12-30: the info panel belongs to the CURRENT object -
+   state and content alike. Its open state is global (S.bpOpen, build
+   20261231.0157); its content is whatever object the reader is on:
+   a buddy shows that buddy, a view shows that view, a collection
+   page shows that collection. currentInfoObject() resolves the
+   current selection; syncInfoPanel() renders it; every navigation
+   and panel-open path goes through these, so the panel can never
+   present a previously viewed object as if it were current (Dave's
+   screenshot: Release Notes in the center, M-VAVE Buddy in the
+   panel). */
+const VIEW_INFO = {
+  releases: 'What shipped, newest first.',
+  changelog: 'Every change made in this dashboard, newest first.',
+  manifest: 'What every new buddy automatically gets when it is born.',
+  projects: 'Every buddy, in hierarchy order, with its current status.',
+  tree: 'The whole buddy tree as a map - drag, zoom, and tap any buddy to open it.',
+  orgchart: 'The whole staff, top-down by who reports to whom.',
+  plans: 'BRDs and plans - real-world ventures, separate from the buddy-app software projects.',
+};
+function currentInfoObject(){
+  const sel = S.sel || '';
+  if (sel.indexOf('view:') === 0) {
+    const v = sel.slice(5);
+    if (v === 'project') return { buddy: S.projectId };
+    return { view: v };
+  }
+  if (sel.indexOf('buddy:') === 0) return { buddy: sel.slice(6) };
+  if (sel.indexOf('plan:') === 0) return { plan: sel.slice(5) };
+  return { buddy: S.projectId };
+}
+function renderViewInfo(v){
+  const vb = document.getElementById('view-buddy'); if (!vb) return;
+  const home = document.getElementById('buddy-home'); if (!home) return;
+  delete vb.dataset.buddy;
+  vb.dataset.view = v;
+  let name, icon, kind, desc = VIEW_INFO[v] || '', facts = '';
+  if (v === 'collection') {
+    const coll = (typeof collByPageId === 'function') ? collByPageId() : null;
+    name = coll ? coll.name : 'Collection';
+    icon = '\uD83E\uDDFA';
+    kind = 'Collection';
+    if (coll) {
+      desc = 'A gathered set of buddies, kept together as its own object.';
+      facts = collectionEntries(coll).length + ' entries \u00B7 ' + collectionMembers(coll).length + ' buddies including nested collections';
+    }
+  } else {
+    const def = VIEW_DEFS.find(d => d[0] === v);
+    name = def ? def[1] : v;
+    icon = def ? def[2] : '\u2022';
+    kind = (typeof SYS_VIEWS !== 'undefined' && SYS_VIEWS.indexOf(v) >= 0) ? 'System document'
+      : (typeof isCollectionView === 'function' && isCollectionView(v)) ? 'Collection' : 'View';
+    if (v === 'manifest' || v === 'projects') facts = BUDDIES.length + ' buddies in the registry';
+    if (v === 'plans') facts = PLANS.length + ' plans';
+  }
+  home.innerHTML = '<div class="vi-head"><span class="vi-icon" aria-hidden="true">' + escHtml(icon) + '</span>'
+    + '<div class="vi-titles"><div class="vi-name">' + escHtml(name) + '</div>'
+    + '<div class="vi-kind">' + escHtml(kind) + '</div></div></div>'
+    + (desc ? '<p class="vi-desc">' + escHtml(desc) + '</p>' : '')
+    + (facts ? '<div class="bp-sec"><h3>About</h3><p class="vi-fact">' + escHtml(facts) + '</p></div>' : '');
+}
+function syncInfoPanel(){
+  const o = currentInfoObject();
+  if (o.plan) return; /* a plan detail renders into the panel element itself */
+  if (o.view) { renderViewInfo(o.view); return; }
+  if (o.buddy && byId[o.buddy]) renderBuddy(o.buddy);
+}
+function openInfoPanel(){
+  const o = currentInfoObject();
+  if (o.plan) return;
+  if (!o.view && o.buddy && byId[o.buddy]) { openBuddy(o.buddy); return; }
+  const vb = document.getElementById('view-buddy'); if (!vb) return;
+  S.bpOpen = true; save();
+  vb.classList.add('active');
+  vb.classList.toggle('panel', window.innerWidth >= 640);
+  vb.classList.toggle('sheet', window.innerWidth < 640);
+  syncInfoPanel();
+  renderNav(); syncPanelFrame(); syncPanelNarrow();
+  if (typeof syncUpdateBanner === 'function') syncUpdateBanner();
+  pushNavState();
+}
 function toggleInfoPanel(){
   const vb = document.getElementById('view-buddy');
   const panelActive = !!(vb && vb.classList.contains('active') && (vb.classList.contains('panel') || vb.classList.contains('sheet')));
@@ -16529,8 +16619,7 @@ function toggleInfoPanel(){
     setPanelCollapsed(!cur); return;
   }
   if (document.body.classList.contains('bp-collapsed')) setPanelCollapsed(false);
-  const id = (S.projectId && byId[S.projectId]) ? S.projectId : ROOT_ID;
-  openBuddy(id);
+  openInfoPanel();
 }
 document.addEventListener('keydown', function(e){
   if (e.altKey || e.repeat) return;
@@ -18470,7 +18559,7 @@ refreshViews();
       vb0.classList.add('active');
       vb0.classList.toggle('panel', window.innerWidth >= 640);
       vb0.classList.toggle('sheet', window.innerWidth < 640);
-      renderBuddy(S.projectId);
+      syncInfoPanel();
     }
   }
   window.addEventListener('hashchange', () => {
@@ -18502,7 +18591,7 @@ refreshViews();
             vb.classList.add('active');
             vb.classList.toggle('panel', window.innerWidth >= 640);
             vb.classList.toggle('sheet', window.innerWidth < 640);
-            renderBuddy(st.projectId);
+            syncInfoPanel();
             renderNav();
           } else if (!S.bpOpen) {
             vb.classList.remove('active', 'panel', 'sheet');
