@@ -1332,6 +1332,8 @@ html.light #hp-nav button{background:rgba(255,255,255,.78);color:#1c1c1e;border-
 #newbuddy-sheet .nb-parents{display:flex;flex-direction:column;gap:6px}
 #newbuddy-sheet .nb-parents button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:.9375rem}
 #newbuddy-sheet .nb-parents button.sel{border-color:var(--accent);background:var(--wash)}
+#newbuddy-sheet .nb-recbtn{padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:.875rem;font-weight:600}
+#newbuddy-sheet .nb-recbtn.sel{border-color:var(--accent);background:var(--wash)}
 #bp-to-top:hover{color:var(--accent);border-color:var(--accent)}
 #bp-to-top:active{transform:scale(.96)}
 #bp-to-top svg{display:block}
@@ -13274,6 +13276,7 @@ function addPendingBuddy(req, icon){
   if (icon) entry.icon = icon;
   if (!entry.icon) entry.icon = '✨'; // persona pick always carries an emoji; this is only a last-resort glyph (never 🤖)
   entry.persona = req.persona || '';
+  if (req.voice) entry.voice = req.voice;
   entry.kind = 'standalone';
   entry.parent = parentId;
   entry.mission = req.purpose || '';
@@ -13399,10 +13402,15 @@ function openNewBuddyRequest(prefillName){
     + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<label>Type \u2014 choose the parent</label><p class="fineprint" style="margin:-4px 0 8px">One of the first questions: what type of object is this? That is really asking who its parent is \u2014 an object takes its type from its parent, and the new object is set up under the parent you pick, from the start.</p>'
     + '<div class="nb-parents" id="nb-parents" role="radiogroup" aria-label="Choose the parent"></div>'
-    + '<label>Persona</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin.</p>'
+    + '<label>Persona (optional)</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin \u2014 or let Decision Buddy recommend one. A recommendation is a default, not a decision: you can override it when it is presented to you.</p>'
+    + '<p style="margin:0 0 8px"><button type="button" id="nb-persona-rec" class="nb-recbtn sel">Recommend for me \u2014 Decision Buddy picks</button></p>'
     + '<input type="search" id="nb-persona-filter" placeholder="Filter personas — try feisty or calm" aria-label="Filter personas" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<p style="margin:0 0 8px"><span id="nb-persona-count" class="fineprint"></span></p>'
     + '<div class="nb-personas" id="nb-personas"></div>'
+    + '<label>Voice (optional)</label><p class="fineprint" style="margin:-4px 0 8px">The spoken voice for its voice notes. Recommend is the default \u2014 or specify one here.</p>'
+    + '<select id="nb-voice" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)"><option value="">Recommend for me \u2014 Decision Buddy picks (overridable)</option>'
+    + (typeof VOICE_CATALOG !== 'undefined' ? VOICE_CATALOG : []).slice().sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(v => '<option value="' + escHtml(v.id) + '">' + escHtml((v.name || v.id) + (v.desc ? ' \u2014 ' + v.desc : '')) + '</option>').join('')
+    + '</select>'
     + '<label>What should it do?</label><textarea id="nb-purpose" rows="3" placeholder="e.g. Track my car maintenance, remind me about oil changes, and help me plan the restoration."></textarea>'
     + '<div class="ab-err" id="nb-err"></div>'
     + '</div>'
@@ -13423,7 +13431,14 @@ function openNewBuddyRequest(prefillName){
     statusEl.textContent = S.nbQueue.length + " request(s) saved on this device, waiting to send — they'll go automatically once a working token is present.";
     statusEl.className = 'nb-status err';
   }
-  let persona = null, personaEmoji = '';
+  let persona = null, personaEmoji = '', personaMode = 'delegated';
+  const personaRecBtn = m.querySelector('#nb-persona-rec');
+  personaRecBtn.addEventListener('click', () => {
+    personaMode = 'delegated'; persona = null; personaEmoji = '';
+    personaRecBtn.classList.add('sel');
+    personaGrid.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
+    validate();
+  });
   /* Dave 2026-12-30: one of the first questions in the add flow is the
      object type - which is really its parent. parentPick stays
      undefined until Dave answers (Start the setup waits for it); null
@@ -13463,7 +13478,7 @@ function openNewBuddyRequest(prefillName){
         + '<span class="nb-p-emoji">' + p[1] + '</span><span class="nb-p-name">' + escHtml(p[0]) + '</span></button>').join('');
       personaGrid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         personaGrid.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
-        b.classList.add('sel'); persona = b.dataset.persona;
+        b.classList.add('sel'); persona = b.dataset.persona; personaMode = 'specified'; personaRecBtn.classList.remove('sel');
         const pe = b.querySelector('.nb-p-emoji'); personaEmoji = pe ? pe.textContent : '';
         validate();
       }));
@@ -13472,7 +13487,7 @@ function openNewBuddyRequest(prefillName){
   }
   personaFilter.addEventListener('input', renderNbPersonas);
   renderNbPersonas();
-  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && persona && parentPick !== undefined); errEl.textContent = ''; };
+  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && parentPick !== undefined); errEl.textContent = ''; };
   // Pre-fill name: explicit arg wins, otherwise fall back to the current sidebar search query (Dave 2026-10-15)
   let prefill = (prefillName || '').trim();
   if (!prefill) {
@@ -13495,7 +13510,10 @@ function openNewBuddyRequest(prefillName){
     const reqBody = {
       name: newName,
       id: slugifyBuddy(newName),
-      persona: persona,
+      persona: personaMode === 'specified' ? persona : null,
+      persona_mode: personaMode,
+      voice: (m.querySelector('#nb-voice').value || null),
+      voice_mode: m.querySelector('#nb-voice').value ? 'specified' : 'delegated',
       purpose: purposeInput.value.trim(),
       parent: parentPick,
       place_mode: 'child',
