@@ -180,7 +180,7 @@ body.glass-panels .sb-tipjar{background:color-mix(in srgb, var(--panel) 45%, tra
 body.glass-panels #view-buddy.panel, body.glass-panels #view-buddy.sheet{
   background:color-mix(in srgb, var(--panel) 55%, transparent);
   -webkit-backdrop-filter:blur(28px) saturate(1.9);backdrop-filter:blur(28px) saturate(1.9)}
-#main{flex:1;min-width:0;padding:36px var(--sidemargin) 80px;position:relative;z-index:1;transition:padding-left .5s cubic-bezier(.32,.72,.35,1), padding-right .5s cubic-bezier(.32,.72,.35,1)}
+#main{flex:1;min-width:0;padding:36px var(--sidemargin) 80px;--mt:36px;position:relative;z-index:1;transition:padding-left .5s cubic-bezier(.32,.72,.35,1), padding-right .5s cubic-bezier(.32,.72,.35,1)}
 /* Dave 2026-10-16: wiggle the selected node when the chart recenters on it */
 @keyframes node-wiggle{
   0%,100%{transform:rotate(0deg)}
@@ -384,6 +384,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav{display:flex;flex-direction:column;gap:2px}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
+#main:not(.homepage-mode) #canvas-bar{margin:calc(-1 * var(--mt, 36px)) calc(-1 * var(--sidemargin)) var(--mt, 36px)} /* Dave 2026-12-31: one header everywhere - outside homepage mode #main's page padding used to inset the whole bar (36px down, 16px in on desktop), so the Plans header sat lower and narrower than a buddy page's; the bar now breaks out to the same flush position in every view, and its bottom margin hands the padding back so the content below does not move. Homepage mode already zeroes the padding and is untouched. */
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
   padding:10px 0;background:var(--bg);border-bottom:1px solid transparent}
 /* Dave 2026-12-30: the bar is a fixed header - content scrolls UNDER it.
@@ -403,7 +404,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
    iPad. The bar keeps the global side margin on its right in homepage
    mode; the token-pill rule below (same specificity, later) still wins
    when the token pill is showing. */
-body:has(#main.homepage-mode):has(#view-project.active) #canvas-bar{padding-right:var(--sidemargin)}
+#canvas-bar{padding-right:var(--sidemargin)} /* the right cluster keeps the side margin in every view (Dave 2026-12-31, one header everywhere - this reserve used to apply only on buddy pages, which left the bell and info button 16px further right in Plans and the other views) */
 body:has(#token-pill):has(#main.homepage-mode):has(#view-project.active) #canvas-bar{padding-right:148px}
 /* Dave 2026-12-28 (the minibar treatment, from the database pages'
    minimized filter bar): the bar paints no band of its own - background
@@ -1219,11 +1220,7 @@ body:has(#field-settings.show) #hp-nav{display:none !important}
    contextual visibility (homepage, buddy panel, Atlas, buddy sheet;
    hidden under Settings) but only where the rail itself shows - with
    the sidebar expanded there is no rail, and no floating Back. */
-#hp-back{display:none}
-body:has(#main.homepage-mode):has(#view-project.active) #hp-back,
-body:not(.bp-collapsed):has(#view-buddy.panel.active) #hp-back,
-body:has(#view-tree.active) #hp-back,
-body:has(#view-buddy.sheet.active) #hp-back{display:flex}
+#hp-back{display:flex} /* Dave 2026-12-31: one header everywhere - Back rides in every view, Plans included; it was view-gated away outside the homepage, tree and panel states, which is why the Plans header missed it */
 body:has(#field-settings.show) #hp-back{display:none !important}
 /* Homepage nav on the left rail (Dave 2026-11-20, setting hpNavRail): the
    footer trio (Find / Previous / Next) appended under the rail's own buttons.
@@ -2236,7 +2233,7 @@ body.sb-closed #sidebar #sb-tools{display:none}
 /* ---- standalone buddy mode ---- */
 body.standalone #sidebar{display:none}
 body.standalone .app{display:block}
-body.standalone #main{max-width:880px;margin:0 auto;padding:28px var(--sidemargin) 80px}
+body.standalone #main{max-width:880px;margin:0 auto;padding:28px var(--sidemargin) 80px;--mt:28px}
 .sa-bar{display:none;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;
   background:var(--panel);border:1px solid var(--border);border-radius:12px;font-size:.8125rem;color:var(--muted)}
 body.standalone .sa-bar{display:flex}
@@ -2308,7 +2305,7 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
   html,body{overflow-x:clip}
   #sb-scrim{display:none;position:fixed;inset:0;z-index:94;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
   #sb-scrim.show{display:block;opacity:1}
-  #main{padding:72px var(--sidemargin) 60px}
+  #main{padding:72px var(--sidemargin) 60px;--mt:72px}
   /* Tree keeps the org chart on phones — pan with a finger, zoom with the floating slider */
   .standalones .grid{display:block}
   /* Vertical zoom on the right — fat hit areas (≈44px), no filled panel */
@@ -2427,7 +2424,7 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
     overflow-y:auto;overflow-x:hidden;
     z-index:40;background:var(--panel);border:1px solid var(--border);border-left:none;border-radius:0 18px 18px 0;
     box-shadow:8px 0 28px var(--shadow-soft)}
-  #main{flex:1;min-width:0;padding:28px var(--sidemargin) 64px;position:relative;z-index:1}
+  #main{flex:1;min-width:0;padding:28px var(--sidemargin) 64px;--mt:28px;position:relative;z-index:1}
   #main.homepage-mode{padding:0}
   .node{width:max-content;min-width:180px;max-width:320px}
   #view-buddy.panel{position:fixed;top:12px;right:0;bottom:12px;width:min(416px,calc(100vw - 250px));z-index:30;
