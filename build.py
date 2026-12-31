@@ -3306,7 +3306,7 @@ body.find-sized #find-menu{max-height:none}
 #find-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;z-index:5}
 #find-grip::before{content:'';position:absolute;right:4px;bottom:4px;width:14px;height:14px;background:linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 57%, transparent 57%, transparent 71%, var(--muted) 71%, var(--muted) 78%, transparent 78%, transparent 92%, var(--muted) 92%);opacity:.8}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
-.find-head{position:sticky;top:0;z-index:3;margin:-6px -6px 0;background:color-mix(in srgb, var(--panel) 88%, transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.find-head{position:sticky;top:0;z-index:3;margin:-6px -6px 0} /* Dave 2026-12-30: no background on the filter pills' sticky head - no fill, no backdrop blur, no band; the pills sit directly on the find panel's own background (the fleet minibar standard). The glass treatment from builds 0055/0107 is removed. */
 .find-types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
 .find-types .find-tab.sel{background:var(--text);color:var(--bg);border-color:transparent}
 .find-pins{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 12px 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
