@@ -1691,6 +1691,11 @@ body.standalone #panel-open{display:none}
 #notif-pop .notif-pill{border:1px solid var(--border);background:none;color:var(--text2);border-radius:999px;padding:4px 10px;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
 #notif-pop .notif-pill.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 #notif-pop .notif-pill-n{opacity:.75;font-weight:700}
+#notif-pop .notif-typedd{position:relative;margin-left:auto}
+#notif-pop .notif-typemenu{position:absolute;top:calc(100% + 4px);right:0;z-index:5;display:flex;flex-direction:column;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px}
+#notif-pop .notif-typeitem{display:flex;justify-content:space-between;gap:12px;border:none;background:none;color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;text-align:left;padding:7px 9px;border-radius:7px;cursor:pointer}
+#notif-pop .notif-typeitem:hover{background:var(--hover)}
+#notif-pop .notif-typeitem.sel{background:var(--wash);color:var(--accent)}
 .notif-row{display:flex;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--text);font:inherit;align-items:flex-start;box-sizing:border-box}
 .notif-row:hover{background:var(--hover)}
 .notif-row .n-ic{font-size:1.125rem;line-height:1.35;flex:none}
@@ -7163,8 +7168,8 @@ function notifEntries(){
     if (attnSeen(b.id, a)) continue;
     out.push({ id: 'attn:' + b.id + ':' + a.id, kind: 'needs-you', buddy: b.id, attnId: a.id, text: a.text || '', when: a.date || '', target: b.id, read: false });
   }
-  for (const e of notifShipped) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
-  for (const e of notifDue) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
+  for (const e of notifShipped) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, type: e.type, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
+  for (const e of notifDue) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, type: e.type, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
   out.sort((x, y) => (y.when || '').localeCompare(x.when || '') || (notifKindRank(x.kind) - notifKindRank(y.kind)));
   return out;
 }
@@ -7189,7 +7194,7 @@ function loadNotifShipped(){
         if (isFinite(newest) && (newest - Date.parse(g.dateStr)) > 21 * 864e5) break;
         for (const it of g.items) {
           const text = it.title + (it.desc ? ' - ' + it.desc : '');
-          out.push({ id: 'ship:' + g.dateStr + ':' + notifHash(it.title), kind: 'shipped', buddy: '', text: text.slice(0, 180), when: g.dateStr, target: 'view:releases' });
+          out.push({ id: 'ship:' + g.dateStr + ':' + notifHash(it.title), kind: 'shipped', buddy: '', text: text.slice(0, 180), when: g.dateStr, type: it.type, target: 'view:releases' });
           if (out.length >= 20) break;
         }
         if (out.length >= 20) break;
@@ -7223,6 +7228,8 @@ function notifRowHtml(e){
     + (e.read ? '' : '<span class="n-dot" aria-hidden="true"></span>') + '</button>';
 }
 let notifFilter = 'all';
+let notifType = 'all';
+let notifTypeOpen = false;
 function notifMinibarHtml(es){
   /* Dave 2026-12-31: the panel's minibar - one pill per kind plus All,
      each with its count. Tapping a pill filters the list to that kind;
@@ -7232,7 +7239,24 @@ function notifMinibarHtml(es){
   return kinds.map(([k, lab]) => {
     const n = k === 'all' ? es.length : es.filter(e => e.kind === k).length;
     return '<button type="button" class="notif-pill' + (notifFilter === k ? ' sel' : '') + '" data-notif-filter="' + k + '">' + lab + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>';
-  }).join('');
+  }).join('') + notifTypePillHtml(es);
+}
+function notifTypePillHtml(es){
+  /* Dave 2026-12-31: the type dimension is a dropdown menu pill, not a
+     row of pills - the pill names the active type (no invisible
+     filter) and its menu hangs from the pill itself. Types are
+     enumerated from the live entries (only shipped entries carry one,
+     from the changelog parser); choosing All types clears back to the
+     full list. */
+  const types = [];
+  for (const e of es) if (e.type && !types.includes(e.type)) types.push(e.type);
+  const lab = notifType === 'all' ? 'All types' : notifType;
+  let h = '<span class="notif-typedd"><button type="button" class="notif-pill notif-typepill' + (notifType !== 'all' ? ' sel' : '') + '" data-notif-typepill aria-haspopup="menu" aria-expanded="' + (notifTypeOpen ? 'true' : 'false') + '">' + escHtml(lab) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  if (notifTypeOpen) {
+    const item = (k, l) => { const n = k === 'all' ? es.filter(e => e.type).length : es.filter(e => e.type === k).length; return '<button type="button" class="notif-typeitem' + (notifType === k ? ' sel' : '') + '" data-notif-type="' + escHtml(k) + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
+    h += '<span class="notif-typemenu" role="menu">' + item('all', 'All types') + types.map(t => item(t, t)).join('') + '</span>';
+  }
+  return h + '</span>';
 }
 function renderNotifPop(){
   const p = document.getElementById('notif-pop'); if (!p) return;
@@ -7240,8 +7264,8 @@ function renderNotifPop(){
   const unread = es.filter(e => !e.read).length;
   p.querySelector('.notif-count').textContent = unread ? unread + ' unread' : '';
   const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = notifMinibarHtml(es);
-  const shown = notifFilter === 'all' ? es : es.filter(e => e.kind === notifFilter);
-  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">Nothing in this kind right now.</div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
+  const shown = es.filter(e => (notifFilter === 'all' || e.kind === notifFilter) && (notifType === 'all' || e.type === notifType));
+  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">' + (notifType !== 'all' ? 'Nothing of this type right now.' : 'Nothing in this kind right now.') + '</div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
 }
 function markNotifRead(id){
   if (!S.notifRead || typeof S.notifRead !== 'object') S.notifRead = {};
@@ -7374,6 +7398,11 @@ function toggleNotifPop(anchorBtn){
   p.addEventListener('click', e => {
     if (e.target.closest('[data-notif-close]')) { closeNotifPop(); return; }
     if (e.target.closest('[data-notif-allread]')) { markAllNotifRead(); return; }
+    const tp = e.target.closest('[data-notif-typepill]');
+    if (tp) { notifTypeOpen = !notifTypeOpen; renderNotifPop(); return; }
+    const ti = e.target.closest('[data-notif-type]');
+    if (ti) { notifType = ti.getAttribute('data-notif-type'); notifTypeOpen = false; renderNotifPop(); const rows2 = p.querySelector('.notif-rows'); if (rows2) rows2.scrollTop = 0; return; }
+    if (notifTypeOpen && !e.target.closest('.notif-typedd')) { notifTypeOpen = false; renderNotifPop(); }
     const pill = e.target.closest('[data-notif-filter]');
     if (pill) { const k = pill.getAttribute('data-notif-filter'); notifFilter = (k === notifFilter) ? 'all' : k; renderNotifPop(); const rows = p.querySelector('.notif-rows'); if (rows) rows.scrollTop = 0; return; }
     const row = e.target.closest('[data-notif-open]');
