@@ -1527,10 +1527,10 @@ body:has(#view-buddy.panel.active:not(.floating)) #journal-bar{margin-right:0}
    under the panel. When the body is not anchored, the bar itself
    steps in by the panel's width, using the dock rules' own measure. */
 @media (min-width:640px) and (max-width:1100px){
-  body:not(.sb-anchored):has(#view-buddy.panel.active:not(.floating)) #journal-bar{margin-right:calc(var(--bpw, min(416px, calc(100vw - 250px))) + 16px)}
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
 }
 @media (min-width:1101px){
-  body:not(.sb-anchored):has(#view-buddy.panel.active:not(.floating)) #journal-bar{margin-right:calc(var(--bpw, 440px) + 16px)}
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
 }
 #journal-bar.show{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #journal-bar ul{margin:8px 0 4px;padding-left:18px;display:none}
@@ -1656,7 +1656,7 @@ textarea[disabled]{opacity:.5;cursor:not-allowed}
    it; clicking the icon un-collapses first (see the click branch). Job 6
    removed the rail's old i: the rail-top slot now holds the expand chevron
    (#rail-expand), and Recents (#recents-btn) anchors top-left. */
-body:not(.bp-collapsed):has(#view-buddy.active) #panel-open,
+body:not(.bp-collapsed):has(#view-buddy.active) #panel-open{visibility:hidden;pointer-events:none}
 body.standalone #panel-open{display:none}
 /* Dave 2026-10-28: the standalone Recents floater is retired — Recents
    lives in the buddy panel now (#sb-recents in the header tools, right of
@@ -2436,10 +2436,10 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
   /* Anchored dock (Dave, 2026-10-20): when the info panel is docked (open, not
      floated, not collapsed to the rail), the main view resizes to make room for
      it instead of being covered. Floated = free overlay, no yield. */
-  body.sb-anchored:not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, min(416px, calc(100vw - 250px))) + 16px)}
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
 }
 @media (min-width:640px) and (max-width:1100px){
-  body.sb-anchored:has(#main.homepage-mode):not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, min(416px, calc(100vw - 250px))) + 16px)}
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
   body.sb-anchored:has(#main.homepage-mode):not(.sb-closed) #main{padding-left:302px}
 }
 /* ---- Medium band, floating panel style (fix, 2026-11-27): the yields
@@ -2467,8 +2467,8 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
 @media (min-width:951px) and (max-width:1100px){
   body:not(.sb-anchored) #view-buddy.panel{width:min(416px, calc(100vw - var(--sbw, 336px) - 340px))}
   body.sb-closed:not(.sb-anchored) #view-buddy.panel{width:min(416px, calc(100vw - 428px))}
-  body:not(.sb-anchored):not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, min(416px, calc(100vw - var(--sbw, 336px) - 340px))) + 16px)}
-  body.sb-closed:not(.sb-anchored):not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, min(416px, calc(100vw - 428px))) + 16px)}
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
 }
 /* ---- Large: >1100px (desktop) ---- */
 @media (min-width:1101px){
@@ -2480,7 +2480,7 @@ html.light .status.st-dormant{background:rgba(139,148,158,.18);color:var(--muted
      The yield follows the panel's live width (--bpw, set by applyPanelWidth
      and the resize drag) instead of a fixed number, so a resized panel
      leaves no dead gap (Dave's circled screenshot, 2026-10-20). */
-  body.sb-anchored:not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, 440px) + 16px)}
+  /* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
 }
 #view-buddy.panel.active,#view-buddy.sheet.active{display:block}
 /* Right panel collapsed to floating section pill (Dave, 2026-10-14) */
@@ -2952,7 +2952,7 @@ a.plan-card-name:hover{text-decoration:underline}
    the panels close or float. (Gutter tightened to 16px in both bands,
    Dave 2026-10-20.) */
 body.sb-anchored:has(#main.homepage-mode):not(.sb-closed) #main{padding-left:calc(var(--sbw, 336px) + var(--sidemargin))}
-body.sb-anchored:has(#main.homepage-mode):not(.bp-collapsed):has(#view-buddy.panel.active:not(.floating)) #main{padding-right:calc(var(--bpw, 440px) + 16px)}
+/* panel yield removed (Dave 2026-12-31 stabilization): opening the panel no longer resizes the main view - the panel overlays, and the header cluster and frame keep their places. */
 
 .pstrip img{height:150px;border-radius:10px;border:1px solid var(--border);display:block}
 .pstrip img:hover{border-color:var(--accent)}
@@ -6760,7 +6760,7 @@ function syncPanelFrame(){
   if (bx) {
     if (vb.classList.contains('floating')) {
       bx.style.top = (r.top + 6) + 'px'; bx.style.left = (r.right - 56) + 'px'; bx.style.right = 'auto'; bx.style.position = 'fixed';
-    } else { bx.style.left = bx.style.top = bx.style.right = ''; bx.style.position = ''; }
+    } else if (typeof syncCloseX === 'function') { try { syncCloseX(); } catch (e) {} }
   }
   try { syncBpResize(); } catch (e) {}
 }
@@ -6790,6 +6790,15 @@ function syncCloseX(){
   document.body.classList.toggle('bp-sheet-open', !!(open && vb.classList.contains('sheet')));
   bx.classList.toggle('bpx-on', !!open);
   if (!open) { bx.style.left = bx.style.top = bx.style.right = ''; bx.style.position = ''; }
+  else if (!vb.classList.contains('floating')) {
+    /* Dave 2026-12-31: the x belongs to the panel - it is placed
+       from the panel's own rect, inset 12px from its top-right
+       corner, instead of sitting at the screen corner over the
+       header cluster and the bell's badge. (The floating case is
+       positioned by syncPanelFrame, as before.) */
+    const r = vb.getBoundingClientRect();
+    if (r.width > 0) { bx.style.position = 'fixed'; bx.style.left = (r.right - 56) + 'px'; bx.style.top = (r.top + 12) + 'px'; bx.style.right = 'auto'; }
+  }
   try { syncBpResize(); } catch (e) {}
 }
 /* Dave 2026-10-22: the panel resize gripper rides on <body> like the close
