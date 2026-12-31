@@ -16743,10 +16743,17 @@ function pickFindResult(id){
   /* One landing everywhere: the found buddy's homepage, docks closed. */
   if (isDrawerNav()) setSidebarOpen(false);
   const vb = document.getElementById('view-buddy');
-  if (vb && vb.classList.contains('active') && (vb.classList.contains('panel') || vb.classList.contains('sheet'))) closeDetail();
+  /* Dave 2026-12-31: an OPEN info panel belongs to the current object
+     (his Dec 30 ruling) - a pick no longer closes it out from under
+     him. selectBuddy refreshes an open panel to the new buddy, and
+     the sync after the landing keeps it in step. The close below now
+     runs only when the panel is not open in the global sense (a plan
+     or a stale detail view), exactly as before. */
+  if (!S.bpOpen && vb && vb.classList.contains('active') && (vb.classList.contains('panel') || vb.classList.contains('sheet'))) closeDetail();
   selectBuddy(id);
   navCtx = ctx;
   if (S.view !== 'project') show('view:project', false); else renderProjectView();
+  if (S.bpOpen) syncInfoPanel();
 }
 function initFind(){
   if (document.getElementById('find-bar')) return;
