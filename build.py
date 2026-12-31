@@ -505,6 +505,10 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
 .cb-backsegbtn{width:auto;padding:0 9px;gap:3px} /* the combined Back/Recents segment: arrow + caret, auto width like the recents segment it absorbs */
 /* Dave 2026-12-31: Back/Recents and Find are SEPARATE buttons - two standalone pills with a visible gap between them, not one joined segmented cluster. Behaviors unchanged: tap the chevron pill for Back, hold it for Recents; the magnifier pill opens Find. */
 .cb-backfind{display:inline-flex;align-items:center;gap:8px}
+.cb-navfind{display:inline-flex;align-items:center;gap:6px}
+#canvas-bar .cb-chevpill{width:36px;padding:0;justify-content:center}
+body.controls-header #hp-nav{display:none !important}
+body.controls-header #float-hpnav{display:none !important}
 #canvas-bar .cb-backpill{gap:3px;padding:7px 10px}
 #canvas-bar .cb-findpill{width:36px;padding:0;justify-content:center}
 .cb-segbtn:hover{color:var(--text)}
@@ -514,6 +518,8 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
   #canvas-bar{padding:8px 0;gap:8px}
   /* Dave 2026-12-31: on phone the center cell (the Dump pill alone, build 20261231.1929) sits center-RIGHT, not dead center - left:63% puts the pill right of center with clear space before the bell/info cluster; the dump pop anchors to the pill, so it follows. */
   .cb-center{position:absolute;left:63%;top:50%;transform:translate(-50%,-50%);gap:4px}
+  body.controls-header .cb-center{left:50%}
+  .cb-dumpabs{position:absolute;left:71%;top:50%;transform:translate(-50%,-50%);display:flex}
   .cb-center .cb-pill{padding:6px 10px}
   .cb-pill{padding:6px 12px}
 }
@@ -1279,6 +1285,7 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
   #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:44px}
   #canvas-bar #panel-open{width:44px}
   #canvas-bar .cb-findpill{width:44px}
+  #canvas-bar .cb-chevpill{width:44px}
   #float-hpnav button,#sb-gear{width:44px;height:44px}
   #hp-nav button{width:44px;height:44px}
   #new-buddy-fab{width:44px;height:44px}
@@ -4677,7 +4684,12 @@ function cbLeftHtml(){
   /* Dave 2026-12-31 (iPhone only): Back takes Dump's top-left spot
      and Dump moves to the header center, alone - nav and Find live
      in the footer cluster on the phone. See cbSwitchHtml. */
-  return PHONE_MQ.matches ? backBtnHtml() : dumpBtnHtml();
+  /* Dave 2026-12-31 (later): in the header-center and footer-cluster
+     placements Back joins Dump in the left cell on iPad and desktop
+     too; the classic split keeps Back in the center group there.
+     On the phone Back is here alone in every placement. */
+  if (PHONE_MQ.matches) return backBtnHtml();
+  return controlsPlacement() === 'classic' ? dumpBtnHtml() : dumpBtnHtml() + backBtnHtml();
 }
 const PHONE_MQ = window.matchMedia('(max-width:639px)');
 function dumpBtnHtml(){
@@ -4686,16 +4698,51 @@ function dumpBtnHtml(){
 function backBtnHtml(){
   return '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>';
 }
+function controlsPlacement(){
+  const v = getSetting('controlsPlacement');
+  return v === 'footer cluster' ? 'footer' : (v === 'classic split' ? 'classic' : 'header');
+}
+function applyControlsPlacement(){
+  const v = controlsPlacement();
+  document.body.classList.toggle('controls-header', v === 'header');
+  document.body.classList.toggle('controls-footer', v === 'footer');
+  document.body.classList.toggle('controls-classic', v === 'classic');
+  renderCanvasHeader();
+}
+function findBtnHtml(){
+  return '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
+}
+function navFindClusterHtml(){
+  return '<span class=\"cb-navfind\" role=\"group\" aria-label=\"Previous buddy, find, and next buddy\">'
+    + '<button type=\"button\" class=\"cb-pill cb-chevpill\" id=\"cb-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"14.5 5.5 8 12 14.5 18.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>'
+    + findBtnHtml()
+    + '<button type=\"button\" class=\"cb-pill cb-chevpill\" id=\"cb-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"9.5 5.5 16 12 9.5 18.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></span>';
+}
+function cbRightHtml(){
+  return '<div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+}
 function cbSwitchHtml(){
-  /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
-  /* Dave 2026-12-31 (iPhone only): the center holds Dump alone,
-     truly centered; Back sits in the left cell (cbLeftHtml) and
-     Find lives in the footer cluster (#hp-find). iPad and desktop
-     keep the Back/Recents + Find center group. */
-  if (PHONE_MQ.matches) return '<div class="cb-center">' + dumpBtnHtml() + '</div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
-  return '<div class="cb-center">'
-    + '<span class="cb-backfind" role="group" aria-label="Back and recent buddies, and find">'
-    + backBtnHtml() + '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' + '</span></div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+  /* Dave 2026-12-31: one controls placement for every tier, chosen
+     by the controlsPlacement setting. Header center (the default):
+     the navFind cluster - prev, Find, next - sits in the header
+     center on phone, iPad and desktop alike; on the phone Dump
+     keeps a center-right home of its own (.cb-dumpabs at 71
+     percent: between the centered cluster and the bell, the spot
+     the center-right ruling describes, re-measured against the
+     cluster the center now holds). Footer cluster: the header
+     center holds Dump on the phone and nothing on larger screens,
+     and Find and the chevrons live in the #hp-nav footer cluster.
+     Classic split: the pre-setting arrangement - Back and Find
+     grouped in the center on iPad and desktop, the 1929/2017
+     phone layout. */
+  const preset = controlsPlacement();
+  if (PHONE_MQ.matches) {
+    if (preset === 'header') return '<div class=\"cb-center\">' + navFindClusterHtml() + '</div>' + '<span class=\"cb-dumpabs\">' + dumpBtnHtml() + '</span>' + cbRightHtml();
+    return '<div class=\"cb-center\">' + dumpBtnHtml() + '</div>' + cbRightHtml();
+  }
+  if (preset === 'header') return '<div class=\"cb-center\">' + navFindClusterHtml() + '</div>' + cbRightHtml();
+  if (preset === 'footer') return '<div class=\"cb-center\"></div>' + cbRightHtml();
+  return '<div class=\"cb-center\">' + '<span class=\"cb-backfind\" role=\"group\" aria-label=\"Back and recent buddies, and find\">' + backBtnHtml() + findBtnHtml() + '</span>' + '</div>' + cbRightHtml();
 }
 
 function setBarHtml(bar, html){
@@ -5929,6 +5976,7 @@ const SETTING_DEFS = [
   {id:'sidebarStyle', label:'Panel style', type:'choice', options:['floating','anchored'], def:'floating', tip:'The info panel style (it governed the left panel too, until that retired). Floating: an inset card; drag it by its gripper to move it, and resize it from any side. Anchored: the panel sits flush to its edge in the squared-off style, the main view resizes to make room, and it cannot be dragged.'},
   {id:'panelTranslucency', label:'Panel translucency', type:'choice', options:['standard','glass'], def:'standard', tip:'Glass: the sidebar and buddy panel go deeply translucent — the page behind them tints the glass (Apple Weather style). Standard: the usual soft frost.'},
   {id:'hpNavRail', label:'Homepage nav as floating buttons', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons float over the page at the left edge \u2014 and on desktop the footer cluster steps aside wherever the floating pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
+  {id:'controlsPlacement', label:'Dashboard controls position', type:'choice', options:['header center','footer cluster','classic split'], def:'header center', tip:'Where Find and the prev/next chevrons live, the same on phone, iPad and desktop. Header center: Find sits in the header center, flanked by the chevrons. Footer cluster: Find and the chevrons sit in the bottom-center cluster. Classic split: the earlier arrangement - Back and Find grouped in the header center on iPad and desktop, the iPhone layout from before. Applies live; saved per device.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
   {id:'sectionToggleStyle', label:'Section toggle style', type:'choice', options:['chevron','section-icon','plus-minus','caret','arrow','dot','triangle','double-chevron','none'], def:'section-icon', tip:'How section headers show their expand/collapse control: classic chevron, the section\u2019s own icon, plus/minus, and more.'},
   {id:'sectionIconBehavior', label:'Section icon behavior', type:'choice', options:['rotate','spin','bounce','flip','pulse','none'], def:'rotate', tip:'What the section icon does when you expand/collapse: tips on its side, spins around, bounces, flips, pulses, or stays still.'},
@@ -5980,6 +6028,7 @@ function snapshotSettable(){
     panelTranslucency: S.panelTranslucency || 'standard',
     frameworkButtonsFooter: !!S.frameworkButtonsFooter,
     hpNavRail: !!S.hpNavRail,
+    controlsPlacement: S.controlsPlacement || 'header center',
   };
 }
 function resetToFactory(){
@@ -5990,6 +6039,7 @@ function resetToFactory(){
   S.panelTranslucency = f.panelTranslucency || 'standard';
   S.frameworkButtonsFooter = !!f.frameworkButtonsFooter;
   S.hpNavRail = !!f.hpNavRail;
+  S.controlsPlacement = f.controlsPlacement || 'header center';
   if (Array.isArray(f.fieldOrder) && f.fieldOrder.length) S.fieldOrder = f.fieldOrder.slice();
   if (f.fieldHidden && typeof f.fieldHidden === 'object') S.fieldHidden = Object.assign({}, f.fieldHidden);
   if (Array.isArray(f.viewOrder) && f.viewOrder.length) S.viewOrder = f.viewOrder.slice();
@@ -6067,6 +6117,7 @@ function renderSettingChecks(){
             const demo = document.getElementById('attnfx-demo');
             if (demo) demo.className = 'bp-sec fx-' + el.value;
           }
+          if (el.dataset.setting === 'controlsPlacement') applyControlsPlacement();
         }
       });
     });
@@ -6323,7 +6374,7 @@ function openFieldSettings(){
     m.querySelector('#fset-reset').addEventListener('click', () => {
       if (!confirm('Reset all settings to factory defaults?')) return;
       resetToFactory(); renderSettingChecks(); openFieldSettings();
-      applySbWidth(); applyPanelWidth(); applyFontScale(); applySidebarStyle();
+      applySbWidth(); applyPanelWidth(); applyFontScale(); applySidebarStyle(); applyControlsPlacement();
       show(S.sel, false);
     });
     m.querySelector('#fset-update').addEventListener('click', () => {
@@ -8530,6 +8581,8 @@ function updateHpNav(){
   next.title = canStep ? 'Next: ' + dispName(byId[ids[(i + 1) % ids.length]]) : 'Next homepage';
   const rprev = document.getElementById('rail-prev'), rnext = document.getElementById('rail-next');
   if (rprev && rnext) { rprev.disabled = prev.disabled; rnext.disabled = next.disabled; rprev.title = prev.title; rnext.title = next.title; }
+  const cprev = document.getElementById('cb-prev'), cnext = document.getElementById('cb-next');
+  if (cprev && cnext) { cprev.disabled = prev.disabled; cnext.disabled = next.disabled; cprev.title = prev.title; cnext.title = next.title; }
 }
 function hpStep(dir){
   const ids = hpCollection();
@@ -13014,6 +13067,7 @@ document.addEventListener('keydown', e => {
   applySbWidth();
   applyFontScale();
   applySidebarStyle();
+  applyControlsPlacement();
   updateAppBadge();
   const h = document.getElementById('sb-resize') || document.createElement('div'); /* panel retired: a detached dummy absorbs the resize wiring below */
   let sx = null, sw = 0, sdrag = false, snapped = false;
@@ -18619,6 +18673,8 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#hp-find')) { if (findLongFired) { findLongFired = false; return; } toggleFind(); return; }
   if (e.target.closest && e.target.closest('#hp-prev')) { hpStep(-1); return; }
   if (e.target.closest && e.target.closest('#hp-next')) { hpStep(1); return; }
+  if (e.target.closest && e.target.closest('#cb-prev')) { hpStep(-1); return; }
+  if (e.target.closest && e.target.closest('#cb-next')) { hpStep(1); return; }
   if (e.target.closest && e.target.closest('#cb-find')) { if (findLongFired) { findLongFired = false; return; } toggleFind(); return; }
   if (e.target.closest && e.target.closest('#rail-prev')) { hpStep(-1); return; }
   if (e.target.closest && e.target.closest('#rail-next')) { hpStep(1); return; }
