@@ -3443,6 +3443,15 @@ html.light .wc-got{background:#007AFF}
   body.hp-rail:not(.standalone):not(.ph-left-open):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-tree.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-buddy.sheet.active) #float-hpnav{display:flex}
+  /* Dave 2026-12-30 (phone defect): the hp-rail hide rules for the
+     bottom cluster (#hp-nav) lived only in the min-width:640px blocks,
+     so on phone the bottom-center cluster rendered ALONGSIDE the left
+     pair whenever the rail was on. Mirrored here, in the phone tier's
+     own contexts: rail on means the pair only, on every width. */
+  body.hp-rail:not(.standalone):not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #hp-nav,
+  body.hp-rail:not(.standalone):not(.ph-left-open):not(.bp-collapsed):has(#view-buddy.panel.active) #hp-nav,
+  body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-tree.active) #hp-nav,
+  body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-buddy.sheet.active) #hp-nav{display:none}
   #find-card{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top, 0px));transform:none;width:auto}
   #find-grip{display:none}
   body.find-open #find-card{animation-name:findInFlat}
