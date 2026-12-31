@@ -9272,6 +9272,19 @@ function applyAttnStateToMemory(bid, aid, field, obj){
   });
 }
 function applyAttnClearToMemory(bid, aid, obj){ applyAttnStateToMemory(bid, aid, 'cleared', obj); }
+/* Dave 2026-12-31: the attention controls act on the buddy the
+   panel is SHOWING - its dataset.buddy, the same key
+   refreshPanelIfShowing uses. Deriving the buddy from S.sel
+   silently no-oped on the homepage view, where S.sel stays
+   'view:project' and the object rides in S.projectId: Dave tapped
+   Done on QA Buddy's item and nothing happened at all - no stamp,
+   no message. currentInfoObject is the fallback. */
+function attnPanelBid(){
+  const vb = document.getElementById('view-buddy');
+  if (vb && vb.dataset.buddy) return vb.dataset.buddy;
+  const o = currentInfoObject();
+  return (o && o.buddy) || null;
+}
 function writeAttnState(bid, aid, field, obj){
   if (!bid || !aid) return;
   applyAttnStateToMemory(bid, aid, field, obj);
@@ -9280,6 +9293,9 @@ function writeAttnState(bid, aid, field, obj){
   S.pendingAttnClear[bid][aid] = {f: field, o: obj};
   save();
   flushAttnClear();
+  /* Dave 2026-12-31: never silence - when the write cannot reach
+     the registry from this device, the tap still says so. */
+  if (!ghToken()) toast('Saved on this device only - connect a GitHub token to record it in the registry.');
   refreshPanelIfShowing(bid);
 }
 function writeAttnClear(bid, aid, obj){ writeAttnState(bid, aid, 'cleared', obj); }
@@ -19297,17 +19313,17 @@ document.addEventListener('click', e => {
   const sa = e.target.closest('[data-done-all]');
   if (sa) { markAllAttentionDone(sa.dataset.doneAll); return; }
   const cb = e.target.closest('[data-clear]');
-  if (cb) { const bidC = (S.sel || '').startsWith('buddy:') ? S.sel.slice(6) : null; if (bidC) writeAttnClear(bidC, cb.dataset.clear, {date: todayLocal(), by: 'Dave'}); return; }
+  if (cb) { const bidC = attnPanelBid(); if (bidC) writeAttnClear(bidC, cb.dataset.clear, {date: todayLocal(), by: 'Dave'}); return; }
   const lb = e.target.closest('[data-later]');
-  if (lb) { const bidL = (S.sel || '').startsWith('buddy:') ? S.sel.slice(6) : null; if (bidL) writeAttnState(bidL, lb.dataset.later, 'later', {date: todayLocal(), by: 'Dave'}); return; }
+  if (lb) { const bidL = attnPanelBid(); if (bidL) writeAttnState(bidL, lb.dataset.later, 'later', {date: todayLocal(), by: 'Dave'}); return; }
   const db2 = e.target.closest('[data-drop]');
-  if (db2) { const bidD = (S.sel || '').startsWith('buddy:') ? S.sel.slice(6) : null; if (bidD) writeAttnState(bidD, db2.dataset.drop, 'dropped', {date: todayLocal(), by: 'Dave'}); return; }
+  if (db2) { const bidD = attnPanelBid(); if (bidD) writeAttnState(bidD, db2.dataset.drop, 'dropped', {date: todayLocal(), by: 'Dave'}); return; }
   const ub2 = e.target.closest('[data-unclear]');
-  if (ub2) { const bidU = (S.sel || '').startsWith('buddy:') ? S.sel.slice(6) : null; if (bidU) writeAttnState(bidU, ub2.dataset.unclear, null, null); return; }
+  if (ub2) { const bidU = attnPanelBid(); if (bidU) writeAttnState(bidU, ub2.dataset.unclear, null, null); return; }
   const ntb = e.target.closest('[data-note]');
-  if (ntb) { const bidN = (S.sel || '').startsWith('buddy:') ? S.sel.slice(6) : null; const itemEl = ntb.closest('.attn'); if (bidN && itemEl) openAttnNoteEditor(itemEl, bidN, ntb.dataset.note); return; }
+  if (ntb) { const bidN = attnPanelBid(); const itemEl = ntb.closest('.attn'); if (bidN && itemEl) openAttnNoteEditor(itemEl, bidN, ntb.dataset.note); return; }
   const nsv = e.target.closest('[data-note-save]');
-  if (nsv) { const bidS = (S.sel || '').startsWith('buddy:') ? S.sel.slice(6) : null; const wrapS = nsv.closest('.attn-note-edit'); if (bidS && wrapS) saveAttnNote(bidS, nsv.dataset.noteSave, wrapS); return; }
+  if (nsv) { const bidS = attnPanelBid(); const wrapS = nsv.closest('.attn-note-edit'); if (bidS && wrapS) saveAttnNote(bidS, nsv.dataset.noteSave, wrapS); return; }
   const ncx = e.target.closest('[data-note-cancel]');
   if (ncx) { const wrapC = ncx.closest('.attn-note-edit'); if (wrapC) wrapC.remove(); return; }
   const ab = e.target.closest('[data-act-buddy]');
