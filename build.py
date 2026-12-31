@@ -1124,7 +1124,7 @@ body.sb-closed #sb-tab{display:none !important}
    panels). The strips keep their edge-centred hit area, cursors, and
    drag behaviour; only the visible dots move. */
 #sb-resize::after{transform:translateX(-10px)}
-#bp-resize::after{transform:translateX(10px)}
+#bp-resize::after{transform:translateX(18px)}
 #sb-resize:hover::after,#bp-resize:hover::after{--gripdot:var(--text2)}
 #sb-resize:active::after,#bp-resize:active::after{--gripdot:var(--accent)}
 #sb-resize:hover,#bp-resize:hover{background:transparent}
@@ -6598,6 +6598,7 @@ function applyPanelWidth(){
     const w = Math.min(S.panelWidth, 560);
     vb.style.width = w + 'px';
     document.documentElement.style.setProperty('--bpw', w + 'px');
+    try { syncBpResize(); } catch (e) {}
   }
   syncPanelNarrow();
   if (typeof syncUpdateBanner === 'function') syncUpdateBanner();
@@ -6655,6 +6656,7 @@ function initPanelResize(){
     const w = Math.min(560, Math.max(220, raw));
     vb.style.width = w + 'px';
     document.documentElement.style.setProperty('--bpw', w + 'px');
+    try { syncBpResize(); } catch (e) {}
   });
   h.addEventListener('pointerup', e => {
     if (sx === null) return;
@@ -6757,9 +6759,7 @@ function syncPanelFrame(){
   fr.classList.add('on');
   const bx = document.getElementById('bp-close-x');
   if (bx) {
-    if (vb.classList.contains('floating')) {
-      bx.style.top = (r.top + 6) + 'px'; bx.style.left = (r.right - 56) + 'px'; bx.style.right = 'auto'; bx.style.position = 'fixed';
-    } else if (typeof syncCloseX === 'function') { try { syncCloseX(); } catch (e) {} }
+    if (typeof syncCloseX === 'function') { try { syncCloseX(); } catch (e) {} }
   }
   try { syncBpResize(); } catch (e) {}
 }
@@ -6771,7 +6771,7 @@ function syncPanelFrame(){
    #panel-open (which never scrolls), and syncCloseX owns its visibility;
    syncPanelFrame still positions it when the panel floats. Same spot:
    the 44px circle at top:12px right:12px (see the .bpx-on rule). */
-function syncCloseX(){
+function syncCloseX(resync){
   /* Dave 2026-12-31: renderBuddy writes a fresh close x into the
      panel markup on every render, so a second #bp-close-x can come
      into being while the first lives on <body> - the stale copy
@@ -6788,15 +6788,36 @@ function syncCloseX(){
   const open = vb.classList.contains('active') && (vb.classList.contains('panel') || vb.classList.contains('sheet')) && !document.body.classList.contains('bp-collapsed');
   document.body.classList.toggle('bp-sheet-open', !!(open && vb.classList.contains('sheet')));
   bx.classList.toggle('bpx-on', !!open);
-  if (!open) { bx.style.left = bx.style.top = bx.style.right = ''; bx.style.position = ''; }
-  else if (!vb.classList.contains('floating')) {
-    /* Dave 2026-12-31: the x belongs to the panel - it is placed
-       from the panel's own rect, inset 12px from its top-right
-       corner, instead of sitting at the screen corner over the
-       header cluster and the bell's badge. (The floating case is
-       positioned by syncPanelFrame, as before.) */
-    const r = vb.getBoundingClientRect();
-    if (r.width > 0) { bx.style.position = 'fixed'; bx.style.left = (r.right - 56) + 'px'; bx.style.top = (r.top + 12) + 'px'; bx.style.right = 'auto'; }
+  if (!open) { bx.style.left = bx.style.top = bx.style.right = ''; bx.style.position = ''; bx.style.width = bx.style.height = ''; }
+  else {
+    /* Dave 2026-12-31 (his specification, sharpening the panel
+       stabilization): the close x takes the info button's place -
+       exactly where the open button was, same spot, same footprint.
+       The info button keeps its slot in the header cluster while
+       the panel is open (invisible, not removed), so its rect is
+       the target; on the phone the canvas slides with the sheet,
+       so the rect is translated back by the main view's own slide
+       offset, and one deferred re-sync lands it after the slide
+       settles - the x stays where the info button was on screen,
+       not where it slid to. One mechanism for every panel form
+       (docked, floating, sheet). If the info button has no rect
+       (standalone), the x falls back to the panel's own top-right
+       corner, inset 12px. */
+    const po = document.getElementById('panel-open');
+    const pr = po ? po.getBoundingClientRect() : null;
+    if (pr && pr.width > 0) {
+      const mr = document.getElementById('main').getBoundingClientRect();
+      bx.style.position = 'fixed';
+      bx.style.left = (pr.left - mr.left) + 'px';
+      bx.style.top = pr.top + 'px';
+      bx.style.width = pr.width + 'px';
+      bx.style.height = pr.height + 'px';
+      bx.style.right = 'auto';
+      if (!resync && vb.classList.contains('sheet')) setTimeout(() => { try { syncCloseX(true); } catch (e) {} }, 340);
+    } else {
+      const r = vb.getBoundingClientRect();
+      if (r.width > 0) { bx.style.position = 'fixed'; bx.style.left = (r.right - 56) + 'px'; bx.style.top = (r.top + 12) + 'px'; bx.style.right = 'auto'; }
+    }
   }
   try { syncBpResize(); } catch (e) {}
 }
@@ -6813,6 +6834,17 @@ function syncBpResize(){
   if (h.parentElement !== document.body) document.body.appendChild(h);
   const show = vb.classList.contains('active') && vb.classList.contains('panel') && !vb.classList.contains('sheet') && !vb.classList.contains('floating') && !document.body.classList.contains('bp-collapsed');
   h.classList.toggle('bprz-on', !!show);
+  /* Dave 2026-12-31: the strip is placed from the panel's REAL rect,
+     not the --bpw variable - where a layout tier caps the panel
+     narrower than the stored width (416px against a stored 440px on
+     the iPad tier), the variable left the strip floating off the
+     panel's edge entirely, dots half on the page. The strip now sits
+     exactly on the panel's left edge in every tier, and re-syncs on
+     every call (the width paths call it as the width changes). */
+  if (show) {
+    const r = vb.getBoundingClientRect();
+    if (r.width > 0) { h.style.left = (r.left - 20) + 'px'; h.style.top = r.top + 'px'; h.style.height = r.height + 'px'; h.style.right = 'auto'; }
+  } else { h.style.left = h.style.top = h.style.height = h.style.right = ''; }
 }
 /* Icon strip: current view + popover picker; panel narrow state; Views-section
    sizing (Dave, 2026-10-21). */
