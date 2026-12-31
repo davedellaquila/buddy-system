@@ -268,6 +268,16 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 <div class="tagline">What&#x27;s on tap, how much is left, when&#x27;s the next swap</div>
 </div>
 
+<h2>Needs Attention (2)</h2>
+<div class="attn" data-attn-id="beer-keg-buddy-job-req-review"><div class="attn-text">Job req ready for review — looks good, edits, or defer?</div><div class="attn-link"><a href="https://docs.google.com/document/d/15_buj9T8Vg5HNeXrdG05tGAW94MJ0lih1QgE4PHXoYA/edit" target="_blank" rel="noopener">Open →</a></div><div class="attn-date">2026-10-25</div><div class="attn-answers"><button type="button" class="attn-chip" data-answer="Looks good">Looks good</button><button type="button" class="attn-chip" data-answer="Edits">Edits</button><button type="button" class="attn-chip" data-answer="Defer">Defer</button></div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">✎ Add a note…</button></div><div class="attn-status" role="status"></div></div>
+<div class="attn" data-attn-id="beer-keg-buddy-tap-questions"><div class="attn-text">Dave has questions about setting up the tap — they&#x27;re the first assignment: collect them, research, answer, and file the answers in KNOWLEDGE.md. Keg contents, sizes, and hardware are unknown until then.</div><div class="attn-link"><a href="https://docs.google.com/document/d/15_buj9T8Vg5HNeXrdG05tGAW94MJ0lih1QgE4PHXoYA/edit" target="_blank" rel="noopener">Open →</a></div><div class="attn-date">2026-10-25</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">✎ Add a note…</button></div><div class="attn-status" role="status"></div></div>
+
+
+
+
+
+
+
 <div class="mission">Keeper of the beer on tap at the Fiddletown cabin: tracks both kegs (what&#x27;s in them, tapped dates, honest levels), plans the swap runs to Amador Brewing and the Hoist House, minds the lines, couplers, CO2, and cleaning cadence, and answers Dave&#x27;s tap-setup questions — researched, answered, and filed.</div>
 
 
@@ -298,15 +308,6 @@ h2 { font-size: 22px; margin: 32px 0 16px; }
 </div>
 <p class="dumpbox-hint">Enter dumps it &middot; Shift+Enter for a new line &middot; Paste an image right into the box, or use Add image &middot; Images shrink to 1600px wide before upload — the original stays in your library</p>
 </section>
-
-
-<h2>Needs Attention</h2>
-<div class="attn" data-attn-id="beer-keg-buddy-job-req-review"><div class="attn-text">Job req ready for review — looks good, edits, or defer?</div><div class="attn-link"><a href="https://docs.google.com/document/d/15_buj9T8Vg5HNeXrdG05tGAW94MJ0lih1QgE4PHXoYA/edit" target="_blank" rel="noopener">Open →</a></div><div class="attn-date">2026-10-25</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">✎ Add a note…</button></div><div class="attn-status" role="status"></div></div>
-<div class="attn" data-attn-id="beer-keg-buddy-tap-questions"><div class="attn-text">Dave has questions about setting up the tap — they&#x27;re the first assignment: collect them, research, answer, and file the answers in KNOWLEDGE.md. Keg contents, sizes, and hardware are unknown until then.</div><div class="attn-link"><a href="https://docs.google.com/document/d/15_buj9T8Vg5HNeXrdG05tGAW94MJ0lih1QgE4PHXoYA/edit" target="_blank" rel="noopener">Open →</a></div><div class="attn-date">2026-10-25</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button><button type="button" class="attn-btn" data-act="note">✎ Add a note…</button></div><div class="attn-status" role="status"></div></div>
-
-
-
-
 
 
 <h2>📚 Documents</h2>
@@ -883,6 +884,7 @@ Generated 2026-12-10 · Part of the Buddy System<br>
 </script>
 
 
+
 <script>
 (function(){
   var tiles = document.querySelectorAll('.attn[data-attn-id]');
@@ -954,10 +956,10 @@ Generated 2026-12-10 · Part of the Buddy System<br>
     if (aid && s.seen && s.seen[aid]) return 'done';
     return null;
   }
-  function setLocalState(aid, text, kind, date){
+  function setLocalState(aid, text, kind, date, answer){
     var s = lsGet(); var m = s.attnDone || {}; var st = s.attnState || {}; var k = rkey(aid, text);
     if (kind === 'done') { m[k] = 1; delete st[k]; }
-    else { st[k] = {kind: kind, date: date}; delete m[k]; if (aid && s.seen) delete s.seen[aid]; }
+    else { st[k] = {kind: kind, date: date}; if (answer) st[k].answer = answer; delete m[k]; if (aid && s.seen) delete s.seen[aid]; }
     s.attnDone = m; s.attnState = st; lsSet(s);
   }
   function unsetLocalState(aid, text){
@@ -972,6 +974,7 @@ Generated 2026-12-10 · Part of the Buddy System<br>
      docs/ingest.md through the same token-gated path as Need more info.
      A registry entry may also carry note {text, date}; the generator bakes
      it as data-note attrs and the tile paints it when no local note exists. */
+  function localAnswer(aid, text){ var s = lsGet(); var st = (s.attnState || {})[rkey(aid, text)]; return (st && st.kind === 'answered') ? (st.answer || '') : null; }
   function localNote(aid, text){ var s = lsGet(); return (s.attnNotes || {})[rkey(aid, text)] || null; }
   function setLocalNote(aid, text, noteText, date){ var s = lsGet(); var n = s.attnNotes || {}; n[rkey(aid, text)] = {text: noteText, date: date}; s.attnNotes = n; lsSet(s); }
   function paintNote(tile, note){
@@ -1016,7 +1019,8 @@ Generated 2026-12-10 · Part of the Buddy System<br>
     if (acts && acts.parentNode) acts.parentNode.insertBefore(wrap, acts.nextSibling); else tile.appendChild(wrap);
     ta.focus();
   }
-  function stateMsg(kind, date){
+  function stateMsg(kind, date, answer){
+    if (kind === 'answered') return 'Answered: ' + (answer || '') + ' · ' + date;
     if (kind === 'later') return 'Later · ' + date;
     if (kind === 'dropped') return 'Dropped by Dave · ' + date;
     return '✓ Done · ' + date;
@@ -1046,9 +1050,9 @@ Generated 2026-12-10 · Part of the Buddy System<br>
       }
       /* Dispositions are mutually exclusive stamps on the entry — setting one
          clears the others; an Undo removes all three (Dave 2026-11-20). */
-      var ATTN_FIELD = {done: 'cleared', later: 'later', dropped: 'dropped'};
+      var ATTN_FIELD = {done: 'cleared', later: 'later', dropped: 'dropped', answer: 'answered'};
       if (hit) {
-        ['cleared', 'later', 'dropped'].forEach(function(f){ delete hit[f]; });
+        ['cleared', 'later', 'dropped', 'answered'].forEach(function(f){ delete hit[f]; });
         if (obj && kind) hit[ATTN_FIELD[kind]] = obj;
       }
       else if (hitIdx >= 0 && obj && kind) { var nb = {text: bb.attention[hitIdx]}; nb[ATTN_FIELD[kind]] = obj; bb.attention[hitIdx] = nb; }
@@ -1144,6 +1148,8 @@ Generated 2026-12-10 · Part of the Buddy System<br>
     tile.removeAttribute('data-cleared');
     tile.removeAttribute('data-later');
     tile.removeAttribute('data-dropped');
+    tile.removeAttribute('data-answered');
+    tile.removeAttribute('data-answer');
     var st = tile.querySelector('.attn-status');
     if (st) st.textContent = '';
     var db = tile.querySelector('[data-act="done"]');
@@ -1158,10 +1164,11 @@ Generated 2026-12-10 · Part of the Buddy System<br>
     var aid = tile.getAttribute('data-attn-id') || '';
     var textEl = tile.querySelector('.attn-text');
     var text = textEl ? textEl.textContent.trim() : '';
-    var bakedKind = tile.getAttribute('data-cleared') ? 'done' : (tile.getAttribute('data-later') ? 'later' : (tile.getAttribute('data-dropped') ? 'dropped' : null));
-    var bakedDate = tile.getAttribute('data-cleared') || tile.getAttribute('data-later') || tile.getAttribute('data-dropped') || '';
+    var bakedKind = tile.getAttribute('data-cleared') ? 'done' : (tile.getAttribute('data-later') ? 'later' : (tile.getAttribute('data-dropped') ? 'dropped' : (tile.getAttribute('data-answered') ? 'answered' : null)));
+    var bakedDate = tile.getAttribute('data-cleared') || tile.getAttribute('data-later') || tile.getAttribute('data-dropped') || tile.getAttribute('data-answered') || '';
+    var bakedAnswer = tile.getAttribute('data-answer') || '';
     var lk = bakedKind || localState(aid, text);
-    if (lk) paintResolved(tile, bakedKind ? stateMsg(lk, bakedDate) : (lk === 'done' ? 'Marked done' : (lk === 'later' ? 'Marked later — on this device' : 'Dropped — on this device')), true);
+    if (lk) paintResolved(tile, bakedKind ? stateMsg(lk, bakedDate, bakedAnswer) : (lk === 'done' ? 'Marked done' : (lk === 'later' ? 'Marked later — on this device' : (lk === 'answered' ? 'Answered: ' + (localAnswer(aid, text) || '') + ' — on this device' : 'Dropped — on this device'))), true);
     var bakedNote = tile.getAttribute('data-note') ? {text: tile.getAttribute('data-note'), date: tile.getAttribute('data-note-date') || ''} : null;
     var ln = localNote(aid, text);
     if (ln) paintNote(tile, ln); else if (bakedNote) paintNote(tile, bakedNote);
@@ -1178,6 +1185,23 @@ Generated 2026-12-10 · Part of the Buddy System<br>
         setLocalNote(aid, text, val, ndate);
         paintNote(tile, {text: val, date: ndate});
         if (msg) sendNote(aid, text, val, msg);
+        return;
+      }
+      var chip = ev.target.closest ? ev.target.closest('.attn-chip') : null;
+      if (chip && !chip.disabled) {
+        var ans = chip.getAttribute('data-answer') || chip.textContent.trim();
+        var aobj = {answer: ans, date: todayStr(), by: 'Dave'};
+        setLocalState(aid, text, 'answered', aobj.date, ans);
+        paintResolved(tile, stateMsg('answered', aobj.date, ans));
+        if (token()) {
+          regWrite(aid, text, 'answer', aobj).then(function(ok){
+            var st = tile.querySelector('.attn-status');
+            if (st) st.textContent = ok ? 'Answered: ' + ans + ' — recorded in the registry, so ' + buddyName + ' has your answer on every surface.' : 'Answered on this device — the registry could not be updated just now, so other surfaces may still show it open.';
+          });
+        } else {
+          var st4 = tile.querySelector('.attn-status');
+          if (st4) st4.textContent = 'Answered on this device — connect GitHub (Brain dump box above) to record it in the registry for good.';
+        }
         return;
       }
       var btn = ev.target.closest ? ev.target.closest('.attn-btn') : null;
@@ -1230,6 +1254,7 @@ Generated 2026-12-10 · Part of the Buddy System<br>
   resolveBuddy();
 })();
 </script>
+
 
 
 <script>
