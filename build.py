@@ -458,7 +458,7 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
    in the phone rail's own style. Both step aside while the sidebar
    is open (its own nav and tools take over), as the rail's did. */
 #float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
-#float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
+#float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 92%, transparent); /* Dave 2026-12-30 (double-gear defect): no backdrop-filter on the floating discs. The DOM holds exactly one instance of each control (verified in the source and in live probes); the doubled, offset ghosts in Dave's screenshot are the device compositor painting a fixed + backdrop-filter element twice. The glass now comes from a near-opaque panel tint, so there is no backdrop layer to ghost. */border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
 #float-hpnav button:disabled{opacity:.38;cursor:default}
 #sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}

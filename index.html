@@ -631,7 +631,7 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
    in the phone rail's own style. Both step aside while the sidebar
    is open (its own nav and tools take over), as the rail's did. */
 #float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
-#float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
+#float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 92%, transparent); /* Dave 2026-12-30 (double-gear defect): no backdrop-filter on the floating discs. The DOM holds exactly one instance of each control (verified in the source and in live probes); the doubled, offset ghosts in Dave's screenshot are the device compositor painting a fixed + backdrop-filter element twice. The glass now comes from a near-opaque panel tint, so there is no backdrop layer to ghost. */border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
 #float-hpnav button:disabled{opacity:.38;cursor:default}
 #sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}
@@ -6310,7 +6310,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.0216';
+  const buildNum = '20261231.0230';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9498,7 +9498,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.0216</div>'
+    + '<div class="bp-build">Build 20261231.0230</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12670,7 +12670,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.0216</div>'
+    + '<div class="bp-build">Build 20261231.0230</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -17640,14 +17640,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261231.0216') {
+      if (serverBuild && serverBuild !== '20261231.0230') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261231.0216';
+      const myBuild = '20261231.0230';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261231.0216' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261231.0230' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -17717,7 +17717,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.0216';
+  const myBuild = '20261231.0230';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
