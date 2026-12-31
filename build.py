@@ -501,6 +501,10 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
 .cb-backseg .cb-segbtn:hover{background:var(--ghost);color:var(--text)}
 .cb-recentseg{width:auto;padding:0 9px;gap:3px}
 .cb-backsegbtn{width:auto;padding:0 9px;gap:3px} /* the combined Back/Recents segment: arrow + caret, auto width like the recents segment it absorbs */
+/* Dave 2026-12-31: Back/Recents and Find are SEPARATE buttons - two standalone pills with a visible gap between them, not one joined segmented cluster. Behaviors unchanged: tap the chevron pill for Back, hold it for Recents; the magnifier pill opens Find. */
+.cb-backfind{display:inline-flex;align-items:center;gap:8px}
+#canvas-bar .cb-backpill{gap:3px;padding:7px 10px}
+#canvas-bar .cb-findpill{width:36px;padding:0;justify-content:center}
 .cb-segbtn:hover{color:var(--text)}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
@@ -1271,6 +1275,7 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
 @media (min-width:640px) and (max-width:1100px){
   #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:44px}
   #canvas-bar #panel-open{width:44px}
+  #canvas-bar .cb-findpill{width:44px}
   #float-hpnav button,#sb-gear{width:44px;height:44px}
   #hp-nav button{width:44px;height:44px}
   #new-buddy-fab{width:44px;height:44px}
@@ -4637,8 +4642,8 @@ function cbLeftHtml(){
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
   return '<div class="cb-center">'
-    + '<span class="cb-seg cb-backseg" role="group" aria-label="Back and recent buddies, and find"><button type="button" class="cb-segbtn cb-backsegbtn" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>'
-    + '<button type="button" class="cb-segbtn cb-findseg" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>'
+    + '<span class="cb-backfind" role="group" aria-label="Back and recent buddies, and find"><button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>'
+    + '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>'
     + '</span></div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
 }
 function setBarHtml(bar, html){
