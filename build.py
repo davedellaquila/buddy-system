@@ -384,7 +384,11 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
-  padding:10px 0;background:transparent;border-bottom:1px solid transparent}
+  padding:10px 0;background:var(--bg);border-bottom:1px solid transparent}
+/* Dave 2026-12-30: the bar is a fixed header - content scrolls UNDER it.
+   The band paints the page background (no more stat cards striking
+   through the pills) and a soft fade tails off below it. */
+#canvas-bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(to bottom,var(--bg),transparent);pointer-events:none}
 /* Dave 2026-12-30: spacing to the right of the info icon - homepage mode
    zeroes #main's padding (the framed page runs full-bleed), which left
    the bar's right cluster flush against the view's right edge on his
@@ -446,13 +450,10 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
    in the phone rail's own style. Both step aside while the sidebar
    is open (its own nav and tools take over), as the rail's did. */
 #float-hpnav{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:95;flex-direction:column;gap:12px}
-#float-hpnav button,#sb-gear,#rail-dump{width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
+#float-hpnav button,#sb-gear{width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 78%, transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
 #float-hpnav button:disabled{opacity:.38;cursor:default}
 #sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}
-#rail-dump{position:fixed;top:12px;left:12px;z-index:95;display:none}
-body.sb-closed:not(.standalone) #rail-dump{display:flex}
-body.sb-closed .cb-left{margin-left:56px}
 body.sb-closed:not(.standalone) #sb-gear{display:flex}
 body.hp-rail.sb-closed:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
 body.hp-rail.sb-closed:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
@@ -460,7 +461,7 @@ body.hp-rail.sb-closed:not(.standalone):has(#view-tree.active) #float-hpnav,
 body.hp-rail.sb-closed:not(.standalone):has(#view-buddy.sheet.active) #float-hpnav{display:flex}
 body.hp-rail:has(#field-settings.show) #float-hpnav{display:none!important}
 body.ph-left-open #float-hpnav,body.ph-right-open #float-hpnav{display:none!important}
-body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav,body.standalone #rail-dump{display:none!important}
+body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{display:none!important}
 @media (min-width:640px){
   body.hp-rail.sb-closed:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #hp-nav,
   body.hp-rail.sb-closed:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #hp-nav,
@@ -3361,8 +3362,6 @@ html.light .wc-got{background:#007AFF}
   #canvas-bar .cb-pill{padding:6px 8px}
   .cb-left,.cb-center,.cb-right{gap:4px}
   body:not(.standalone):not(.ph-left-open) #sb-gear{display:flex}
-  body:not(.standalone):not(.ph-left-open) #rail-dump{display:flex}
-  body:not(.ph-left-open) .cb-left{margin-left:56px}
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#view-tree.active) #float-hpnav,
@@ -4523,7 +4522,7 @@ function cbLeftHtml(){
      edge, the gear at the lower left - all under their rail-era
      ids, which the wiring (and the pops' outside-tap dismissal)
      still knows. */
-  return ''; /* the toggle retired with the panel; the .cb-left wrapper and its margin stay - they hold the crumb clear of the floating Dump disc */;
+  return '<button type=\"button\" class=\"cb-pill\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v7\"/><path d=\"m8.2 6.8 3.8 3.8 3.8-3.8\"/><path d=\"M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4\"/><path d=\"M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5\"/></svg></button>'; /* Dave 2026-12-30: the Dump control joins the header group - one control set in the bar (it floated alone at the corner until now). The pop still anchors to #rail-dump's rect. */
 }
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
@@ -17848,7 +17847,6 @@ flushDumpQueue();
 <!-- Dave 2026-12-30: the left panel is retired. Its functions live in the find panel and the views; the canvas keeps the full view. -->
 <!-- Dave 2026-12-30: the rail's last heirs float over the page - Dump parked at the top-left corner, prev/next centered at the left edge, the views/settings gear at the lower left. -->
 <div id=\"float-hpnav\" role=\"group\" aria-label=\"Previous and next buddy homepage\"><button type=\"button\" id=\"rail-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type=\"button\" id=\"rail-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<button type=\"button\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button>
 <button type=\"button\" id=\"sb-gear\" title=\"Views and settings\" aria-label=\"Views and settings\"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 
 <button type="button" id="bp-to-top" title="Scroll panel to top" aria-label="Scroll panel to top">
