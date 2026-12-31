@@ -312,7 +312,73 @@ dl.specgrid{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:1
 </header>
 <div class="mission">Living dossier for the 2002 Mercedes-Benz ML500: service history, parts, mileage log. Notable: the dipstick question is settled — the 722.6 transmission has no factory dipstick; the ordered dipstick is for engine oil.</div>
 
-<h2 class="sech">📋 Spec sheet — 2002 ML500 <span class="rule"></span></h2>
+<style>
+/* ---- Section minibar (Dave 2026-12-31): sticks under the topbar, backgroundless,
+   pills free-scroll horizontally (no detent, per Dave's Dec 30 ruling). ---- */
+.minibar{position:sticky;top:var(--mb-top,57px);z-index:49;display:flex;gap:8px;overflow-x:auto;
+  padding:8px 2px;background:transparent;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.minibar::-webkit-scrollbar{display:none}
+.mb-pill{flex:none;display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  font-size:13.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.mb-pill:hover{border-color:var(--accent)}
+.mb-pill.on{border-color:var(--accent);color:var(--accent)}
+h2[id^="sec-"]{scroll-margin-top:calc(var(--mb-top,57px) + 56px)}
+</style>
+<nav class="minibar" id="ml500minibar" aria-label="Page sections">
+  <a class="mb-pill" href="#sec-specs">📋 Spec sheet</a>
+  <a class="mb-pill" href="#sec-cabin">🎛️ Cabin controls</a>
+  <a class="mb-pill" href="#sec-tires">🛞 Tires</a>
+  <a class="mb-pill" href="#sec-recovery">🧰 Recovery kit</a>
+  <a class="mb-pill" href="#sec-dossier">🗂️ Dossier</a>
+  <a class="mb-pill" href="#sec-photos">📷 Photos</a>
+  <a class="mb-pill" href="#sec-braindump">🧠 Brain dump</a>
+  <a class="mb-pill" href="#sec-attention">⚠️ Needs attention</a>
+  <a class="mb-pill" href="#sec-documents">📚 Documents</a>
+  <a class="mb-pill" href="#sec-files">📁 Files</a>
+  <a class="mb-pill" href="#sec-repofiles">📄 Repo files</a>
+</nav>
+<script>
+(function(){
+  var bar = document.getElementById('ml500minibar');
+  if(!bar) return;
+  var topbar = document.querySelector('.topbar');
+  function fit(){
+    var h = topbar ? topbar.offsetHeight : 57;
+    document.documentElement.style.setProperty('--mb-top', h + 'px');
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  var pills = Array.prototype.slice.call(bar.querySelectorAll('.mb-pill'));
+  var map = {};
+  pills.forEach(function(p){ map[p.getAttribute('href').slice(1)] = p; });
+  function setOn(id){
+    pills.forEach(function(p){ p.classList.toggle('on', p === map[id]); });
+    var p = map[id];
+    if(p){ bar.scrollTo({left: p.offsetLeft - bar.clientWidth/2 + p.clientWidth/2, behavior:'smooth'}); }
+  }
+  if('IntersectionObserver' in window){
+    var seen = {};
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ seen[e.target.id] = e.boundingClientRect.top; }
+        else { delete seen[e.target.id]; }
+      });
+      var ids = Object.keys(seen);
+      if(ids.length){
+        ids.sort(function(a,b){ return Math.abs(seen[a]) - Math.abs(seen[b]); });
+        setOn(ids[0]);
+      }
+    }, {rootMargin: '-15% 0px -70% 0px'});
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) io.observe(el);
+    });
+  }
+})();
+</script>
+
+<h2 class="sech" id="sec-specs">📋 Spec sheet — 2002 ML500 <span class="rule"></span></h2>
 <p class="sub">The headline numbers for the US-spec W163 ML500, verified Nov 20, 2026. Dave's truck reads <strong>159,672 miles</strong> (Nov 9, 2026).</p>
 <div class="stattiles">
   <div class="tile"><div class="tile-num">288</div><div class="tile-lab">hp @ 5,600 rpm</div></div>
@@ -359,7 +425,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 @media (max-width:640px){dl.ctrlgrid{grid-template-columns:1fr;gap:1px 0}.ctrlgrid dd{margin-bottom:9px}.zonehead .zsub{margin-left:0;text-align:left}}
 </style>
 
-<h2 class="sech">🎛️ Inside the cabin — what every control does <span class="rule"></span></h2>
+<h2 class="sech" id="sec-cabin">🎛️ Inside the cabin — what every control does <span class="rule"></span></h2>
 <p class="sub">Every switch, stalk and button in Dave&rsquo;s 2002 ML500, zone by zone — grounded in the 2002 owner&rsquo;s manual. Chips mark what the build card settles: <span class="fit">On his truck</span> is confirmed fitted; <span class="fit maybe">If fitted</span> was an option and his truck&rsquo;s fitment is unconfirmed, so it&rsquo;s marked rather than guessed.</p>
 <div class="cabin-zones">
 <section class="zonepanel">
@@ -442,7 +508,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 </div>
 <p class="src">Control layout and functions from the 2002 Mercedes-Benz ML-Class owner&rsquo;s manual (instruments and controls, center console, overhead control panel). Fitment chips reflect Dave&rsquo;s build card (Mercedes datacard via MBDecoder, Dec 8, 2026) — an abbreviated card, so anything it doesn&rsquo;t list is marked &ldquo;If fitted&rdquo; instead of guessed.</p>
 
-<h2 class="sech">🛞 Tires <span class="rule"></span></h2>
+<h2 class="sech" id="sec-tires">🛞 Tires <span class="rule"></span></h2>
 <p class="sub">Two sizes live on this page, on purpose. Read both before &ldquo;correcting&rdquo; either.</p>
 <div class="tiregrid">
   <section class="tirecard">
@@ -476,7 +542,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 .guidepanel ul{margin:6px 0 2px;padding-left:20px;font-size:14.5px;line-height:1.6}
 </style>
 
-<h2 class="sech">🧰 Snow &amp; mud recovery kit — options <span class="rule"></span></h2>
+<h2 class="sech" id="sec-recovery">🧰 Snow &amp; mud recovery kit — options <span class="rule"></span></h2>
 <p class="sub">Self-recovery gear for the ML500, researched Dec 31, 2026 and saved at Dave&rsquo;s request. <strong>One item ordered and inbound — the MAXTRAX boards (below). The rest are still options; nothing else purchased.</strong> Prices as found on Dec 31, 2026.</p>
 <div class="kitcat">Traction boards</div>
 <div class="kitgrid">
@@ -537,7 +603,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 </ul>
 </section>
 
-<h2 class="sech">🗂️ The ML500 file — dossier status <span class="rule"></span></h2>
+<h2 class="sech" id="sec-dossier">🗂️ The ML500 file — dossier status <span class="rule"></span></h2>
 <p class="sub">What the record actually holds today — known vs still-to-gather, honestly. Nothing here is padded.</p>
 <div class="filegrid">
   <section class="card"><span class="pill okp">8 of 8 known</span><h3>Vehicle identity</h3><p>2002 ML500 · W163 · M113 V8 · 722.6 auto · champagne-gold · Fiddletown. VIN 4JGAB75E82A293666 · plate 4VCU809.</p></section>
@@ -552,7 +618,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 </div>
 
 
-<h2>Photos</h2>
+<h2 id="sec-photos">Photos</h2>
 <div class="gallery">
 <a href="https://raw.githubusercontent.com/davedellaquila/buddy-system/master/photos/ml500-buddy/1792043971948-DSC_0004_33_.jpg" class="g-item" data-full="https://raw.githubusercontent.com/davedellaquila/buddy-system/master/photos/ml500-buddy/1792043971948-DSC_0004_33_.jpg"><img src="https://raw.githubusercontent.com/davedellaquila/buddy-system/master/photos/ml500-buddy/thumbs/1792043971948-DSC_0004_33_.jpg" alt="ML500 Buddy photo" loading="lazy"></a>
 <a href="https://raw.githubusercontent.com/davedellaquila/buddy-system/master/photos/ml500-buddy/1792043988773-IMG_1775.jpeg" class="g-item" data-full="https://raw.githubusercontent.com/davedellaquila/buddy-system/master/photos/ml500-buddy/1792043988773-IMG_1775.jpeg"><img src="https://raw.githubusercontent.com/davedellaquila/buddy-system/master/photos/ml500-buddy/thumbs/1792043988773-IMG_1775.jpeg" alt="ML500 Buddy photo" loading="lazy"></a>
@@ -588,7 +654,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 
 
 <section class="dumpbox" data-buddy-id="ml500-buddy">
-<h2>🧠 Brain dump</h2>
+<h2 id="sec-braindump">🧠 Brain dump</h2>
 <p class="dumpbox-sub">Dump what's on your mind about <span data-buddy-name>ML500 Buddy</span> — raw and unfiltered. Each dump lands in the buddy's repo (docs/ingest.md) as a timestamped entry — or saves on this device until a repo is linked and a token is connected.</p>
 <div class="dumpbox-token" hidden>
 <p>🔒 Connect GitHub to unlock dumping. Paste a token once — it stays on this device only.</p>
@@ -609,7 +675,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 </section>
 
 
-<h2>⚠️ Needs Dave's attention</h2>
+<h2 id="sec-attention">⚠️ Needs Dave's attention</h2>
 <div class="attn" data-attn-id="ml500-tire-install"><div class="attn-text">Tires installed ✓ Mon Dec 7, 2026 — by Les Schwab Folsom (Costco declined the job; alignment done there too, $302.95 total). One bookkeeping item left: the odometer reading at install, so the install can be logged in the service history. (Done = reading logged.)</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button></div><div class="attn-status" role="status"></div></div>
 <div class="attn" data-attn-id="ml500-fluids"><div class="attn-text">Full driveline fluid refresh — spec&rsquo;d Dec 8, 2026: transmission (MB 236.14), transfer case (Dexron III), both diffs (85W-90 GL-5), plus power steering (236.3) and brake fluid (DOT 4+) flagged in. Shopping list ≈ $298 at FCP Euro — in the main chat. (Done = all fluids changed.)</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button></div><div class="attn-status" role="status"></div></div>
 <div class="attn" data-attn-id="ml500-mirror"><div class="attn-text">Driver&rsquo;s mirror — TWO failures (photos confirmed Dec 8, 2026): the auto-dimming glass has browned out AND the fold-pivot detent tang is snapped off — the head sits loose, displaced off the base. Needs a full assembly: used OEM facelift unit with clear glass. His 693U cover transfers but its clear coat is peeling (photo 4), so budget a repaint — or find a donor already wearing a clean 693U cover. Variant gets pinned from the part label on his own mirror — asked for Dec 8. Dec 12: Dave confirms manual fold, not power fold — the power-fold variant is ruled out. Dec 14 photo: no label in frame (spring pivot reconfirms manual fold) — one more shot of the head-shell underside requested. <strong>Dec 12: Dave&rsquo;s call — remind him to order it when a working credit card lands; the mirror order rides the same trigger as the fluid order.</strong> (Done = assembly fitted.)</div><div class="attn-actions"><button type="button" class="attn-btn primary" data-act="done">Done</button><button type="button" class="attn-btn" data-act="info">Need more info</button><button type="button" class="attn-btn" data-act="later">Later</button><button type="button" class="attn-btn" data-act="drop">Drop it</button></div><div class="attn-status" role="status"></div></div>
@@ -623,12 +689,12 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 
 
 
-<h2>📚 Documents</h2>
+<h2 id="sec-documents">📚 Documents</h2>
 <div class="docs">
 <p style="margin:6px 0"><a href="https://muse.ai/s/ml500-tire-research-round-2-va5xyxr1axo2wxj/AKfytTMl5yVSjWJUkkk-lIS3gdCsO4iIaW5ZuHMlljo">ML500 Tire Research — Rounds 2–3 (Oct 2026)</a><br><span style="color:var(--muted);font-size:14px">No suitable tire is made in the stock 275/55R17 — recommended upsize: 265/65R17.</span></p>
 </div>
 
-<h2>📁 Files</h2>
+<h2 id="sec-files">📁 Files</h2>
 <div class="docs">
 <p style="margin:6px 0"><a href="https://github.com/davedellaquila/ml500-buddy/blob/master/KNOWLEDGE.md">KNOWLEDGE.md</a></p>
 <p style="margin:6px 0"><a href="https://github.com/davedellaquila/ml500-buddy/blob/master/README.md">README.md</a></p>
@@ -638,7 +704,7 @@ dl.ctrlgrid{display:grid;grid-template-columns:200px 1fr;gap:9px 18px;font-size:
 
 
 <section class="repo-files" data-buddy-id="ml500-buddy">
-<h2>📄 Repo files</h2>
+<h2 id="sec-repofiles">📄 Repo files</h2>
 <p class="rf-sub">The markdown files in <span data-buddy-name>ML500 Buddy</span>'s repo, baked into this page when it was generated — tap a file name and its contents open right below it; open as many as you like at once. No sign-in and no fetching: the words are right here. To change a file, edit it in the repo — the page picks it up next time it is generated.</p>
 <div class="rf-main">
 <div class="rf-list rf-files-wrap"><div class="rf-fileitem"><button type="button" class="rf-file" aria-expanded="false"><span class="rf-chev">▸</span><span class="rf-name">KNOWLEDGE.md</span><span class="rf-dir">repo root</span></button><div class="rf-panel" hidden><div class="rf-body"><h1>ML500 Buddy — Knowledge</h1>
