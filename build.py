@@ -1703,9 +1703,10 @@ body.standalone #panel-open{display:none}
 #notif-pop .notif-pill-n{opacity:.75;font-weight:700}
 #notif-pop .notif-minibar{flex-direction:column}
 #notif-pop .notif-mbrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#notif-pop .notif-typedd{position:relative;margin-left:auto}
+#notif-pop .notif-dd{position:relative;display:inline-block}
+#notif-pop .notif-typedd{position:relative}
 #notif-pop .notif-clearfilters{border:none;background:none;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
-#notif-pop .notif-typemenu{position:absolute;top:calc(100% + 4px);right:0;z-index:5;display:flex;flex-direction:column;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px}
+#notif-pop .notif-typemenu{position:absolute;top:calc(100% + 4px);left:0;z-index:5;display:flex;flex-direction:column;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px}
 #notif-pop .notif-typeitem{display:flex;justify-content:space-between;gap:12px;border:none;background:none;color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;text-align:left;padding:7px 9px;border-radius:7px;cursor:pointer}
 #notif-pop .notif-typeitem:hover{background:var(--hover)}
 #notif-pop .notif-typeitem.sel{background:var(--wash);color:var(--accent)}
@@ -7328,27 +7329,36 @@ let notifFilter = 'all';
 let notifType = 'all';
 let notifTypeOpen = false;
 let notifReadFilter = 'all';
-function notifMinibarHtml(es){
-  /* Dave 2026-12-31: the panel's minibar - one pill per kind plus All,
-     each with its count. Tapping a pill filters the list to that kind;
-     tapping the selected pill again deselects it and All is reselected
-     (the fleet pill rule). */
+let notifKindOpen = false;
+let notifReadOpen = false;
+function notifKindPillHtml(es){
+  /* Dave 2026-12-31: all three minibar dimensions are dropdown menu
+     pills now (his ruling: 'All three become menus: Kind, Type, and
+     Read') - one component, matching the Find panel menus: the pill
+     names its dimension and active value, the menu hangs from the
+     pill, items carry counts, and the three compose. */
   const kinds = [['all', 'All'], ['needs-you', 'Needs you'], ['shipped', 'Shipped'], ['due', 'Due']];
-  return kinds.map(([k, lab]) => {
-    const n = k === 'all' ? es.length : es.filter(e => e.kind === k).length;
-    return '<button type="button" class="notif-pill' + (notifFilter === k ? ' sel' : '') + '" data-notif-filter="' + k + '">' + lab + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>';
-  }).join('') + notifTypePillHtml(es);
+  const cur = kinds.find(([k]) => k === notifFilter) || kinds[0];
+  let h = '<span class="notif-dd"><button type="button" class="notif-pill' + (notifFilter !== 'all' ? ' sel' : '') + '" data-notif-kindpill aria-haspopup="menu" aria-expanded="' + (notifKindOpen ? 'true' : 'false') + '">Kind: ' + escHtml(cur[1]) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  if (notifKindOpen) {
+    const item = (k, l) => { const n = k === 'all' ? es.length : es.filter(e => e.kind === k).length; return '<button type="button" class="notif-typeitem' + (notifFilter === k ? ' sel' : '') + '" data-notif-kind="' + k + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
+    h += '<span class="notif-typemenu" role="menu">' + kinds.map(([k, l]) => item(k, l)).join('') + '</span>';
+  }
+  return h + '</span>';
 }
-function notifReadPillsHtml(es){
-  /* Dave 2026-12-31: a read/unread group of its own - All / Unread /
-     Read - composing with the kind pills and the type dropdown. It is
-     a VIEW filter only: it never marks anything read, and the header
-     count and badge stay the true unread total. */
+function notifReadPillHtml(es){
+  /* Dave 2026-12-31: the read dimension as a menu pill, the same
+     component as Kind and Type. Still a VIEW filter only: it never
+     marks anything read, and the header count and badge stay the
+     true unread total. */
   const states = [['all', 'All'], ['unread', 'Unread'], ['read', 'Read']];
-  return '<span class="notif-mbrow">' + states.map(([k, lab]) => {
-    const n = k === 'all' ? es.length : es.filter(e => k === 'unread' ? !e.read : e.read).length;
-    return '<button type="button" class="notif-pill' + (notifReadFilter === k ? ' sel' : '') + '" data-notif-readf="' + k + '">' + lab + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>';
-  }).join('') + '</span>';
+  const cur = states.find(([k]) => k === notifReadFilter) || states[0];
+  let h = '<span class="notif-dd"><button type="button" class="notif-pill' + (notifReadFilter !== 'all' ? ' sel' : '') + '" data-notif-readpill aria-haspopup="menu" aria-expanded="' + (notifReadOpen ? 'true' : 'false') + '">Read: ' + escHtml(cur[1]) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  if (notifReadOpen) {
+    const item = (k, l) => { const n = k === 'all' ? es.length : es.filter(e => k === 'unread' ? !e.read : e.read).length; return '<button type="button" class="notif-typeitem' + (notifReadFilter === k ? ' sel' : '') + '" data-notif-read="' + k + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
+    h += '<span class="notif-typemenu" role="menu">' + states.map(([k, l]) => item(k, l)).join('') + '</span>';
+  }
+  return h + '</span>';
 }
 function notifActiveFilterNames(){
   const names = [];
@@ -7366,11 +7376,11 @@ function notifTypePillHtml(es){
      full list. */
   const types = [];
   for (const e of es) if (e.type && !types.includes(e.type)) types.push(e.type);
-  const lab = notifType === 'all' ? 'All types' : notifType;
-  let h = '<span class="notif-typedd"><button type="button" class="notif-pill notif-typepill' + (notifType !== 'all' ? ' sel' : '') + '" data-notif-typepill aria-haspopup="menu" aria-expanded="' + (notifTypeOpen ? 'true' : 'false') + '">' + escHtml(lab) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  const lab = 'Type: ' + (notifType === 'all' ? 'All' : notifType);
+  let h = '<span class="notif-dd notif-typedd"><button type="button" class="notif-pill notif-typepill' + (notifType !== 'all' ? ' sel' : '') + '" data-notif-typepill aria-haspopup="menu" aria-expanded="' + (notifTypeOpen ? 'true' : 'false') + '">' + escHtml(lab) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
   if (notifTypeOpen) {
     const item = (k, l) => { const n = k === 'all' ? es.filter(e => e.type).length : es.filter(e => e.type === k).length; return '<button type="button" class="notif-typeitem' + (notifType === k ? ' sel' : '') + '" data-notif-type="' + escHtml(k) + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
-    h += '<span class="notif-typemenu" role="menu">' + item('all', 'All types') + types.map(t => item(t, t)).join('') + '</span>';
+    h += '<span class="notif-typemenu" role="menu">' + item('all', 'All') + types.map(t => item(t, t)).join('') + '</span>';
   }
   return h + '</span>';
 }
@@ -7379,7 +7389,7 @@ function renderNotifPop(){
   const es = notifEntries();
   const unread = es.filter(e => !e.read).length;
   p.querySelector('.notif-count').textContent = unread ? unread + ' unread' : '';
-  const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = '<span class="notif-mbrow">' + notifMinibarHtml(es) + '</span>' + notifReadPillsHtml(es);
+  const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = '<span class="notif-mbrow">' + notifKindPillHtml(es) + notifTypePillHtml(es) + notifReadPillHtml(es) + '</span>';
   const shown = es.filter(e => (notifFilter === 'all' || e.kind === notifFilter) && (notifType === 'all' || e.type === notifType) && (notifReadFilter === 'all' || (notifReadFilter === 'unread' ? !e.read : e.read)));
   p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">Nothing matches ' + notifActiveFilterNames().join(' \u00B7 ') + '. <button type="button" class="notif-clearfilters" data-notif-clear>Clear filters</button></div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
 }
@@ -7514,17 +7524,21 @@ function toggleNotifPop(anchorBtn){
   p.addEventListener('click', e => {
     if (e.target.closest('[data-notif-close]')) { closeNotifPop(); return; }
     if (e.target.closest('[data-notif-allread]')) { markAllNotifRead(); return; }
-    const rf = e.target.closest('[data-notif-readf]');
-    if (rf) { const k = rf.getAttribute('data-notif-readf'); notifReadFilter = (notifReadFilter === k && k !== 'all') ? 'all' : k; renderNotifPop(); const rows3 = p.querySelector('.notif-rows'); if (rows3) rows3.scrollTop = 0; return; }
-    const cf = e.target.closest('[data-notif-clear]');
-    if (cf) { notifFilter = 'all'; notifType = 'all'; notifReadFilter = 'all'; notifTypeOpen = false; renderNotifPop(); return; }
+        const kp = e.target.closest('[data-notif-kindpill]');
+    if (kp) { notifKindOpen = !notifKindOpen; notifTypeOpen = false; notifReadOpen = false; renderNotifPop(); return; }
+    const rp = e.target.closest('[data-notif-readpill]');
+    if (rp) { notifReadOpen = !notifReadOpen; notifKindOpen = false; notifTypeOpen = false; renderNotifPop(); return; }
     const tp = e.target.closest('[data-notif-typepill]');
-    if (tp) { notifTypeOpen = !notifTypeOpen; renderNotifPop(); return; }
+    if (tp) { notifTypeOpen = !notifTypeOpen; notifKindOpen = false; notifReadOpen = false; renderNotifPop(); return; }
+    const ki = e.target.closest('[data-notif-kind]');
+    if (ki) { notifFilter = ki.getAttribute('data-notif-kind'); notifKindOpen = false; renderNotifPop(); const rows = p.querySelector('.notif-rows'); if (rows) rows.scrollTop = 0; return; }
+    const ri = e.target.closest('[data-notif-read]');
+    if (ri) { notifReadFilter = ri.getAttribute('data-notif-read'); notifReadOpen = false; renderNotifPop(); const rows2 = p.querySelector('.notif-rows'); if (rows2) rows2.scrollTop = 0; return; }
     const ti = e.target.closest('[data-notif-type]');
-    if (ti) { notifType = ti.getAttribute('data-notif-type'); notifTypeOpen = false; renderNotifPop(); const rows2 = p.querySelector('.notif-rows'); if (rows2) rows2.scrollTop = 0; return; }
-    if (notifTypeOpen && !e.target.closest('.notif-typedd')) { notifTypeOpen = false; renderNotifPop(); }
-    const pill = e.target.closest('[data-notif-filter]');
-    if (pill) { const k = pill.getAttribute('data-notif-filter'); notifFilter = (k === notifFilter) ? 'all' : k; renderNotifPop(); const rows = p.querySelector('.notif-rows'); if (rows) rows.scrollTop = 0; return; }
+    if (ti) { notifType = ti.getAttribute('data-notif-type'); notifTypeOpen = false; renderNotifPop(); const rows3 = p.querySelector('.notif-rows'); if (rows3) rows3.scrollTop = 0; return; }
+    const cf = e.target.closest('[data-notif-clear]');
+    if (cf) { notifFilter = 'all'; notifType = 'all'; notifReadFilter = 'all'; notifKindOpen = false; notifTypeOpen = false; notifReadOpen = false; renderNotifPop(); return; }
+    if ((notifKindOpen || notifTypeOpen || notifReadOpen) && !e.target.closest('.notif-dd')) { notifKindOpen = false; notifTypeOpen = false; notifReadOpen = false; renderNotifPop(); }
     const row = e.target.closest('[data-notif-open]');
     if (row) openNotifEntry(row.getAttribute('data-notif-open'));
   });
