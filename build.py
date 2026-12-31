@@ -518,7 +518,7 @@ body.controls-header #float-hpnav{display:none !important}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
-  #canvas-bar{padding:8px 0;gap:8px}
+  #canvas-bar{padding:8px 0;padding-right:var(--sidemargin);gap:8px} /* Dave 2026-12-31 (Align these): the padding shorthand in this phone rule was resetting the bar's right reserve to 0, so the bell and info button ran to the screen edge (the info button clipped) while the content below kept its margin. The longhand after the shorthand restores the shared right margin on phone; the token-pill reserves still override it by specificity. */
   /* Dave 2026-12-31: on phone the center cell (the Dump pill alone, build 20261231.1929) sits center-RIGHT, not dead center - left:63% puts the pill right of center with clear space before the bell/info cluster; the dump pop anchors to the pill, so it follows. */
   .cb-center{position:absolute;left:63%;top:50%;transform:translate(-50%,-50%);gap:4px}
   body.controls-header .cb-center{left:50%}
