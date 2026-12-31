@@ -1257,6 +1257,22 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   box-shadow:0 4px 16px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
 #hp-nav button{display:flex}
+/* Dave 2026-12-30 (iPad sizing ruling): "I like the size of the add
+   button on the iPad. Make the other buttons that size when displaying
+   the iPad size view." The Add (+) disc measures 44px at iPad widths,
+   so in the codebase's tablet tier (640-1100px) the whole control
+   family takes 44px: the canvas-bar set (Dump pill, the Back/Find/
+   Recents unit, the Front/Home/Admin unit, the bell, the Tip Jar
+   pill, the info button) at 44px tall with the segments filling their
+   unit, and the discs (floating prev/next pair, settings gear, the
+   in-page footer cluster) at 44x44. Phone and desktop keep the 36px
+   unification of builds 20261231.0034/0040 untouched. */
+@media (min-width:640px) and (max-width:1100px){
+  #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:44px}
+  #canvas-bar #panel-open{width:44px}
+  #float-hpnav button,#sb-gear{width:44px;height:44px}
+  #hp-nav button{width:44px;height:44px}
+}
 html.light #hp-nav button{background:rgba(255,255,255,.78);color:#1c1c1e;border-color:rgba(0,0,0,.18)}
 #hp-nav button:active{transform:scale(.94)}
 #hp-nav button:disabled{opacity:.35;cursor:default}
