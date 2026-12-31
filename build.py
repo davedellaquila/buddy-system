@@ -3253,7 +3253,17 @@ body.find-sized #find-menu{max-height:none}
 #find-grip{position:absolute;right:0;bottom:0;width:28px;height:28px;cursor:nwse-resize;touch-action:none;z-index:5}
 #find-grip::before{content:'';position:absolute;right:4px;bottom:4px;width:14px;height:14px;background:linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 57%, transparent 57%, transparent 71%, var(--muted) 71%, var(--muted) 78%, transparent 78%, transparent 92%, var(--muted) 92%);opacity:.8}
 .find-head{font-size:.6875rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}
-.find-tabs{display:flex;flex-wrap:nowrap;gap:6px;padding:12px 12px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;position:sticky;top:0;z-index:3;margin:-6px -6px 0;background:color-mix(in srgb, var(--panel) 88%, transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.find-head{position:sticky;top:0;z-index:3;margin:-6px -6px 0;background:color-mix(in srgb, var(--panel) 88%, transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+.find-types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+.find-types .find-tab.sel{background:var(--text);color:var(--bg);border-color:transparent}
+.find-pins{display:flex;flex-wrap:nowrap;gap:6px;padding:8px 12px 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.find-pin{display:inline-flex;align-items:center;gap:1px;flex:none;background:var(--wash);border:1px solid var(--border);border-radius:999px;padding:2px 3px 2px 2px}
+.find-pin-go{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;padding:3px 4px 3px 8px;cursor:pointer;white-space:nowrap}
+.find-pin-x{border:none;background:none;color:var(--muted);font-size:.875rem;line-height:1;padding:3px 6px;cursor:pointer;border-radius:999px}
+.find-pin-x:hover{color:var(--text);background:var(--ghost)}
+.find-pin-badge{background:#b8860b;color:#fff;border-radius:999px;font-size:.6875rem;font-weight:700;padding:1px 6px}
+.coll-subtile{box-shadow:4px 4px 0 -1px var(--panel),4px 4px 0 0 var(--border),8px 8px 0 -2px var(--panel),8px 8px 0 -1px var(--border)}
+.find-tabs{display:flex;flex-wrap:nowrap;gap:6px;padding:12px 12px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
 .find-tabs::-webkit-scrollbar{display:none}
 .find-tabs.scrolled{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 .find-tabs.end{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}
@@ -7013,11 +7023,19 @@ function toggleRecentsPop(anchorBtn){
   if (fr2) fr2.addEventListener('load', recentsPopFrameLoad);
   window.addEventListener('blur', recentsPopBlur);
 }
-function collPopName(tab){
+function collPopName(ctx){
+  if (!ctx) return 'Collection';
+  if (ctx.collection) { const coll = collByPageId(ctx.collection); return coll ? coll.name : 'Collection'; }
+  if (ctx.type) {
+    const def = (lensDefs(ctx.type).find(d => d[0] === ctx.lens) || [])[1];
+    const tdef = (FIND_TYPES.find(t => t[0] === ctx.type) || [])[1];
+    return (def || 'Collection') + (ctx.type === 'buddies' ? '' : ' &#183; ' + (tdef || ''));
+  }
+  const tab = ctx.tab;
   if (!tab) return 'Collection';
   if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); return c ? c.name : 'Collection'; }
-  const def = FIND_TABS.find(t => t[0] === tab);
-  if (def) return def[1];
+  const def2 = FIND_TABS.find(t => t[0] === tab);
+  if (def2) return def2[1];
   const c2 = storedCollection(tab);
   return c2 ? c2.name : 'Collection';
 }
@@ -7054,7 +7072,7 @@ function toggleCollPop(anchorBtn){
   const ids = navCollectionIds();
   const cur = projectId();
   const p = document.createElement('div'); p.id = 'coll-pop'; p.setAttribute('role', 'menu');
-  p.innerHTML = '<div class="rec-head">' + escHtml(collPopName(navCtx && navCtx.tab)) + '</div><div class="rec-rows">'
+  p.innerHTML = '<div class="rec-head">' + collPopName(navCtx) + '</div><div class="rec-rows">'
     + (ids ? ids.map(id => { const b = byId[id]; return '<button type="button" data-coll-buddy="' + id + '"' + (id === cur ? ' class="current"' : '') + '><span class="rv-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '\u2022') + '</span>' + escHtml(dispName(b)) + '</button>'; }).join('')
       : '<div class="rec-empty">No current collection yet. Open a buddy from the find panel or a collection page, and this menu lists that collection.</div>')
     + '</div>';
@@ -7929,12 +7947,16 @@ function renderProjectView(){
    collections steps through the one it was opened from. */
 let navCtx = null, navCtxKeep = false;
 function navCollectionIds(){
-  if (!navCtx || !navCtx.tab) return null;
-  const tab = navCtx.tab;
-  let ids;
-  if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); if (!c) return null; ids = (c.ids || []).filter(id => byId[id]); }
-  else ids = findTabIds(tab).filter(id => byId[id]);
-  return ids.length ? ids : null;
+  if (!navCtx) return null;
+  let ids = null;
+  if (navCtx.collection) { const coll = collByPageId(navCtx.collection); if (coll) ids = collectionMembers(coll); }
+  else if (navCtx.type) ids = lensIds(navCtx.type, navCtx.lens || 'recents').filter(id => byId[id]);
+  else if (navCtx.tab) {
+    const tab = navCtx.tab;
+    if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); if (c) ids = flattenCollectionBuddies({ kind: 'stored', stored: c }); }
+    else ids = findTabIds(tab).filter(id => byId[id]);
+  }
+  return (ids && ids.length) ? ids : null;
 }
 function hpCollection(){
   const nav = navCollectionIds();
@@ -8820,6 +8842,7 @@ function renderBuddy(id){
     + '<span class="sep">\u00b7</span><button class="linkbtn" id="bp-more" aria-haspopup="true" aria-expanded="false" title="More actions">\u00b7\u00b7\u00b7</button>'
     + '<div class="bp-more-menu" id="bp-more-menu" hidden>'
     + '<button class="linkbtn" id="bp-settings">' + gearSvg(22) + ' Settings</button>'
+    + '<button class="linkbtn" id="bp-pin" title="Pin this buddy to the find quick row"></button>'
     + '<button class="linkbtn" id="bp-repo"' + (b.repo ? '' : ' disabled title="No GitHub repo for this buddy"') + '>' + ghMarkSvg(16) + ' Open git repo</button>'
     + '<button class="linkbtn" id="bp-dormant" title="Mark dormant / wake up"></button>'
     + '<button class="linkbtn" id="bp-desktop">\U0001f4be Save to desktop</button>'
@@ -9122,6 +9145,17 @@ function renderBuddy(id){
       e.stopPropagation();
       const url = (document.getElementById('bp-homepage-url') || {}).value || getHomepage(b);
       if (url) window.open(url, '_blank', 'noopener');
+    });
+  }
+  const pbtn = document.getElementById('bp-pin');
+  if (pbtn) {
+    const updPin = () => { pbtn.textContent = isPinned('buddy', id) ? '\uD83D\uDCCC Pinned in Find \u2713' : '\uD83D\uDCCC Pin in Find'; };
+    updPin();
+    pbtn.addEventListener('click', e => {
+      e.stopPropagation();
+      setPinned('buddy', id, !isPinned('buddy', id));
+      updPin();
+      closeBpMoreMenu();
     });
   }
   const dbtn = document.getElementById('bp-dormant');
@@ -15250,6 +15284,9 @@ let pickSet = new Set(), pickEditId = null, pickNameDraft = '';
 function userCollections(){ return Array.isArray(S.collections) ? S.collections : []; }
 function findCollection(cid){ return userCollections().find(c => c.id === cid) || null; }
 function findTabIds(tab){
+  /* Legacy full-registry scope: the computed collections and the
+     pick scope read every record through here, people included.
+     The find panel itself scopes by type via lensIds. */
   if (tab.startsWith('u:')) { const c = findCollection(tab.slice(2)); return c ? c.ids.slice() : []; }
   switch (tab) {
     case 'favorites': return favoriteIds();
@@ -15261,6 +15298,120 @@ function findTabIds(tab){
     case 'all': return BUDDIES.map(b => b.id);
     default: return recentsIds();
   }
+}
+/* Collection package (Dave 2026-12-30): the find panel is organized
+   by TYPE (Buddies / People / Business Plans / Collections) with a
+   metadata LENS inside each type, and a quick row of PINNED objects
+   under the lens row. Stored collections can contain collections
+   (member refs 'c:<cid>' inside ids) with a hard no-cycles guard.
+   The full design lives in the Collection spec. */
+const FIND_TYPES = [['buddies', 'Buddies'], ['people', 'People'], ['plans', 'Business Plans'], ['collections', 'Collections']];
+let findType = 'buddies';
+function isPersonRec(b){ return b.type === 'person' || b.type === 'people-group'; }
+function typeRecords(type){
+  if (type === 'people') return BUDDIES.filter(isPersonRec);
+  if (type === 'buddies') return BUDDIES.filter(b => !isPersonRec(b));
+  return [];
+}
+function lensDefs(type){
+  if (type === 'plans') return [['all', 'All']];
+  if (type === 'collections') return [['all', 'All'], ['recents', 'Recent']];
+  if (type === 'people') return [['all', 'All'], ['recents', 'Recent'], ['attention', 'Need your attention'], ['new', 'New'], ['favorites', 'Favorites'], ['flagged', 'Flagged']];
+  return FIND_TABS;
+}
+function lensIds(type, lens){
+  if (type === 'plans') return PLANS.map(p => p.id);
+  if (type === 'collections') {
+    const cs = userCollections().slice();
+    if (lens === 'recents') cs.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    return cs.map(c => 'u:' + c.id);
+  }
+  const pool = typeRecords(type);
+  const inPool = new Set(pool.map(b => b.id));
+  switch (lens) {
+    case 'favorites': return favoriteIds().filter(id => inPool.has(id));
+    case 'flagged': return flaggedIds().filter(id => inPool.has(id));
+    case 'attention': return pool.filter(b => unseenItems(b).length > 0)
+      .sort((a, b2) => (unseenItems(b2).length - unseenItems(a).length) || dispName(a).localeCompare(dispName(b2))).map(b => b.id);
+    case 'new': return pool.slice(-12).reverse().map(b => b.id);
+    case 'system': return pool.filter(b => b.kind === 'root' || b.kind === 'meta' || b.repo === 'buddy-system').map(b => b.id);
+    case 'all': return pool.map(b => b.id);
+    default: return recentsIds().filter(id => inPool.has(id));
+  }
+}
+function orderedLensKeys(type){
+  const defs = lensDefs(type).map(d => d[0]);
+  const stored = type === 'buddies' ? S.findTabOrder : (type === 'people' ? S.findLensOrderPeople : null);
+  const out = [];
+  if (Array.isArray(stored)) for (const k of stored) if (defs.includes(k) && !out.includes(k)) out.push(k);
+  for (const k of defs) if (!out.includes(k)) out.push(k);
+  return out;
+}
+function ensureFindState(){
+  if (!Array.isArray(S.pins)) S.pins = [{ k: 'view', id: 'attention' }];
+  if (!S.findLensByType || typeof S.findLensByType !== 'object') S.findLensByType = {};
+  if (S.findType && FIND_TYPES.some(t => t[0] === S.findType)) findType = S.findType;
+}
+function pinResolvable(p){
+  if (!p) return false;
+  if (p.k === 'view') return FIND_TABS.some(t => t[0] === p.id);
+  if (p.k === 'collection') return !!storedCollection(p.id);
+  if (p.k === 'buddy') return !!byId[p.id];
+  if (p.k === 'plan') return PLANS.some(pl => pl.id === p.id);
+  return false;
+}
+function pinsList(){ ensureFindState(); return S.pins.filter(pinResolvable); }
+function isPinned(k, id){ return pinsList().some(p => p.k === k && p.id === id); }
+function setPinned(k, id, on){
+  ensureFindState();
+  S.pins = S.pins.filter(p => !(p.k === k && p.id === id));
+  if (on) S.pins.push({ k, id });
+  if (k === 'collection') { const c = storedCollection(id); if (c) { if (!c.pinned) c.pinned = {}; c.pinned.find = !!on; touchCollection(c); } }
+  save();
+}
+function collectionEntries(coll){
+  if (!coll) return [];
+  if (coll.kind !== 'stored') return findTabIds(coll.source).filter(id => byId[id]).map(id => ({ kind: 'buddy', b: byId[id] }));
+  return (coll.stored.ids || []).map(ref => ref.indexOf('c:') === 0
+    ? { kind: 'collection', c: storedCollection(ref.slice(2)) }
+    : { kind: 'buddy', b: byId[ref] }).filter(e => e.b || e.c);
+}
+function flattenCollectionBuddies(coll, seen){
+  if (!coll) return [];
+  seen = seen || new Set();
+  const out = [];
+  for (const e of collectionEntries(coll)) {
+    if (e.kind === 'buddy') { if (!out.includes(e.b.id)) out.push(e.b.id); }
+    else {
+      if (seen.has(e.c.id)) continue;
+      seen.add(e.c.id);
+      for (const id of flattenCollectionBuddies({ kind: 'stored', stored: e.c }, seen)) if (!out.includes(id)) out.push(id);
+    }
+  }
+  return out;
+}
+function collectionContains(aId, bId, seen){
+  const c = storedCollection(aId); if (!c) return false;
+  seen = seen || new Set(); if (seen.has(aId)) return false; seen.add(aId);
+  for (const ref of (c.ids || [])) {
+    if (ref === 'c:' + bId) return true;
+    if (ref.indexOf('c:') === 0 && collectionContains(ref.slice(2), bId, seen)) return true;
+  }
+  return false;
+}
+function pickExcludedCollections(forCid){
+  const ex = new Set();
+  if (forCid) {
+    ex.add(forCid);
+    for (const c of userCollections()) if (collectionContains(c.id, forCid)) ex.add(c.id);
+  }
+  return ex;
+}
+function collByPageId(pageId){
+  if (!pageId) return null;
+  if (pageId.indexOf('u:') === 0) { const c = storedCollection(pageId.slice(2)); return c ? { id: pageId, name: c.name, kind: 'stored', stored: c } : null; }
+  const t = FIND_TABS.find(([v]) => v === pageId);
+  return t ? { id: pageId, name: t[1], kind: 'computed', source: pageId } : null;
 }
 function findTabLabel(tab){
   if (tab.startsWith('u:')) { const c = findCollection(tab.slice(2)); return c ? c.name : 'Collection'; }
@@ -15278,11 +15429,11 @@ function findTabEmpty(tab){
     default: return 'No recent buddies yet.';
   }
 }
-function attentionBadgeHtml(){
+function attentionBadgeHtml(count){
   /* Dave 2026-12-30: the attention count's interim home after the
      header banner's removal - the total items waiting, on the tab
      that lists the buddies they belong to. */
-  const n = BUDDIES.reduce((sum, b) => sum + unseenItems(b).length, 0);
+  const n = (typeof count === 'number') ? count : BUDDIES.reduce((sum, b) => sum + unseenItems(b).length, 0);
   return n ? ' <span class="find-tab-badge">' + n + '</span>' : '';
 }
 function orderedFindTabKeys(){
@@ -15300,33 +15451,132 @@ function orderedFindTabKeys(){
   for (const k of [...builtins, ...users]) if (!out.includes(k)) out.push(k);
   return out;
 }
-function findTabsHtml(){
+function findTypesHtml(){
+  if (findMode !== 'browse') return '';
+  return '<div class="find-types" role="tablist" aria-label="Object types">'
+    + FIND_TYPES.map(([v, lab]) => '<button type="button" class="find-tab' + (findType === v ? ' sel' : '') + '" role="tab" aria-selected="' + (findType === v ? 'true' : 'false') + '" data-find-type="' + v + '">' + lab + '</button>').join('') + '</div>';
+}
+function lensRowHtml(){
+  const defs = lensDefs(findType);
+  const attnCount = (findType === 'buddies' || findType === 'people') ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
   const byKey = {};
-  for (const t of FIND_TABS) byKey[t[0]] = '<button type="button" class="find-tab' + (findTab === t[0] ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === t[0] ? 'true' : 'false') + '" data-find-tab="' + t[0] + '">' + t[1] + (t[0] === 'attention' ? attentionBadgeHtml() : '') + '</button>';
-  for (const c of userCollections()) {
-    if (c.pinned && c.pinned.find === false) continue;
-    const val = 'u:' + c.id;
-    const pill = '<button type="button" class="find-tab' + (findTab === val ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === val ? 'true' : 'false') + '" data-find-tab="' + val + '">' + escHtml(c.name) + '</button>';
-    byKey[val] = findMode !== 'browse' ? pill : '<span class="find-tabwrap">' + pill + '<button type="button" class="find-tab-gear" data-find-manage="' + c.id + '" title="Manage collection" aria-label="Manage ' + escHtml(c.name) + '">&#9881;</button></span>';
+  for (const [v, lab] of defs) byKey[v] = '<button type="button" class="find-tab' + (findTab === v ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === v ? 'true' : 'false') + '" data-find-tab="' + v + '">' + lab + (v === 'attention' ? attentionBadgeHtml(attnCount) : '') + '</button>';
+  let h = '<div class="find-tabs" role="tablist" aria-label="Views">'
+    + orderedLensKeys(findType).map(k => byKey[k] || '').join('');
+  if (findMode === 'browse') {
+    h += '<button type="button" class="find-tab" data-find-manage="" title="Manage collections and pins" aria-label="Manage collections and pins">&#9881;</button>';
+    if (findType === 'collections') h += '<button type="button" class="find-tab find-newtab" data-find-new aria-label="New collection">+ New collection</button>';
   }
-  let h = '<div class="find-tabs" role="tablist" aria-label="Buddy collections">'
-    + orderedFindTabKeys().map(k => byKey[k] || '').join('');
-  if (findMode === 'browse' && userCollections().length) h += '<button type="button" class="find-tab" data-find-manage="" title="Manage collections" aria-label="Manage collections">&#9881;</button>';
-  if (findMode === 'browse') h += '<button type="button" class="find-tab find-newtab" data-find-new aria-label="New collection">+ New collection</button>';
   return h + '</div>';
+}
+function pinGo(k, id){
+  if (k === 'view') {
+    if (!lensDefs(findType).some(d => d[0] === id)) { findType = 'buddies'; S.findType = 'buddies'; }
+    findTab = id;
+    ensureFindState();
+    S.findLensByType[findType] = id; save();
+    findMode = 'browse'; manageId = null;
+    renderFindMenu();
+    const fi = document.getElementById('find-input'); if (fi) fi.focus();
+    return;
+  }
+  if (k === 'collection') { closeFind(); openCollectionPage('u:' + id); return; }
+  if (k === 'plan') { closeFind(); S.sel = 'plan:' + id; save(); show('view:plans'); return; }
+  pickFindResult(id);
+}
+function setFindType(t){
+  if (!FIND_TYPES.some(x => x[0] === t)) return;
+  findType = t;
+  S.findType = t;
+  ensureFindState();
+  const remembered = S.findLensByType[t];
+  const defs = lensDefs(t).map(d => d[0]);
+  findTab = (remembered && defs.includes(remembered)) ? remembered : (t === 'buddies' || t === 'people' ? 'recents' : 'all');
+  if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; }
+  save();
+  renderFindMenu();
+  const fi = document.getElementById('find-input'); if (fi) fi.focus();
+}
+function pinChipHtml(p){
+  let ic = '', label = '', badge = '';
+  if (p.k === 'view') { const d = FIND_TABS.find(t => t[0] === p.id); label = d ? d[1] : p.id; ic = '&#128270;'; if (p.id === 'attention') { const n = BUDDIES.reduce((s2, b) => s2 + unseenItems(b).length, 0); if (n) badge = '<span class="find-pin-badge">' + n + '</span>'; } }
+  else if (p.k === 'collection') { const c = storedCollection(p.id); label = c ? c.name : p.id; ic = '&#129530;'; }
+  else if (p.k === 'buddy') { const b = byId[p.id]; label = b ? dispName(b) : p.id; ic = b ? escHtml(buddyDisplayIcon(b) || '•') : '•'; }
+  else if (p.k === 'plan') { const pl = PLANS.find(x => x.id === p.id); label = pl ? pl.name : p.id; ic = pl ? escHtml(pl.icon || '&#128196;') : '&#128196;'; }
+  return '<span class="find-pin"><button type="button" class="find-pin-go" data-pin-go data-pin-k="' + p.k + '" data-pin-id="' + escHtml(p.id) + '"><span aria-hidden="true">' + ic + '</span>' + escHtml(label) + badge + '</button>'
+    + '<button type="button" class="find-pin-x" data-pin-del data-pin-k="' + p.k + '" data-pin-id="' + escHtml(p.id) + '" title="Unpin" aria-label="Unpin ' + escHtml(label) + '">&#215;</button></span>';
+}
+function pinsRowHtml(){
+  if (findMode !== 'browse') return '';
+  const pins = pinsList();
+  if (!pins.length) return '';
+  return '<div class="find-pins" aria-label="Pinned">' + pins.map(pinChipHtml).join('') + '</div>';
+}
+function findHeadHtml(){
+  return '<div class="find-head">' + findTypesHtml() + lensRowHtml() + pinsRowHtml() + '</div>';
+}
+function findPlanRowHtml(p, words){
+  return '<div class="find-row" data-find-plan="' + p.id + '" role="option" tabindex="-1">'
+    + '<span class="find-row-ic" aria-hidden="true">' + escHtml(p.icon || '•') + '</span>'
+    + '<span class="find-row-tx"><span class="find-row-name">' + findHi(p.name, words) + '</span>'
+    + (p.status ? '<span class="find-row-sub">' + escHtml(p.status) + '</span>' : '') + '</span></div>';
+}
+function findCollRowHtml(c, words){
+  const n = collectionEntries({ kind: 'stored', stored: c }).length;
+  const isCur = S.view === 'collection' && S.collectionId === 'u:' + c.id;
+  return '<div class="find-row' + (isCur ? ' current' : '') + '" data-find-coll="' + c.id + '" role="option" tabindex="-1">'
+    + '<span class="find-row-ic" aria-hidden="true">&#129530;</span>'
+    + '<span class="find-row-tx"><span class="find-row-name">' + findHi(c.name, words) + '</span>'
+    + '<span class="find-row-sub">' + n + (n === 1 ? ' member' : ' members') + '</span></span>'
+    + '<button type="button" class="find-add" data-find-manage="' + c.id + '" title="Manage collection" aria-label="Manage ' + escHtml(c.name) + '">&#9881;</button></div>';
+}
+function findPickCollRowHtml(c, picked){
+  return '<div class="find-row' + (picked ? ' picked' : ' pick') + '" data-pick-coll="' + c.id + '" role="option" tabindex="-1">'
+    + '<span class="find-check" aria-hidden="true">&#10003;</span>'
+    + '<span class="find-row-ic" aria-hidden="true">&#129530;</span>'
+    + '<span class="find-row-tx"><span class="find-row-name">' + escHtml(c.name) + '</span>'
+    + '<span class="find-row-sub">Collection &#183; ' + collectionEntries({ kind: 'stored', stored: c }).length + ' members</span></span></div>';
 }
 function pickBarHtml(){
   const n = pickSet.size;
-  return '<div class="find-pickhint">' + (pickEditId ? 'Edit collection - tap buddies to add or remove them.' : 'New collection - tap buddies to pick them, from any tab.') + '</div>'
+  return '<div class="find-pickhint">' + (pickEditId ? 'Edit collection - tap buddies and collections to add or remove them.' : 'New collection - tap buddies and collections to pick them, from any tab.') + '</div>'
     + '<div class="find-pickbar"><input type="text" id="find-coll-name" placeholder="Collection name (optional)" value="' + escHtml(pickNameDraft) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">'
     + '<span class="find-pickcount">' + (n ? n + (n === 1 ? ' picked' : ' picked') : 'Pick at least one buddy') + '</span>'
     + '<button type="button" class="find-pickbtn" data-pick-act="save"' + (n ? '' : ' disabled') + '>Save</button>'
     + '<button type="button" class="find-pickbtn ghost" data-pick-act="cancel">Cancel</button></div>';
 }
+function manageHubHtml(){
+  const colls = userCollections();
+  let h = '<div class="find-manage"><div class="find-manage-name">Collections & pins</div>'
+    + '<div class="find-manage-sub">Stored collections, and the quick row of pinned objects at the top of this panel.</div>';
+  h += '<div class="find-docgroup">Collections</div>';
+  if (!colls.length) h += '<div class="find-manage-row">No collections yet. Switch to the Collections tab and tap + New collection.</div>';
+  for (const c of colls) {
+    h += '<div class="find-manage-row"><span>&#129530; ' + escHtml(c.name) + ' &#183; ' + collectionEntries({ kind: 'stored', stored: c }).length + ' members</span>'
+      + '<span class="find-manage-btns"><button type="button" class="find-pickbtn" data-coll-open-page="' + c.id + '">Open page</button>'
+      + '<button type="button" class="find-pickbtn ghost" data-manage-open="' + c.id + '">Manage</button></span></div>';
+  }
+  h += '<div class="find-docgroup">Quick row pins &#183; metadata views</div>';
+  for (const [v, lab] of FIND_TABS) {
+    h += '<div class="find-manage-row"><span>' + lab + '</span><button type="button" class="find-pickbtn' + (isPinned('view', v) ? '' : ' ghost') + '" data-pin-toggle="view:' + v + '">' + (isPinned('view', v) ? 'Pinned &#10003;' : 'Pin') + '</button></div>';
+  }
+  if (colls.length) {
+    h += '<div class="find-docgroup">Quick row pins &#183; collections</div>';
+    for (const c of colls) {
+      h += '<div class="find-manage-row"><span>&#129530; ' + escHtml(c.name) + '</span><button type="button" class="find-pickbtn' + (isPinned('collection', c.id) ? '' : ' ghost') + '" data-pin-toggle="collection:' + c.id + '">' + (isPinned('collection', c.id) ? 'Pinned &#10003;' : 'Pin') + '</button></div>';
+    }
+  }
+  h += '<div class="find-docgroup">Quick row pins &#183; business plans</div>';
+  for (const p of PLANS) {
+    h += '<div class="find-manage-row"><span>' + escHtml(p.icon || '') + ' ' + escHtml(p.name) + '</span><button type="button" class="find-pickbtn' + (isPinned('plan', p.id) ? '' : ' ghost') + '" data-pin-toggle="plan:' + p.id + '">' + (isPinned('plan', p.id) ? 'Pinned &#10003;' : 'Pin') + '</button></div>';
+  }
+  h += '<div class="find-manage-btns"><button type="button" class="find-pickbtn ghost" data-manage-act="back">Back</button></div>';
+  return h + '</div>';
+}
 function manageHtml(){
-  const c = findCollection(manageId); if (!c) return '';
+  const c = findCollection(manageId); if (!c) return manageHubHtml();
   let h = '<div class="find-manage"><div class="find-manage-name">' + escHtml(c.name) + '</div>'
-    + '<div class="find-manage-sub">' + c.ids.filter(id => byId[id]).length + (c.ids.length === 1 ? ' buddy' : ' buddies') + '</div>';
+    + '<div class="find-manage-sub">' + collectionEntries({ kind: 'stored', stored: c }).length + (collectionEntries({ kind: 'stored', stored: c }).length === 1 ? ' member' : ' members') + '</div>';
   if (manageConfirm) {
     h += '<div class="find-manage-row">Delete this collection? The buddies themselves are not touched.</div>'
       + '<div class="find-manage-btns"><button type="button" class="find-pickbtn danger" data-manage-act="delete-yes">Delete</button>'
@@ -15339,7 +15589,7 @@ function manageHtml(){
       + '<button type="button" class="find-pickbtn danger-ghost" data-manage-act="delete">Delete</button>'
       + '<button type="button" class="find-pickbtn ghost" data-manage-act="back">Back</button></div>'
       + '<div class="find-manage-btns">'
-      + '<button type="button" class="find-pickbtn" data-manage-act="pin-find">' + (c.pinned && c.pinned.find ? 'Pinned in Find ✓' : 'Pin in Find panel') + '</button>'
+      + '<button type="button" class="find-pickbtn" data-manage-act="pin-find">' + (c.pinned && c.pinned.find ? 'Pinned in Find quick row ✓' : 'Pin in Find quick row') + '</button>'
       + '<button type="button" class="find-pickbtn" data-manage-act="pin-sidebar">' + (c.pinned && c.pinned.sidebar ? 'Pinned in sidebar ✓' : 'Pin in sidebar') + '</button></div>';
   }
   return h + '</div>';
@@ -15348,7 +15598,7 @@ function startPick(editId, focusName){
   findMode = 'pick'; manageId = null; manageConfirm = false;
   pickEditId = editId || null;
   const c = editId ? findCollection(editId) : null;
-  pickSet = new Set(c ? c.ids.filter(id => byId[id]) : []);
+  pickSet = new Set(c ? (c.ids || []).slice() : []);
   pickNameDraft = c ? c.name : '';
   renderFindMenu();
   const ni = document.getElementById('find-coll-name');
@@ -15369,7 +15619,8 @@ function autoCollectionName(){
 function savePick(){
   if (!pickSet.size) return;
   const name = (pickNameDraft || '').trim() || autoCollectionName();
-  const ids = BUDDIES.filter(b => pickSet.has(b.id)).map(b => b.id);
+  const ids = BUDDIES.filter(b => pickSet.has(b.id)).map(b => b.id)
+    .concat(userCollections().filter(c => pickSet.has('c:' + c.id)).map(c => 'c:' + c.id));
   let cid;
   if (pickEditId) {
     const c = findCollection(pickEditId);
@@ -15383,32 +15634,31 @@ function savePick(){
   }
   save();
   findMode = 'browse'; pickEditId = null;
-  findTab = 'u:' + cid;
+  findType = 'collections'; findTab = 'all'; S.findType = 'collections';
   renderFindMenu();
   const fi = document.getElementById('find-input'); if (fi) fi.focus();
 }
 function openManage(cid){
-  findMode = 'manage'; manageId = cid; manageConfirm = false;
-  findTab = 'u:' + cid;
+  findMode = 'manage'; manageId = cid || null; manageConfirm = false;
   renderFindMenu();
   const fi = document.getElementById('find-input'); if (fi) fi.focus();
 }
 function manageAction(act){
   if (act === 'open') { const cid = manageId; closeFind(); openCollectionPage('u:' + cid); return; }
-  if (act === 'pin-find') { const c = findCollection(manageId); if (c) { if (!c.pinned) c.pinned = { find: true, sidebar: false }; c.pinned.find = !c.pinned.find; if (!c.pinned.find && findTab === 'u:' + c.id) findTab = 'recents'; touchCollection(c); save(); } renderFindMenu(); return; }
+  if (act === 'pin-find') { setPinned('collection', manageId, !isPinned('collection', manageId)); renderFindMenu(); return; }
   if (act === 'pin-sidebar') { const c = findCollection(manageId); if (c) { if (!c.pinned) c.pinned = { find: true, sidebar: false }; c.pinned.sidebar = !c.pinned.sidebar; touchCollection(c); save(); renderNav(); } renderFindMenu(); return; }
   if (act === 'rename') { startPick(manageId, true); return; }
   if (act === 'edit') { startPick(manageId, false); return; }
   if (act === 'delete') { manageConfirm = true; renderFindMenu(); return; }
   if (act === 'delete-yes') {
     const cid = manageId;
+    setPinned('collection', cid, false);
     S.collections = userCollections().filter(c => c.id !== cid);
     if (!S.collectionsDeleted || typeof S.collectionsDeleted !== 'object') S.collectionsDeleted = {};
     S.collectionsDeleted[cid] = Date.now();
     save();
     scheduleCollectionsPush();
     findMode = 'browse'; manageId = null; manageConfirm = false;
-    if (findTab === 'u:' + cid) findTab = 'recents';
     renderFindMenu();
     const fi = document.getElementById('find-input'); if (fi) fi.focus();
     return;
@@ -15454,7 +15704,7 @@ function currentCollection(){
 }
 function collectionMembers(coll){
   if (!coll) return [];
-  return coll.kind === 'stored' ? (coll.stored.ids || []).filter(x => byId[x]) : findTabIds(coll.source);
+  return coll.kind === 'stored' ? flattenCollectionBuddies(coll) : findTabIds(coll.source);
 }
 function collectionDisplayOf(coll){
   return coll.kind === 'stored' ? (coll.stored.display || 'quilt') : ((S.collectionDisplay || {})[coll.source] || 'list');
@@ -15676,15 +15926,33 @@ function collMiniHtml(b){
     + '<iframe src="' + escHtml(url) + '" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>'
     + '<span class="coll-mini-label">' + escHtml(b.icon || '') + ' ' + escHtml(dispName(b)) + '</span></div>';
 }
+function subCollTileHtml(c){
+  const entries = collectionEntries({ kind: 'stored', stored: c });
+  const buds = flattenCollectionBuddies({ kind: 'stored', stored: c }).length;
+  return '<button type="button" class="coll-tile coll-subtile" data-coll-open-coll="' + c.id + '">'
+    + '<span class="coll-tile-ic" aria-hidden="true">&#129530;</span>'
+    + '<span class="coll-tile-name">' + escHtml(c.name) + '</span>'
+    + '<span class="coll-tile-tag">Collection</span>'
+    + '<span class="coll-tile-meta">' + entries.length + (entries.length === 1 ? ' member' : ' members') + ' &#183; ' + buds + (buds === 1 ? ' buddy' : ' buddies') + ' incl. nested</span></button>';
+}
+function subCollRowHtml(c){
+  const buds = flattenCollectionBuddies({ kind: 'stored', stored: c }).length;
+  return '<button type="button" class="coll-row" data-coll-open-coll="' + c.id + '">'
+    + '<span class="coll-row-ic" aria-hidden="true">&#129530;</span>'
+    + '<span class="coll-row-tx"><span class="coll-row-name">' + escHtml(c.name) + '</span>'
+    + '<span class="coll-row-sub">Collection &#183; ' + buds + (buds === 1 ? ' buddy' : ' buddies') + ' incl. nested</span></span></button>';
+}
 function renderCollectionPage(){
   const sec = document.getElementById('view-collection'); if (!sec) return;
   migrateCollections();
   const coll = currentCollection();
   if (!coll) { sec.innerHTML = '<div class="coll-wrap"><p class="fineprint">That collection no longer exists.</p></div>'; return; }
   const ids = collectionMembers(coll);
+  const entries = collectionEntries(coll);
+  const subCount = entries.filter(e => e.kind === 'collection').length;
   const mode = collectionDisplayOf(coll);
   let h = '<div class="coll-wrap"><div class="coll-head"><h2>' + escHtml(coll.name) + '</h2>'
-    + '<p class="coll-sub">' + ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + (coll.kind === 'computed' ? ' \u00b7 Built-in collection - membership updates itself' : ' \u00b7 Your collection') + '</p>'
+    + '<p class="coll-sub">' + (coll.kind === 'stored' ? entries.length + (entries.length === 1 ? ' member' : ' members') + (subCount ? ' \u00b7 ' + ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + ' incl. nested' : '') + ' \u00b7 Your collection' : ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + ' \u00b7 Built-in collection - membership updates itself') + '</p>'
     + '<div class="coll-bar"><span class="coll-modes" role="group" aria-label="Display mode">'
     + [['quilt', 'Quilt'], ['list', 'List'], ['mini', 'Mini views']].map(([m, lab]) => '<button type="button" data-coll-mode="' + m + '"' + (mode === m ? ' class="on"' : '') + '>' + lab + '</button>').join('')
     + '</span>';
@@ -15693,15 +15961,15 @@ function renderCollectionPage(){
     h += '<span class="coll-actions">'
       + '<button type="button" data-coll-act="edit">Edit members</button>'
       + '<button type="button" data-coll-act="rename">Rename</button>'
-      + '<button type="button" data-coll-act="pin-find">' + (c.pinned.find ? 'Pinned in Find \u2713' : 'Pin in Find') + '</button>'
+      + '<button type="button" data-coll-act="pin-find">' + (c.pinned.find ? 'Pinned in Find quick row \u2713' : 'Pin in Find quick row') + '</button>'
       + '<button type="button" data-coll-act="pin-sidebar">' + (c.pinned.sidebar ? 'Pinned in sidebar \u2713' : 'Pin in sidebar') + '</button>'
       + '<button type="button" data-coll-act="delete">Delete</button></span>';
   }
   h += '</div></div>';
-  if (!ids.length) h += '<p class="fineprint">No buddies in this collection yet.' + (coll.kind === 'stored' ? ' Use Edit members to add some.' : '') + '</p>';
-  else if (mode === 'quilt') h += '<div class="coll-quilt">' + ids.map(id => collTileHtml(byId[id])).join('') + '</div>';
-  else if (mode === 'mini') h += '<div class="coll-minis">' + ids.map(id => collMiniHtml(byId[id])).join('') + '</div>';
-  else h += '<div class="coll-list">' + ids.map(id => collRowHtml(byId[id])).join('') + '</div>';
+  if (!entries.length) h += '<p class="fineprint">Nothing in this collection yet.' + (coll.kind === 'stored' ? ' Use Edit members to add buddies or collections.' : '') + '</p>';
+  else if (mode === 'quilt') h += '<div class="coll-quilt">' + entries.map(e => e.kind === 'buddy' ? collTileHtml(e.b) : subCollTileHtml(e.c)).join('') + '</div>';
+  else if (mode === 'mini') h += '<div class="coll-minis">' + entries.map(e => e.kind === 'buddy' ? collMiniHtml(e.b) : subCollTileHtml(e.c)).join('') + '</div>';
+  else h += '<div class="coll-list">' + entries.map(e => e.kind === 'buddy' ? collRowHtml(e.b) : subCollRowHtml(e.c)).join('') + '</div>';
   sec.innerHTML = h + '</div>';
   fillPanels(sec);
   if (!sec.dataset.init) {
@@ -15709,6 +15977,8 @@ function renderCollectionPage(){
     sec.addEventListener('click', e => {
       const mb = e.target.closest('[data-coll-mode]');
       if (mb) { const c2 = currentCollection(); if (c2) setCollectionDisplay(c2, mb.getAttribute('data-coll-mode')); return; }
+      const oc = e.target.closest('[data-coll-open-coll]');
+      if (oc) { openCollectionPage('u:' + oc.getAttribute('data-coll-open-coll')); return; }
       const ob = e.target.closest('[data-coll-open]');
       if (ob) { pickFindResult(ob.getAttribute('data-coll-open')); return; }
       const ab = e.target.closest('[data-coll-act]');
@@ -15717,7 +15987,7 @@ function renderCollectionPage(){
         const act = ab.getAttribute('data-coll-act'), c = c2.stored;
         if (act === 'edit') { if (findStartPick) { openFind(); findStartPick(c.id); } }
         else if (act === 'rename' || act === 'delete') { if (findOpenManage) findOpenManage(c.id); }
-        else if (act === 'pin-find') { c.pinned.find = !c.pinned.find; save(); renderCollectionPage(); }
+        else if (act === 'pin-find') { setPinned('collection', c.id, !isPinned('collection', c.id)); renderCollectionPage(); }
         else if (act === 'pin-sidebar') { c.pinned.sidebar = !c.pinned.sidebar; touchCollection(c); save(); renderCollectionPage(); renderNav(); }
       }
     });
@@ -15772,24 +16042,52 @@ function afterFindTabsRender(menu){
   updateFindTabsFade();
 }
 function renderFindMenu(){
-
   const menu = document.getElementById('find-menu'); if (!menu) return;
   closeAddMenu();
+  ensureFindState();
   const input = document.getElementById('find-input');
   const q = input ? input.value : '';
   const words = (q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const clear = document.getElementById('find-clear'); if (clear) clear.hidden = !q;
-  let body = findTabsHtml();
+  let body = findHeadHtml();
   if (findMode === 'manage') { menu.innerHTML = body + manageHtml(); afterFindTabsRender(menu); return; }
-  if (findMode === 'pick') body += pickBarHtml();
-  let ids = findTabIds(findTab).filter(id => byId[id]);
+  if (findMode === 'pick') {
+    body += pickBarHtml();
+    const ex = pickExcludedCollections(pickEditId);
+    const colls = userCollections().filter(c => !ex.has(c.id) && (!words.length || c.name.toLowerCase().includes(q.trim().toLowerCase())));
+    if (colls.length) body += '<div class="find-docgroup">Collections</div>' + colls.map(c => findPickCollRowHtml(c, pickSet.has('c:' + c.id))).join('');
+    let pids = findTabIds(findTab).filter(id => byId[id]);
+    if (words.length) pids = pids.filter(id => buddyMatchesQuery(byId[id], q));
+    if (pids.length) body += pids.map(id => findRowHtml(byId[id], words, pickSet.has(id))).join('');
+    else if (!colls.length) body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
+    menu.innerHTML = body;
+    afterFindTabsRender(menu);
+    return;
+  }
+  if (findType === 'plans') {
+    let ps = PLANS.slice();
+    if (words.length) ps = ps.filter(p => (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q.trim().toLowerCase()));
+    body += ps.length ? ps.map(p => findPlanRowHtml(p, words)).join('') : '<div class="find-empty">No business plans match.</div>';
+    menu.innerHTML = body;
+    afterFindTabsRender(menu);
+    return;
+  }
+  if (findType === 'collections') {
+    let cs = lensIds('collections', findTab).map(r => storedCollection(r.slice(2))).filter(Boolean);
+    if (words.length) cs = cs.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase()));
+    body += cs.length ? cs.map(c => findCollRowHtml(c, words)).join('') : '<div class="find-empty">' + (words.length ? 'No collection matches \'' + escHtml(q.trim()) + '\'.' : 'No collections yet. Use + New collection to make one.') + '</div>';
+    menu.innerHTML = body;
+    afterFindTabsRender(menu);
+    return;
+  }
+  let ids = lensIds(findType, findTab).filter(id => byId[id]);
   if (words.length) ids = ids.filter(id => buddyMatchesQuery(byId[id], q));
-  else if (findTab === 'recents' && findMode === 'browse') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
+  else if (findTab === 'recents') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
   else ids = ids.slice(0, 30);
   let docHtml = '';
-  if (findMode === 'browse' && words.length) { const dm = findDocMatches(words); if (dm.length) docHtml = '<div class="find-docgroup">Documents</div>' + findDocRowsHtml(dm, words); }
-  else if (findMode === 'browse' && findTab === 'system') docHtml = findDocRowsHtml(SYS_VIEWS, words);
-  if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, findMode === 'pick' ? pickSet.has(id) : null)).join('');
+  if (findType === 'buddies' && words.length) { const dm = findDocMatches(words); if (dm.length) docHtml = '<div class="find-docgroup">Documents</div>' + findDocRowsHtml(dm, words); }
+  else if (findType === 'buddies' && findTab === 'system') docHtml = findDocRowsHtml(SYS_VIEWS, words);
+  if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, null)).join('');
   /* Dave 2026-12-30: a filtered dead end offers the way out - the
      Add button carries the typed term into the new-buddy flow as
      the prefilled name. The unfiltered empty below keeps its own
@@ -15829,22 +16127,28 @@ function positionFind(){
    2026-12-30): the collection being navigated, when the current
    buddy is actually in it - a collection's front page first, then
    the navigation context. Recent is only the no-context default. */
-function findInitialTab(){
+function findInitialState(){
   const cur = projectId();
-  const candidates = [];
-  if (S.view === 'collection' && S.collectionId) candidates.push(S.collectionId);
-  if (navCtx && navCtx.tab) candidates.push(navCtx.tab);
-  for (const tab of candidates) {
-    if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); if (c && (!c.pinned || c.pinned.find !== false) && (c.ids || []).includes(cur)) return tab; }
-    else if (FIND_TABS.some(t => t[0] === tab) && findTabIds(tab).includes(cur)) return tab;
+  if (navCtx) {
+    const ids = navCollectionIds();
+    if (ids && ids.includes(cur)) {
+      if (navCtx.type) return { type: navCtx.type, lens: navCtx.lens || 'recents' };
+      if (navCtx.collection) return { type: 'collections', lens: 'all' };
+    }
   }
-  return 'recents';
+  if (S.view === 'collection' && S.collectionId) return { type: 'collections', lens: 'all' };
+  ensureFindState();
+  const t = findType;
+  const remembered = S.findLensByType[t];
+  const defs = lensDefs(t).map(d => d[0]);
+  return { type: t, lens: (remembered && defs.includes(remembered)) ? remembered : (t === 'buddies' || t === 'people' ? 'recents' : 'all') };
 }
 function openFind(){
   closeRailViewPop(); closeRecentsPop(); closeCollPop();
   positionFind();
   document.body.classList.add('find-open');
-  findTab = findInitialTab();
+  const initState = findInitialState();
+  findType = initState.type; findTab = initState.lens;
   findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null;
   renderFindMenu();
   const curRow = document.querySelector('#find-menu .find-row.current');
@@ -15893,8 +16197,8 @@ function pickFindResult(id){
   /* The context is read before the panel closes: a pick from the
      find panel belongs to the tab it was picked on; a pick from a
      collection's front-page tile belongs to that collection. */
-  const ctxTab = document.body.classList.contains('find-open') ? findTab
-    : (S.view === 'collection' && S.collectionId) ? S.collectionId : null;
+  const ctx = document.body.classList.contains('find-open') ? { type: findType, lens: findTab }
+    : (S.view === 'collection' && S.collectionId) ? { collection: S.collectionId } : null;
   closeFind();
   if (!byId[id]) return;
   /* One landing everywhere: the found buddy's homepage, docks closed. */
@@ -15902,7 +16206,7 @@ function pickFindResult(id){
   const vb = document.getElementById('view-buddy');
   if (vb && vb.classList.contains('active') && (vb.classList.contains('panel') || vb.classList.contains('sheet'))) closeDetail();
   selectBuddy(id);
-  navCtx = ctxTab ? { tab: ctxTab } : null;
+  navCtx = ctx;
   if (S.view !== 'project') show('view:project', false); else renderProjectView();
 }
 function initFind(){
@@ -15989,6 +16293,7 @@ function initFind(){
     if (e.button !== undefined && e.button > 0) return;
     if (e.target.closest('[data-find-manage], [data-find-new]')) return;
     const btn = e.target.closest('[data-find-tab]'); if (!btn) return;
+    if (findType !== 'buddies' && findType !== 'people') return;
     findDrag = { unit: btn.closest('.find-tabwrap') || btn, x: e.clientX, y: e.clientY, pid: e.pointerId, moved: false };
   });
   menu.addEventListener('pointermove', e => {
@@ -16019,8 +16324,9 @@ function initFind(){
     if (!commit || !d.moved) return;
     const strip = d.unit.parentElement; if (!strip) return;
     const keys = findUnits(strip).map(unitKey).filter(Boolean);
-    const rest = orderedFindTabKeys().filter(k => !keys.includes(k));
-    S.findTabOrder = keys.concat(rest); save();
+    const rest = orderedLensKeys(findType).filter(k => !keys.includes(k));
+    if (findType === 'people') S.findLensOrderPeople = keys.concat(rest); else S.findTabOrder = keys.concat(rest);
+    save();
     findDragSwallow = true;
     renderFindMenu();
   };
@@ -16041,8 +16347,26 @@ function initFind(){
     if (mact) { manageAction(mact.getAttribute('data-manage-act')); return; }
     const pk = e.target.closest('[data-pick-act]');
     if (pk) { if (pk.getAttribute('data-pick-act') === 'save') savePick(); else { findMode = 'browse'; pickEditId = null; renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); } return; }
+    const pdel = e.target.closest('[data-pin-del]');
+    if (pdel) { setPinned(pdel.getAttribute('data-pin-k'), pdel.getAttribute('data-pin-id'), false); renderFindMenu(); return; }
+    const pgo = e.target.closest('[data-pin-go]');
+    if (pgo) { pinGo(pgo.getAttribute('data-pin-k'), pgo.getAttribute('data-pin-id')); return; }
+    const ptg = e.target.closest('[data-pin-toggle]');
+    if (ptg) { const kv = ptg.getAttribute('data-pin-toggle').split(/:(.+)/); setPinned(kv[0], kv[1], !isPinned(kv[0], kv[1])); renderFindMenu(); return; }
+    const mop = e.target.closest('[data-manage-open]');
+    if (mop) { openManage(mop.getAttribute('data-manage-open')); return; }
+    const cop = e.target.closest('[data-coll-open-page]');
+    if (cop) { const cid2 = cop.getAttribute('data-coll-open-page'); closeFind(); openCollectionPage('u:' + cid2); return; }
+    const typ = e.target.closest('[data-find-type]');
+    if (typ) { setFindType(typ.getAttribute('data-find-type')); return; }
+    const crow = e.target.closest('[data-find-coll]');
+    if (crow) { const cid3 = crow.getAttribute('data-find-coll'); closeFind(); openCollectionPage('u:' + cid3); return; }
+    const prow = e.target.closest('[data-find-plan]');
+    if (prow) { pinGo('plan', prow.getAttribute('data-find-plan')); return; }
+    const pcr = e.target.closest('[data-pick-coll]');
+    if (pcr) { togglePick('c:' + pcr.getAttribute('data-pick-coll')); return; }
     const tab = e.target.closest('[data-find-tab]');
-    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
+    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); ensureFindState(); S.findLensByType[findType] = findTab; save(); renderFindMenu(); const fi = document.getElementById('find-input'); if (fi) fi.focus(); return; }
     const vrow = e.target.closest('[data-find-view]');
     if (vrow) { if (findMode === 'browse') openFindView(vrow.getAttribute('data-find-view')); return; }
     const row = e.target.closest('[data-find-buddy]');
