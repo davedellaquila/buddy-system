@@ -3417,6 +3417,9 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .fam-count{color:var(--muted);font-size:.75rem}
 .fam-new{border-top:1px solid var(--border);border-radius:0 0 8px 8px;margin-top:4px;padding-top:9px;color:var(--accent)}
 .fam-empty{padding:8px 10px;color:var(--muted);font-size:.85rem}
+.fam-newform{display:flex;gap:6px;align-items:center;border-top:1px solid var(--border);margin-top:4px;padding:9px 4px 4px}
+.fam-newform input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text)}
+.fam-newgo{flex:none;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--wash);color:var(--accent);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
 .find-row:focus::after{content:'\21B5';margin-left:12px;color:var(--muted);font-size:.875rem;flex:0 0 auto}
 .find-row-ic{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--hover);display:flex;align-items:center;justify-content:center;font-size:1.125rem}
 .find-row-tx{display:flex;flex-direction:column;min-width:0;flex:1}
@@ -16573,8 +16576,10 @@ async function syncCollections(){
    appear as targets, and Favorites keeps its own star. A collection
    the object already belongs to carries a checkmark; tapping a
    checked one removes the object, so the one control adds, removes,
-   and shows where an object lives. "New collection..." at the end
-   creates one with the object as its first member. The menu
+   and shows where an object lives. "Add new collection" at the
+   bottom (Dave 2026-12-31) asks for a name in place - the field
+   opens prefilled with the next auto name - and creates the
+   collection with the object as its first member. The menu
    confirms in place (it re-renders its own checkmarks and stays
    open); an outside tap dismisses it, and Esc dismisses it before
    the panel's own Esc. Pick mode is untouched: the control is for
@@ -16589,22 +16594,24 @@ function closeAddMenu(){
   document.removeEventListener('pointerdown', addMenuOutside, true);
 }
 function addMenuOutside(e){ if (addMenuEl && !addMenuEl.contains(e.target) && !e.target.closest('[data-add-to]')) closeAddMenu(); }
-function addMenuHtml(objId){
+function addMenuHtml(objId, naming){
   const rows = userCollections().filter(c => c.id !== objId).map(c => {
     const member = (c.ids || []).includes(objId);
     return '<button type="button" class="fam-row" data-add-target="' + c.id + '" role="menuitemcheckbox" aria-checked="' + member + '"><span class="fam-check" aria-hidden="true">' + (member ? '&#10003;' : '') + '</span><span class="fam-name">' + escHtml(c.name) + '</span><span class="fam-count">' + (c.ids || []).length + '</span></button>';
   }).join('');
+  if (naming) return (rows || '<div class="fam-empty">No collections yet</div>')
+    + '<span class="fam-newform"><input id="fam-newname" type="text" value="' + escHtml(autoCollectionName()) + '" aria-label="Name the new collection" autocomplete="off"><button type="button" class="fam-newgo" data-add-new-go>Add</button></span>';
   return (rows || '<div class="fam-empty">No collections yet</div>')
-    + '<button type="button" class="fam-row fam-new" data-add-target="__new" role="menuitem"><span class="fam-check" aria-hidden="true">+</span><span class="fam-name">New collection\u2026</span></button>';
+    + '<button type="button" class="fam-row fam-new" data-add-target="__new" role="menuitem"><span class="fam-check" aria-hidden="true">+</span><span class="fam-name">Add new collection</span></button>';
+}
+function createCollectionWith(objId, name){
+  if (!Array.isArray(S.collections)) S.collections = [];
+  const nm = (name || '').trim() || autoCollectionName();
+  S.collections.push({ id: 'c' + Date.now().toString(36), name: nm, ids: [objId], kind: 'stored', display: 'quilt', pinned: { find: true, sidebar: false }, created: Date.now(), updated: Date.now() });
+  save(); scheduleCollectionsPush();
+  try { renderNav(); } catch (e) {}
 }
 function toggleAddToCollection(objId, target){
-  if (target === '__new') {
-    if (!Array.isArray(S.collections)) S.collections = [];
-    S.collections.push({ id: 'c' + Date.now().toString(36), name: autoCollectionName(), ids: [objId], kind: 'stored', display: 'quilt', pinned: { find: true, sidebar: false }, created: Date.now(), updated: Date.now() });
-    save(); scheduleCollectionsPush();
-    try { renderNav(); } catch (e) {}
-    return;
-  }
   const c = findCollection(target); if (!c) return;
   if (!Array.isArray(c.ids)) c.ids = [];
   if (c.ids.includes(objId)) c.ids = c.ids.filter(x => x !== objId); else c.ids.push(objId);
@@ -16623,9 +16630,32 @@ function openAddMenu(objId, anchor){
   el.style.top = (r.bottom + 6) + 'px';
   if (r.bottom + 6 + el.offsetHeight > window.innerHeight - 8) el.style.top = Math.max(8, r.top - 6 - el.offsetHeight) + 'px';
   el.addEventListener('click', e => {
+    const go = e.target.closest('[data-add-new-go]');
+    if (go) {
+      const inp = el.querySelector('#fam-newname');
+      createCollectionWith(objId, inp ? inp.value : '');
+      delete el.dataset.naming;
+      el.innerHTML = addMenuHtml(objId);
+      return;
+    }
     const t = e.target.closest('[data-add-target]'); if (!t) return;
+    if (t.getAttribute('data-add-target') === '__new') {
+      el.dataset.naming = '1';
+      el.innerHTML = addMenuHtml(objId, true);
+      const inp = el.querySelector('#fam-newname');
+      if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
     toggleAddToCollection(objId, t.getAttribute('data-add-target'));
     el.innerHTML = addMenuHtml(objId);
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target && e.target.id === 'fam-newname') {
+      e.preventDefault();
+      createCollectionWith(objId, e.target.value);
+      delete el.dataset.naming;
+      el.innerHTML = addMenuHtml(objId);
+    }
   });
   addMenuEl = el;
   document.addEventListener('pointerdown', addMenuOutside, true);
@@ -17354,7 +17384,7 @@ function initFind(){
   scrim.addEventListener('click', closeFind);
   window.addEventListener('resize', () => { if (isFindOpen()) positionFind(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isFindOpen()) { e.preventDefault(); e.stopPropagation(); if (addMenuEl) { closeAddMenu(); return; } if (findMode !== 'browse') { findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null; renderFindMenu(); } else closeFind(); }
+    if (e.key === 'Escape' && isFindOpen()) { e.preventDefault(); e.stopPropagation(); if (addMenuEl) { if (addMenuEl.dataset.naming) { delete addMenuEl.dataset.naming; addMenuEl.innerHTML = addMenuHtml(addMenuEl.dataset.obj); } else closeAddMenu(); return; } if (findMode !== 'browse') { findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null; renderFindMenu(); } else closeFind(); }
   }, true);
 }
 function isDrawerNav(){ return window.matchMedia('(max-width:639px)').matches; }
