@@ -389,6 +389,12 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
    The band paints the page background (no more stat cards striking
    through the pills) and a soft fade tails off below it. */
 #canvas-bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(to bottom,var(--bg),transparent);pointer-events:none}
+/* Dave 2026-12-30: one height for the whole header set - the Dump pill,
+   the segmented units, the Tip Jar pill and the info button all sit at
+   36px with their tops aligned, so the row reads as one control set. */
+#canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:36px;box-sizing:border-box}
+#canvas-bar .cb-seg{align-items:stretch}
+#canvas-bar .cb-segbtn{height:100%}
 /* Dave 2026-12-30: spacing to the right of the info icon - homepage mode
    zeroes #main's padding (the framed page runs full-bleed), which left
    the bar's right cluster flush against the view's right edge on his
