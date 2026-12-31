@@ -481,6 +481,8 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
    removed it from the main view the same day, first to a single
    current-view pill, then out altogether; switching lives in the rail's
    current-view disc popover and the sidebar's Views section. */
+/* Dave 2026-12-31: a long press on a shell control must open its menu and nothing else - iOS was also selecting the Back button's text and showing its Copy/Look Up callout over the Recents menu. No text selection, no touch callout, on every header pill and floating control. */
+.cb-pill, #float-hpnav button, #sb-gear, #hp-nav button, #new-buddy-fab{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cb-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:.875rem;font-weight:600;padding:7px 14px;cursor:pointer;border-radius:999px;box-shadow:0 2px 14px var(--shadow);white-space:nowrap}
 .cb-attn{display:inline-flex;align-items:center;background:var(--amber-bg);color:var(--amber-tx);border:1px solid var(--amber-bd);border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
 .cb-frontpill{margin-left:2px}
