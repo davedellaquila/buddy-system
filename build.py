@@ -4088,7 +4088,7 @@ let hpShowHomeId = null;
    on the homepage. (Dave 2026-10-20) */
 function attnSeen(bid, a){
   if (!a) return false;
-  if (a.cleared || a.later || a.dropped) return true; /* registry disposition stamps — cleared (Done) 2026-11-19, later/dropped 2026-11-20: durable, every surface */
+  if (a.cleared || a.later || a.dropped || a.answered) return true; /* registry disposition stamps — cleared (Done) 2026-11-19, later/dropped 2026-11-20: durable, every surface */
   if (S.seen && S.seen[a.id]) return true;
   const m = S.attnDone || {};
   return !!m[bid + '|' + a.id];
