@@ -17124,6 +17124,14 @@ function openFind(){
   const initState = findInitialState();
   findType = initState.type; findTab = initState.lens;
   findMode = 'browse'; manageId = null; manageConfirm = false; pickEditId = null;
+  /* Dave 2026-12-31: the find filter settings persist - the search
+     text joins the type and lens, which already persist (S.findType,
+     S.findLensByType). The stored text is restored before the menu
+     renders, so reopening Find - after a close, a reload, or days
+     later - shows the filter exactly as it was left. First-ever
+     open on a device: nothing stored, the field starts empty. */
+  const fq0 = document.getElementById('find-input');
+  if (fq0) fq0.value = S.findQuery || '';
   renderFindMenu();
   const curRow = document.querySelector('#find-menu .find-row.current');
   if (curRow) curRow.scrollIntoView({ block: 'nearest' });
@@ -17350,7 +17358,7 @@ function initFind(){
   document.body.appendChild(scrim);
   document.body.appendChild(card);
   const input = document.getElementById('find-input');
-  input.addEventListener('input', renderFindMenu);
+  input.addEventListener('input', () => { S.findQuery = input.value; save(); renderFindMenu(); });
   findStartPick = (cid) => { startPick(cid, false); };
   findOpenManage = (cid) => { openFind(); openManage(cid); };
   input.addEventListener('keydown', e => {
@@ -17361,7 +17369,7 @@ function initFind(){
       cycleFindRow((e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) ? -1 : 1);
     }
   });
-  document.getElementById('find-clear').addEventListener('click', () => { input.value = ''; renderFindMenu(); input.focus(); });
+  document.getElementById('find-clear').addEventListener('click', () => { input.value = ''; S.findQuery = ''; save(); renderFindMenu(); input.focus(); });
   document.getElementById('find-close').addEventListener('click', closeFind);
   /* Dave 2026-12-30: drag the tab pills to rearrange the row.
      Pointer based (mouse + touch): a press that moves past a small
@@ -17453,6 +17461,9 @@ function initFind(){
     if (lpill) { findLensOpen = !findLensOpen; findTypeOpen = false; renderFindHead(); return; }
     const typ = e.target.closest('[data-find-type]');
     if (typ) { setFindType(typ.getAttribute('data-find-type')); return; }
+    /* Dave 2026-12-31: the lens branch sits ABOVE the row guard below - the lens menu items are buttons, and the guard (build 2308, for the favorite star) returns on any button click, which silently swallowed every lens pick: the menu item never took, so the lens never changed, let alone persisted. */
+    const tab = e.target.closest('[data-find-tab]');
+    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); ensureFindState(); S.findLensByType[findType] = findTab; save(); renderFindMenu(); focusFindInput(); return; }
     if (e.target.closest('button, a, input, select, textarea')) return; /* Dave 2026-12-31: a click that starts on a control inside a row (the favorite star, the + button) does that control's job only - it never falls through to the row branches below and opens the object. */
     const crow = e.target.closest('[data-find-coll]');
     if (crow) { const cid3 = crow.getAttribute('data-find-coll'); closeFind(); openCollectionPage('u:' + cid3); return; }
@@ -17460,8 +17471,6 @@ function initFind(){
     if (prow) { pinGo('plan', prow.getAttribute('data-find-plan')); return; }
     const pcr = e.target.closest('[data-pick-coll]');
     if (pcr) { togglePick('c:' + pcr.getAttribute('data-pick-coll')); return; }
-    const tab = e.target.closest('[data-find-tab]');
-    if (tab) { if (findMode === 'manage') { findMode = 'browse'; manageId = null; manageConfirm = false; } findTab = tab.getAttribute('data-find-tab'); ensureFindState(); S.findLensByType[findType] = findTab; save(); renderFindMenu(); focusFindInput(); return; }
     const vrow = e.target.closest('[data-find-view]');
     if (vrow) { if (findMode === 'browse') openFindView(vrow.getAttribute('data-find-view')); return; }
     const row = e.target.closest('[data-find-buddy]');
