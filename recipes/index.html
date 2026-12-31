@@ -120,7 +120,11 @@
   .star{flex:none;font-size:22px;color:var(--border-strong);line-height:1;padding:2px;background:none;border:none}
   .star.on{color:var(--star)}
   .meta{font-size:12.5px;color:var(--dim);margin-top:4px}
-  .meta a{color:var(--accent);font-weight:600;text-decoration:none}
+  .srcrow{margin-top:10px}
+  .src-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;border:1.5px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:14.5px;text-decoration:none}
+  .src-btn:active{transform:scale(.98)}
+  .src-plain{display:inline-flex;align-items:center;min-height:44px;padding:8px 2px;font-size:13.5px;color:var(--dim);font-weight:600}
+  .body .srcrow{margin-top:12px}
   .idea{font-size:14.5px;margin:7px 0 0;line-height:1.45}
   .expander{margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
   .expander .head{background:none;border:none;color:var(--accent);font-size:13.5px;font-weight:700;padding:0}
@@ -238,7 +242,7 @@
 <script src="/buddy-system/s/buddy-write.js"></script>
 <script>
 'use strict';
-var BUILD = '20261229.2123';
+var BUILD = '20261230.1648';
 var API_INGEST_PATH = '/repos/davedellaquila/buddy-system/contents/recipes/ingest.md';
 var LS_KEY = 'davesRecipes.v1';
 var PROTEINS = ['chicken', 'pork', 'beef', 'seafood', 'vegetarian', 'other'];
@@ -511,6 +515,12 @@ function nanText(r) {
 function nanHref(r) {
   return 'sms:+14087685114?&body=' + encodeURIComponent(nanText(r));
 }
+/* Source affordance: a real button naming the source when the record has an
+   openable URL; plain attribution text when it doesn't (no dead buttons). */
+function srcRowHTML(r) {
+  if (r.source.url) return '<div class="srcrow"><a class="src-btn" href="' + esc(r.source.url) + '" target="_blank" rel="noopener" aria-label="View source: ' + esc(r.source.name) + '">View source: ' + esc(r.source.name) + ' \u2197</a></div>';
+  return '<div class="srcrow"><span class="src-plain">Source: ' + esc(r.source.name) + ' \u00b7 ' + esc(r.source.kind) + ' \u2014 no link</span></div>';
+}
 function cardHTML(r) {
   var tried = isTried(r), fav = isFav(r), sel = store.sel.indexOf(r.id) !== -1, open = store.open.indexOf(r.id) !== -1;
   var h = '<article class="card' + (sel ? ' selected' : '') + '" data-card="' + esc(r.id) + '">';
@@ -518,7 +528,8 @@ function cardHTML(r) {
   h += '<div class="top"><button type="button" class="sel' + (sel ? ' on' : '') + '" data-act="sel" aria-pressed="' + sel + '" aria-label="Select for the shopping list">' + (sel ? '✓' : '') + '</button>' +
     '<h2>' + esc(r.title) + '</h2>' +
     '<button type="button" class="star' + (fav ? ' on' : '') + '" data-act="fav" aria-pressed="' + fav + '" aria-label="Favorite">★</button></div>';
-  h += '<div class="meta">' + (r.source.url ? '<a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">' + esc(r.source.name) + '</a>' : esc(r.source.name)) + ' · ' + esc(r.source.kind) + ' · Added ' + fmtDate(r.added) + (r.prepTime ? ' · Prep · ' + esc(r.prepTime) : '') + '</div>';
+  h += '<div class="meta">' + esc(r.source.name) + ' · ' + esc(r.source.kind) + ' · Added ' + fmtDate(r.added) + (r.prepTime ? ' · Prep · ' + esc(r.prepTime) : '') + '</div>';
+  h += srcRowHTML(r);
   h += '<p class="idea">' + esc(r.idea) + '</p>';
   h += '<div class="expander"><button type="button" class="head" data-act="expand" aria-expanded="' + open + '">Ingredients &amp; method ' + (open ? '▾' : '▸') + '</button>';
   if (open) {
@@ -527,6 +538,7 @@ function cardHTML(r) {
       '</ul><h3>Method</h3>' +
       r.method.map(function (m) { return '<p>' + esc(m) + '</p>'; }).join('') +
       (r.amountsNote ? '<p class="note">' + esc(r.amountsNote) + '</p>' : '') +
+      srcRowHTML(r) +
       '</div>';
   }
   h += '</div>';
