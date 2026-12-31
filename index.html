@@ -6406,7 +6406,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1958';
+  const buildNum = '20261231.2006';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9790,7 +9790,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1958</div>'
+    + '<div class="bp-build">Build 20261231.2006</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12962,7 +12962,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1958</div>'
+    + '<div class="bp-build">Build 20261231.2006</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -17095,13 +17095,22 @@ function positionFind(){
   if (menu) { menu.style.left = ''; menu.style.width = ''; }
   /* Dave 2026-12-30: the panel is resizable (grip, bottom-right);
      the chosen size persists per device in S.findSize and is
-     re-applied here, re-centered, on every open. */
+     re-applied here on every open. Dave 2026-12-31: the saved
+     POSITION restores with the size - the panel is anchored, never
+     re-centered, so a resize moves only the dragged edge and the
+     opposite edge stays where it was left. Older saves without a
+     position keep the stylesheet's centered placement. */
   const card = document.getElementById('find-card');
   if (card) {
     card.style.left = ''; card.style.top = ''; card.style.transform = '';
     const sz = (window.innerWidth >= 640 && S.findSize && S.findSize.w) ? findClampSize(S.findSize.w, S.findSize.h) : null;
     if (sz) { card.style.width = sz.w + 'px'; card.style.height = sz.h + 'px'; document.body.classList.add('find-sized'); }
     else { card.style.width = ''; card.style.height = ''; document.body.classList.remove('find-sized'); }
+    if (sz && typeof S.findSize.left === 'number' && typeof S.findSize.top === 'number') {
+      card.style.left = Math.round(Math.min(Math.max(S.findSize.left, 8), window.innerWidth - sz.w - 8)) + 'px';
+      card.style.top = Math.round(Math.min(Math.max(S.findSize.top, 8), window.innerHeight - sz.h - 8)) + 'px';
+      card.style.transform = 'none';
+    }
   }
 }
 /* The panel opens on the current selection's tab (Dave
@@ -17324,8 +17333,8 @@ function initFind(){
      Pointer based, so mouse and touch both work. The first press
      pins the card to its current rect so the corner tracks the
      pointer exactly; the size clamps to sensible bounds and to
-     the viewport, and saves to S.findSize on release.
-     positionFind re-centers the stored size on the next open. */
+     the viewport, and saves size + position to S.findSize on
+     release; positionFind restores both on the next open. */
   let findResize = null;
   grip.addEventListener('pointerdown', e => {
     if (window.innerWidth < 640) return;
@@ -17349,7 +17358,10 @@ function initFind(){
     if (!findResize) return;
     findResize = null;
     const r = card.getBoundingClientRect();
-    S.findSize = { w: Math.round(r.width), h: Math.round(r.height) };
+    /* Dave 2026-12-31: persist the position with the size, in the
+       same terms positionFind restores - the geometry Dave left is
+       the geometry he gets back. */
+    S.findSize = { w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top) };
     save();
   };
   grip.addEventListener('pointerup', endFindResize);
@@ -18238,7 +18250,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1958';
+  const myBuild = '20261231.2006';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18349,7 +18361,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1958';
+  const myBuild = '20261231.2006';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
