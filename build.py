@@ -17153,17 +17153,25 @@ function initFind(){
   grip.title = 'Drag to resize the find panel';
   card.appendChild(grip);
   /* Dave 2026-12-30: drag the corner grip to resize the panel.
-     Pointer based, so mouse and touch both work. The first press
-     pins the card to its current rect so the corner tracks the
-     pointer exactly; the size clamps to sensible bounds and to
-     the viewport, and saves to S.findSize on release.
-     positionFind re-centers the stored size on the next open. */
+     Pointer based, so mouse and touch both work. The drag is
+     MIRRORED (Dave 2026-12-31, restated ruling): both edges move
+     symmetrically around the panel's center, Option-drag style;
+     the size clamps to sensible bounds and symmetrically to the
+     viewport, and saves to S.findSize on release. positionFind
+     re-centers the stored size on the next open. */
   let findResize = null;
   grip.addEventListener('pointerdown', e => {
     if (window.innerWidth < 640) return;
     e.preventDefault();
     const r = card.getBoundingClientRect();
-    findResize = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top };
+    /* Mirrored resize (Dave 2026-12-31, his restated ruling: 'the
+       find panel resize should be mirrored'): the drag grows and
+       shrinks the panel symmetrically around its own center, the
+       way Option-dragging a window does - both edges move by the
+       same amount in opposite directions and the center stays
+       fixed. The center is captured here and never moves during
+       the drag. */
+    findResize = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
     card.style.left = r.left + 'px'; card.style.top = r.top + 'px'; card.style.transform = 'none';
     card.style.width = r.width + 'px'; card.style.height = r.height + 'px';
     document.body.classList.add('find-sized');
@@ -17171,11 +17179,16 @@ function initFind(){
   });
   grip.addEventListener('pointermove', e => {
     if (!findResize) return;
-    const maxW = window.innerWidth - findResize.left - 8;
-    const maxH = window.innerHeight - findResize.top - 8;
-    const w = Math.min(Math.max(findResize.w + (e.clientX - findResize.x), FIND_MIN_W), maxW);
-    const h = Math.min(Math.max(findResize.h + (e.clientY - findResize.y), FIND_MIN_H), maxH);
+    /* Symmetric clamp: growth stops when the NEARER screen edge is
+       reached (8px margin), so the panel stays exactly centered on
+       the drag's center as far as the screen allows - the center
+       never shifts to buy more size on the far side. */
+    const maxW = 2 * Math.min(findResize.cx - 8, window.innerWidth - 8 - findResize.cx);
+    const maxH = 2 * Math.min(findResize.cy - 8, window.innerHeight - 8 - findResize.cy);
+    const w = Math.min(Math.max(findResize.w + 2 * (e.clientX - findResize.x), FIND_MIN_W), maxW);
+    const h = Math.min(Math.max(findResize.h + 2 * (e.clientY - findResize.y), FIND_MIN_H), maxH);
     card.style.width = w + 'px'; card.style.height = h + 'px';
+    card.style.left = (findResize.cx - w / 2) + 'px'; card.style.top = (findResize.cy - h / 2) + 'px';
   });
   const endFindResize = () => {
     if (!findResize) return;
