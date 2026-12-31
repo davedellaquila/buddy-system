@@ -6464,7 +6464,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.2226';
+  const buildNum = '20261231.2231';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -7089,6 +7089,40 @@ function syncPanelFrame(){
     if (typeof syncCloseX === 'function') { try { syncCloseX(); } catch (e) {} }
   }
   try { syncBpResize(); } catch (e) {}
+  /* Dave 2026-12-31: the close x wins inside its own hit area. When
+     the floated panel carries its frame up into the header corner,
+     the top / right / corner resize zones would run underneath the
+     x, so the x's rect (plus a 4px margin) is carved out of every
+     zone it touches: each zone keeps the largest piece of itself
+     that stays clear of the button, and a zone with no clear piece
+     left stands down entirely. The zones themselves yield - the
+     button is not merely stacked on top of them. */
+  try {
+    const bx2 = document.getElementById('bp-close-x');
+    const bxr = (bx2 && bx2.classList.contains('bpx-on')) ? bx2.getBoundingClientRect() : null;
+    fr.querySelectorAll('.bp-rsz').forEach(h => {
+      h.style.left = h.style.top = h.style.width = h.style.height = '';
+      h.style.right = h.style.bottom = h.style.display = '';
+      if (!bxr || !bxr.width) return;
+      const hr = h.getBoundingClientRect();
+      if (!hr.width || !hr.height) return;
+      const ox0 = Math.max(hr.left, bxr.left - 4), ox1 = Math.min(hr.right, bxr.right + 4);
+      const oy0 = Math.max(hr.top, bxr.top - 4), oy1 = Math.min(hr.bottom, bxr.bottom + 4);
+      if (ox0 >= ox1 || oy0 >= oy1) return;
+      const pieces = [
+        { x: hr.left, y: hr.top, w: ox0 - hr.left, h: hr.height },
+        { x: ox1, y: hr.top, w: hr.right - ox1, h: hr.height },
+        { x: hr.left, y: hr.top, w: hr.width, h: oy0 - hr.top },
+        { x: hr.left, y: oy1, w: hr.width, h: hr.bottom - oy1 }
+      ].filter(p => p.w >= 6 && p.h >= 6);
+      if (!pieces.length) { h.style.display = 'none'; return; }
+      pieces.sort((a, b) => (b.w * b.h) - (a.w * a.h));
+      const p = pieces[0];
+      h.style.left = (p.x - r.left) + 'px'; h.style.top = (p.y - r.top) + 'px';
+      h.style.width = p.w + 'px'; h.style.height = p.h + 'px';
+      h.style.right = 'auto'; h.style.bottom = 'auto';
+    });
+  } catch (e) {}
 }
 /* Job K (Dave 2026-10-21): the close x scrolled with the panel content.
    It lived inside #view-buddy, where the panel's own backdrop-filter
@@ -9933,7 +9967,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.2226</div>'
+    + '<div class="bp-build">Build 20261231.2231</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13105,7 +13139,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.2226</div>'
+    + '<div class="bp-build">Build 20261231.2231</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18480,7 +18514,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.2226';
+  const myBuild = '20261231.2231';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18591,7 +18625,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.2226';
+  const myBuild = '20261231.2231';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;

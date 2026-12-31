@@ -6768,6 +6768,40 @@ function syncPanelFrame(){
     if (typeof syncCloseX === 'function') { try { syncCloseX(); } catch (e) {} }
   }
   try { syncBpResize(); } catch (e) {}
+  /* Dave 2026-12-31: the close x wins inside its own hit area. When
+     the floated panel carries its frame up into the header corner,
+     the top / right / corner resize zones would run underneath the
+     x, so the x's rect (plus a 4px margin) is carved out of every
+     zone it touches: each zone keeps the largest piece of itself
+     that stays clear of the button, and a zone with no clear piece
+     left stands down entirely. The zones themselves yield - the
+     button is not merely stacked on top of them. */
+  try {
+    const bx2 = document.getElementById('bp-close-x');
+    const bxr = (bx2 && bx2.classList.contains('bpx-on')) ? bx2.getBoundingClientRect() : null;
+    fr.querySelectorAll('.bp-rsz').forEach(h => {
+      h.style.left = h.style.top = h.style.width = h.style.height = '';
+      h.style.right = h.style.bottom = h.style.display = '';
+      if (!bxr || !bxr.width) return;
+      const hr = h.getBoundingClientRect();
+      if (!hr.width || !hr.height) return;
+      const ox0 = Math.max(hr.left, bxr.left - 4), ox1 = Math.min(hr.right, bxr.right + 4);
+      const oy0 = Math.max(hr.top, bxr.top - 4), oy1 = Math.min(hr.bottom, bxr.bottom + 4);
+      if (ox0 >= ox1 || oy0 >= oy1) return;
+      const pieces = [
+        { x: hr.left, y: hr.top, w: ox0 - hr.left, h: hr.height },
+        { x: ox1, y: hr.top, w: hr.right - ox1, h: hr.height },
+        { x: hr.left, y: hr.top, w: hr.width, h: oy0 - hr.top },
+        { x: hr.left, y: oy1, w: hr.width, h: hr.bottom - oy1 }
+      ].filter(p => p.w >= 6 && p.h >= 6);
+      if (!pieces.length) { h.style.display = 'none'; return; }
+      pieces.sort((a, b) => (b.w * b.h) - (a.w * a.h));
+      const p = pieces[0];
+      h.style.left = (p.x - r.left) + 'px'; h.style.top = (p.y - r.top) + 'px';
+      h.style.width = p.w + 'px'; h.style.height = p.h + 'px';
+      h.style.right = 'auto'; h.style.bottom = 'auto';
+    });
+  } catch (e) {}
 }
 /* Job K (Dave 2026-10-21): the close x scrolled with the panel content.
    It lived inside #view-buddy, where the panel's own backdrop-filter
