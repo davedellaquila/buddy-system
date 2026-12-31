@@ -15671,10 +15671,16 @@ function findTabIds(tab){
    under the lens row. Stored collections can contain collections
    (member refs 'c:<cid>' inside ids) with a hard no-cycles guard.
    The full design lives in the Collection spec. */
-const FIND_TYPES = [['buddies', 'Buddies'], ['people', 'People'], ['plans', 'Plans'], ['collections', 'Collections']];
-let findType = 'buddies';
+const FIND_TYPES = [['all', 'All'], ['buddies', 'Buddies'], ['people', 'People'], ['plans', 'Plans'], ['collections', 'Collections']];
+/* Dave 2026-12-30: the type row gains All at its head, and the
+   first-ever open lands on it - the build 0152 first-run rule (All,
+   not Recent) extended from the lens row to the type row. A stored
+   S.findType still wins (ensureFindState), so the panel reopens on
+   whichever type was left selected, All included. */
+let findType = 'all';
 function isPersonRec(b){ return b.type === 'person' || b.type === 'people-group'; }
 function typeRecords(type){
+  if (type === 'all') return BUDDIES;
   if (type === 'people') return BUDDIES.filter(isPersonRec);
   if (type === 'buddies') return BUDDIES.filter(b => !isPersonRec(b));
   return [];
@@ -15824,7 +15830,7 @@ function findTypesHtml(){
 }
 function lensRowHtml(){
   const defs = lensDefs(findType);
-  const attnCount = (findType === 'buddies' || findType === 'people') ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
+  const attnCount = (findType === 'buddies' || findType === 'people' || findType === 'all') ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
   const byKey = {};
   for (const [v, lab] of defs) byKey[v] = '<button type="button" class="find-tab' + (findTab === v ? ' sel' : '') + '" role="tab" aria-selected="' + (findTab === v ? 'true' : 'false') + '" data-find-tab="' + v + '">' + lab + (v === 'attention' ? attentionBadgeHtml(attnCount) : '') + '</button>';
   let h = '<div class="find-tabs" role="tablist" aria-label="Views">'
@@ -16442,6 +16448,38 @@ function renderFindMenu(){
     let cs = lensIds('collections', findTab).map(r => storedCollection(r.slice(2))).filter(Boolean);
     if (words.length) cs = cs.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase()));
     body += cs.length ? cs.map(c => findCollRowHtml(c, words)).join('') : '<div class="find-empty">' + (words.length ? 'No collection matches \'' + escHtml(q.trim()) + '\'.' : 'No collections yet. Use + New collection to make one.') + '</div>';
+    menu.innerHTML = body;
+    afterFindTabsRender(menu);
+    return;
+  }
+  if (findType === 'all') {
+    /* Dave 2026-12-30: the All type lists every kind together - the
+       buddy-space rows for the current lens (buddies and people in
+       one pool), then the Plans and Collections groups. Plans join
+       the All lens (the only lens they have); collections join All
+       and Recent (their two lenses); a typed search runs across all
+       three groups whatever lens is up. */
+    let aids = lensIds('all', findTab).filter(id => byId[id]);
+    if (words.length) aids = aids.filter(id => buddyMatchesQuery(byId[id], q));
+    else if (findTab === 'recents') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; aids = aids.slice(0, Math.min(6, n)); }
+    else aids = aids.slice(0, 30);
+    let adoc = '';
+    if (words.length) { const dm = findDocMatches(words); if (dm.length) adoc = '<div class="find-docgroup">Documents</div>' + findDocRowsHtml(dm, words); }
+    else if (findTab === 'system') adoc = findDocRowsHtml(SYS_VIEWS, words);
+    let extra = '';
+    if (words.length || findTab === 'all') {
+      let ps = PLANS.slice();
+      if (words.length) ps = ps.filter(p => (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q.trim().toLowerCase()));
+      if (ps.length) extra += '<div class="find-docgroup">Plans</div>' + ps.map(p => findPlanRowHtml(p, words)).join('');
+    }
+    if (words.length || findTab === 'all' || findTab === 'recents') {
+      let cs = lensIds('collections', words.length ? 'all' : findTab).map(r => storedCollection(r.slice(2))).filter(Boolean);
+      if (words.length) cs = cs.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase()));
+      if (cs.length) extra += '<div class="find-docgroup">Collections</div>' + cs.map(c => findCollRowHtml(c, words)).join('');
+    }
+    if (aids.length || adoc || extra) body += adoc + aids.map(id => findRowHtml(byId[id], words, null)).join('') + extra;
+    else if (words.length) body += '<div class="find-empty">' + `Nothing matches '${escHtml(q.trim())}'.` + '<br><button type="button" class="find-addobj" data-find-add="' + escHtml(q.trim()) + '">Add "' + escHtml(q.trim()) + '"...</button></div>';
+    else body += '<div class="find-empty">' + findTabEmpty(findTab) + '</div>';
     menu.innerHTML = body;
     afterFindTabsRender(menu);
     return;
