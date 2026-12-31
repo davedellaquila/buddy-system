@@ -8548,7 +8548,7 @@ function suppressFrameTopbar(frame){
    edge; each bottom value is that reach plus a 12-15px gap. */
 const FRAME_SAFE_CSS = 'body{padding-left:56px !important;padding-right:56px !important;padding-bottom:128px !important}'
   + '@media (min-width:640px) and (max-width:1100px){body{padding-left:64px !important;padding-right:64px !important;padding-bottom:144px !important}}'
-  + '@media (max-width:639px){body{padding-left:20px !important;padding-right:20px !important;padding-bottom:120px !important}}';
+  + '@media (max-width:639px){body{padding-left:4px !important;padding-right:4px !important;padding-bottom:120px !important}}';
 function applyFrameSafeArea(frame){
   try {
     const doc = frame.contentDocument;
