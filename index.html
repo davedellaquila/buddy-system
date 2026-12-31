@@ -1502,9 +1502,9 @@ html.light #hp-nav button{background:rgba(255,255,255,.78);color:#1c1c1e;border-
   #persona-picker .pp-sheet{max-width:none;border-radius:16px 16px 0 0;max-height:88vh}
   #persona-picker .pp-grid{grid-template-columns:1fr}
 }
-#newbuddy-sheet .nb-place{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px}
-#newbuddy-sheet .nb-place button{flex:1;border:none;background:none;color:var(--muted);font-size:.8125rem;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer}
-#newbuddy-sheet .nb-place button.sel{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#newbuddy-sheet .nb-parents{display:flex;flex-direction:column;gap:6px}
+#newbuddy-sheet .nb-parents button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:.9375rem}
+#newbuddy-sheet .nb-parents button.sel{border-color:var(--accent);background:var(--wash)}
 #bp-to-top:hover{color:var(--accent);border-color:var(--accent)}
 #bp-to-top:active{transform:scale(.96)}
 #bp-to-top svg{display:block}
@@ -6281,7 +6281,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.0157';
+  const buildNum = '20261231.0202';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9437,7 +9437,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.0157</div>'
+    + '<div class="bp-build">Build 20261231.0202</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12609,7 +12609,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.0157</div>'
+    + '<div class="bp-build">Build 20261231.0202</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -13590,7 +13590,8 @@ function addPendingBuddy(req, icon){
   if (byId[id] && !isPendingBuddy(id)) return id; // already a real buddy on this device — no placeholder; the drill reconciles from the request
   const ref = req.ref_buddy ? byId[req.ref_buddy] : null;
   let parentId = null;
-  if (ref) parentId = req.place_mode === 'child' ? ref.id : effParent(ref);
+  if (req.parent !== undefined) parentId = req.parent || null;
+  else if (ref) parentId = req.place_mode === 'child' ? ref.id : effParent(ref);
   let entry = (S.pendingBuddies || []).find(p => p && p.id === id);
   if (!entry) {
     entry = {id: id, docs: [], attention: [], photos: [], setup_pending: true, local_placeholder: true};
@@ -13724,14 +13725,8 @@ function openNewBuddyRequest(prefillName){
     + '<div class="nb-body">'
     + '<p class="ab-sub">Tell Astro what you want — the buddy lands in your list right away, and Astro runs the full onboarding (repo, mission doc, side chat, homepage) behind it.</p>'
     + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
-    + '<label>Place in tree</label><div class="nb-place" role="tablist" aria-label="Where in the tree">'
-    + '<button type="button" data-place="child" class="sel" role="tab" aria-selected="true">Child</button>'
-    + '<button type="button" data-place="sibling" role="tab" aria-selected="false">Peer</button>'
-    + '<button type="button" data-place="parent" role="tab" aria-selected="false">Parent</button></div>'
-    + '<div id="nb-place-pick" style="margin-top:8px"><select id="nb-ref" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)">'
-    + '<option value="">— Top level —</option>'
-    + BUDDIES.filter(x => x && x.id).sort((a,b) => dispName(a).localeCompare(dispName(b))).map(x => '<option value="' + escHtml(x.id) + '">' + escHtml((x.icon || '') + ' ' + dispName(x)) + '</option>').join('')
-    + '</select><p class="fineprint" id="nb-place-hint" style="margin-top:6px">As a child of the selected buddy (or top level).</p></div>'
+    + '<label>Type \u2014 choose the parent</label><p class="fineprint" style="margin:-4px 0 8px">One of the first questions: what type of object is this? That is really asking who its parent is \u2014 an object takes its type from its parent, and the new object is set up under the parent you pick, from the start.</p>'
+    + '<div class="nb-parents" id="nb-parents" role="radiogroup" aria-label="Choose the parent"></div>'
     + '<label>Persona</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin.</p>'
     + '<input type="search" id="nb-persona-filter" placeholder="Filter personas — try feisty or calm" aria-label="Filter personas" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<p style="margin:0 0 8px"><span id="nb-persona-count" class="fineprint"></span></p>'
@@ -13756,29 +13751,26 @@ function openNewBuddyRequest(prefillName){
     statusEl.textContent = S.nbQueue.length + " request(s) saved on this device, waiting to send — they'll go automatically once a working token is present.";
     statusEl.className = 'nb-status err';
   }
-  let persona = null, personaEmoji = '', placeMode = 'child';
-  const refSel = m.querySelector('#nb-ref'), placeHint = m.querySelector('#nb-place-hint');
-  const updateHint = () => {
-    const ref = refSel.value ? byId[refSel.value] : null;
-    const rn = ref ? dispName(ref) : 'top level';
-    const sv = sheetVocabFor(ref);
-    m.querySelectorAll('.nb-place button').forEach(btn => {
-      if (btn.dataset.place === 'child') btn.textContent = vocabCap(sv.downS);
-      else if (btn.dataset.place === 'sibling') btn.textContent = vocabCap(sv.acrossS);
-      else if (btn.dataset.place === 'parent') btn.textContent = vocabCap(sv.upS);
-    });
-    placeHint.textContent = placeMode === 'child'
-      ? (ref ? (edgeVocab(ref, null) === VOCAB.collection ? 'In ' + rn + '’s collection.' : 'As a ' + sv.downS + ' of ' + rn + '.') : 'At top level (no parent).')
-      : placeMode === 'sibling'
-      ? (ref ? 'Alongside ' + rn + ' (same ' + sv.upS + ').' : 'Pick a buddy to sit alongside.')
-      : (ref ? 'As the ' + sv.upS + ' of ' + rn + ' — ' + rn + ' becomes its ' + sv.downS + '.' : 'Pick a buddy to become a ' + sv.downS + ' of the new buddy.');
-  };
-  m.querySelectorAll('.nb-place button').forEach(b => b.addEventListener('click', () => {
-    m.querySelectorAll('.nb-place button').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-selected', 'false'); });
-    b.classList.add('sel'); b.setAttribute('aria-selected', 'true');
-    placeMode = b.dataset.place; updateHint();
+  let persona = null, personaEmoji = '';
+  /* Dave 2026-12-30: one of the first questions in the add flow is the
+     object type - which is really its parent. parentPick stays
+     undefined until Dave answers (Start the setup waits for it); null
+     is the explicit answer "no parent - a new top-level object". The
+     candidate parents are the top-level objects, the ones that can be
+     parents; today that set is short, so the picker is a plain radio
+     list (the persona grid below shows the searchable pattern if the
+     set ever grows long). */
+  let parentPick = undefined;
+  const parentsEl = m.querySelector('#nb-parents');
+  const topLevel = BUDDIES.filter(x => x && x.id && !x.parent && !x.local_placeholder).sort((a, b) => dispName(a).localeCompare(dispName(b)));
+  parentsEl.innerHTML = '<button type="button" data-parent="" role="radio" aria-checked="false"><span>\uD83C\uDF33</span><span>No parent \u2014 a new top-level object</span></button>'
+    + topLevel.map(x => '<button type="button" data-parent="' + escHtml(x.id) + '" role="radio" aria-checked="false"><span>' + escHtml(x.icon || '\u2022') + '</span><span>' + escHtml(dispName(x)) + '</span></button>').join('');
+  parentsEl.querySelectorAll('button').forEach(bn => bn.addEventListener('click', () => {
+    parentsEl.querySelectorAll('button').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); });
+    bn.classList.add('sel'); bn.setAttribute('aria-checked', 'true');
+    parentPick = bn.dataset.parent ? bn.dataset.parent : null;
+    validate();
   }));
-  refSel.addEventListener('change', updateHint); updateHint();
   const close = () => m.remove();
   m.querySelector('.nb-backdrop').addEventListener('click', close);
   m.querySelector('#nb-cancel').addEventListener('click', close);
@@ -13808,7 +13800,7 @@ function openNewBuddyRequest(prefillName){
   }
   personaFilter.addEventListener('input', renderNbPersonas);
   renderNbPersonas();
-  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && persona); errEl.textContent = ''; };
+  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && persona && parentPick !== undefined); errEl.textContent = ''; };
   // Pre-fill name: explicit arg wins, otherwise fall back to the current sidebar search query (Dave 2026-10-15)
   let prefill = (prefillName || '').trim();
   if (!prefill) {
@@ -13833,8 +13825,9 @@ function openNewBuddyRequest(prefillName){
       id: slugifyBuddy(newName),
       persona: persona,
       purpose: purposeInput.value.trim(),
-      place_mode: placeMode,
-      ref_buddy: refSel.value || null,
+      parent: parentPick,
+      place_mode: 'child',
+      ref_buddy: parentPick || null,
       requested_at: new Date().toISOString(),
       requested_from: 'dashboard-fab',
     };
@@ -17570,14 +17563,14 @@ function openWhatsNew(){
     .then(r => r.ok ? r.text() : '')
     .then(t => {
       const serverBuild = t.trim();
-      if (serverBuild && serverBuild !== '20261231.0157') {
+      if (serverBuild && serverBuild !== '20261231.0202') {
         updBtn.style.display = '';
         updBtn.title = 'Update to build ' + serverBuild;
       }
       // Show build numbers at the top of the sheet (Dave's request 2026-10-12)
-      const myBuild = '20261231.0157';
+      const myBuild = '20261231.0202';
       let buildLine = '<p class="fineprint" style="margin-top:0">You’re on build ' + escHtml(myBuild) + '.';
-      if (serverBuild && serverBuild !== '20261231.0157' && isNewerBuild(serverBuild, myBuild)) {
+      if (serverBuild && serverBuild !== '20261231.0202' && isNewerBuild(serverBuild, myBuild)) {
         buildLine += ' Build ' + escHtml(serverBuild) + ' is available.';
       }
       buildLine += '</p>';
@@ -17647,7 +17640,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.0157';
+  const myBuild = '20261231.0202';
   function showUpdateBanner(serverBuild){
     if (document.getElementById('update-banner')) return;
     const b = document.createElement('div');
