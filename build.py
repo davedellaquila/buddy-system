@@ -4691,6 +4691,18 @@ function setCompView(v){
   save();
   show('view:' + v);
 }
+function toggleGalleryMode(){
+  /* Dave 2026-12-31: the Gallery toggle lives in the gear menu now,
+     and it routes through show() like every other navigation, so
+     entering or leaving the gallery pushes a real history entry.
+     The old header pill re-rendered in place without one, which
+     desynced the screen from the history stack: Back then landed
+     on an entry that rendered the same gallery again (Dave: 'the
+     back button didn't do anything'). */
+  if (S.view === 'project' && S.homeMode === 'gallery') { S.homeMode = 'single'; save(); show('view:project'); }
+  else if (S.view === 'project') { S.homeMode = 'gallery'; S.homeFromGallery = null; save(); show('view:project'); }
+  else setCompView('project');
+}
 function viewLabel(v){ const d = VIEW_DEFS.find(x => x[0] === v); return d ? d[1] : v; }
 /* Dave 2026-12-30 (later): the bar's pills split in two - Back,
      Recents and Find sit CENTERED as a group, and the Tip Jar + info
@@ -4816,7 +4828,6 @@ function renderCanvasHeader(){
           + '</span>';
       }
     }
-    if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
   }
   setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + h + '</div>' + cbSwitchHtml());
 }
@@ -6956,6 +6967,7 @@ function gearMenuHtml(){
   const vrow = v => '<button type="button" data-cview="' + v[0] + '"' + (S.view === v[0] ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + v[2] + '</span>' + v[1] + '</button>';
   const vs = COMP_VIEWS.map(id => VIEW_DEFS.find(v => v[0] === id)).filter(Boolean);
   return vs.map(vrow).join('')
+       + '<button type="button" data-gal-toggle' + (S.view === 'project' && S.homeMode === 'gallery' ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\u25A6</span>Gallery</button>'
        + '<div class="rv-sep" role="separator"></div>'
        + '<button type="button" id="rv-settings"><span class="rv-ic" aria-hidden="true">\u2699</span>Settings...</button>';
 }
@@ -18994,8 +19006,8 @@ document.addEventListener('click', e => {
   if (cvb) { setCompView(cvb.dataset.cview); return; }
   const cbb = e.target.closest('[data-cb-back]');
   if (cbb) { show('view:' + (S.lastCompView || 'tree')); return; }
-  const gbk = e.target.closest('[data-gal-back]');
-  if (gbk) { S.homeMode = 'gallery'; S.homeFromGallery = null; save(); renderProjectView(); renderCanvasHeader(); return; }
+  const gtg = e.target.closest('[data-gal-toggle]');
+  if (gtg) { closeRailViewPop(); toggleGalleryMode(); return; }
   const bhm = e.target.closest('[data-buddy-home]');
   if (bhm) { hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const fpg = e.target.closest('[data-front-page]');
