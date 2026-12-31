@@ -7117,6 +7117,7 @@ function toggleRecentsPop(anchorBtn){
 }
 function collPopName(ctx){
   if (!ctx) return 'Collection';
+  if (ctx.label) return ctx.label;
   if (ctx.collection) { const coll = collByPageId(ctx.collection); return coll ? coll.name : 'Collection'; }
   if (ctx.type) {
     const def = (lensDefs(ctx.type).find(d => d[0] === ctx.lens) || [])[1];
@@ -8297,6 +8298,7 @@ let navCtx = null, navCtxKeep = false;
 function navCollectionIds(){
   if (!navCtx) return null;
   let ids = null;
+  if (navCtx.list) { const l = navCtx.list.filter(id => byId[id]); if (l.length) return l; }
   if (navCtx.collection) { const coll = collByPageId(navCtx.collection); if (coll) ids = collectionMembers(coll); }
   else if (navCtx.type) ids = lensIds(navCtx.type, navCtx.lens || 'recents').filter(id => byId[id]);
   else if (navCtx.tab) {
@@ -8330,10 +8332,11 @@ function updateHpNav(){
   if (!prev || !next) return;
   const ids = hpCollection();
   const i = ids.indexOf(projectId());
-  prev.disabled = !(i > 0);
-  next.disabled = !(i >= 0 && i < ids.length - 1);
-  prev.title = i > 0 ? 'Previous: ' + dispName(byId[ids[i - 1]]) : 'Previous homepage';
-  next.title = (i >= 0 && i < ids.length - 1) ? 'Next: ' + dispName(byId[ids[i + 1]]) : 'Next homepage';
+  const canStep = i >= 0 && ids.length > 1;
+  prev.disabled = !canStep;
+  next.disabled = !canStep;
+  prev.title = canStep ? 'Previous: ' + dispName(byId[ids[(i - 1 + ids.length) % ids.length]]) : 'Previous homepage';
+  next.title = canStep ? 'Next: ' + dispName(byId[ids[(i + 1) % ids.length]]) : 'Next homepage';
   const rprev = document.getElementById('rail-prev'), rnext = document.getElementById('rail-next');
   if (rprev && rnext) { rprev.disabled = prev.disabled; rnext.disabled = next.disabled; rprev.title = prev.title; rnext.title = next.title; }
 }
@@ -8341,8 +8344,11 @@ function hpStep(dir){
   const ids = hpCollection();
   const i = ids.indexOf(projectId());
   if (i < 0) return;
-  const j = i + dir;
-  if (j < 0 || j >= ids.length) return;
+  /* Dave 2026-12-30: stepping wraps - Next on the last member
+     goes to the first, Previous on the first goes to the last.
+     This supersedes the ends-stop behavior of build 2205. */
+  if (ids.length < 2) return;
+  const j = (i + dir + ids.length) % ids.length;
   navCtxKeep = true;
   selectBuddy(ids[j]);
   navCtxKeep = false;
@@ -16679,8 +16685,20 @@ function pickFindResult(id){
   /* The context is read before the panel closes: a pick from the
      find panel belongs to the tab it was picked on; a pick from a
      collection's front-page tile belongs to that collection. */
-  const ctx = document.body.classList.contains('find-open') ? { type: findType, lens: findTab }
-    : (S.view === 'collection' && S.collectionId) ? { collection: S.collectionId } : null;
+  let ctx = null;
+  if (document.body.classList.contains('find-open')) {
+    /* Dave 2026-12-30: a typed search's result set IS the nav
+       collection - the results he is looking at, in the order
+       shown, are what prev/next walks. The unfiltered case keeps
+       the lens context, whose computed set is that same list
+       without the render cap. */
+    const fq = ((document.getElementById('find-input') || {}).value || '').trim();
+    if (fq && (findType === 'buddies' || findType === 'people' || findType === 'all')) {
+      const sids = lensIds(findType, findTab).filter(x => byId[x] && buddyMatchesQuery(byId[x], fq));
+      ctx = sids.length ? { list: sids, label: 'Search: ' + escHtml(fq) } : { type: findType, lens: findTab };
+    } else ctx = { type: findType, lens: findTab };
+  }
+  else if (S.view === 'collection' && S.collectionId) ctx = { collection: S.collectionId };
   closeFind();
   if (!byId[id]) return;
   /* One landing everywhere: the found buddy's homepage, docks closed. */
