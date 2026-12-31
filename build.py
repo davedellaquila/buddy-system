@@ -6773,7 +6773,16 @@ function syncPanelFrame(){
    syncPanelFrame still positions it when the panel floats. Same spot:
    the 44px circle at top:12px right:12px (see the .bpx-on rule). */
 function syncCloseX(){
-  const bx = document.getElementById('bp-close-x');
+  /* Dave 2026-12-31: renderBuddy writes a fresh close x into the
+     panel markup on every render, so a second #bp-close-x can come
+     into being while the first lives on <body> - the stale copy
+     kept its bpx-on class and stayed on screen after the panel
+     closed (his bug report: 'the close button hangs around').
+     syncCloseX owns the button, so it first removes every copy
+     but one; the survivor is then reparented and synced as before. */
+  const copies = document.querySelectorAll('#bp-close-x');
+  for (let i = 1; i < copies.length; i++) copies[i].remove();
+  const bx = copies[0];
   const vb = document.getElementById('view-buddy');
   if (!bx || !vb) return;
   if (bx.parentElement !== document.body) document.body.appendChild(bx);
