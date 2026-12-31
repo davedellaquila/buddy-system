@@ -8240,7 +8240,7 @@ function renderPrivateHomepage(pv, b){
       frame.title = b.name + ' homepage';
       frame.style.opacity = '0';
       frame.style.transition = 'opacity 180ms ease-in';
-      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); });
+      frame.addEventListener('load', () => { frame.style.opacity = '1'; suppressFrameJar(frame); applyFrameSafeArea(frame); });
       note.replaceWith(frame);
       frame.src = privBlobUrl;
     })
@@ -8261,6 +8261,26 @@ function suppressFrameJar(frame){
     doc.querySelectorAll('a[href*="ko-fi.com"]').forEach(el => {
       if (frame.contentWindow.getComputedStyle(el).position === 'fixed') el.style.display = 'none';
     });
+  } catch (e) {}
+}
+/* Dave 2026-12-31: framed pages bleed edge to edge (build
+   20261231.1756), but their CONTENT leaves room for the floating nav
+   buttons. The shell injects a safe-area style into every framed page
+   it can reach (same-origin): body padding clears the left disc
+   column (prev/next pair + gear), the bottom-right + button, and
+   gives the last lines room to scroll clear of the gear. A body's
+   background paints its padding box, so the surface still bleeds
+   behind the buttons - only the content moves. Cross-origin custom
+   homes cannot be reached and keep their own layout. */
+const FRAME_SAFE_CSS = 'body{padding-left:56px !important;padding-right:56px !important;padding-bottom:76px !important}'
+  + '@media (min-width:640px) and (max-width:1100px){body{padding-left:64px !important;padding-right:64px !important;padding-bottom:84px !important}}';
+function applyFrameSafeArea(frame){
+  try {
+    const doc = frame.contentDocument;
+    if (!doc || !doc.head) return;
+    let st = doc.getElementById('buddy-frame-safe');
+    if (!st) { st = doc.createElement('style'); st.id = 'buddy-frame-safe'; doc.head.appendChild(st); }
+    st.textContent = FRAME_SAFE_CSS;
   } catch (e) {}
 }
 function renderProjectView(){
@@ -8326,6 +8346,7 @@ function renderProjectView(){
         if (window.__bindPullToRefresh && frame.contentDocument) window.__bindPullToRefresh(frame.contentDocument);
         if (window.__bindEdgeSwipes && frame.contentDocument){ try { window.__bindEdgeSwipes(frame.contentDocument, frame, b.id); } catch (err2) {} }
         suppressFrameJar(frame);
+        applyFrameSafeArea(frame);
       } catch (err) {}
     });
     frame.src = pageUrl;
