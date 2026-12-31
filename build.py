@@ -512,7 +512,8 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
   #canvas-bar{padding:8px 0;gap:8px}
-  .cb-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:4px}
+  /* Dave 2026-12-31: on phone the center cell (the Dump pill alone, build 20261231.1929) sits center-RIGHT, not dead center - left:63% puts the pill right of center with clear space before the bell/info cluster; the dump pop anchors to the pill, so it follows. */
+  .cb-center{position:absolute;left:63%;top:50%;transform:translate(-50%,-50%);gap:4px}
   .cb-center .cb-pill{padding:6px 10px}
   .cb-pill{padding:6px 12px}
 }
