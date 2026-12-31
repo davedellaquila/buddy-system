@@ -4715,10 +4715,7 @@ function dumpBtnHtml(){
   return '<button type=\"button\" class=\"cb-pill\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v7\"/><path d=\"m8.2 6.8 3.8 3.8 3.8-3.8\"/><path d=\"M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4\"/><path d=\"M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5\"/></svg></button>';
 }
 function backBtnHtml(){
-  /* Dave 2026-12-31: 'remove the chevron from the back button' - the
-     button reads simply 'Back': no chevron glyph, no caret. Position
-     and behavior are unchanged (tap = back, hold = Recent buddies). */
-  return '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu">Back</button>';
+  return '<button type="button" class="cb-pill cb-backpill" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 5.5 8 12 14.5 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>';
 }
 function controlsPlacement(){
   const v = getSetting('controlsPlacement');
@@ -9590,7 +9587,7 @@ function renderBuddy(id){
 
     + '<div class="sa-bar"><span>\U0001f516 Standalone view</span><button class="linkbtn" id="sa-full">Open full dashboard \u2192</button></div>'
     + '<div class="bp-sticky-head">'
-    + '<div class="bp-topnav"><button class="linkbtn" data-navbtn="back">Back</button>'
+    + '<div class="bp-topnav"><button class="linkbtn" data-navbtn="back">\u2190 Back</button>'
     + '<button class="linkbtn" data-navbtn="prev">\u2191 Prev</button><button class="linkbtn" data-navbtn="next">\u2193 Next</button>'
     + '<span class="sep">\u00b7</span><button class="linkbtn" data-view="projects" id="bp-allbuddies">All buddies</button>'
     + '<span class="sep">\u00b7</span><button class="linkbtn" id="bp-more" aria-haspopup="true" aria-expanded="false" title="More actions">\u00b7\u00b7\u00b7</button>'
