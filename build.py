@@ -2832,6 +2832,10 @@ a.plan-card-name:hover{text-decoration:underline}
 #main.homepage-mode{padding:0}
 #main.homepage-mode #view-project.active{min-height:100vh}
 #homepage-wrap{flex:1;display:flex;flex-direction:column;min-height:0;margin:0 0 0 var(--frameinset);position:relative}
+.hp-blocked{margin:auto;max-width:520px;text-align:center;padding:32px 24px;color:var(--text)}
+.hp-blocked h3{margin:0 0 8px;font-size:1.0625rem}
+.hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
+.hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
 #homepage-open{display:none}
 #homepage-open:hover{border-color:var(--accent);color:var(--accent)}
 #homepage-frame{flex:1;width:100%;min-height:0;border:0;border-radius:0;background:var(--bg);display:block;color-scheme:dark light}
@@ -4125,6 +4129,21 @@ function getFront(b){
   if (!b || !b.front) return '';
   return b.front !== getHomepage(b) ? b.front : '';
 }
+/* Custom home URL (Dave 2026-12-30, opt-in): a buddy may name its own
+   home - one registry field, b.home_url, unset by default. When set,
+   the home view frames that URL instead of the fleet homepage, and
+   the fleet page stays reachable as the buddy's ADMIN page (the
+   surface carrying its needs-attention items, dump box and full
+   record) through the canvas bar's segmented control. Objects that
+   do not set it behave exactly as before. */
+function getHomeUrl(b){
+  if (!b || !b.home_url) return '';
+  return String(b.home_url).trim();
+}
+/* The one buddy whose fleet (admin) page Dave is viewing instead of
+   its custom home (set by the canvas bar's Admin segment). Fresh
+   navigation to a buddy clears it, like hpShowHomeId. */
+let hpAdminId = null;
 /* The one buddy whose homepage Dave is viewing instead of its front
    page (set by the canvas bar's Buddy home pill). Fresh navigation to
    a buddy clears it - every route in lands on the front page. */
@@ -4332,6 +4351,7 @@ function selectProject(id){
   if (!byId[id]) return;
   if (!navCtxKeep) navCtx = null;
   if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
+  if (hpAdminId && hpAdminId !== id) hpAdminId = null;
   S.homeMode = 'single';
   S.projectId = id; save();
   show('view:project');
@@ -4372,6 +4392,7 @@ function selectBuddy(id){
   if (!byId[id]) return;
   if (!navCtxKeep) navCtx = null;
   if (hpShowHomeId && hpShowHomeId !== id) hpShowHomeId = null;
+  if (hpAdminId && hpAdminId !== id) hpAdminId = null;
   const b = byId[id];
   recordRecent(id);
   // Select the buddy and update the main view, WITHOUT opening the right-side panel.
@@ -4619,11 +4640,17 @@ function renderCanvasHeader(){
       /* The paperwork never goes invisible (Dave 2026-12-30): the
          buddy's needs-attention count rides the shell chrome on the
          front page and the homepage alike. */
-      if (getFront(b)) {
-        const onFront = hpShowHomeId !== b.id;
-        h += '<span class="cb-seg" role="group" aria-label="Front page or Buddy home">'
-          + '<button type="button" class="cb-segbtn' + (onFront ? ' on' : '') + '" data-front-page title="Front page" aria-label="Front page" aria-pressed="' + onFront + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="M7 9h7M7 13h7M7 17h7"/><path d="M18 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/></svg></button>'
-          + '<button type="button" class="cb-segbtn' + (!onFront ? ' on' : '') + '" data-buddy-home title="Buddy home" aria-label="Buddy home" aria-pressed="' + (!onFront) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/></svg></button></span>';
+      const frontB = getFront(b);
+      const customHomeB = getHomeUrl(b);
+      if (frontB || customHomeB) {
+        const onAdmin = !!customHomeB && hpAdminId === b.id;
+        const onFront = !!frontB && !onAdmin && hpShowHomeId !== b.id;
+        const onHome = !onFront && !onAdmin;
+        h += '<span class="cb-seg" role="group" aria-label="Front page, home, or admin page">'
+          + (frontB ? '<button type="button" class="cb-segbtn' + (onFront ? ' on' : '') + '" data-front-page title="Front page" aria-label="Front page" aria-pressed="' + onFront + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="M7 9h7M7 13h7M7 17h7"/><path d="M18 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/></svg></button>' : '')
+          + '<button type="button" class="cb-segbtn' + (onHome ? ' on' : '') + '" data-buddy-home title="Buddy home" aria-label="Buddy home" aria-pressed="' + onHome + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/></svg></button>'
+          + (customHomeB ? '<button type="button" class="cb-segbtn' + (onAdmin ? ' on' : '') + '" data-admin-page title="Admin page" aria-label="Admin page" aria-pressed="' + onAdmin + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="15" cy="8" r="2.2" fill="var(--panel)"/><circle cx="8" cy="16" r="2.2" fill="var(--panel)"/></svg></button>' : '')
+          + '</span>';
       }
     }
     if (S.homeFromGallery) h += '<button type="button" class="cb-galback" data-gal-back>\u2039 Gallery</button>';
@@ -8042,8 +8069,11 @@ function renderProjectView(){
   if (b.private) { renderPrivateHomepage(pv, b); return; }
   const hp = getHomepage(b);
   const front = getFront(b);
-  const showFront = !!(front && hpShowHomeId !== b.id);
-  const pageUrl = showFront ? front : hp;
+  const customHome = getHomeUrl(b);
+  const showAdmin = !!(customHome && hpAdminId === b.id);
+  const showFront = !!(front && hpShowHomeId !== b.id && !showAdmin);
+  const pageUrl = showAdmin ? hp : (showFront ? front : (customHome || hp));
+  const framingCustom = !!customHome && !showAdmin && !showFront;
   document.getElementById('main').classList.add('homepage-mode');
   const bar2 = document.getElementById('journal-bar');
   if (bar2) bar2.classList.remove('show');
@@ -8090,9 +8120,38 @@ function renderProjectView(){
     });
     frame.src = pageUrl;
     wrap.appendChild(frame);
+    if (framingCustom && /^https?:\/\//i.test(customHome)) {
+      /* Frame-blocking (Dave 2026-12-30): a custom home that refuses
+         framing (or never answers) must not sit on a blank frame. If
+         no load event arrives within a few seconds, say so plainly
+         and offer the two ways out - open it externally, or fall back
+         to the admin page. (A refusal served as a browser error page
+         can still fire load in some engines; the no-load refusal -
+         Safari/WebKit's, and any silent hang - is what this catches.) */
+      let customLoaded = false;
+      frame.addEventListener('load', () => { customLoaded = true; });
+      setTimeout(() => {
+        if (customLoaded || !frame.isConnected) return;
+        const note = document.createElement('div');
+        note.className = 'hp-blocked';
+        note.innerHTML = '<h3>This page will not open inside the dashboard</h3>'
+          + '<p>' + escHtml(customHome) + ' refuses to be framed, or did not answer. The home view cannot show it here.</p>';
+        const ext = document.createElement('a');
+        ext.href = customHome; ext.target = '_blank'; ext.rel = 'noopener';
+        ext.className = 'hp-blocked-btn';
+        ext.textContent = 'Open it in a new tab';
+        const adm = document.createElement('button');
+        adm.type = 'button'; adm.className = 'hp-blocked-btn';
+        adm.textContent = 'Go to the admin page instead';
+        adm.addEventListener('click', () => { hpAdminId = b.id; renderProjectView(); renderCanvasHeader(); });
+        note.appendChild(ext); note.appendChild(adm);
+        frame.remove();
+        wrap.appendChild(note);
+      }, 4000);
+    }
     const open = document.createElement('a');
     open.id = 'homepage-open';
-    open.href = showFront ? front : (b.homepageSource || hp);
+    open.href = showAdmin ? (b.homepageSource || hp) : (showFront ? front : (customHome || b.homepageSource || hp));
     open.target = '_blank';
     open.rel = 'noopener';
     open.textContent = 'Open in a new tab';
@@ -17966,9 +18025,11 @@ document.addEventListener('click', e => {
   const gbk = e.target.closest('[data-gal-back]');
   if (gbk) { S.homeMode = 'gallery'; save(); renderProjectView(); renderCanvasHeader(); return; }
   const bhm = e.target.closest('[data-buddy-home]');
-  if (bhm) { hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
+  if (bhm) { hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const fpg = e.target.closest('[data-front-page]');
-  if (fpg) { hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
+  if (fpg) { hpAdminId = null; hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
+  const adm = e.target.closest('[data-admin-page]');
+  if (adm) { hpAdminId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const gal = e.target.closest('[data-gal]');
   if (gal && !e.target.closest('[data-buddy-info]')) { S.homeFromGallery = S.scope || 'all'; S.homeMode = 'single'; selectProject(gal.dataset.gal); renderCanvasHeader(); return; }
   const rsh = e.target.closest('#rv-scopehead');
