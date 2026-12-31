@@ -16768,22 +16768,16 @@ function positionFind(){
   if (menu) { menu.style.left = ''; menu.style.width = ''; }
   /* Dave 2026-12-30: the panel is resizable (grip, bottom-right);
      the chosen size persists per device in S.findSize and is
-     re-applied here on every open. Dave 2026-12-31: the saved
-     POSITION restores with the size - the panel is anchored, never
-     re-centered, so a resize moves only the dragged edge and the
-     opposite edge stays where it was left. Older saves without a
-     position keep the stylesheet's centered placement. */
+     re-applied here, re-centered, on every open. (An anchored
+     variant that also restored the position shipped earlier today
+     and was reverted the same day at Dave's word: the mirrored,
+     center-anchored resize is the wanted behavior.) */
   const card = document.getElementById('find-card');
   if (card) {
     card.style.left = ''; card.style.top = ''; card.style.transform = '';
     const sz = (window.innerWidth >= 640 && S.findSize && S.findSize.w) ? findClampSize(S.findSize.w, S.findSize.h) : null;
     if (sz) { card.style.width = sz.w + 'px'; card.style.height = sz.h + 'px'; document.body.classList.add('find-sized'); }
     else { card.style.width = ''; card.style.height = ''; document.body.classList.remove('find-sized'); }
-    if (sz && typeof S.findSize.left === 'number' && typeof S.findSize.top === 'number') {
-      card.style.left = Math.round(Math.min(Math.max(S.findSize.left, 8), window.innerWidth - sz.w - 8)) + 'px';
-      card.style.top = Math.round(Math.min(Math.max(S.findSize.top, 8), window.innerHeight - sz.h - 8)) + 'px';
-      card.style.transform = 'none';
-    }
   }
 }
 /* The panel opens on the current selection's tab (Dave
@@ -17006,8 +17000,8 @@ function initFind(){
      Pointer based, so mouse and touch both work. The first press
      pins the card to its current rect so the corner tracks the
      pointer exactly; the size clamps to sensible bounds and to
-     the viewport, and saves size + position to S.findSize on
-     release; positionFind restores both on the next open. */
+     the viewport, and saves to S.findSize on release.
+     positionFind re-centers the stored size on the next open. */
   let findResize = null;
   grip.addEventListener('pointerdown', e => {
     if (window.innerWidth < 640) return;
@@ -17031,10 +17025,7 @@ function initFind(){
     if (!findResize) return;
     findResize = null;
     const r = card.getBoundingClientRect();
-    /* Dave 2026-12-31: persist the position with the size, in the
-       same terms positionFind restores - the geometry Dave left is
-       the geometry he gets back. */
-    S.findSize = { w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top) };
+    S.findSize = { w: Math.round(r.width), h: Math.round(r.height) };
     save();
   };
   grip.addEventListener('pointerup', endFindResize);
