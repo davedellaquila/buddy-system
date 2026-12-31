@@ -3279,6 +3279,12 @@ input.bp-name{background:transparent;border-top:none;border-right:none;border-le
 #whatsnew-modal{position:fixed;inset:0;z-index:10000}
 .wn-loadbar{position:sticky;top:0;z-index:4;background:var(--panel);padding:8px 0;margin:0 0 4px}
 .wn-loadbar button{padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.wn-list{margin:0 0 12px;padding-left:20px}
+.wn-list li{margin:0 0 10px}
+.wn-short{font-size:.875rem;color:var(--muted);margin-top:2px}
+.wn-more{margin-top:3px}
+.wn-more summary{font-size:.75rem;font-weight:600;color:var(--accent);cursor:pointer}
+.wn-full{font-size:.875rem;margin-top:4px}
 body.wn-pending .bp-build::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#b8860b;margin-left:6px;vertical-align:1px;animation:wnPulse 1.6s ease-in-out infinite}
 @keyframes wnPulse{0%,100%{opacity:1}50%{opacity:.25}}
 .cl-type-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:0 0 12px}
@@ -6367,7 +6373,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.1841';
+  const buildNum = '20261231.1846';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9706,7 +9712,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.1841</div>'
+    + '<div class="bp-build">Build 20261231.1846</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -12878,7 +12884,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.1841</div>'
+    + '<div class="bp-build">Build 20261231.1846</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18042,6 +18048,48 @@ function whatsnewSplit(md){
   }
   return { newMd: newLines.join(NL), oldMd: oldLines.join(NL), hasNew: newLines.some(l => /^- /.test(l)) };
 }
+function wnShortLine(desc){
+  const d = String(desc || '').trim();
+  if (d.length <= 150) return { short: d, more: false };
+  const m = /^.{40,150}?[.!?](\s|$)/.exec(d);
+  if (m) return { short: m[0].trim(), more: true };
+  let cut = d.lastIndexOf(' ', 147);
+  if (cut < 40) cut = 147;
+  return { short: d.slice(0, cut) + '\u2026', more: true };
+}
+function wnCompactHtml(md){
+  /* Dave 2026-12-31: 'There's too much text here.' What's New entries
+     render as a headline plus at most a short line; the full entry
+     text sits behind a Details tap, never in the default view. The
+     type filter tiles ride along, classified the same way the old
+     renderer classified them. */
+  const groups = parseReleaseGroups(md);
+  const typeLabels = { added: 'Added', changed: 'Changed', fixed: 'Fixed', other: 'Other' };
+  const classifyType = h => { const t = (h || '').toLowerCase(); if (/fix|repair|bug|broken|crash/.test(t)) return 'fixed'; if (/new|add|introduc|launch|creat/.test(t)) return 'added'; if (/chang|updat|redesign|improv|revamp|rework|polish|move|rename/.test(t)) return 'changed'; return 'other'; };
+  const counts = {};
+  let html = '';
+  for (const g of groups) {
+    if (!g.items.length) continue;
+    html += '<h4>' + escHtml(g.dateStr) + '</h4><ul class="wn-list">';
+    for (const it of g.items) {
+      const slug = classifyType(it.type);
+      counts[slug] = (counts[slug] || 0) + 1;
+      const cleanDesc = String(it.desc || '').replace(/^[-\u2014]\s*/, '');
+      const sl = wnShortLine(cleanDesc);
+      html += '<li data-cl-type="' + slug + '"><span class="cl-pill cl-type-' + slug + '">' + typeLabels[slug] + '</span> <b>' + escHtml(it.title) + '</b>'
+        + (sl.short ? '<div class="wn-short">' + escHtml(sl.short) + '</div>' : '')
+        + (sl.more ? '<details class="wn-more"><summary>Details</summary><div class="wn-full">' + escHtml(cleanDesc) + '</div></details>' : '')
+        + '</li>';
+    }
+    html += '</ul>';
+  }
+  if (!html) return '<p class="fineprint">No changelog entries found.</p>';
+  const order = ['added', 'changed', 'fixed', 'other'];
+  const shown = order.filter(t => counts[t] > 0);
+  let stats = '';
+  if (shown.length) stats = '<div class="cl-type-stats cl-type-pills" role="group" aria-label="Filter by change type">' + shown.map(t => '<button type="button" class="cl-type-stat cl-type-' + t + '" data-cl-type="' + t + '" aria-pressed="false" title="Filter to ' + typeLabels[t] + ' (click again to clear)"><div class="value">' + counts[t] + '</div><div class="label">' + typeLabels[t] + '</div></button>').join('') + '</div>';
+  return stats + html;
+}
 let wnAutoOpenedFor = '';
 function wnLoadNew(){
   try { sessionStorage.setItem('updateClicked', String(Date.now())); } catch (e) {}
@@ -18049,7 +18097,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1841';
+  const myBuild = '20261231.1846';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18079,15 +18127,15 @@ function openWhatsNew(updateStamp, opts){
     if (updateMode) {
       const sp = wnDeltaSplitMd(md, myBuild);
       html += '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.' + (serverBuild ? ' Build ' + escHtml(serverBuild) + ' is available.' : ' A newer build is available.') + '</p>';
-      html += '<p class="fineprint wn-sub">Changes since the version you\u2019re running \u2014 older history stays collapsed below.</p>';
+      html += '<p class="fineprint wn-sub">Changes since the version you\u2019re running \u2014 older history stays collapsed below.' + (sp.hasNew ? ' Everything below is newer than your build, including any builds you skipped.' : '') + '</p>';
       html += '<div class="wn-loadbar"><button type="button" id="wn-load">Load new version</button></div>';
       html += '<h4 style="margin-top:0">New since your version</h4>';
       if (sp.hasNew) {
-        html += '<p class="fineprint">Everything below is newer than your build, including any builds you skipped.</p>' + changelogMdToHtml(sp.newMd, true);
+        html += wnCompactHtml(sp.newMd);
       } else {
         html += '<p class="fineprint">No changelog entries newer than your build. Load the new version to pick up the latest build.</p>';
       }
-      if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + changelogMdToHtml(sp.oldMd, true) + '</details>';
+      if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + wnCompactHtml(sp.oldMd) + '</details>';
     } else {
       const lastUsed = wnStored(WN_LASTUSED_KEY) || myBuild;
       const lastSeen = wnStored(WN_SEEN_KEY);
@@ -18096,11 +18144,11 @@ function openWhatsNew(updateStamp, opts){
       html += '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.</p>';
       if (sp.hasNew) {
         html += '<p class="fineprint wn-sub">' + (hasPersonalNew ? 'What changed since the last version you used on this browser.' : 'No new version \u2014 showing the last delta from the version you used.') + '</p>';
-        html += '<h4 style="margin-top:0">New since your last version</h4>' + changelogMdToHtml(sp.newMd, true);
+        html += '<h4 style="margin-top:0">New since your last version</h4>' + wnCompactHtml(sp.newMd);
       } else {
         html += '<p class="fineprint" style="margin-top:0">You\u2019re up to date \u2014 nothing new since the last version you used on this browser.</p>';
       }
-      if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + changelogMdToHtml(sp.oldMd, true) + '</details>';
+      if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + wnCompactHtml(sp.oldMd) + '</details>';
       wnStore(WN_SEEN_KEY, myBuild);
     }
     html += '<p class="fineprint"><a href="https://github.com/davedellaquila/buddy-system/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Full changelog on GitHub</a></p>';
@@ -18160,7 +18208,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1841';
+  const myBuild = '20261231.1846';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
