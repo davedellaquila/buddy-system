@@ -1643,6 +1643,13 @@ body.standalone #panel-open{display:none}
 #recents-pop button:hover{background:var(--ghost)}
 #recents-pop .rv-ic{width:22px;text-align:center;flex:0 0 auto}
 #recents-pop .rec-empty{padding:8px 10px;color:var(--text2);font-size:.875rem}
+#coll-pop{position:fixed;z-index:10002;min-width:220px;max-width:300px;max-height:60vh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
+#coll-pop .rec-head{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:6px 10px 4px}
+#coll-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:.875rem;border-radius:8px;cursor:pointer;text-align:left}
+#coll-pop button:hover{background:var(--ghost)}
+#coll-pop button.current{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
+#coll-pop .rv-ic{width:22px;text-align:center;flex:0 0 auto}
+#coll-pop .rec-empty{padding:8px 10px;color:var(--text2);font-size:.875rem;line-height:1.45}
 #recents-pop button.rec-more{justify-content:center;color:var(--text2);font-weight:600}
 body.fw-footer #recents-pop{max-height:min(60vh,calc(100vh - 124px))}
 /* Universal Dump popover (Dave, 2026-10-30): the rail disc's capture card. */
@@ -6946,6 +6953,7 @@ function toggleRecentsPop(anchorBtn){
   /* Dave 2026-12-30: Recents lives in the canvas bar's pill group now
      (the #cb-recentspill pill) - its rail disc and sidebar tools button
      are gone, one home. The menu is the same list, anchored to the pill. */
+  closeCollPop();
   const btn = anchorBtn || document.getElementById('cb-recentspill'); if (!btn) return;
   /* Dave 2026-10-29: the menu shows the latest 15 visits, total - no
      paging, no "Show more" (supersedes the 2026-10-25 paging, which
@@ -7005,6 +7013,98 @@ function toggleRecentsPop(anchorBtn){
   if (fr2) fr2.addEventListener('load', recentsPopFrameLoad);
   window.addEventListener('blur', recentsPopBlur);
 }
+function collPopName(tab){
+  if (!tab) return 'Collection';
+  if (tab.indexOf('u:') === 0) { const c = storedCollection(tab.slice(2)); return c ? c.name : 'Collection'; }
+  const def = FIND_TABS.find(t => t[0] === tab);
+  if (def) return def[1];
+  const c2 = storedCollection(tab);
+  return c2 ? c2.name : 'Collection';
+}
+function collPopOutside(e){ const p = document.getElementById('coll-pop'); if (p && !p.contains(e.target) && !e.target.closest('#cb-find') && !e.target.closest('#hp-find')) closeCollPop(); }
+function collPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeCollPop(); } }
+function collFrameTap(){ closeCollPop(); }
+function collPopBlur(){ closeCollPop(); }
+function collPopFrameAttach(){
+  const f = document.getElementById('homepage-frame'); if (!f) return;
+  try { const d = f.contentDocument; if (d) d.addEventListener('pointerdown', collFrameTap, true); } catch (e) {}
+}
+function collPopFrameLoad(){ if (document.getElementById('coll-pop')) collPopFrameAttach(); }
+function collPopFrameDetach(){
+  const f = document.getElementById('homepage-frame'); if (!f) return;
+  try { const d = f.contentDocument; if (d) d.removeEventListener('pointerdown', collFrameTap, true); } catch (e) {}
+  f.removeEventListener('load', collPopFrameLoad);
+}
+function closeCollPop(){
+  const p = document.getElementById('coll-pop'); if (p) p.remove();
+  document.removeEventListener('pointerdown', collPopOutside, true);
+  document.removeEventListener('keydown', collPopEsc, true);
+  collPopFrameDetach();
+  window.removeEventListener('blur', collPopBlur);
+}
+function toggleCollPop(anchorBtn){
+  if (document.getElementById('coll-pop')) { closeCollPop(); return; }
+  closeRecentsPop(); closeDumpPop();
+  const btn = anchorBtn || document.getElementById('cb-find'); if (!btn) return;
+  /* Dave 2026-12-30: a long press on Find lists the current collection -
+     the navigation context prev/next already walks (the 20261230.2205
+     machinery) - in its own order, the open object highlighted the way
+     the find panel highlights its current row. No context yet: the menu
+     says so honestly instead of inventing a collection. */
+  const ids = navCollectionIds();
+  const cur = projectId();
+  const p = document.createElement('div'); p.id = 'coll-pop'; p.setAttribute('role', 'menu');
+  p.innerHTML = '<div class="rec-head">' + escHtml(collPopName(navCtx && navCtx.tab)) + '</div><div class="rec-rows">'
+    + (ids ? ids.map(id => { const b = byId[id]; return '<button type="button" data-coll-buddy="' + id + '"' + (id === cur ? ' class="current"' : '') + '><span class="rv-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '\u2022') + '</span>' + escHtml(dispName(b)) + '</button>'; }).join('')
+      : '<div class="rec-empty">No current collection yet. Open a buddy from the find panel or a collection page, and this menu lists that collection.</div>')
+    + '</div>';
+  document.body.appendChild(p);
+  const r = btn.getBoundingClientRect();
+  const fitPop = () => {
+    const vv = window.visualViewport;
+    const visH = vv ? vv.height : window.innerHeight;
+    const visW = vv ? vv.width : window.innerWidth;
+    p.style.maxHeight = Math.max(140, Math.min(Math.round(window.innerHeight * 0.6), Math.round(visH) - 16)) + 'px';
+    let top = r.bottom + 8;
+    if (top + p.offsetHeight > visH - 8) top = r.top - 8 - p.offsetHeight;
+    if (top + p.offsetHeight > visH - 8) top = visH - 8 - p.offsetHeight;
+    if (top < 8) top = 8;
+    let left = Math.max(8, r.left);
+    if (left + p.offsetWidth > visW - 8) left = visW - 8 - p.offsetWidth;
+    if (left < 8) left = 8;
+    p.style.left = left + 'px'; p.style.top = top + 'px';
+  };
+  fitPop();
+  const curBtn = p.querySelector('button.current');
+  if (curBtn) curBtn.scrollIntoView({ block: 'center' });
+  p.addEventListener('click', e => {
+    const row = e.target.closest('[data-coll-buddy]'); if (!row) return;
+    const id = row.getAttribute('data-coll-buddy');
+    closeCollPop();
+    navCtxKeep = true; selectBuddy(id); navCtxKeep = false; updateHpNav();
+  });
+  document.addEventListener('pointerdown', collPopOutside, true);
+  document.addEventListener('keydown', collPopEsc, true);
+  collPopFrameAttach();
+  const fr = document.getElementById('homepage-frame');
+  if (fr) fr.addEventListener('load', collPopFrameLoad);
+  window.addEventListener('blur', collPopBlur);
+}
+/* Long press on Find (header segment or the in-page footer button): a
+   press-and-hold opens the collection menu; the release's click is
+   swallowed once so the find panel does not also open. A normal tap is
+   untouched. */
+let findLpTimer = 0, findLpAnchor = null, findLongFired = false;
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest ? e.target.closest('#cb-find, #hp-find') : null;
+  if (!t) return;
+  findLpAnchor = t;
+  clearTimeout(findLpTimer);
+  findLpTimer = setTimeout(() => { findLongFired = true; if (document.body.classList.contains('find-open')) closeFind(); toggleCollPop(findLpAnchor); }, 500);
+}, true);
+document.addEventListener('pointerup', () => { clearTimeout(findLpTimer); }, true);
+document.addEventListener('pointercancel', () => { clearTimeout(findLpTimer); }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#cb-find, #hp-find')) e.preventDefault(); });
 function syncPanelNarrow(){
   const vb = document.getElementById('view-buddy'); if (!vb) return;
   vb.classList.toggle('bp-narrow', vb.classList.contains('active') && vb.offsetWidth > 0 && vb.offsetWidth < 400);
@@ -15741,7 +15841,7 @@ function findInitialTab(){
   return 'recents';
 }
 function openFind(){
-  closeRailViewPop(); closeRecentsPop();
+  closeRailViewPop(); closeRecentsPop(); closeCollPop();
   positionFind();
   document.body.classList.add('find-open');
   findTab = findInitialTab();
@@ -17263,10 +17363,10 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
   if (e.target.closest && e.target.closest('#sb-close')) { setSidebarOpen(document.body.classList.contains('sb-closed')); return; }
   if (e.target.closest && e.target.closest('#hp-back')) { goBack(); return; }
-  if (e.target.closest && e.target.closest('#hp-find')) { toggleFind(); return; }
+  if (e.target.closest && e.target.closest('#hp-find')) { if (findLongFired) { findLongFired = false; return; } toggleFind(); return; }
   if (e.target.closest && e.target.closest('#hp-prev')) { hpStep(-1); return; }
   if (e.target.closest && e.target.closest('#hp-next')) { hpStep(1); return; }
-  if (e.target.closest && e.target.closest('#cb-find')) { toggleFind(); return; }
+  if (e.target.closest && e.target.closest('#cb-find')) { if (findLongFired) { findLongFired = false; return; } toggleFind(); return; }
   if (e.target.closest && e.target.closest('#rail-prev')) { hpStep(-1); return; }
   if (e.target.closest && e.target.closest('#rail-next')) { hpStep(1); return; }
   if (e.target.closest && e.target.closest('#sb-tab')) { setSidebarOpen(true); return; }
