@@ -461,7 +461,7 @@ body.ph-left-open #sb-toggle svg{transform:rotate(180deg)}
 #float-hpnav button,#sb-gear{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;color:var(--text);background:color-mix(in srgb, var(--panel) 92%, transparent); /* Dave 2026-12-30 (double-gear defect): no backdrop-filter on the floating discs. The DOM holds exactly one instance of each control (verified in the source and in live probes); the doubled, offset ghosts in Dave's screenshot are the device compositor painting a fixed + backdrop-filter element twice. The glass now comes from a near-opaque panel tint, so there is no backdrop layer to ghost. */border:1px solid color-mix(in srgb, var(--text) 24%, transparent);box-shadow:0 2px 14px var(--shadow);cursor:pointer;padding:0}
 #float-hpnav button{display:flex}
 #float-hpnav button:disabled{opacity:.38;cursor:default}
-#sb-gear{position:fixed;left:12px;bottom:12px;z-index:95;display:none}
+#sb-gear{position:fixed;left:12px;bottom:20px;z-index:95;display:none} /* Dave 2026-12-30: bottom joins the footer unification - gear, cluster, and + share one 20px anchor and one size per tier, so their centers sit on a single line. */
 body.sb-closed:not(.standalone) #sb-gear{display:flex}
 body.hp-rail.sb-closed:not(.standalone):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
 body.hp-rail.sb-closed:not(.standalone):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
@@ -500,6 +500,7 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
 .cb-center .cb-seg{margin-left:0}
 .cb-backseg .cb-segbtn:hover{background:var(--ghost);color:var(--text)}
 .cb-recentseg{width:auto;padding:0 9px;gap:3px}
+.cb-backsegbtn{width:auto;padding:0 9px;gap:3px} /* the combined Back/Recents segment: arrow + caret, auto width like the recents segment it absorbs */
 .cb-segbtn:hover{color:var(--text)}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
@@ -1149,7 +1150,7 @@ body.sb-closed #sb-resize{display:none}
   -webkit-tap-highlight-color:transparent}
 #bp-to-top.show{opacity:1;pointer-events:auto;transform:none}
 /* Floating + button — iOS frosted-glass translucency (Jonny-approved look, Dave 2026-10-13) */
-#new-buddy-fab{position:fixed;right:20px;bottom:20px;z-index:9000;width:44px;height:44px;border-radius:50%; /* Dave 2026-10-31: the + disc joins the family at 44px, the same diameter as every other floating disc (it was the last 56px holdout after the footer shrink). */
+#new-buddy-fab{position:fixed;right:20px;bottom:20px;z-index:9000;width:36px;height:36px;border-radius:50%; /* Dave 2026-12-30: the + joins the footer unification at 36px - it never joined the Dec 30 unification and sat at 44px on its own baseline. One size and one bottom anchor across gear, cluster, and +; the iPad tier restores 44px for the whole family. (44px here dates to 2026-10-31.) */
   background:rgba(50,50,52,.55);color:#fff;border:.5px solid rgba(255,255,255,.38);cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
@@ -1272,6 +1273,7 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
   #canvas-bar #panel-open{width:44px}
   #float-hpnav button,#sb-gear{width:44px;height:44px}
   #hp-nav button{width:44px;height:44px}
+  #new-buddy-fab{width:44px;height:44px}
 }
 html.light #hp-nav button{background:rgba(255,255,255,.78);color:#1c1c1e;border-color:rgba(0,0,0,.18)}
 #hp-nav button:active{transform:scale(.94)}
@@ -4634,9 +4636,9 @@ function cbLeftHtml(){
 function cbSwitchHtml(){
   /* Dave 2026-12-30: the bar's pill group is the Recents pill plus,\n     since later the same day, the Find pill - Dave moved the magnifying\n     glass out of the rail's disc cluster into this group, at the\n     Recents pill's exact height. The Recent menu's one home (rail disc\n     and sidebar tools button removed) - and no view switcher here at\n     all: Dave took it off the main view the same day. Switching lives\n     in the rail's current-view disc popover and the sidebar's Views\n     section. */
   return '<div class="cb-center">'
-    + '<span class="cb-seg cb-backseg" role="group" aria-label="Back, find and recent buddies"><button type="button" class="cb-segbtn" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+    + '<span class="cb-seg cb-backseg" role="group" aria-label="Back and recent buddies, and find"><button type="button" class="cb-segbtn cb-backsegbtn" id="hp-back" title="Back - hold for Recent buddies" aria-label="Back - hold for recent buddies" aria-haspopup="menu"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button>'
     + '<button type="button" class="cb-segbtn cb-findseg" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>'
-    + '<button type="button" class="cb-segbtn cb-recentseg" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button></span></div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+    + '</span></div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
 }
 function setBarHtml(bar, html){
   /* Dave 2026-12-30 (flash fix): renderNav calls the header render on
@@ -7029,7 +7031,7 @@ function toggleDumpPop(){
   ta.focus();
 }
 function recentsPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeRecentsPop(); } }
-function recentsPopOutside(e){ const p = document.getElementById('recents-pop'); if (p && !p.contains(e.target) && !e.target.closest('#cb-recentspill')) closeRecentsPop(); }
+function recentsPopOutside(e){ const p = document.getElementById('recents-pop'); if (p && !p.contains(e.target) && !e.target.closest('#hp-back')) closeRecentsPop(); }
 function recentsFrameTap(){ closeRecentsPop(); }
 function recentsPopBlur(){ closeRecentsPop(); }
 function recentsPopFrameAttach(){
@@ -7056,7 +7058,7 @@ function toggleRecentsPop(anchorBtn){
      (the #cb-recentspill pill) - its rail disc and sidebar tools button
      are gone, one home. The menu is the same list, anchored to the pill. */
   closeCollPop();
-  const btn = anchorBtn || document.getElementById('cb-recentspill'); if (!btn) return;
+  const btn = anchorBtn || document.getElementById('hp-back'); if (!btn) return;
   /* Dave 2026-10-29: the menu shows the latest 15 visits, total - no
      paging, no "Show more" (supersedes the 2026-10-25 paging, which
      opened at the recentsCount setting and grew 10 more per tap). The
@@ -7440,6 +7442,23 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointerup', () => { clearTimeout(findLpTimer); }, true);
 document.addEventListener('pointercancel', () => { clearTimeout(findLpTimer); }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#cb-find, #hp-find')) e.preventDefault(); });
+/* Dave 2026-12-30: Back and Recents are ONE button - the center
+   unit carries exactly two controls, the combined button and Find.
+   Tap is Back; a hold opens the Recent menu (the Find long-press
+   pattern, same 500ms). The caret on the button is the hint. The
+   click that follows a fired hold is swallowed once so Back does
+   not also fire. */
+let backLpTimer = 0, backLpAnchor = null, backLongFired = false;
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest ? e.target.closest('#hp-back') : null;
+  if (!t) return;
+  backLpAnchor = t;
+  clearTimeout(backLpTimer);
+  backLpTimer = setTimeout(() => { backLongFired = true; closeRailViewPop(); closeDumpPop(); toggleRecentsPop(backLpAnchor); }, 500);
+}, true);
+document.addEventListener('pointerup', () => { clearTimeout(backLpTimer); }, true);
+document.addEventListener('pointercancel', () => { clearTimeout(backLpTimer); }, true);
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#hp-back')) e.preventDefault(); });
 function syncPanelNarrow(){
   const vb = document.getElementById('view-buddy'); if (!vb) return;
   vb.classList.toggle('bp-narrow', vb.classList.contains('active') && vb.offsetWidth > 0 && vb.offsetWidth < 400);
@@ -18197,10 +18216,9 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest && e.target.closest('#rail-dump')) { closeRailViewPop(); closeRecentsPop(); toggleDumpPop(); return; }
-  if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
   if (e.target.closest && e.target.closest('#notif-bell')) { toggleNotifPop(document.getElementById('notif-bell')); return; }
   if (e.target.closest && e.target.closest('#sb-close')) { setSidebarOpen(document.body.classList.contains('sb-closed')); return; }
-  if (e.target.closest && e.target.closest('#hp-back')) { goBack(); return; }
+  if (e.target.closest && e.target.closest('#hp-back')) { if (backLongFired) { backLongFired = false; return; } goBack(); return; }
   if (e.target.closest && e.target.closest('#hp-find')) { if (findLongFired) { findLongFired = false; return; } toggleFind(); return; }
   if (e.target.closest && e.target.closest('#hp-prev')) { hpStep(-1); return; }
   if (e.target.closest && e.target.closest('#hp-next')) { hpStep(1); return; }
