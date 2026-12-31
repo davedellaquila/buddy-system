@@ -620,7 +620,7 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-center{display:flex;gap:6px;align-items:center;flex:none}
-.cb-right{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
+.cb-right{display:flex;gap:14px;align-items:center;flex:none;margin-left:auto} /* Dave 2026-12-31: wider gap between the bell and the info button (was 6px) - the info button stays anchored in its slot, the bell takes the extra room on its side */
 .cb-left{display:flex;gap:6px;align-items:center;flex:none;padding-left:12px} /* Dave 2026-12-31: the left cell starts at 12px so the Dump pill shares the floating discs' left edge - one clean column down the left side */
 #sb-toggle svg{transition:transform .3s}
 body:not(.sb-closed) #sb-toggle svg{transform:rotate(180deg)}
@@ -3670,7 +3670,8 @@ html.light .wc-got{background:#007AFF}
 @media (max-width:639px){
   #canvas-bar{gap:6px}
   #canvas-bar .cb-pill{padding:6px 8px}
-  .cb-left,.cb-center,.cb-right{gap:4px}
+  .cb-left,.cb-center{gap:4px}
+  .cb-right{gap:14px}
   body:not(.standalone):not(.ph-left-open) #sb-gear{display:flex}
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
@@ -6464,7 +6465,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20261231.2237';
+  const buildNum = '20261231.2243';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9967,7 +9968,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20261231.2237</div>'
+    + '<div class="bp-build">Build 20261231.2243</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13139,7 +13140,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20261231.2237</div>'
+    + '<div class="bp-build">Build 20261231.2243</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18514,7 +18515,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.2237';
+  const myBuild = '20261231.2243';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18625,7 +18626,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.2237';
+  const myBuild = '20261231.2243';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;

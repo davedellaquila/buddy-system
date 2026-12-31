@@ -447,7 +447,7 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-center{display:flex;gap:6px;align-items:center;flex:none}
-.cb-right{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
+.cb-right{display:flex;gap:14px;align-items:center;flex:none;margin-left:auto} /* Dave 2026-12-31: wider gap between the bell and the info button (was 6px) - the info button stays anchored in its slot, the bell takes the extra room on its side */
 .cb-left{display:flex;gap:6px;align-items:center;flex:none;padding-left:12px} /* Dave 2026-12-31: the left cell starts at 12px so the Dump pill shares the floating discs' left edge - one clean column down the left side */
 #sb-toggle svg{transition:transform .3s}
 body:not(.sb-closed) #sb-toggle svg{transform:rotate(180deg)}
@@ -3497,7 +3497,8 @@ html.light .wc-got{background:#007AFF}
 @media (max-width:639px){
   #canvas-bar{gap:6px}
   #canvas-bar .cb-pill{padding:6px 8px}
-  .cb-left,.cb-center,.cb-right{gap:4px}
+  .cb-left,.cb-center{gap:4px}
+  .cb-right{gap:14px}
   body:not(.standalone):not(.ph-left-open) #sb-gear{display:flex}
   body.hp-rail:not(.standalone):not(.ph-left-open):has(#main.homepage-mode):has(#view-project.active) #float-hpnav,
   body.hp-rail:not(.standalone):not(.ph-left-open):not(.bp-collapsed):has(#view-buddy.panel.active) #float-hpnav,
