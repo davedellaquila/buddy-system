@@ -1691,7 +1691,10 @@ body.standalone #panel-open{display:none}
 #notif-pop .notif-pill{border:1px solid var(--border);background:none;color:var(--text2);border-radius:999px;padding:4px 10px;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
 #notif-pop .notif-pill.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 #notif-pop .notif-pill-n{opacity:.75;font-weight:700}
+#notif-pop .notif-minibar{flex-direction:column}
+#notif-pop .notif-mbrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #notif-pop .notif-typedd{position:relative;margin-left:auto}
+#notif-pop .notif-clearfilters{border:none;background:none;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 #notif-pop .notif-typemenu{position:absolute;top:calc(100% + 4px);right:0;z-index:5;display:flex;flex-direction:column;min-width:170px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px var(--shadow);padding:4px}
 #notif-pop .notif-typeitem{display:flex;justify-content:space-between;gap:12px;border:none;background:none;color:var(--text);font:inherit;font-size:.8125rem;font-weight:600;text-align:left;padding:7px 9px;border-radius:7px;cursor:pointer}
 #notif-pop .notif-typeitem:hover{background:var(--hover)}
@@ -7230,6 +7233,7 @@ function notifRowHtml(e){
 let notifFilter = 'all';
 let notifType = 'all';
 let notifTypeOpen = false;
+let notifReadFilter = 'all';
 function notifMinibarHtml(es){
   /* Dave 2026-12-31: the panel's minibar - one pill per kind plus All,
      each with its count. Tapping a pill filters the list to that kind;
@@ -7240,6 +7244,24 @@ function notifMinibarHtml(es){
     const n = k === 'all' ? es.length : es.filter(e => e.kind === k).length;
     return '<button type="button" class="notif-pill' + (notifFilter === k ? ' sel' : '') + '" data-notif-filter="' + k + '">' + lab + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>';
   }).join('') + notifTypePillHtml(es);
+}
+function notifReadPillsHtml(es){
+  /* Dave 2026-12-31: a read/unread group of its own - All / Unread /
+     Read - composing with the kind pills and the type dropdown. It is
+     a VIEW filter only: it never marks anything read, and the header
+     count and badge stay the true unread total. */
+  const states = [['all', 'All'], ['unread', 'Unread'], ['read', 'Read']];
+  return '<span class="notif-mbrow">' + states.map(([k, lab]) => {
+    const n = k === 'all' ? es.length : es.filter(e => k === 'unread' ? !e.read : e.read).length;
+    return '<button type="button" class="notif-pill' + (notifReadFilter === k ? ' sel' : '') + '" data-notif-readf="' + k + '">' + lab + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>';
+  }).join('') + '</span>';
+}
+function notifActiveFilterNames(){
+  const names = [];
+  if (notifFilter !== 'all') names.push(notifFilter === 'needs-you' ? 'Needs you' : (notifFilter === 'shipped' ? 'Shipped' : 'Due'));
+  if (notifType !== 'all') names.push(notifType);
+  if (notifReadFilter !== 'all') names.push(notifReadFilter === 'unread' ? 'Unread' : 'Read');
+  return names;
 }
 function notifTypePillHtml(es){
   /* Dave 2026-12-31: the type dimension is a dropdown menu pill, not a
@@ -7263,9 +7285,9 @@ function renderNotifPop(){
   const es = notifEntries();
   const unread = es.filter(e => !e.read).length;
   p.querySelector('.notif-count').textContent = unread ? unread + ' unread' : '';
-  const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = notifMinibarHtml(es);
-  const shown = es.filter(e => (notifFilter === 'all' || e.kind === notifFilter) && (notifType === 'all' || e.type === notifType));
-  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">' + (notifType !== 'all' ? 'Nothing of this type right now.' : 'Nothing in this kind right now.') + '</div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
+  const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = '<span class="notif-mbrow">' + notifMinibarHtml(es) + '</span>' + notifReadPillsHtml(es);
+  const shown = es.filter(e => (notifFilter === 'all' || e.kind === notifFilter) && (notifType === 'all' || e.type === notifType) && (notifReadFilter === 'all' || (notifReadFilter === 'unread' ? !e.read : e.read)));
+  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">Nothing matches ' + notifActiveFilterNames().join(' \u00B7 ') + '. <button type="button" class="notif-clearfilters" data-notif-clear>Clear filters</button></div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
 }
 function markNotifRead(id){
   if (!S.notifRead || typeof S.notifRead !== 'object') S.notifRead = {};
@@ -7380,7 +7402,7 @@ function toggleNotifPop(anchorBtn){
   p.innerHTML = '<div class="notif-head"><span class="notif-title">Notifications</span><span class="notif-count"></span>'
     + '<button type="button" class="notif-allread" data-notif-allread>Mark all read</button>'
     + '<button type="button" class="notif-close" data-notif-close aria-label="Close notifications">' + plainX(13) + '</button></div>'
-    + '<div class="notif-minibar" role="group" aria-label="Filter notifications by kind"></div>'
+    + '<div class="notif-minibar" role="group" aria-label="Filter notifications"></div>'
     + '<div class="notif-rows"></div>';
   document.body.appendChild(p);
   renderNotifPop();
@@ -7398,6 +7420,10 @@ function toggleNotifPop(anchorBtn){
   p.addEventListener('click', e => {
     if (e.target.closest('[data-notif-close]')) { closeNotifPop(); return; }
     if (e.target.closest('[data-notif-allread]')) { markAllNotifRead(); return; }
+    const rf = e.target.closest('[data-notif-readf]');
+    if (rf) { const k = rf.getAttribute('data-notif-readf'); notifReadFilter = (notifReadFilter === k && k !== 'all') ? 'all' : k; renderNotifPop(); const rows3 = p.querySelector('.notif-rows'); if (rows3) rows3.scrollTop = 0; return; }
+    const cf = e.target.closest('[data-notif-clear]');
+    if (cf) { notifFilter = 'all'; notifType = 'all'; notifReadFilter = 'all'; notifTypeOpen = false; renderNotifPop(); return; }
     const tp = e.target.closest('[data-notif-typepill]');
     if (tp) { notifTypeOpen = !notifTypeOpen; renderNotifPop(); return; }
     const ti = e.target.closest('[data-notif-type]');
