@@ -4810,26 +4810,6 @@ function renderCanvasHeader(){
      surfaces themselves (the sidebar box's own clear, the find panel's
      clear); other scopes switch in the sidebar's Scope section. */
   let h = '';
-  if (v === 'project' && S.homeMode !== 'gallery') {
-    const b = byId[projectId()];
-    if (b) {
-      /* The paperwork never goes invisible (Dave 2026-12-30): the
-         buddy's needs-attention count rides the shell chrome on the
-         front page and the homepage alike. */
-      const frontB = getFront(b);
-      const customHomeB = getHomeUrl(b);
-      if (frontB || customHomeB) {
-        const onAdmin = !!customHomeB && hpAdminId === b.id;
-        const onFront = !!frontB && !onAdmin && hpShowHomeId !== b.id;
-        const onHome = !onFront && !onAdmin;
-        h += '<span class="cb-seg" role="group" aria-label="Front page, home, or admin page">'
-          + (frontB ? '<button type="button" class="cb-segbtn' + (onFront ? ' on' : '') + '" data-front-page title="Front page" aria-label="Front page" aria-pressed="' + onFront + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="M7 9h7M7 13h7M7 17h7"/><path d="M18 9h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2"/></svg></button>' : '')
-          + '<button type="button" class="cb-segbtn' + (onHome ? ' on' : '') + '" data-buddy-home title="Buddy home" aria-label="Buddy home" aria-pressed="' + onHome + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h13V9.8"/></svg></button>'
-          + (customHomeB ? '<button type="button" class="cb-segbtn' + (onAdmin ? ' on' : '') + '" data-admin-page title="Admin page" aria-label="Admin page" aria-pressed="' + onAdmin + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="15" cy="8" r="2.2" fill="var(--panel)"/><circle cx="8" cy="16" r="2.2" fill="var(--panel)"/></svg></button>' : '')
-          + '</span>';
-      }
-    }
-  }
   setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + h + '</div>' + cbSwitchHtml());
 }
 function galleryStatusLine(b){
@@ -6967,8 +6947,25 @@ function gearMenuHtml(){
      the menu carries exactly what Dave specced. */
   const vrow = v => '<button type="button" data-cview="' + v[0] + '"' + (S.view === v[0] ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">' + v[2] + '</span>' + v[1] + '</button>';
   const vs = COMP_VIEWS.map(id => VIEW_DEFS.find(v => v[0] === id)).filter(Boolean);
+  /* Dave 2026-12-31: the Front / Home / Admin switcher moves out of the header into the gear menu, beside the Gallery row - the view-switching controls gather in one cluster. Same state (hpShowHomeId / hpAdminId), same conditions as the header seg had: only on an object view, only for objects that have a front page or a custom home URL. */
+  let pageRows = '';
+  if (S.view === 'project' && S.homeMode !== 'gallery') {
+    const pb = byId[projectId()];
+    if (pb) {
+      const frontB = getFront(pb), customHomeB = getHomeUrl(pb);
+      if (frontB || customHomeB) {
+        const onAdmin = !!customHomeB && hpAdminId === pb.id;
+        const onFront = !!frontB && !onAdmin && hpShowHomeId !== pb.id;
+        const onHome = !onFront && !onAdmin;
+        if (frontB) pageRows += '<button type="button" data-front-page' + (onFront ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83D\uDCF0</span>Front page</button>';
+        pageRows += '<button type="button" data-buddy-home' + (onHome ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83C\uDFE0</span>Buddy home</button>';
+        if (customHomeB) pageRows += '<button type="button" data-admin-page' + (onAdmin ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83D\uDEE0\uFE0F</span>Admin page</button>';
+      }
+    }
+  }
   return vs.map(vrow).join('')
        + '<button type="button" data-gal-toggle' + (S.view === 'project' && S.homeMode === 'gallery' ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\u25A6</span>Gallery</button>'
+       + pageRows
        + '<div class="rv-sep" role="separator"></div>'
        + '<button type="button" id="rv-settings"><span class="rv-ic" aria-hidden="true">\u2699</span>Settings...</button>';
 }
@@ -19010,11 +19007,11 @@ document.addEventListener('click', e => {
   const gtg = e.target.closest('[data-gal-toggle]');
   if (gtg) { closeRailViewPop(); toggleGalleryMode(); return; }
   const bhm = e.target.closest('[data-buddy-home]');
-  if (bhm) { hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
+  if (bhm) { closeRailViewPop(); hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const fpg = e.target.closest('[data-front-page]');
-  if (fpg) { hpAdminId = null; hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
+  if (fpg) { closeRailViewPop(); hpAdminId = null; hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
   const adm = e.target.closest('[data-admin-page]');
-  if (adm) { hpAdminId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
+  if (adm) { closeRailViewPop(); hpAdminId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const gal = e.target.closest('[data-gal]');
   if (gal && !e.target.closest('[data-buddy-info]')) { S.homeFromGallery = S.scope || 'all'; S.homeMode = 'single'; selectProject(gal.dataset.gal); renderCanvasHeader(); return; }
   const rsh = e.target.closest('#rv-scopehead');
