@@ -1643,6 +1643,28 @@ body.standalone #panel-open{display:none}
 #recents-pop button:hover{background:var(--ghost)}
 #recents-pop .rv-ic{width:22px;text-align:center;flex:0 0 auto}
 #recents-pop .rec-empty{padding:8px 10px;color:var(--text2);font-size:.875rem}
+#canvas-bar #notif-bell{position:relative}
+.cb-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:#b8860b;color:#fff;font-size:.6875rem;font-weight:700;line-height:20px;text-align:center;padding:0 5px;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#notif-pop{position:fixed;z-index:10003;width:min(430px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 50px var(--shadow);box-sizing:border-box;overflow:hidden}
+#notif-pop .notif-head{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--border)}
+#notif-pop .notif-title{font-weight:700;font-size:.9375rem}
+#notif-pop .notif-count{color:var(--muted);font-size:.8125rem}
+#notif-pop .notif-allread{margin-left:auto;border:1px solid var(--border);background:var(--wash);color:var(--text);border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:600;cursor:pointer;font-family:inherit}
+#notif-pop .notif-close{border:none;background:none;color:var(--muted);cursor:pointer;padding:4px;display:flex}
+#notif-pop .notif-rows{max-height:60vh;overflow-y:auto;padding:6px}
+.notif-row{display:flex;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--text);font:inherit;align-items:flex-start;box-sizing:border-box}
+.notif-row:hover{background:var(--hover)}
+.notif-row .n-ic{font-size:1.125rem;line-height:1.35;flex:none}
+.notif-row .n-tx{flex:1 1 auto;min-width:0}
+.notif-row .n-top{display:flex;gap:8px;align-items:baseline}
+.notif-row .n-name{font-weight:700;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif-row .n-kind{font-size:.625rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);flex:none}
+.notif-row .n-kind.needs-you{color:#b8860b}
+.notif-row .n-when{margin-left:auto;font-size:.75rem;color:var(--muted);flex:none}
+.notif-row .n-text{display:block;font-size:.8125rem;margin-top:1px}
+.notif-row .n-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#b8860b;margin-top:6px}
+.notif-row.read{opacity:.6}
+#notif-pop .notif-empty{padding:18px 14px;color:var(--muted);font-size:.875rem}
 #coll-pop{position:fixed;z-index:10002;min-width:220px;max-width:300px;max-height:60vh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px}
 #coll-pop .rec-head{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:6px 10px 4px}
 #coll-pop button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:none;background:none;color:var(--text);font:inherit;font-size:.875rem;border-radius:8px;cursor:pointer;text-align:left}
@@ -4041,7 +4063,7 @@ S.zoomOrph = S.zoomOrph || 100;
 initTheme();
 mergePendingBuddies();
 buildKids();
-function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); if (typeof updateNotifBadge === 'function') updateNotifBadge(); }
 function applyTheme(){
   const t = S.theme || 'system';
   let light = false;
@@ -4553,7 +4575,7 @@ function cbSwitchHtml(){
   return '<div class="cb-center">'
     + '<span class="cb-seg cb-backseg" role="group" aria-label="Back, find and recent buddies"><button type="button" class="cb-segbtn" id="hp-back" title="Back" aria-label="Back"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
     + '<button type="button" class="cb-segbtn cb-findseg" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>'
-    + '<button type="button" class="cb-segbtn cb-recentseg" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button></span></div><div class=\"cb-right\"><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+    + '<button type="button" class="cb-segbtn cb-recentseg" id="cb-recentspill" aria-haspopup="menu" title="Recent buddies - tap to open the Recent menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3.2 13.6"/><path d="M3.2 3.8v4.8h4.8"/><path d="M12 7.5V12l3 2"/></svg><span class="cb-caret" aria-hidden="true">▾</span></button></span></div><div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button><a class=\"cb-pill cb-tippill\" href=\"https://ko-fi.com/davedellaquila\" target=\"_blank\" rel=\"noopener\" title=\"Tip the jar - support the buddy system\" aria-label=\"Tip the jar\">🫙</a>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
 }
 function setBarHtml(bar, html){
   /* Dave 2026-12-30 (flash fix): renderNav calls the header render on
@@ -6960,6 +6982,7 @@ function closeRecentsPop(){
 }
 function toggleRecentsPop(anchorBtn){
   if (document.getElementById('recents-pop')) { closeRecentsPop(); return; }
+  closeNotifPop();
   /* Dave 2026-12-30: Recents lives in the canvas bar's pill group now
      (the #cb-recentspill pill) - its rail disc and sidebar tools button
      are gone, one home. The menu is the same list, anchored to the pill. */
@@ -7039,6 +7062,166 @@ function collPopName(ctx){
   const c2 = storedCollection(tab);
   return c2 ? c2.name : 'Collection';
 }
+/* Shell notifications (Dave's ruling, 2026-12-30): a panel of their
+   own behind the header bell - not a find tab, not a banner. Three
+   producers from the start: needs-you derived live from the
+   registry's attention data (never stored, self-clearing as items
+   are handled, the same derivation unseenItems does), shipped fed
+   by the dashboard's own change log, and due fed by tracked items'
+   dates through due.json beside collections.json. The badge sits
+   on the bell and nowhere else; at zero nothing shows. Read state
+   for shipped and due is per-device (S.notifRead), like the
+   seen-marks; needs-you has no stored read state at all. */
+let notifShipped = [], notifDue = [];
+function notifKindRank(k){ return k === 'needs-you' ? 0 : (k === 'due' ? 1 : 2); }
+function notifEntries(){
+  const out = [];
+  for (const b of BUDDIES) for (const a of (b.attention || [])) {
+    if (attnSeen(b.id, a)) continue;
+    out.push({ id: 'attn:' + b.id + ':' + a.id, kind: 'needs-you', buddy: b.id, text: a.text || '', when: a.date || '', target: b.id, read: false });
+  }
+  for (const e of notifShipped) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
+  for (const e of notifDue) out.push({ id: e.id, kind: e.kind, buddy: e.buddy, text: e.text, when: e.when, target: e.target, read: !!(S.notifRead && S.notifRead[e.id]) });
+  out.sort((x, y) => (y.when || '').localeCompare(x.when || '') || (notifKindRank(x.kind) - notifKindRank(y.kind)));
+  return out;
+}
+function notifCount(){ return notifEntries().reduce((n, e) => n + (e.read ? 0 : 1), 0); }
+function notifBadgeHtml(){ const n = notifCount(); return '<span class="cb-badge" id="notif-badge"' + (n ? '' : ' hidden') + '>' + (n || '') + '</span>'; }
+function updateNotifBadge(){
+  const el = document.getElementById('notif-badge'); if (!el) return;
+  const n = notifCount();
+  el.hidden = !n;
+  el.textContent = n || '';
+}
+function notifHash(str){ let h = 0; for (let i = 0; i < str.length; i++) h = ((h * 31) + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function loadNotifShipped(){
+  fetch('https://raw.githubusercontent.com/davedellaquila/buddy-system/master/CHANGELOG.md?_=' + Date.now(), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.text(); })
+    .then(md => {
+      const groups = parseReleaseGroups(md);
+      if (!groups.length) return;
+      const newest = Date.parse(groups[0].dateStr);
+      const out = [];
+      for (const g of groups) {
+        if (isFinite(newest) && (newest - Date.parse(g.dateStr)) > 21 * 864e5) break;
+        for (const it of g.items) {
+          const text = it.title + (it.desc ? ' - ' + it.desc : '');
+          out.push({ id: 'ship:' + g.dateStr + ':' + notifHash(it.title), kind: 'shipped', buddy: '', text: text.slice(0, 180), when: g.dateStr, target: 'view:releases' });
+          if (out.length >= 20) break;
+        }
+        if (out.length >= 20) break;
+      }
+      notifShipped = out;
+      updateNotifBadge();
+      if (document.getElementById('notif-pop')) renderNotifPop();
+    })
+    .catch(() => {});
+}
+function loadNotifDue(){
+  fetch('due.json?_=' + Date.now(), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.json(); })
+    .then(d => {
+      notifDue = ((d && d.items) || []).filter(x => x && x.id && x.text)
+        .map(x => ({ id: 'due:' + x.id, kind: 'due', buddy: x.buddy || '', text: String(x.text), when: x.when || '', target: x.target || '' }));
+      updateNotifBadge();
+      if (document.getElementById('notif-pop')) renderNotifPop();
+    })
+    .catch(() => {});
+}
+function notifRowHtml(e){
+  const b = e.buddy ? byId[e.buddy] : null;
+  const ic = e.kind === 'shipped' ? '\uD83C\uDF81' : (e.kind === 'due' ? '\u23F0' : escHtml(buddyDisplayIcon(b) || '\u2022'));
+  const name = b ? dispName(b) : (e.kind === 'shipped' ? 'Buddy System' : 'Tracked item');
+  const kindLab = e.kind === 'needs-you' ? 'Needs you' : (e.kind === 'due' ? 'Due' : 'Shipped');
+  return '<button type="button" class="notif-row' + (e.read ? ' read' : '') + '" data-notif-open="' + escHtml(e.id) + '">'
+    + '<span class="n-ic" aria-hidden="true">' + ic + '</span>'
+    + '<span class="n-tx"><span class="n-top"><span class="n-name">' + escHtml(name) + '</span><span class="n-kind' + (e.kind === 'needs-you' ? ' needs-you' : '') + '">' + kindLab + '</span><span class="n-when">' + escHtml(e.when || '') + '</span></span>'
+    + '<span class="n-text">' + escHtml(e.text) + '</span></span>'
+    + (e.read ? '' : '<span class="n-dot" aria-hidden="true"></span>') + '</button>';
+}
+function renderNotifPop(){
+  const p = document.getElementById('notif-pop'); if (!p) return;
+  const es = notifEntries();
+  const unread = es.filter(e => !e.read).length;
+  p.querySelector('.notif-count').textContent = unread ? unread + ' unread' : '';
+  p.querySelector('.notif-rows').innerHTML = es.length ? es.map(notifRowHtml).join('') : '<div class="notif-empty">Nothing waiting. All clear.</div>';
+}
+function markNotifRead(id){
+  if (!S.notifRead || typeof S.notifRead !== 'object') S.notifRead = {};
+  S.notifRead[id] = Date.now();
+  save();
+}
+function markAllNotifRead(){
+  for (const e of notifEntries()) if (!e.read && e.kind !== 'needs-you') markNotifRead(e.id);
+  updateNotifBadge();
+  renderNotifPop();
+}
+function openNotifEntry(id){
+  const e = notifEntries().find(x => x.id === id); if (!e) return;
+  closeNotifPop();
+  if (e.kind === 'needs-you') { pickFindResult(e.target); return; }
+  markNotifRead(e.id);
+  updateNotifBadge();
+  if (e.target && e.target.indexOf('view:') === 0) { show(e.target); return; }
+  if (e.target && byId[e.target]) { pickFindResult(e.target); return; }
+  if (e.buddy && byId[e.buddy]) pickFindResult(e.buddy);
+}
+function notifPopOutside(e){ const p = document.getElementById('notif-pop'); if (p && !p.contains(e.target) && !e.target.closest('#notif-bell')) closeNotifPop(); }
+function notifPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeNotifPop(); } }
+function notifFrameTap(){ closeNotifPop(); }
+function notifPopBlur(){ closeNotifPop(); }
+function notifPopFrameAttach(){
+  const f = document.getElementById('homepage-frame'); if (!f) return;
+  try { const d = f.contentDocument; if (d) d.addEventListener('pointerdown', notifFrameTap, true); } catch (e) {}
+}
+function notifPopFrameLoad(){ if (document.getElementById('notif-pop')) notifPopFrameAttach(); }
+function notifPopFrameDetach(){
+  const f = document.getElementById('homepage-frame'); if (!f) return;
+  try { const d = f.contentDocument; if (d) d.removeEventListener('pointerdown', notifFrameTap, true); } catch (e) {}
+  f.removeEventListener('load', notifPopFrameLoad);
+}
+function closeNotifPop(){
+  const p = document.getElementById('notif-pop'); if (p) p.remove();
+  document.removeEventListener('pointerdown', notifPopOutside, true);
+  document.removeEventListener('keydown', notifPopEsc, true);
+  notifPopFrameDetach();
+  window.removeEventListener('blur', notifPopBlur);
+}
+function toggleNotifPop(anchorBtn){
+  if (document.getElementById('notif-pop')) { closeNotifPop(); return; }
+  closeRecentsPop(); closeCollPop(); closeDumpPop(); closeFind();
+  const btn = anchorBtn || document.getElementById('notif-bell'); if (!btn) return;
+  const p = document.createElement('div'); p.id = 'notif-pop'; p.setAttribute('role', 'menu');
+  p.innerHTML = '<div class="notif-head"><span class="notif-title">Notifications</span><span class="notif-count"></span>'
+    + '<button type="button" class="notif-allread" data-notif-allread>Mark all read</button>'
+    + '<button type="button" class="notif-close" data-notif-close aria-label="Close notifications">' + plainX(13) + '</button></div>'
+    + '<div class="notif-rows"></div>';
+  document.body.appendChild(p);
+  renderNotifPop();
+  const r = btn.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const visW = vv ? vv.width : window.innerWidth;
+  const visH = vv ? vv.height : window.innerHeight;
+  let left = r.right - p.offsetWidth;
+  if (left < 8) left = 8;
+  if (left + p.offsetWidth > visW - 8) left = visW - 8 - p.offsetWidth;
+  p.style.left = left + 'px';
+  let top = r.bottom + 8;
+  if (top + p.offsetHeight > visH - 8) top = Math.max(8, visH - 8 - p.offsetHeight);
+  p.style.top = top + 'px';
+  p.addEventListener('click', e => {
+    if (e.target.closest('[data-notif-close]')) { closeNotifPop(); return; }
+    if (e.target.closest('[data-notif-allread]')) { markAllNotifRead(); return; }
+    const row = e.target.closest('[data-notif-open]');
+    if (row) openNotifEntry(row.getAttribute('data-notif-open'));
+  });
+  document.addEventListener('pointerdown', notifPopOutside, true);
+  document.addEventListener('keydown', notifPopEsc, true);
+  const f = document.getElementById('homepage-frame');
+  if (f) f.addEventListener('load', notifPopFrameLoad);
+  notifPopFrameAttach();
+  window.addEventListener('blur', notifPopBlur);
+}
 function collPopOutside(e){ const p = document.getElementById('coll-pop'); if (p && !p.contains(e.target) && !e.target.closest('#cb-find') && !e.target.closest('#hp-find')) closeCollPop(); }
 function collPopEsc(e){ if (e.key === 'Escape') { e.stopPropagation(); closeCollPop(); } }
 function collFrameTap(){ closeCollPop(); }
@@ -7062,7 +7245,7 @@ function closeCollPop(){
 }
 function toggleCollPop(anchorBtn){
   if (document.getElementById('coll-pop')) { closeCollPop(); return; }
-  closeRecentsPop(); closeDumpPop();
+  closeRecentsPop(); closeDumpPop(); closeNotifPop();
   const btn = anchorBtn || document.getElementById('cb-find'); if (!btn) return;
   /* Dave 2026-12-30: a long press on Find lists the current collection -
      the navigation context prev/next already walks (the 20261230.2205
@@ -16144,7 +16327,7 @@ function findInitialState(){
   return { type: t, lens: (remembered && defs.includes(remembered)) ? remembered : (t === 'buddies' || t === 'people' ? 'recents' : 'all') };
 }
 function openFind(){
-  closeRailViewPop(); closeRecentsPop(); closeCollPop();
+  closeRailViewPop(); closeRecentsPop(); closeCollPop(); closeNotifPop();
   positionFind();
   document.body.classList.add('find-open');
   const initState = findInitialState();
@@ -17685,6 +17868,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest && e.target.closest('#rail-dump')) { closeRailViewPop(); closeRecentsPop(); toggleDumpPop(); return; }
   if (e.target.closest && e.target.closest('#cb-recentspill')) { closeRailViewPop(); closeDumpPop(); toggleRecentsPop(document.getElementById('cb-recentspill')); return; }
+  if (e.target.closest && e.target.closest('#notif-bell')) { toggleNotifPop(document.getElementById('notif-bell')); return; }
   if (e.target.closest && e.target.closest('#sb-close')) { setSidebarOpen(document.body.classList.contains('sb-closed')); return; }
   if (e.target.closest && e.target.closest('#hp-back')) { goBack(); return; }
   if (e.target.closest && e.target.closest('#hp-find')) { if (findLongFired) { findLongFired = false; return; } toggleFind(); return; }
@@ -18213,6 +18397,8 @@ flushNbQueue();
 // Pull the global flags + favorites and merge (Job C, Dave 2026-10-21)
 syncMarks();
 syncCollections();
+loadNotifShipped();
+loadNotifDue();
 tipPoof();
 initTipJar();
 setTimeout(tipJarRace, 2500);
