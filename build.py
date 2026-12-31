@@ -3412,6 +3412,9 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row.current{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .find-fav{flex:0 0 auto;width:26px;height:26px;margin-left:6px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.8125rem;line-height:1;cursor:pointer;padding:0}
 .find-fav.on{color:#b8860b;border-color:#b8860b}
+.find-fav{position:relative}
+/* Dave 2026-12-31: the star's tap area is a full 44px touch target - the visible circle stays 26px, but a tap aimed at the star that lands a few px off it still hits the star, not the row beneath (taps just outside the 26px box were opening the object). Same invisible-hit-area pattern as the map dots. */
+.find-fav::after{content:'';position:absolute;inset:-9px;border-radius:50%}
 .find-add{flex:0 0 auto;width:26px;height:26px;margin-left:8px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;opacity:.55;cursor:pointer}
 .find-add:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
 .find-addmenu{position:fixed;z-index:10010;min-width:216px;max-width:290px;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 34px var(--shadow);padding:6px}
@@ -17411,7 +17414,7 @@ function initFind(){
 
   card.addEventListener('click', e => {
     const favBtn = e.target.closest('[data-find-fav]');
-    if (favBtn) { const ref = favBtn.getAttribute('data-find-fav'); const mEl = document.getElementById('find-menu'); const st = mEl ? mEl.scrollTop : 0; setFavorite(ref, !isFavorite(ref)); renderFindMenu(); const mEl2 = document.getElementById('find-menu'); if (mEl2) mEl2.scrollTop = st; return; }
+    if (favBtn) { e.stopPropagation(); e.preventDefault(); const ref = favBtn.getAttribute('data-find-fav'); const mEl = document.getElementById('find-menu'); const st = mEl ? mEl.scrollTop : 0; setFavorite(ref, !isFavorite(ref)); renderFindMenu(); const mEl2 = document.getElementById('find-menu'); if (mEl2) mEl2.scrollTop = st; return; }
     const addBtn = e.target.closest('[data-add-to]');
     if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
     const addObj = e.target.closest('[data-find-add]');
@@ -17440,6 +17443,7 @@ function initFind(){
     if (lpill) { findLensOpen = !findLensOpen; findTypeOpen = false; renderFindHead(); return; }
     const typ = e.target.closest('[data-find-type]');
     if (typ) { setFindType(typ.getAttribute('data-find-type')); return; }
+    if (e.target.closest('button, a, input, select, textarea')) return; /* Dave 2026-12-31: a click that starts on a control inside a row (the favorite star, the + button) does that control's job only - it never falls through to the row branches below and opens the object. */
     const crow = e.target.closest('[data-find-coll]');
     if (crow) { const cid3 = crow.getAttribute('data-find-coll'); closeFind(); openCollectionPage('u:' + cid3); return; }
     const prow = e.target.closest('[data-find-plan]');
