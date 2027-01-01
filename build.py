@@ -2901,6 +2901,7 @@ a.plan-card-name:hover{text-decoration:underline}
 .hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
 .hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
 #homepage-open{display:none}
+#homepage-wrap > a#homepage-open.ext-open{display:inline-flex;position:absolute;right:12px;bottom:12px;z-index:30;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 2px 14px var(--shadow)}
 #homepage-open:hover{border-color:var(--accent);color:var(--accent)}
 #homepage-frame{flex:1;width:100%;min-height:0;border:0;border-radius:0;background:var(--bg);display:block;color-scheme:dark light}
 /* Dave 2026-10-28 (iPad screenshot): the floating homepage-nav discs
@@ -8676,32 +8677,49 @@ function renderProjectView(){
     });
     frame.src = pageUrl;
     wrap.appendChild(frame);
-    if (framingCustom && /^https?:\/\//i.test(customHome)) {
-      /* Frame-blocking (Dave 2026-12-30): a custom home that refuses
+    if (/^https?:\/\//i.test(pageUrl)) {
+      /* Frame-blocking (Dave 2026-12-30 for custom homes; generalized
+         2027-01-01 to every framed page - fronts and homepages too,
+         after SSA Admin's front sat on its sign-in flow's own framed
+         error card with no dashboard way out): a page that refuses
          framing (or never answers) must not sit on a blank frame. If
          no load event arrives within a few seconds, say so plainly
-         and offer the two ways out - open it externally, or fall back
-         to the admin page. (A refusal served as a browser error page
-         can still fire load in some engines; the no-load refusal -
-         Safari/WebKit's, and any silent hang - is what this catches.) */
-      let customLoaded = false;
-      frame.addEventListener('load', () => { customLoaded = true; });
+         and offer the ways out - open it externally, or fall back to
+         this object's own dashboard page. (A refusal served as a
+         browser error page can still fire load in some engines; the
+         no-load refusal - Safari/WebKit's, and any silent hang - is
+         what this catches. A page that loads but objects to the frame
+         in its own software - a sign-in flow is the common case -
+         cannot be detected from outside the frame; the floating
+         Open-in-a-new-tab pill on the frame is its way out.) */
+      let frameLoaded = false;
+      frame.addEventListener('load', () => { frameLoaded = true; });
       setTimeout(() => {
-        if (customLoaded || !frame.isConnected) return;
+        if (frameLoaded || !frame.isConnected) return;
         const note = document.createElement('div');
         note.className = 'hp-blocked';
         note.innerHTML = '<h3>This page will not open inside the dashboard</h3>'
-          + '<p>' + escHtml(customHome) + ' refuses to be framed, or did not answer. The home view cannot show it here.</p>';
+          + '<p>' + escHtml(pageUrl) + ' refuses to be framed, or did not answer. It cannot show here.</p>';
         const ext = document.createElement('a');
-        ext.href = customHome; ext.target = '_blank'; ext.rel = 'noopener';
+        ext.href = pageUrl; ext.target = '_blank'; ext.rel = 'noopener';
         ext.className = 'hp-blocked-btn';
         ext.textContent = 'Open it in a new tab';
-        const adm = document.createElement('button');
-        adm.type = 'button'; adm.className = 'hp-blocked-btn';
-        adm.textContent = 'Go to the admin page instead';
-        adm.addEventListener('click', () => { hpAdminId = b.id; renderProjectView(); renderCanvasHeader(); });
-        note.appendChild(ext); note.appendChild(adm);
+        note.appendChild(ext);
+        const alt = document.createElement('button');
+        alt.type = 'button'; alt.className = 'hp-blocked-btn';
+        if (framingCustom) {
+          alt.textContent = 'Go to the admin page instead';
+          alt.addEventListener('click', () => { hpAdminId = b.id; renderProjectView(); renderCanvasHeader(); });
+        } else if (showFront) {
+          alt.textContent = 'Show the dashboard page instead';
+          alt.addEventListener('click', () => { hpShowHomeId = b.id; renderProjectView(); renderCanvasHeader(); });
+        } else {
+          alt.textContent = 'Try again';
+          alt.addEventListener('click', () => { renderProjectView(); });
+        }
+        note.appendChild(alt);
         frame.remove();
+        const op = wrap.querySelector('#homepage-open'); if (op) op.remove();
         wrap.appendChild(note);
       }, 4000);
     }
@@ -8711,6 +8729,7 @@ function renderProjectView(){
     open.target = '_blank';
     open.rel = 'noopener';
     open.textContent = 'Open in a new tab';
+    open.classList.add('ext-open');
     wrap.appendChild(open);
     // Refresh (Dave 2026-10-29): the footer cluster carries no Refresh
     // control. The wide under-frame "Refresh page" rectangle (2026-10-16)
