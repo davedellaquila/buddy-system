@@ -1307,7 +1307,8 @@ html.light #hp-nav button{background:rgba(255,255,255,.78);color:#1c1c1e;border-
 #newbuddy-sheet.open .nb-backdrop{opacity:1}
 #newbuddy-sheet.open .nb-sheet{transform:translateY(0)}
 #newbuddy-sheet .nb-grab{width:44px;height:5px;border-radius:3px;background:var(--border);margin:0 auto 14px}
-#newbuddy-sheet h2{margin:0 0 4px;font-size:1.1875rem}
+#newbuddy-sheet h2{margin:0 0 4px;font-size:1.1875rem;padding-right:44px}
+#newbuddy-sheet .nb-close{position:absolute;top:14px;right:16px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:inherit}
 #newbuddy-sheet label{display:block;font-size:.75rem;color:var(--muted);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.8px}
 #newbuddy-sheet input[type=text],#newbuddy-sheet textarea{width:100%;box-sizing:border-box;font-size:1rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit}
 #newbuddy-sheet textarea{resize:vertical;min-height:76px}
@@ -14017,6 +14018,7 @@ function openNewBuddyRequest(prefillName){
   m.id = 'newbuddy-sheet';
   m.innerHTML = '<div class="nb-backdrop"></div><div class="nb-sheet" role="dialog" aria-label="Request a new buddy">'
     + '<div class="nb-grab"></div>'
+    + '<button type="button" class="nb-close" id="nb-close" aria-label="Close" title="Close">\u2715</button>'
     + '<h2>New buddy</h2>'
     + '<div class="nb-body">'
     + '<p class="ab-sub">Tell Astro what you want — the buddy lands in your list right away, and Astro runs the full onboarding (repo, mission doc, side chat, homepage) behind it.</p>'
@@ -14082,6 +14084,7 @@ function openNewBuddyRequest(prefillName){
   const close = () => m.remove();
   m.querySelector('.nb-backdrop').addEventListener('click', close);
   m.querySelector('#nb-cancel').addEventListener('click', close);
+  m.querySelector('#nb-close').addEventListener('click', close);
   const personaGrid = m.querySelector('#nb-personas');
   const personaFilter = m.querySelector('#nb-persona-filter');
   const personaCount = m.querySelector('#nb-persona-count');
