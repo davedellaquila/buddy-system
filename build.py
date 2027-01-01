@@ -14069,7 +14069,7 @@ const REQUEST_PERSONAS = [
    Renaming changes the menu name only - the type value, and every
    object already created with it, are untouched; removing an entry
    only removes it from the menu. */
-const NB_TYPE_DEFAULTS = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
+const NB_TYPE_DEFAULTS = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['app', 'App', '\uD83E\uDDE9'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
 function nbTypesList(){ return Array.isArray(S.nbTypes) ? S.nbTypes : NB_TYPE_DEFAULTS; }
 function ensureNbTypes(){ if (!Array.isArray(S.nbTypes)) S.nbTypes = NB_TYPE_DEFAULTS.map(t => t.slice()); return S.nbTypes; }
 function openNewBuddyRequest(prefillName){
@@ -16212,7 +16212,7 @@ function findTabIds(tab){
    under the lens row. Stored collections can contain collections
    (member refs 'c:<cid>' inside ids) with a hard no-cycles guard.
    The full design lives in the Collection spec. */
-const FIND_TYPES = [['all', 'All'], ['buddies', 'Buddies'], ['people', 'People'], ['plans', 'Plans'], ['collections', 'Collections']];
+const FIND_TYPES = [['all', 'All'], ['buddies', 'Buddies'], ['apps', 'Apps'], ['people', 'People'], ['plans', 'Plans'], ['collections', 'Collections']];
 /* Dave 2026-12-30: the type row gains All at its head, and the
    first-ever open lands on it - the build 0152 first-run rule (All,
    not Recent) extended from the lens row to the type row. A stored
@@ -16225,7 +16225,8 @@ function isPersonRec(b){ return b.type === 'person' || b.type === 'people-group'
 function typeRecords(type){
   if (type === 'all') return BUDDIES;
   if (type === 'people') return BUDDIES.filter(isPersonRec);
-  if (type === 'buddies') return BUDDIES.filter(b => !isPersonRec(b));
+  if (type === 'buddies') return BUDDIES.filter(b => !isPersonRec(b) && b.type !== 'app');
+  if (type === 'apps') return BUDDIES.filter(b => b.type === 'app');
   return [];
 }
 function lensDefs(type){
