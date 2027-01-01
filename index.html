@@ -6394,7 +6394,7 @@ function renderSettingChecks(){
     if (s.type === 'choice') return '<label class="fset-choice"><span>' + s.label + (s.tip ? ' <span class="info-tip" data-tip="' + escHtml(s.tip) + '">\u24d8</span>' : '') + '</span><select data-setting="' + s.id + '">'
       + s.options.map(o => '<option value="' + o + '"' + (val === o ? ' selected' : '') + '>' + o.charAt(0).toUpperCase() + o.slice(1) + '</option>').join('') + '</select></label>';
     return '';
-  }).join('') + fsetTokenRowHtml();
+  }).join('') + fsetTokenRowHtml() + fsetNbTypesHtml();
   wireThemePicks(sdiv);
   sdiv.querySelectorAll('[data-setting]').forEach(el => {
     el.addEventListener('change', () => {
@@ -6455,7 +6455,7 @@ function renderSettingChecks(){
       });
     });
   }
-  wireFsetToken();
+  wireFsetToken(); wireFsetNbTypes();
   applySettingsFilter();
 }
 // ---- Develop tab: new-user simulation and pre-launch tools ----
@@ -6464,7 +6464,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20270101.0014';
+  const buildNum = '20270101.0018';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -6644,6 +6644,53 @@ function applySettingsFilter(){
 /* GitHub token setting (Dave, Nov 5 2026): the token the dashboard needs to save data back to the
    repo, settable right in Settings (several flows already told users to add it here). Stored on this
    device only (S.ghToken via save()); the saved value is never echoed back into the field. */
+function fsetNbTypesHtml(){
+  const list = nbTypesList();
+  return '<div class="fset-choice fset-nbtypes"><span>New buddy types'
+    + '<br><span class="fineprint">The type list offered when creating a new buddy. Renaming changes the menu name only \u2014 objects already created keep their type. Removing a type only removes it from the menu.</span></span>'
+    + '<span style="display:block;width:100%">'
+    + list.map((t, i) => '<span style="display:flex;gap:8px;align-items:center;margin-top:6px"><span aria-hidden="true">' + t[2] + '</span><input type="text" data-nbtype-label="' + i + '" value="' + escHtml(t[1]) + '" aria-label="Type name" style="flex:1;min-width:120px;font-size:16px"><button class="linkbtn" type="button" data-nbtype-del="' + i + '" aria-label="Remove ' + escHtml(t[1]) + '">Remove</button></span>').join('')
+    + '<span style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="text" id="fset-nbtype-new" placeholder="Add a type \u2014 e.g. Project" aria-label="New type name" style="flex:1;min-width:120px;font-size:16px"><button class="linkbtn" id="fset-nbtype-add" type="button">Add</button></span>'
+    + '<span style="display:block;margin-top:6px"><button class="linkbtn" id="fset-nbtype-reset" type="button">Reset to the default list</button></span>'
+    + '</span></div>';
+}
+function wireFsetNbTypes(){
+  document.querySelectorAll('[data-nbtype-label]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const i = +inp.dataset.nbtypeLabel;
+      const v = inp.value.trim();
+      if (!v) { inp.value = nbTypesList()[i][1]; return; }
+      ensureNbTypes()[i][1] = v; save();
+      toast('Type renamed to "' + v + '" \u2014 the menu name only; existing objects keep their type.');
+    });
+  });
+  document.querySelectorAll('[data-nbtype-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = +btn.dataset.nbtypeDel;
+      const gone = nbTypesList()[i];
+      ensureNbTypes().splice(i, 1); save();
+      toast('Removed "' + (gone ? gone[1] : '') + '" from the type list \u2014 objects already created with it keep their type.');
+      renderSettingChecks();
+    });
+  });
+  const addBtn = document.getElementById('fset-nbtype-add');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    const inp = document.getElementById('fset-nbtype-new');
+    const label = inp ? inp.value.trim() : '';
+    if (!label) { toast('Type a name for the new type first.'); return; }
+    const v = slugifyBuddy(label);
+    if (nbTypesList().some(t => t[0] === v)) { toast('That type is already in the list.'); return; }
+    ensureNbTypes().push([v, label, '\u2728']); save();
+    toast('Added "' + label + '" to the type list.');
+    renderSettingChecks();
+  });
+  const resetBtn = document.getElementById('fset-nbtype-reset');
+  if (resetBtn) resetBtn.addEventListener('click', () => {
+    S.nbTypes = NB_TYPE_DEFAULTS.map(t => t.slice()); save();
+    toast('Type list reset to the default list.');
+    renderSettingChecks();
+  });
+}
 function fsetTokenRowHtml(){
   const has = !!ghToken();
   return '<div class="fset-choice fset-token"><span>GitHub token'
@@ -10022,7 +10069,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20270101.0014</div>'
+    + '<div class="bp-build">Build 20270101.0018</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13194,7 +13241,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20270101.0014</div>'
+    + '<div class="bp-build">Build 20270101.0018</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -14334,6 +14381,17 @@ const REQUEST_PERSONAS = [
   ['Surfer dude', '🏄', 'laid-back calm relaxed chill friendly mellow'], ['Mad scientist', '🧪', 'wild energetic eccentric theatrical manic'], ['BBC documentarian', '🎥', 'calm measured serene authoritative gentle'],
   ['Game show host', '🎤', 'loud energetic bubbly theatrical enthusiastic'], ['Sommelier', '🍷', 'refined calm elegant knowledgeable smooth understated'], ['Viking warrior', '⚔️', 'bold feisty loud fierce intense brave'],
 ];
+/* The new-buddy type list (Dave 2026-12-31): high-level object
+   types in plain words, each with the registry type value the new
+   object is set up with. This is only the starting default - Dave
+   configures the list in Settings (add / rename / remove), stored
+   as S.nbTypes on this device; the sheet reads nbTypesList().
+   Renaming changes the menu name only - the type value, and every
+   object already created with it, are untouched; removing an entry
+   only removes it from the menu. */
+const NB_TYPE_DEFAULTS = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
+function nbTypesList(){ return Array.isArray(S.nbTypes) ? S.nbTypes : NB_TYPE_DEFAULTS; }
+function ensureNbTypes(){ if (!Array.isArray(S.nbTypes)) S.nbTypes = NB_TYPE_DEFAULTS.map(t => t.slice()); return S.nbTypes; }
 function openNewBuddyRequest(prefillName){
   closeAddBuddyDialog();
   const m = document.createElement('div');
@@ -14391,10 +14449,10 @@ function openNewBuddyRequest(prefillName){
      object is set up with; "Something else" leaves the type unset
      for onboarding to settle. typePick stays undefined until Dave
      answers (Start the setup waits for it). */
-  const NB_TYPES = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
+  const NB_TYPES = nbTypesList();
   let typePick = undefined;
   const parentsEl = m.querySelector('#nb-parents');
-  parentsEl.innerHTML = NB_TYPES.map(t => '<button type="button" data-type="' + escHtml(t[0]) + '" role="radio" aria-checked="false"><span>' + t[2] + '</span><span>' + t[1] + '</span></button>').join('');
+  parentsEl.innerHTML = NB_TYPES.length ? NB_TYPES.map(t => '<button type="button" data-type="' + escHtml(t[0]) + '" role="radio" aria-checked="false"><span>' + t[2] + '</span><span>' + escHtml(t[1]) + '</span></button>').join('') : '<p class="fineprint" style="margin:0">No types configured \u2014 add some under New buddy types in Settings.</p>';
   parentsEl.querySelectorAll('button').forEach(bn => bn.addEventListener('click', () => {
     parentsEl.querySelectorAll('button').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); });
     bn.classList.add('sel'); bn.setAttribute('aria-checked', 'true');
@@ -18586,7 +18644,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20270101.0014';
+  const myBuild = '20270101.0018';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18697,7 +18755,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20270101.0014';
+  const myBuild = '20270101.0018';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
