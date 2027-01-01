@@ -13900,6 +13900,7 @@ function addPendingBuddy(req, icon){
   entry.persona = req.persona || '';
   if (req.voice) entry.voice = req.voice;
   entry.kind = 'standalone';
+  if (req.type) entry.type = req.type;
   entry.parent = parentId;
   entry.mission = req.purpose || '';
   entry.tagline = req.purpose || 'New buddy — setup in progress';
@@ -14023,8 +14024,8 @@ function openNewBuddyRequest(prefillName){
     + '<div class="nb-body">'
     + '<p class="ab-sub">Tell Astro what you want — the buddy lands in your list right away, and Astro runs the full onboarding (repo, mission doc, side chat, homepage) behind it.</p>'
     + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
-    + '<label>Type \u2014 choose the parent</label><p class="fineprint" style="margin:-4px 0 8px">One of the first questions: what type of object is this? That is really asking who its parent is \u2014 an object takes its type from its parent, and the new object is set up under the parent you pick, from the start.</p>'
-    + '<div class="nb-parents" id="nb-parents" role="radiogroup" aria-label="Choose the parent"></div>'
+    + '<label>Type</label><p class="fineprint" style="margin:-4px 0 8px">What kind of thing is this, at the highest level? Pick the type and the new object is set up as that kind of thing.</p>'
+    + '<div class="nb-parents" id="nb-parents" role="radiogroup" aria-label="Choose the type"></div>'
     + '<label>Persona (optional)</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin \u2014 or let Decision Buddy recommend one. A recommendation is a default, not a decision: you can override it when it is presented to you.</p>'
     + '<p style="margin:0 0 8px"><button type="button" id="nb-persona-rec" class="nb-recbtn sel">Recommend for me \u2014 Decision Buddy picks</button></p>'
     + '<input type="search" id="nb-persona-filter" placeholder="Filter personas — try feisty or calm" aria-label="Filter personas" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
@@ -14062,23 +14063,21 @@ function openNewBuddyRequest(prefillName){
     personaGrid.querySelectorAll('button').forEach(x => x.classList.remove('sel'));
     validate();
   });
-  /* Dave 2026-12-30: one of the first questions in the add flow is the
-     object type - which is really its parent. parentPick stays
-     undefined until Dave answers (Start the setup waits for it); null
-     is the explicit answer "no parent - a new top-level object". The
-     candidate parents are the top-level objects, the ones that can be
-     parents; today that set is short, so the picker is a plain radio
-     list (the persona grid below shows the searchable pattern if the
-     set ever grows long). */
-  let parentPick = undefined;
+  /* Dave 2026-12-31 (supersedes the Dec 30 parent framing): the
+     type list is high-level object types - person, business, and
+     their peers - in plain words, not the top-level objects
+     themselves. Each entry carries the registry type value the new
+     object is set up with; "Something else" leaves the type unset
+     for onboarding to settle. typePick stays undefined until Dave
+     answers (Start the setup waits for it). */
+  const NB_TYPES = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
+  let typePick = undefined;
   const parentsEl = m.querySelector('#nb-parents');
-  const topLevel = BUDDIES.filter(x => x && x.id && !x.parent && !x.local_placeholder).sort((a, b) => dispName(a).localeCompare(dispName(b)));
-  parentsEl.innerHTML = '<button type="button" data-parent="" role="radio" aria-checked="false"><span>\uD83C\uDF33</span><span>No parent \u2014 a new top-level object</span></button>'
-    + topLevel.map(x => '<button type="button" data-parent="' + escHtml(x.id) + '" role="radio" aria-checked="false"><span>' + escHtml(x.icon || '\u2022') + '</span><span>' + escHtml(dispName(x)) + '</span></button>').join('');
+  parentsEl.innerHTML = NB_TYPES.map(t => '<button type="button" data-type="' + escHtml(t[0]) + '" role="radio" aria-checked="false"><span>' + t[2] + '</span><span>' + t[1] + '</span></button>').join('');
   parentsEl.querySelectorAll('button').forEach(bn => bn.addEventListener('click', () => {
     parentsEl.querySelectorAll('button').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); });
     bn.classList.add('sel'); bn.setAttribute('aria-checked', 'true');
-    parentPick = bn.dataset.parent ? bn.dataset.parent : null;
+    typePick = bn.dataset.type;
     validate();
   }));
   const close = () => m.remove();
@@ -14111,7 +14110,7 @@ function openNewBuddyRequest(prefillName){
   }
   personaFilter.addEventListener('input', renderNbPersonas);
   renderNbPersonas();
-  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && parentPick !== undefined); errEl.textContent = ''; };
+  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && typePick !== undefined); errEl.textContent = ''; };
   // Pre-fill name: explicit arg wins, otherwise fall back to the current sidebar search query (Dave 2026-10-15)
   let prefill = (prefillName || '').trim();
   if (!prefill) {
@@ -14139,9 +14138,10 @@ function openNewBuddyRequest(prefillName){
       voice: (m.querySelector('#nb-voice').value || null),
       voice_mode: m.querySelector('#nb-voice').value ? 'specified' : 'delegated',
       purpose: purposeInput.value.trim(),
-      parent: parentPick,
+      type: typePick || null,
+      parent: null,
       place_mode: 'child',
-      ref_buddy: parentPick || null,
+      ref_buddy: null,
       requested_at: new Date().toISOString(),
       requested_from: 'dashboard-fab',
     };
