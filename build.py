@@ -16410,7 +16410,12 @@ function pinChipHtml(p){
 }
 function pinsRowHtml(){
   if (findMode !== 'browse') return '';
-  const pins = pinsList();
+  /* Dave 2026-12-31: the selected lens shows IN the lens pill -
+     a pinned chip for the lens that is already active only
+     duplicates the pill as a stray banner under the controls, so
+     it is not rendered. It returns the moment another lens is
+     active, where it works as the quick jump it is. */
+  const pins = pinsList().filter(p => !(p.k === 'view' && p.id === findTab && lensDefs(findType).some(d => d[0] === p.id)));
   if (!pins.length) return '';
   return '<div class="find-pins" aria-label="Pinned">' + pins.map(pinChipHtml).join('') + '</div>';
 }
