@@ -513,12 +513,13 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
 body.controls-header #hp-nav{display:none !important}
 body.controls-header #float-hpnav{display:none !important}
 #canvas-bar .cb-backpill{gap:3px;padding:7px 10px}
-#canvas-bar .cb-findpill{width:36px;padding:0;justify-content:center}
+/* Dave 2027-01-01: the Find circle grows with its glyph. The glyph went +50% in build 20261231.2327 (19 to 28.5) and Dave then asked for the circle larger too, so the button scales by the same factor (36 to 54; the tablet tier's 44 to 66) and keeps its proportions. The neighboring buttons keep their sizes. */
+#canvas-bar .cb-findpill{width:54px;height:54px;padding:0;justify-content:center}
 .cb-segbtn:hover{color:var(--text)}
 .cb-pill:hover{border-color:var(--accent)}
 .cb-pill .cb-caret{color:var(--muted);font-size:.75rem;line-height:1}
 @media (max-width:639px){
-  #canvas-bar{padding:8px 0;padding-right:var(--sidemargin);gap:8px} /* Dave 2026-12-31 (Align these): the padding shorthand in this phone rule was resetting the bar's right reserve to 0, so the bell and info button ran to the screen edge (the info button clipped) while the content below kept its margin. The longhand after the shorthand restores the shared right margin on phone; the token-pill reserves still override it by specificity. */
+  #canvas-bar{padding:10px 0;padding-right:var(--sidemargin);gap:8px} /* Dave 2027-01-01: two more pixels of bar height on phone so the enlarged 54px Find circle - centered absolutely in this tier - sits inside the bar instead of kissing its top edge */ /* Dave 2026-12-31 (Align these): the padding shorthand in this phone rule was resetting the bar's right reserve to 0, so the bell and info button ran to the screen edge (the info button clipped) while the content below kept its margin. The longhand after the shorthand restores the shared right margin on phone; the token-pill reserves still override it by specificity. */
   /* Dave 2026-12-31: on phone the center cell (the Dump pill alone, build 20261231.1929) sits center-RIGHT, not dead center - left:63% puts the pill right of center with clear space before the bell/info cluster; the dump pop anchors to the pill, so it follows. */
   .cb-center{position:absolute;left:63%;top:50%;transform:translate(-50%,-50%);gap:4px}
   body.controls-header .cb-center{left:50%}
@@ -1282,7 +1283,7 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
 @media (min-width:640px) and (max-width:1100px){
   #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:44px}
   #canvas-bar #panel-open{width:44px}
-  #canvas-bar .cb-findpill{width:44px}
+  #canvas-bar .cb-findpill{width:66px;height:66px}
   #canvas-bar .cb-chevpill{width:44px}
   #float-hpnav button,#sb-gear{width:44px;height:44px}
   #hp-nav button{width:44px;height:44px}
