@@ -7534,8 +7534,8 @@ function collPopName(ctx){
   if (ctx.collection) { const coll = collByPageId(ctx.collection); return coll ? coll.name : 'Collection'; }
   if (ctx.type) {
     const def = (lensDefs(ctx.type).find(d => d[0] === ctx.lens) || [])[1];
-    const tdef = (FIND_TYPES.find(t => t[0] === ctx.type) || [])[1];
-    return (def || 'Collection') + (ctx.type === 'buddies' ? '' : ' &#183; ' + (tdef || ''));
+    const tdef = (findTypeEntries().find(t => t[0] === ctx.type) || [])[1];
+    return (def || 'Collection') + (ctx.type === 'all' ? '' : ' &#183; ' + (tdef || ''));
   }
   const tab = ctx.tab;
   if (!tab) return 'Collection';
@@ -16399,7 +16399,14 @@ function findTabIds(tab){
    under the lens row. Stored collections can contain collections
    (member refs 'c:<cid>' inside ids) with a hard no-cycles guard.
    The full design lives in the Collection spec. */
-const FIND_TYPES = [['all', 'All'], ['buddies', 'Buddies'], ['apps', 'Apps'], ['people', 'People'], ['plans', 'Plans'], ['collections', 'Collections']];
+const FIND_TYPES = [['all', 'All'], ['plans', 'Plans'], ['collections', 'Collections']];
+/* Dave 2027-01-01: one type vocabulary. The Find type menu lists every type from the same list the New panel offers (nbTypesList), under the same labels, in the same order, each with its live registry count - what you can create is exactly what you can filter by. A typed entry's key is 't:' + the registry's raw type value; the raw value never shows in the UI, only the friendly label. The New list's unset entry ('Something else') filters the records that carry no type. Plans and Collections keep their places after the types: they are lenses over the registry, not types. The old catch-all buckets (Buddies / People / Apps) are retired - Assistant, Person, App and the rest are their own entries now; the legacy keys still resolve in typeRecords so a stale stored context degrades gracefully instead of breaking. */
+function findTypeEntries(){
+  const out = [['all', 'All']];
+  for (const te of nbTypesList()) out.push(['t:' + (te[0] || 'none'), te[1]]);
+  out.push(['plans', 'Plans'], ['collections', 'Collections']);
+  return out;
+}
 /* Dave 2026-12-30: the type row gains All at its head, and the
    first-ever open lands on it - the build 0152 first-run rule (All,
    not Recent) extended from the lens row to the type row. A stored
@@ -16414,6 +16421,7 @@ function typeRecords(type){
   if (type === 'people') return BUDDIES.filter(isPersonRec);
   if (type === 'buddies') return BUDDIES.filter(b => !isPersonRec(b) && b.type !== 'app');
   if (type === 'apps') return BUDDIES.filter(b => b.type === 'app');
+  if (type.startsWith('t:')) { const v = type.slice(2); return v === 'none' ? BUDDIES.filter(b => !b.type) : BUDDIES.filter(b => b.type === v); }
   return [];
 }
 function lensDefs(type){
@@ -16459,7 +16467,7 @@ function lensIds(type, lens){
 }
 function orderedLensKeys(type){
   const defs = lensDefs(type).map(d => d[0]);
-  const stored = type === 'buddies' ? S.findTabOrder : (type === 'people' ? S.findLensOrderPeople : null);
+  const stored = (type === 'all' || type.startsWith('t:')) ? S.findTabOrder : (type === 'people' ? S.findLensOrderPeople : null);
   const out = [];
   if (Array.isArray(stored)) for (const k of stored) if (defs.includes(k) && !out.includes(k)) out.push(k);
   for (const k of defs) if (!out.includes(k)) out.push(k);
@@ -16468,7 +16476,7 @@ function orderedLensKeys(type){
 function ensureFindState(){
   if (!Array.isArray(S.pins)) S.pins = [{ k: 'view', id: 'attention' }];
   if (!S.findLensByType || typeof S.findLensByType !== 'object') S.findLensByType = {};
-  if (S.findType && FIND_TYPES.some(t => t[0] === S.findType)) findType = S.findType;
+  if (S.findType && findTypeEntries().some(t => t[0] === S.findType)) findType = S.findType;
   for (const key of ['findTabOrder', 'findLensOrderPeople']) {
     const arr = S[key];
     if (Array.isArray(arr) && arr.includes('new') && !arr.includes('modified')) arr.splice(arr.indexOf('new') + 1, 0, 'modified');
@@ -16588,11 +16596,11 @@ function findTypesHtml(){
   /* Dave 2026-12-31: the type row is a dropdown menu pill now, the
      notifications panel's pattern (build 20261231.1831) - the pill
      carries the current selection, the menu hangs from it. */
-  const cur = FIND_TYPES.find(x => x[0] === findType) || FIND_TYPES[0];
+  const cur = findTypeEntries().find(x => x[0] === findType) || ['all', 'All'];
   const label = findType === 'all' ? 'All types' : cur[1];
   let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-typepill aria-haspopup="menu" aria-expanded="' + (findTypeOpen ? 'true' : 'false') + '">' + escHtml(label) + ' <span class="find-ddcaret">\u25BE</span></button>';
   if (findTypeOpen) {
-    h += '<span class="find-ddmenu" role="menu">' + FIND_TYPES.map(([v, lab]) => { const n = findTypeCount(v); return '<button type="button" class="find-dditem' + (findType === v ? ' sel' : '') + '" role="menuitem" data-find-type="' + v + '">' + lab + (n ? ' <span class="find-ddn">' + n + '</span>' : '') + '</button>'; }).join('') + '</span>';
+    h += '<span class="find-ddmenu" role="menu">' + findTypeEntries().map(([v, lab]) => { const n = findTypeCount(v); return '<button type="button" class="find-dditem' + (findType === v ? ' sel' : '') + '" role="menuitem" data-find-type="' + v + '">' + lab + (n ? ' <span class="find-ddn">' + n + '</span>' : '') + '</button>'; }).join('') + '</span>';
   }
   return h + '</span>';
 }
@@ -16604,7 +16612,7 @@ function lensRowHtml(){
      the end of the old row. Menu items keep the .find-tab class so
      the drag-to-arrange machinery still finds them in the menu. */
   const defs = lensDefs(findType);
-  const attnCount = (findType === 'buddies' || findType === 'people' || findType === 'all') ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
+  const attnCount = (findType === 'all' || findType.startsWith('t:')) ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
   const curDef = defs.find(d => d[0] === findTab);
   const curLab = curDef ? curDef[1] : findTabLabel(findTab);
   let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-lenspill aria-haspopup="menu" aria-expanded="' + (findLensOpen ? 'true' : 'false') + '">' + escHtml(curLab) + (findTab === 'attention' ? attentionBadgeHtml(attnCount) : '') + ' <span class="find-ddcaret">\u25BE</span></button>';
@@ -16637,7 +16645,7 @@ function pinGo(k, id){
   pickFindResult(id);
 }
 function setFindType(t){
-  if (!FIND_TYPES.some(x => x[0] === t)) return;
+  if (!findTypeEntries().some(x => x[0] === t)) return;
   findType = t;
   S.findType = t;
   ensureFindState();
@@ -17314,8 +17322,8 @@ function renderFindMenu(){
   else if (findTab === 'recents') { let n = parseInt(getSetting('recentsCount'), 10); if (!(n > 0)) n = 10; ids = ids.slice(0, Math.min(6, n)); }
   else ids = ids.slice(0, 30);
   let docHtml = '';
-  if (findType === 'buddies' && words.length) { const dm = findDocMatches(words); if (dm.length) docHtml = '<div class="find-docgroup">Documents</div>' + findDocRowsHtml(dm, words); }
-  else if (findType === 'buddies' && findTab === 'system') docHtml = findDocRowsHtml(SYS_VIEWS, words);
+  if (findType === 'all' && words.length) { const dm = findDocMatches(words); if (dm.length) docHtml = '<div class="find-docgroup">Documents</div>' + findDocRowsHtml(dm, words); }
+  else if (findType === 'all' && findTab === 'system') docHtml = findDocRowsHtml(SYS_VIEWS, words);
   if (ids.length || docHtml) body += docHtml + ids.map(id => findRowHtml(byId[id], words, null)).join('');
   /* Dave 2026-12-30: a filtered dead end offers the way out - the
      Add button carries the typed term into the new-buddy flow as
@@ -17537,7 +17545,7 @@ function pickFindResult(id){
        the lens context, whose computed set is that same list
        without the render cap. */
     const fq = ((document.getElementById('find-input') || {}).value || '').trim();
-    if (fq && (findType === 'buddies' || findType === 'people' || findType === 'all')) {
+    if (fq && (findType === 'all' || findType.startsWith('t:'))) {
       const sids = lensIds(findType, findTab).filter(x => byId[x] && buddyMatchesQuery(byId[x], fq));
       ctx = sids.length ? { list: sids, label: 'Search: ' + escHtml(fq) } : { type: findType, lens: findTab };
     } else ctx = { type: findType, lens: findTab };
