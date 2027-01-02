@@ -14270,6 +14270,69 @@ const REQUEST_PERSONAS = [
 const NB_TYPE_DEFAULTS = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['app', 'App', '\uD83E\uDDE9'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
 function nbTypesList(){ return Array.isArray(S.nbTypes) ? S.nbTypes : NB_TYPE_DEFAULTS; }
 function ensureNbTypes(){ if (!Array.isArray(S.nbTypes)) S.nbTypes = NB_TYPE_DEFAULTS.map(t => t.slice()); return S.nbTypes; }
+
+/* New-mechanism creations (Dave 2027-01-01, "Build it as recommended"):
+   one creation record per object at docs/creations/<id>.json, an index
+   at docs/creations/index.json the dashboard reads raw (all devices),
+   and intent files the drills act on. The drills are the single writer
+   of step state; the dashboard files intents and the initial record. */
+const CREATIONS_RAW = 'https://raw.githubusercontent.com/davedellaquila/buddy-system/master/docs/creations/';
+let creationsIdxCache = null;
+async function refreshCreationsIndex(){
+  try { const r = await fetch(CREATIONS_RAW + 'index.json?_=' + Date.now(), { cache: 'no-store' }); if (r.ok) { creationsIdxCache = await r.json(); } } catch (e) {}
+  return creationsIdxCache;
+}
+function nbReservedId(name){
+  const base = slugifyBuddy(name) || 'object';
+  const taken = new Set(Object.keys(byId || {}));
+  (S.pendingBuddies || []).forEach(p => { if (p && p.id) taken.add(p.id); });
+  (creationsIdxCache || []).forEach(c => { if (c && c.id) taken.add(c.id); });
+  if (!taken.has(base)) return base;
+  let n = 2; while (taken.has(base + '-' + n)) n++;
+  return base + '-' + n;
+}
+function nbStepList(shape){
+  if (shape === 'app') return [
+    { key: 'registry', label: 'Registry entry', state: 'pending', at: null, link: null, note: null },
+    { key: 'front', label: 'Front page', state: 'pending', at: null, link: null, note: null },
+    { key: 'wiring', label: 'Dashboard wiring', state: 'pending', at: null, link: null, note: null }];
+  return [
+    { key: 'repo', label: 'Repository', state: 'pending', at: null, link: null, note: null },
+    { key: 'jobdoc', label: 'Job description', state: 'pending', at: null, link: null, note: null },
+    { key: 'registry', label: 'Registry entry', state: 'pending', at: null, link: null, note: null },
+    { key: 'homepage', label: 'Homepage', state: 'pending', at: null, link: null, note: null },
+    { key: 'wiring', label: 'Dashboard wiring', state: 'pending', at: null, link: null, note: null },
+    { key: 'thread', label: 'Side chat', state: 'pending', at: null, link: null, note: null },
+    { key: 'email', label: 'Announcement email', state: 'pending', at: null, link: null, note: null }];
+}
+function nbWordFor(rec){
+  if (!rec) return 'Setting up';
+  if (rec.steps && rec.steps.some(s => s.state === 'failed')) return 'Needs attention';
+  if (rec.state === 'created') return 'Ready';
+  if (rec.state === 'removing') return 'Removing';
+  if (rec.state === 'one-step-left') return 'One step left';
+  return 'Setting up';
+}
+async function nbWriteCreation(rec){
+  rec.word = nbWordFor(rec); rec.updated_at = new Date().toISOString();
+  await ghPutFile('buddy-system', 'docs/creations/' + rec.id + '.json', b64encode(JSON.stringify(rec, null, 2)), 'Creation record: ' + rec.name + ' (' + rec.state + ')');
+  await nbUpsertCreationsIndex(rec);
+}
+async function nbUpsertCreationsIndex(rec){
+  let idx = [];
+  const cur = await ghGetFile('buddy-system', 'docs/creations/index.json');
+  if (cur) { try { idx = JSON.parse(cur); } catch (e) { idx = []; } }
+  if (!Array.isArray(idx)) idx = [];
+  const ent = { id: rec.id, name: rec.name, shape: rec.shape, state: rec.state, word: nbWordFor(rec), updated_at: new Date().toISOString() };
+  const at = idx.findIndex(x => x && x.id === rec.id);
+  if (at >= 0) idx[at] = ent; else idx.push(ent);
+  await ghPutFile('buddy-system', 'docs/creations/index.json', b64encode(JSON.stringify(idx, null, 2)), 'Creations index: ' + rec.id);
+  creationsIdxCache = idx;
+}
+async function nbFileIntent(id, action, extra){
+  const body = Object.assign({ id: id, action: action, at: new Date().toISOString(), by: 'dashboard' }, extra || {});
+  await ghPutFile('buddy-system', 'docs/creations/' + id + '.intent.json', b64encode(JSON.stringify(body, null, 2)), 'Intent: ' + action + ' ' + id);
+}
 function openNewBuddyRequest(prefillName){
   closeAddBuddyDialog();
   const m = document.createElement('div');
@@ -14280,6 +14343,18 @@ function openNewBuddyRequest(prefillName){
     + '<h2>New buddy</h2>'
     + '<div class="nb-body">'
     + '<p class="ab-sub">Tell Astro what you want — the buddy lands in your list right away, and Astro runs the full onboarding (repo, mission doc, side chat, homepage) behind it.</p>'
+    + '<label>What are you making?</label><div class="nb-parents" id="nb-shapes" role="radiogroup" aria-label="Choose what you are making">'
+    + '<button type="button" data-shape="buddy" class="sel" role="radio" aria-checked="true"><span>🧑‍💻</span> Someone who acts<span class="nb-p-name">A buddy — it does work for you</span></button>'
+    + '<button type="button" data-shape="app" role="radio" aria-checked="false"><span>🧩</span> Something that opens<span class="nb-p-name">An app — a page you open and use</span></button>'
+    + '<button type="button" data-shape="record" disabled title="Arrives with the unified object table" role="radio" aria-checked="false"><span>🗂️</span> A record in another system<span class="nb-p-name">Arrives with the unified object table</span></button></div>'
+    + '<div id="nb-app-fields" hidden>'
+    + '<label>What does it show or do?</label><input type="text" id="nb-app-sub" placeholder="e.g. The events admin console" autocomplete="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<label>Where does it live? (its web address)</label><input type="text" id="nb-app-url" placeholder="https://…" autocomplete="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other">'
+    + '<label>Preview — this is the framing test</label><p class="fineprint" style="margin:-4px 0 8px">The app is tried in a frame right here. If the preview shows it working, it can open inside the dashboard; if it is blank or shows an error, it must open in a new tab (that is how SSA Admin works).</p>'
+    + '<iframe id="nb-app-preview" title="App framing preview" style="width:100%;height:180px;border:1px solid var(--border);border-radius:10px;background:var(--surface)"></iframe>'
+    + '<p style="margin:8px 0 0"><label style="display:block;margin:0 0 6px"><input type="radio" name="nb-frame" value="external" checked> Opens in a new tab — safest; pick this if the preview is blank or an error</label>'
+    + '<label style="display:block;margin:0"><input type="radio" name="nb-frame" value="inside"> Opens inside the dashboard — pick this if the preview shows the app working</label></p>'
+    + '</div>'
     + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<label>Type</label><p class="fineprint" style="margin:-4px 0 8px">What kind of thing is this, at the highest level? Pick the type and the new object is set up as that kind of thing.</p>'
     + '<div class="nb-parents" id="nb-parents" role="radiogroup" aria-label="Choose the type"></div>'
@@ -14294,6 +14369,7 @@ function openNewBuddyRequest(prefillName){
     + '</select>'
     + '<label>What should it do?</label><textarea id="nb-purpose" rows="3" placeholder="e.g. Track my car maintenance, remind me about oil changes, and help me plan the restoration."></textarea>'
     + '<div class="ab-err" id="nb-err"></div>'
+    + '<div id="nb-review" style="margin-top:10px"></div>'
     + '</div>'
     + '<div class="nb-actions"><div class="nb-status" id="nb-status" role="status"></div><button class="ab-cancel" id="nb-cancel">Cancel</button><button class="ab-create" id="nb-create" disabled>Start the setup</button></div></div>';
   document.body.appendChild(m);
@@ -14367,7 +14443,66 @@ function openNewBuddyRequest(prefillName){
   }
   personaFilter.addEventListener('input', renderNbPersonas);
   renderNbPersonas();
-  const validate = () => { createBtn.disabled = !(nameInput.value.trim() && typePick !== undefined); errEl.textContent = ''; };
+  /* Shape-first wiring (2027-01-01): the buddy fields (Type through
+     Purpose) move into their own wrapper so the shape switch can hide
+     them for the app shape; the app fields live in #nb-app-fields. */
+  let nbShape = 'buddy';
+  const buddyFields = document.createElement('div'); buddyFields.id = 'nb-buddy-fields';
+  {
+    const body = m.querySelector('.nb-body');
+    const kids = Array.from(body.children);
+    const start = kids.findIndex(k => k.tagName === 'LABEL' && k.textContent === 'Type');
+    const errAt = kids.findIndex(k => k.id === 'nb-err');
+    if (start > 0 && errAt > start) {
+      body.insertBefore(buddyFields, kids[start]);
+      for (let i = start; i < errAt; i++) buddyFields.appendChild(kids[i]);
+    }
+    const pLab = document.createElement('label'); pLab.textContent = 'Parent (optional)';
+    const pSel = document.createElement('select'); pSel.id = 'nb-parent';
+    pSel.style.cssText = 'width:100%;box-sizing:border-box;font-size:1rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);margin:0 0 10px';
+    pSel.innerHTML = '<option value="">Default — Project Buddy for buddies, top level otherwise</option>' + BUDDIES.filter(b => b && b.id && !b.creation).slice().sort((a, b) => dispName(a).localeCompare(dispName(b))).map(b => '<option value="' + escHtml(b.id) + '">' + escHtml(dispName(b)) + '</option>').join('');
+    const purposeLab = Array.from(buddyFields.children).find(k => k.tagName === 'LABEL' && k.textContent === 'What should it do?');
+    if (purposeLab) { buddyFields.insertBefore(pLab, purposeLab); buddyFields.insertBefore(pSel, purposeLab); }
+    else { buddyFields.appendChild(pLab); buddyFields.appendChild(pSel); }
+  }
+  const shapesEl = m.querySelector('#nb-shapes');
+  const appFieldsEl = m.querySelector('#nb-app-fields');
+  function nbRenderReview(){
+    const rv = m.querySelector('#nb-review'); if (!rv) return;
+    const nm = nameInput.value.trim();
+    const rid = nm ? nbReservedId(nm) : '';
+    if (nbShape === 'app') {
+      rv.innerHTML = '<p class="fineprint" style="margin:0"><b>Here\u2019s what I\u2019ll do:</b> add the registry entry right now, set how it opens from your framing pick above, and finish the dashboard wiring in the background.' + (rid ? ' Its dashboard id will be <b>' + escHtml(rid) + '</b>.' : '') + '</p>';
+      return;
+    }
+    rv.innerHTML = '<p style="margin:0 0 4px"><b>Here\u2019s what I\u2019ll do</b>' + (rid ? ' \u2014 its dashboard id will be <b>' + escHtml(rid) + '</b>' : '') + '</p>'
+      + nbStepList('buddy').map(st => '<p class="fineprint" style="margin:0 0 2px">\u2610 ' + escHtml(st.label) + '</p>').join('')
+      + '<p class="fineprint" style="margin:4px 0 0">Watch each step check off on its setup screen, on any of your devices. The announcement email goes last, only when everything is done.</p>';
+  }
+  function nbSetShape(sh){
+    nbShape = sh;
+    shapesEl.querySelectorAll('button').forEach(b => { const on = b.dataset.shape === sh; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    appFieldsEl.hidden = sh !== 'app';
+    buddyFields.style.display = sh === 'app' ? 'none' : '';
+    m.querySelector('h2').textContent = sh === 'app' ? 'New app' : 'New buddy';
+    createBtn.textContent = sh === 'app' ? 'Add the app' : 'Start the setup';
+    nbRenderReview(); validate();
+  }
+  shapesEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (!b.disabled) nbSetShape(b.dataset.shape); }));
+  {
+    const urlIn = m.querySelector('#nb-app-url'); const prev = m.querySelector('#nb-app-preview');
+    let pvT = null;
+    urlIn.addEventListener('input', () => { validate(); clearTimeout(pvT); pvT = setTimeout(() => { let u = urlIn.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; prev.src = u || 'about:blank'; }, 600); });
+    m.querySelector('#nb-app-sub').addEventListener('input', () => validate());
+  }
+  nameInput.addEventListener('input', nbRenderReview);
+  refreshCreationsIndex().then(() => nbRenderReview());
+  nbRenderReview();
+  const validate = () => {
+    if (nbShape === 'app') { createBtn.disabled = !(nameInput.value.trim() && (m.querySelector('#nb-app-url').value || '').trim()); }
+    else { createBtn.disabled = !(nameInput.value.trim() && typePick !== undefined && purposeInput.value.trim()); }
+    errEl.textContent = '';
+  };
   // Pre-fill name: explicit arg wins, otherwise fall back to the current sidebar search query (Dave 2026-10-15)
   let prefill = (prefillName || '').trim();
   if (!prefill) {
@@ -14381,51 +14516,84 @@ function openNewBuddyRequest(prefillName){
     errEl.textContent = '';
     statusEl.textContent = ''; statusEl.className = 'nb-status';
     createBtn.disabled = true;
-    createBtn.textContent = 'Starting…';
-    /* Build the request (and its inbox path) BEFORE any await, so a failure
-       can queue the exact write for flushNbQueue() to redo later. req wraps
-       the JSON body: {id, name, path, body}. */
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    createBtn.textContent = 'Starting\u2026';
     const newName = nameInput.value.trim();
-    const reqBody = {
-      name: newName,
-      id: slugifyBuddy(newName),
-      persona: personaMode === 'specified' ? persona : null,
-      persona_mode: personaMode,
-      voice: (m.querySelector('#nb-voice').value || null),
-      voice_mode: m.querySelector('#nb-voice').value ? 'specified' : 'delegated',
-      purpose: purposeInput.value.trim(),
-      type: typePick || null,
-      parent: null,
-      place_mode: 'child',
-      ref_buddy: null,
-      requested_at: new Date().toISOString(),
-      requested_from: 'dashboard-fab',
-    };
-    const path = 'docs/inbox/new-buddy-' + stamp + '.json';
-    const req = {id: reqBody.id, name: reqBody.name, path: path, body: reqBody};
+    const newIdReserved = nbReservedId(newName);
+    let queueReq = null, queueEmoji = '';
     try {
       if (!ghToken()) { const noTok = new Error('nb-no-token'); noTok.nbNoToken = true; throw noTok; }
+      if (nbShape === 'app') {
+        const sub = m.querySelector('#nb-app-sub').value.trim();
+        let appUrl = m.querySelector('#nb-app-url').value.trim();
+        if (appUrl && !/^https?:\/\//i.test(appUrl)) appUrl = 'https://' + appUrl;
+        const framePick = m.querySelector('input[name=nb-frame]:checked');
+        const ext = !framePick || framePick.value !== 'inside';
+        const rec = { id: newIdReserved, name: newName, shape: 'app', state: 'creating', requested_at: new Date().toISOString(), request: { name: newName, subtitle: sub, front: appUrl, front_external: ext }, steps: nbStepList('app') };
+        const setStep = (k, st, note) => { const sx = rec.steps.find(x => x.key === k); if (sx) { sx.state = st; sx.at = new Date().toISOString(); if (note) sx.note = note; } };
+        setStep('registry', 'running');
+        await nbWriteCreation(rec);
+        const regText = await ghGetFile('buddy-system', 'buddies.json');
+        if (!regText) throw new Error('registry unreadable');
+        const data = JSON.parse(regText);
+        const entry = { front: appUrl, front_external: ext, icon: '\u{1F9E9}', id: newIdReserved, name: newName, tagline: sub || 'App', type: 'app' };
+        const at = data.buddies.findIndex(b => b && b.id === newIdReserved);
+        if (at >= 0) data.buddies[at] = entry; else data.buddies.push(entry);
+        await ghPutFile('buddy-system', 'buddies.json', b64encode(JSON.stringify(data, null, 1)), 'New app: ' + newName);
+        setStep('registry', 'done');
+        setStep('front', 'done', ext ? 'Opens in a new tab \u2014 your pick at setup' : 'Opens inside the dashboard \u2014 preview confirmed at setup');
+        rec.state = 'created';
+        await nbWriteCreation(rec);
+        if (!byId[newIdReserved]) { BUDDIES.push(entry); byId[newIdReserved] = entry; buildKids(); renderNav(); refreshViews(); }
+        close();
+        toast('\u2713 \u201c' + newName + '\u201d is in \u2014 the dashboard wiring finishes in the background.');
+        openBuddy(newIdReserved);
+        return;
+      }
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const parentSel = m.querySelector('#nb-parent');
+      const parentVal = parentSel && parentSel.value ? parentSel.value : (typePick === 'assistant' ? 'project-buddy' : null);
+      const reqBody = {
+        name: newName,
+        id: newIdReserved,
+        shape: 'buddy',
+        persona: personaMode === 'specified' ? persona : null,
+        persona_mode: personaMode,
+        voice: (m.querySelector('#nb-voice').value || null),
+        voice_mode: m.querySelector('#nb-voice').value ? 'specified' : 'delegated',
+        purpose: purposeInput.value.trim(),
+        type: typePick || null,
+        parent: parentVal,
+        place_mode: 'child',
+        ref_buddy: null,
+        requested_at: new Date().toISOString(),
+        requested_from: 'dashboard-fab',
+      };
+      const path = 'docs/inbox/new-buddy-' + stamp + '.json';
+      const req = {id: reqBody.id, name: reqBody.name, path: path, body: reqBody};
+      queueReq = req; queueEmoji = personaEmoji;
       await ghPutFile('buddy-system', req.path, b64encode(JSON.stringify(req.body, null, 2)), 'New buddy request: ' + req.name);
+      const rec = { id: newIdReserved, name: newName, shape: 'buddy', state: 'creating', requested_at: reqBody.requested_at, request_id: stamp, request: reqBody, steps: nbStepList('buddy') };
+      try { await nbWriteCreation(rec); } catch (e2) { /* the drill rebuilds the record from the inbox request if this write failed */ }
       close();
-      /* Instant add (Dave 2026-10-19): only AFTER the request file is safely
-         on GitHub — a failed direct write adds no phantom buddy here; it
-         queues instead (below) and the placeholder lands when the queued
-         write flushes. The placeholder carries the same id the drill will use. */
       const newId = addPendingBuddy(req.body, personaEmoji);
-      toast('✓ Saved \u2014 "' + req.name + '" request is in the inbox (docs/inbox) and Astro will run the full setup.');
-      /* Dave 2026-10-20: after creating a buddy, it is selected and
-         displayed in the main view — you land on what you just made. */
+      const ce = byId[newId]; if (ce) { ce.creation = true; ce.reqId = stamp; }
+      toast('\u2713 Saved \u2014 \u201c' + req.name + '\u201d is setting up; watch its checklist fill in.');
       if (newId) openBuddy(newId);
     } catch (e) {
       const hasToken = !!ghToken();
       const reason = nbPlainReason(e, hasToken);
-      nbQueueAdd(req, personaEmoji, reason);
-      const msg = "Couldn't save — " + reason + ". Your request is saved on this device and will send automatically once " + (hasToken ? 'the token is fixed' : 'a token is added (gear → GitHub token)') + ". You can also tap Start the setup to retry.";
-      statusEl.textContent = msg; statusEl.className = 'nb-status err';
-      errEl.textContent = msg;
+      if (nbShape === 'buddy' && queueReq) {
+        nbQueueAdd(queueReq, queueEmoji, reason);
+        const msg = 'Couldn\u2019t save \u2014 ' + reason + '. Your request is saved on this device and will send automatically once ' + (hasToken ? 'the token is fixed' : 'a token is present') + '.';
+        statusEl.textContent = msg; statusEl.className = 'nb-status err';
+        errEl.textContent = msg;
+      } else {
+        const msg = 'Couldn\u2019t save \u2014 ' + reason + '.';
+        statusEl.textContent = msg; statusEl.className = 'nb-status err';
+        errEl.textContent = msg;
+      }
       createBtn.disabled = false;
-      createBtn.textContent = 'Start the setup';
+      createBtn.textContent = nbShape === 'app' ? 'Add the app' : 'Start the setup';
     }
   });
   requestAnimationFrame(() => m.classList.add('open'));
