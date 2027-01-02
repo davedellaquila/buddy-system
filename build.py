@@ -3442,11 +3442,11 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .find-row:hover{background:var(--ghost)}
 .find-row:focus{background:var(--wash);outline:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
 .find-row.current{background:var(--wash);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.find-fav{flex:0 0 auto;width:26px;height:26px;margin-left:6px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.8125rem;line-height:1;cursor:pointer;padding:0}
+.find-fav{flex:0 0 auto;width:40px;height:40px;margin-left:6px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1.05rem;line-height:1;cursor:pointer;padding:0}
 .find-fav.on{color:#b8860b;border-color:#b8860b}
 .find-fav{position:relative}
-/* Dave 2026-12-31: the star's tap area is a full 44px touch target - the visible circle stays 26px, but a tap aimed at the star that lands a few px off it still hits the star, not the row beneath (taps just outside the 26px box were opening the object). Same invisible-hit-area pattern as the map dots. */
-.find-fav::after{content:'';position:absolute;inset:-9px;border-radius:50%}
+/* Dave 2026-12-31: the star's tap area is a full 44px touch target, so a tap aimed at the star still hits the star, not the row beneath. Dave 2027-01-01: the visible circle itself is now 40px (the 26px circle plus its invisible ring was not surviving real phone taps at the ring's edge), and the click handler also honors the star's zone by tap coordinates. */
+.find-fav::after{content:'';position:absolute;inset:-2px;border-radius:50%}
 .find-add{flex:0 0 auto;width:26px;height:26px;margin-left:8px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;opacity:.55;cursor:pointer}
 .find-add:hover{opacity:1;color:var(--accent);border-color:var(--accent)}
 .find-addmenu{position:fixed;z-index:10010;min-width:216px;max-width:290px;background:var(--hover);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 34px var(--shadow);padding:6px}
@@ -17701,7 +17701,8 @@ function initFind(){
   card.addEventListener('click', e => { if ((findTypeOpen || findLensOpen) && !e.target.closest('.find-dd')) { findTypeOpen = false; findLensOpen = false; renderFindHead(); } }, true);
 
   card.addEventListener('click', e => {
-    const favBtn = e.target.closest('[data-find-fav]');
+    let favBtn = e.target.closest('[data-find-fav]');
+    if (!favBtn && e.clientX) { const rw = e.target.closest('.find-row'); const st = rw ? rw.querySelector('[data-find-fav]') : null; if (st) { const r0 = st.getBoundingClientRect(); if (e.clientX >= r0.left - 10 && e.clientX <= r0.right + 10 && e.clientY >= r0.top - 10 && e.clientY <= r0.bottom + 10) favBtn = st; } } /* Dave 2027-01-01: a phone tap aimed at the star can resolve onto the row at the hit-area edge and navigate instead of toggling - the star's zone is therefore also checked by the tap's coordinates, not only by which element the engine named. */
     if (favBtn) { e.stopPropagation(); e.preventDefault(); const ref = favBtn.getAttribute('data-find-fav'); const mEl = document.getElementById('find-menu'); const st = mEl ? mEl.scrollTop : 0; setFavorite(ref, !isFavorite(ref)); renderFindMenu(); const mEl2 = document.getElementById('find-menu'); if (mEl2) mEl2.scrollTop = st; return; }
     const addBtn = e.target.closest('[data-add-to]');
     if (addBtn) { openAddMenu(addBtn.getAttribute('data-add-to'), addBtn); return; }
