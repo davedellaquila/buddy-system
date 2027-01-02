@@ -1283,6 +1283,9 @@ body {{
   color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 10px; line-height: 1;
 }}
 .topbar-refresh:hover {{ color: var(--text); border-color: var(--border); }}
+  a {{ color: var(--accent); text-underline-offset: 2px;}}
+  a:visited {{ color: var(--accent);}}
+  a:hover {{ text-decoration-thickness: 2px;}}
 .bs-dash-link {{ font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; margin-left: 10px; }}
 .bs-dash-link:hover {{ text-decoration: underline; }}
 .topbar .header-tip {{ margin-left: auto; flex: none; }}
