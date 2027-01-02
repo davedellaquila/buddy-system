@@ -14550,6 +14550,7 @@ async function renderObjectLog(pv, b){
       else if (s.state === 'failed') entries.push({ t: logTime(s.at), at: s.at, text: s.label + ' \u2014 failed' + (s.note ? ' \u2014 ' + clip(s.note) : '') });
     });
     if (rec.state === 'created') { const last = (rec.steps || []).filter(s => s.at).map(s => logTime(s.at)).sort((x, y) => y - x)[0]; if (last) entries.push({ t: last, at: new Date(last).toISOString(), text: 'Setup complete' }); }
+    if (rec.removed_at) entries.push({ t: logTime(rec.removed_at), at: rec.removed_at, text: 'Removed' });
     if (rec.restored_at) entries.push({ t: logTime(rec.restored_at), at: rec.restored_at, text: 'Restored \u2014 the removal was undone' });
   }
   if (Array.isArray(removed)) {
