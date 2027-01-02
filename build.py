@@ -3477,7 +3477,7 @@ body.find-dragging{user-select:none;-webkit-user-select:none}
 .fam-newform{display:flex;gap:6px;align-items:center;border-top:1px solid var(--border);margin-top:4px;padding:9px 4px 4px}
 .fam-newform input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text)}
 .fam-newgo{flex:none;padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--wash);color:var(--accent);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
-.find-row:focus::after{content:'\21B5';margin-left:12px;color:var(--muted);font-size:.875rem;flex:0 0 auto}
+.find-row:focus::after{content:'\\21B5';margin-left:12px;color:var(--muted);font-size:.875rem;flex:0 0 auto}
 .find-row-ic{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:var(--hover);display:flex;align-items:center;justify-content:center;font-size:1.125rem}
 .find-row-tx{display:flex;flex-direction:column;min-width:0;flex:1}
 .find-row-name{font-size:.9375rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4864,7 +4864,7 @@ function slotLHtml(){
 }
 function cbRightHtml(){
   const bp = getSetting('bellPlacement');
-  return '<div class=\"cb-right\"><div class=\"cb-slot cb-slot-r\" id=\"cb-slot-r\">' + (bp === 'Between Next and right controls' ? bellBtnHtml() : '') + '</div>' + (bp === 'Default' ? bellBtnHtml() : '') + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+  return '<div class="cb-right"><div class="cb-slot cb-slot-r" id="cb-slot-r">' + (bp === 'Between Next and right controls' ? bellBtnHtml() : '') + '</div>' + (bp === 'Default' ? bellBtnHtml() : '') + '<button type="button" class="cb-pill cb-infopill" id="panel-open" title="Open buddy details (\\u2318I)" aria-label="Open buddy details"><span class="pi-serif" aria-hidden="true">i</span></button></div>';
 }
 function parkBtn(el){
   let p = document.getElementById('btn-park');
@@ -6159,7 +6159,7 @@ const SETTING_DEFS = [
   {id:'hpNavRail', label:'Homepage nav as floating buttons', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons float over the page at the left edge \u2014 and on desktop the footer cluster steps aside wherever the floating pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
   {id:'controlsPlacement', label:'Dashboard controls position', type:'choice', options:['header center','footer cluster','classic split'], def:'header center', tip:'Where Find and the prev/next chevrons live, the same on phone, iPad and desktop. Header center: Find sits in the header center, flanked by the chevrons. Footer cluster: Find and the chevrons sit in the bottom-center cluster. Classic split: the earlier arrangement - Back and Find grouped in the header center on iPad and desktop, the iPhone layout from before. Applies live; saved per device.'},
   {id:'navChevrons', label:'Prev / next buttons', type:'choice', options:['Left–right','Up–down','None'], def:'Left–right', tip:'The chevrons flanking Find: left/right, up/down, or none (Find stands alone). Applies to the header cluster and the floating nav alike.'},
-  {id:'dumpPlacement', label:'Dump button', type:'choice', options:['Default','Between Back and Previous','Between Next and right controls'], def:'Default', tip:'Where the Dump button sits. Default is the tab on the right edge, halfway down. The other two center it in the header gap on that side of Find.'},
+  {id:'dumpPlacement', label:'Dump button', type:'choice', options:['Default','Between Back and Previous','Between Next and right controls'], def:'Default', tip:'Where the Dump button sits. Default is the tab on the right edge, halfway down the screen. The other two center it in the header gap on that side of Find.'},
   {id:'bellPlacement', label:'Notifications button', type:'choice', options:['Default','Between Back and Previous','Between Next and right controls'], def:'Default', tip:'Where the notifications bell sits. Default is the right side of the header, beside the info button. The other two center it in the header gap on that side of Find.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
   {id:'sectionToggleStyle', label:'Section toggle style', type:'choice', options:['chevron','section-icon','plus-minus','caret','arrow','dot','triangle','double-chevron','none'], def:'section-icon', tip:'How section headers show their expand/collapse control: classic chevron, the section\u2019s own icon, plus/minus, and more.'},
@@ -6349,7 +6349,7 @@ function setSimulateEmpty(on){
     for (const k in S) delete S[k];
     Object.assign(S, fresh);
     buildKids(); renderNav(); refreshViews(); applyFontScale();
-    showBanner('dev-sim', '\🚧 SIMULATING NEW USER — empty data file. <button class="linkbtn" id="dev-sim-exit" style="color:#fff;text-decoration:underline">Exit simulation</button>', true);
+    showBanner('dev-sim', '\\u{1F6A7} SIMULATING NEW USER — empty data file. <button class="linkbtn" id="dev-sim-exit" style="color:#fff;text-decoration:underline">Exit simulation</button>', true);
     const exit = document.getElementById('dev-sim-exit');
     if (exit) exit.addEventListener('click', () => { setSimulateEmpty(false); const t = document.querySelector('#dev-empty-toggle'); if (t) t.checked = false; });
     toast('New-user simulation on — your data is stashed safely.');
@@ -6504,7 +6504,7 @@ function applySettingsFilter(){
 function fsetRemovedHtml(){
   return '<div class="fset-choice fset-removed"><span>Recently removed'
     + '<br><span class="fineprint">Objects removed in the last seven days. Undo restores the registry entry, homepage, and dashboard wiring.</span></span>'
-    + '<span style="display:block;width:100%" id="fset-removed-list"><span class="fineprint">Loading\u2026</span></span></div>';
+    + '<span style="display:block;width:100%" id="fset-removed-list"><span class="fineprint">Loading\\u2026</span></span></div>';
 }
 function wireFsetRemoved(){
   const el = document.getElementById('fset-removed-list');
@@ -6516,17 +6516,17 @@ function wireFsetRemoved(){
     el.innerHTML = items.map(t => {
       const when = (t.removed_at || '').slice(0, 10);
       const undoOk = t.undo_until && new Date(t.undo_until) > new Date();
-      return '<span style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1">' + escHtml(t.name || t.id) + ' <span class="fineprint">\u00b7 removed ' + escHtml(when) + '</span></span>' + (undoOk ? '<button class="linkbtn" type="button" data-removed-undo="' + escHtml(t.id) + '">Undo</button>' : '<span class="fineprint">undo window closed</span>') + '</span>';
+      return '<span style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1">' + escHtml(t.name || t.id) + ' <span class="fineprint">\\u00b7 removed ' + escHtml(when) + '</span></span>' + (undoOk ? '<button class="linkbtn" type="button" data-removed-undo="' + escHtml(t.id) + '">Undo</button>' : '<span class="fineprint">undo window closed</span>') + '</span>';
     }).join('');
   }).catch(() => { if (el.isConnected) el.innerHTML = '<span class="fineprint">Could not load the list.</span>'; });
 }
 function fsetNbTypesHtml(){
   const list = nbTypesList();
   return '<div class="fset-choice fset-nbtypes"><span>New buddy types'
-    + '<br><span class="fineprint">The type list offered when creating a new buddy. Renaming changes the menu name only \u2014 objects already created keep their type. Removing a type only removes it from the menu.</span></span>'
+    + '<br><span class="fineprint">The type list offered when creating a new buddy. Renaming changes the menu name only \\u2014 objects already created keep their type. Removing a type only removes it from the menu.</span></span>'
     + '<span style="display:block;width:100%">'
     + list.map((t, i) => '<span style="display:flex;gap:8px;align-items:center;margin-top:6px"><span aria-hidden="true">' + t[2] + '</span><input type="text" data-nbtype-label="' + i + '" value="' + escHtml(t[1]) + '" aria-label="Type name" style="flex:1;min-width:120px;font-size:16px"><button class="linkbtn" type="button" data-nbtype-del="' + i + '" aria-label="Remove ' + escHtml(t[1]) + '">Remove</button></span>').join('')
-    + '<span style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="text" id="fset-nbtype-new" placeholder="Add a type \u2014 e.g. Project" aria-label="New type name" style="flex:1;min-width:120px;font-size:16px"><button class="linkbtn" id="fset-nbtype-add" type="button">Add</button></span>'
+    + '<span style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="text" id="fset-nbtype-new" placeholder="Add a type \\u2014 e.g. Project" aria-label="New type name" style="flex:1;min-width:120px;font-size:16px"><button class="linkbtn" id="fset-nbtype-add" type="button">Add</button></span>'
     + '<span style="display:block;margin-top:6px"><button class="linkbtn" id="fset-nbtype-reset" type="button">Reset to the default list</button></span>'
     + '</span></div>';
 }
@@ -6537,7 +6537,7 @@ function wireFsetNbTypes(){
       const v = inp.value.trim();
       if (!v) { inp.value = nbTypesList()[i][1]; return; }
       ensureNbTypes()[i][1] = v; save();
-      toast('Type renamed to "' + v + '" \u2014 the menu name only; existing objects keep their type.');
+      toast('Type renamed to "' + v + '" \\u2014 the menu name only; existing objects keep their type.');
     });
   });
   document.querySelectorAll('[data-nbtype-del]').forEach(btn => {
@@ -6545,7 +6545,7 @@ function wireFsetNbTypes(){
       const i = +btn.dataset.nbtypeDel;
       const gone = nbTypesList()[i];
       ensureNbTypes().splice(i, 1); save();
-      toast('Removed "' + (gone ? gone[1] : '') + '" from the type list \u2014 objects already created with it keep their type.');
+      toast('Removed "' + (gone ? gone[1] : '') + '" from the type list \\u2014 objects already created with it keep their type.');
       renderSettingChecks();
     });
   });
@@ -6556,7 +6556,7 @@ function wireFsetNbTypes(){
     if (!label) { toast('Type a name for the new type first.'); return; }
     const v = slugifyBuddy(label);
     if (nbTypesList().some(t => t[0] === v)) { toast('That type is already in the list.'); return; }
-    ensureNbTypes().push([v, label, '\u2728']); save();
+    ensureNbTypes().push([v, label, '\\u2728']); save();
     toast('Added "' + label + '" to the type list.');
     renderSettingChecks();
   });
@@ -7198,22 +7198,22 @@ function gearMenuHtml(){
     const pb = byId[projectId()];
     if (pb) {
       const frontB = getFront(pb), customHomeB = getHomeUrl(pb);
-      pageRows += '<button type="button" data-remove-object="' + escHtml(pb.id) + '"><span class="rv-ic" aria-hidden="true">🗑</span>Remove\u2026</button>';
+      pageRows += '<button type="button" data-remove-object="' + escHtml(pb.id) + '"><span class="rv-ic" aria-hidden="true">\\u{1F5D1}</span>Remove\\u2026</button>';
       if (frontB || customHomeB) {
         const onAdmin = !!customHomeB && hpAdminId === pb.id;
         const onFront = !!frontB && !onAdmin && hpShowHomeId !== pb.id;
         const onHome = !onFront && !onAdmin && S.homeMode !== 'gallery';
-        if (frontB) pageRows += '<button type="button" data-front-page' + (onFront ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83D\uDCF0</span>Front page</button>';
-        pageRows += '<button type="button" data-buddy-home' + (onHome ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83C\uDFE0</span>Buddy home</button>';
-        if (customHomeB) pageRows += '<button type="button" data-admin-page' + (onAdmin ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83D\uDEE0\uFE0F</span>Admin page</button>';
+        if (frontB) pageRows += '<button type="button" data-front-page' + (onFront ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">📰</span>Front page</button>';
+        pageRows += '<button type="button" data-buddy-home' + (onHome ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">🏠</span>Buddy home</button>';
+        if (customHomeB) pageRows += '<button type="button" data-admin-page' + (onAdmin ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">🛠\uFE0F</span>Admin page</button>';
       }
     }
   }
   return vs.map(vrow).join('')
-       + '<button type="button" data-gal-toggle' + (S.view === 'project' && S.homeMode === 'gallery' ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\u25A6</span>Gallery</button>'
+       + '<button type="button" data-gal-toggle' + (S.view === 'project' && S.homeMode === 'gallery' ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\\u25A6</span>Gallery</button>'
        + pageRows
        + '<div class="rv-sep" role="separator"></div>'
-       + '<button type="button" id="rv-settings"><span class="rv-ic" aria-hidden="true">\u2699</span>Settings...</button>';
+       + '<button type="button" id="rv-settings"><span class="rv-ic" aria-hidden="true">\\u2699</span>Settings...</button>';
 }
 function toggleGearMenu(){
   if (document.getElementById('rail-viewpop')) { closeRailViewPop(); return; }
@@ -7695,7 +7695,7 @@ function loadNotifDue(){
 }
 function notifRowHtml(e){
   const b = e.buddy ? byId[e.buddy] : null;
-  const ic = e.kind === 'shipped' ? '\uD83C\uDF81' : (e.kind === 'due' ? '\u23F0' : escHtml(buddyDisplayIcon(b) || '\u2022'));
+  const ic = e.kind === 'shipped' ? '\\uD83C\\uDF81' : (e.kind === 'due' ? '\\u23F0' : escHtml(buddyDisplayIcon(b) || '\\u2022'));
   const name = b ? dispName(b) : (e.kind === 'shipped' ? 'Buddy System' : 'Tracked item');
   const kindLab = e.kind === 'needs-you' ? 'Needs you' : (e.kind === 'due' ? 'Due' : 'Shipped');
   return '<button type="button" class="notif-row' + (e.read ? ' read' : '') + '" data-notif-open="' + escHtml(e.id) + '">'
@@ -7718,7 +7718,7 @@ function notifKindPillHtml(es){
      pill, items carry counts, and the three compose. */
   const kinds = [['all', 'All'], ['needs-you', 'Needs you'], ['shipped', 'Shipped'], ['due', 'Due']];
   const cur = kinds.find(([k]) => k === notifFilter) || kinds[0];
-  let h = '<span class="notif-dd"><button type="button" class="notif-pill' + (notifFilter !== 'all' ? ' sel' : '') + '" data-notif-kindpill aria-haspopup="menu" aria-expanded="' + (notifKindOpen ? 'true' : 'false') + '">Kind: ' + escHtml(cur[1]) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  let h = '<span class="notif-dd"><button type="button" class="notif-pill' + (notifFilter !== 'all' ? ' sel' : '') + '" data-notif-kindpill aria-haspopup="menu" aria-expanded="' + (notifKindOpen ? 'true' : 'false') + '">Kind: ' + escHtml(cur[1]) + ' <span class="notif-caret" aria-hidden="true">\\u25BE</span></button>';
   if (notifKindOpen) {
     const item = (k, l) => { const n = k === 'all' ? es.length : es.filter(e => e.kind === k).length; return '<button type="button" class="notif-typeitem' + (notifFilter === k ? ' sel' : '') + '" data-notif-kind="' + k + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
     h += '<span class="notif-typemenu" role="menu">' + kinds.map(([k, l]) => item(k, l)).join('') + '</span>';
@@ -7732,7 +7732,7 @@ function notifReadPillHtml(es){
      true unread total. */
   const states = [['all', 'All'], ['unread', 'Unread'], ['read', 'Read']];
   const cur = states.find(([k]) => k === notifReadFilter) || states[0];
-  let h = '<span class="notif-dd"><button type="button" class="notif-pill' + (notifReadFilter !== 'all' ? ' sel' : '') + '" data-notif-readpill aria-haspopup="menu" aria-expanded="' + (notifReadOpen ? 'true' : 'false') + '">Read: ' + escHtml(cur[1]) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  let h = '<span class="notif-dd"><button type="button" class="notif-pill' + (notifReadFilter !== 'all' ? ' sel' : '') + '" data-notif-readpill aria-haspopup="menu" aria-expanded="' + (notifReadOpen ? 'true' : 'false') + '">Read: ' + escHtml(cur[1]) + ' <span class="notif-caret" aria-hidden="true">\\u25BE</span></button>';
   if (notifReadOpen) {
     const item = (k, l) => { const n = k === 'all' ? es.length : es.filter(e => k === 'unread' ? !e.read : e.read).length; return '<button type="button" class="notif-typeitem' + (notifReadFilter === k ? ' sel' : '') + '" data-notif-read="' + k + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
     h += '<span class="notif-typemenu" role="menu">' + states.map(([k, l]) => item(k, l)).join('') + '</span>';
@@ -7756,7 +7756,7 @@ function notifTypePillHtml(es){
   const types = [];
   for (const e of es) if (e.type && !types.includes(e.type)) types.push(e.type);
   const lab = 'Type: ' + (notifType === 'all' ? 'All' : notifType);
-  let h = '<span class="notif-dd notif-typedd"><button type="button" class="notif-pill notif-typepill' + (notifType !== 'all' ? ' sel' : '') + '" data-notif-typepill aria-haspopup="menu" aria-expanded="' + (notifTypeOpen ? 'true' : 'false') + '">' + escHtml(lab) + ' <span class="notif-caret" aria-hidden="true">\u25BE</span></button>';
+  let h = '<span class="notif-dd notif-typedd"><button type="button" class="notif-pill notif-typepill' + (notifType !== 'all' ? ' sel' : '') + '" data-notif-typepill aria-haspopup="menu" aria-expanded="' + (notifTypeOpen ? 'true' : 'false') + '">' + escHtml(lab) + ' <span class="notif-caret" aria-hidden="true">\\u25BE</span></button>';
   if (notifTypeOpen) {
     const item = (k, l) => { const n = k === 'all' ? es.filter(e => e.type).length : es.filter(e => e.type === k).length; return '<button type="button" class="notif-typeitem' + (notifType === k ? ' sel' : '') + '" data-notif-type="' + escHtml(k) + '">' + escHtml(l) + (n ? ' <span class="notif-pill-n">' + n + '</span>' : '') + '</button>'; };
     h += '<span class="notif-typemenu" role="menu">' + item('all', 'All') + types.map(t => item(t, t)).join('') + '</span>';
@@ -7770,7 +7770,7 @@ function renderNotifPop(){
   p.querySelector('.notif-count').textContent = unread ? unread + ' unread' : '';
   const mb = p.querySelector('.notif-minibar'); if (mb) mb.innerHTML = '<span class="notif-mbrow">' + notifKindPillHtml(es) + notifTypePillHtml(es) + notifReadPillHtml(es) + '</span>';
   const shown = es.filter(e => (notifFilter === 'all' || e.kind === notifFilter) && (notifType === 'all' || e.type === notifType) && (notifReadFilter === 'all' || (notifReadFilter === 'unread' ? !e.read : e.read)));
-  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">Nothing matches ' + notifActiveFilterNames().join(' \u00B7 ') + '. <button type="button" class="notif-clearfilters" data-notif-clear>Clear filters</button></div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
+  p.querySelector('.notif-rows').innerHTML = shown.length ? shown.map(notifRowHtml).join('') : (es.length ? '<div class="notif-empty">Nothing matches ' + notifActiveFilterNames().join(' \\u00B7 ') + '. <button type="button" class="notif-clearfilters" data-notif-clear>Clear filters</button></div>' : '<div class="notif-empty">Nothing waiting. All clear.</div>');
 }
 function markNotifRead(id){
   if (!S.notifRead || typeof S.notifRead !== 'object') S.notifRead = {};
@@ -7858,7 +7858,7 @@ function landOnAttentionItem(e){
     /* Dave 2026-12-31: a notification tap is navigation - it never
        opens the info panel. pickFindResult already landed on the
        buddy's homepage; the toast is the whole fallback now. */
-    toast('That item is not on ' + (b ? dispName(b) : 'the buddy') + '\'s page anymore - it may already be handled.');
+    toast('That item is not on ' + (b ? dispName(b) : 'the buddy') + '\\'s page anymore - it may already be handled.');
   };
   setTimeout(hunt, 120);
 }
@@ -7968,7 +7968,7 @@ function toggleCollPop(anchorBtn){
   const cur = projectId();
   const p = document.createElement('div'); p.id = 'coll-pop'; p.setAttribute('role', 'menu');
   p.innerHTML = '<div class="rec-head">' + collPopName(navCtx) + '</div><div class="rec-rows">'
-    + (ids ? ids.map(id => { const b = byId[id]; return '<button type="button" data-coll-buddy="' + id + '"' + (id === cur ? ' class="current"' : '') + '><span class="rv-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '\u2022') + '</span>' + escHtml(dispName(b)) + '</button>'; }).join('')
+    + (ids ? ids.map(id => { const b = byId[id]; return '<button type="button" data-coll-buddy="' + id + '"' + (id === cur ? ' class="current"' : '') + '><span class="rv-ic" aria-hidden="true">' + escHtml(buddyDisplayIcon(b) || '\\u2022') + '</span>' + escHtml(dispName(b)) + '</button>'; }).join('')
       : '<div class="rec-empty">No current collection yet. Open a buddy from the find panel or a collection page, and this menu lists that collection.</div>')
     + '</div>';
   document.body.appendChild(p);
@@ -10257,7 +10257,7 @@ function renderBuddy(id){
   }
   const pbtn = document.getElementById('bp-pin');
   if (pbtn) {
-    const updPin = () => { pbtn.textContent = isPinned('buddy', id) ? '\uD83D\uDCCC Pinned in Find \u2713' : '\uD83D\uDCCC Pin in Find'; };
+    const updPin = () => { pbtn.textContent = isPinned('buddy', id) ? '\\uD83D\\uDCCC Pinned in Find \\u2713' : '\\uD83D\\uDCCC Pin in Find'; };
     updPin();
     pbtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -14349,7 +14349,7 @@ const REQUEST_PERSONAS = [
    Renaming changes the menu name only - the type value, and every
    object already created with it, are untouched; removing an entry
    only removes it from the menu. */
-const NB_TYPE_DEFAULTS = [['person', 'Person', '\uD83D\uDC64'], ['venture', 'Business', '\uD83D\uDCBC'], ['assistant', 'Assistant', '\uD83E\uDD16'], ['people-group', 'Group of people', '\uD83D\uDC65'], ['place', 'Place', '\uD83D\uDCCD'], ['property', 'Property', '\uD83C\uDFE0'], ['vehicle', 'Vehicle', '\uD83D\uDE97'], ['device', 'Device', '\uD83D\uDCF1'], ['pet', 'Pet', '\uD83D\uDC3E'], ['software', 'Software', '\uD83D\uDCBB'], ['app', 'App', '\uD83E\uDDE9'], ['org', 'Organization', '\uD83C\uDFE2'], ['topic', 'Topic', '\uD83C\uDFF7\uFE0F'], ['collection', 'Collection', '\uD83D\uDDC2\uFE0F'], ['', 'Something else', '\u2753']];
+const NB_TYPE_DEFAULTS = [['person', 'Person', '\\uD83D\\uDC64'], ['venture', 'Business', '\\uD83D\\uDCBC'], ['assistant', 'Assistant', '\\uD83E\\uDD16'], ['people-group', 'Group of people', '\\uD83D\\uDC65'], ['place', 'Place', '\\uD83D\\uDCCD'], ['property', 'Property', '\\uD83C\\uDFE0'], ['vehicle', 'Vehicle', '\\uD83D\\uDE97'], ['device', 'Device', '\\uD83D\\uDCF1'], ['pet', 'Pet', '\\uD83D\\uDC3E'], ['software', 'Software', '\\uD83D\\uDCBB'], ['app', 'App', '\\uD83E\\uDDE9'], ['org', 'Organization', '\\uD83C\\uDFE2'], ['topic', 'Topic', '\\uD83C\\uDFF7\\uFE0F'], ['collection', 'Collection', '\\uD83D\\uDDC2\\uFE0F'], ['', 'Something else', '\\u2753']];
 function nbTypesList(){ return Array.isArray(S.nbTypes) ? S.nbTypes : NB_TYPE_DEFAULTS; }
 function ensureNbTypes(){ if (!Array.isArray(S.nbTypes)) S.nbTypes = NB_TYPE_DEFAULTS.map(t => t.slice()); return S.nbTypes; }
 
@@ -14373,11 +14373,11 @@ async function openRemoveSheet(id){
   document.querySelectorAll('#remove-sheet').forEach(x => x.remove());
   const m = document.createElement('div'); m.id = 'remove-sheet';
   m.innerHTML = '<div class="nb-backdrop"></div><div class="nb-sheet" role="dialog" aria-label="Remove object">'
-    + '<div class="nb-grab"></div><button type="button" class="nb-close" aria-label="Close">\u2715</button>'
+    + '<div class="nb-grab"></div><button type="button" class="nb-close" aria-label="Close">\\u2715</button>'
     + '<h2>Remove ' + escHtml(dispName(b)) + '</h2><div class="nb-body">'
-    + '<p class="ab-sub">Here is everything that will be unwound. The list comes from the object\u2019s own setup record when there is one.</p>'
-    + '<div id="rm-list"><p class="fineprint">Loading the unwind list\u2026</p></div>'
-    + '<p class="fineprint" style="margin-top:10px">The repository is the one thing that cannot be deleted from here \u2014 after the unwind, the object\u2019s screen leaves you a one-click button for that last step. A tombstone stays in Settings under Recently removed for seven days, with Undo for everything reversible.</p>'
+    + '<p class="ab-sub">Here is everything that will be unwound. The list comes from the object\\u2019s own setup record when there is one.</p>'
+    + '<div id="rm-list"><p class="fineprint">Loading the unwind list\\u2026</p></div>'
+    + '<p class="fineprint" style="margin-top:10px">The repository is the one thing that cannot be deleted from here \\u2014 after the unwind, the object\\u2019s screen leaves you a one-click button for that last step. A tombstone stays in Settings under Recently removed for seven days, with Undo for everything reversible.</p>'
     + '<div class="ab-err" id="rm-err"></div></div>'
     + '<div class="nb-actions"><div class="nb-status" id="rm-status" role="status"></div><button class="ab-cancel" id="rm-cancel">Keep it</button><button class="ab-create" id="rm-go">Remove ' + escHtml(dispName(b)) + '</button></div></div>';
   document.body.appendChild(m);
@@ -14397,11 +14397,11 @@ async function openRemoveSheet(id){
   rows.push(['Registry entry', null, b.homepage ? 'removed with the homepage, in one commit' : 'removed']);
   rows.push(['Setup record and request', null, 'cleaned up; a tombstone stays for seven days']);
   const listEl = m.querySelector('#rm-list');
-  if (listEl) listEl.innerHTML = rows.map(rw => '<p style="margin:0 0 6px">\u2610 <b>' + escHtml(rw[0]) + '</b>' + (rw[1] ? ' \u00b7 <a href="' + escHtml(rw[1]) + '" target="_blank" rel="noopener">open</a>' : '') + (rw[2] ? ' \u2014 <span class="fineprint">' + escHtml(rw[2]) + '</span>' : '') + '</p>').join('');
+  if (listEl) listEl.innerHTML = rows.map(rw => '<p style="margin:0 0 6px">\\u2610 <b>' + escHtml(rw[0]) + '</b>' + (rw[1] ? ' \\u00b7 <a href="' + escHtml(rw[1]) + '" target="_blank" rel="noopener">open</a>' : '') + (rw[2] ? ' \\u2014 <span class="fineprint">' + escHtml(rw[2]) + '</span>' : '') + '</p>').join('');
   m.querySelector('#rm-go').addEventListener('click', async () => {
-    const go = m.querySelector('#rm-go'); go.disabled = true; go.textContent = 'Filing\u2026';
-    try { await nbFileIntent(id, 'remove'); close(); toast('Remove filed \u2014 the unwind is underway; watch it on the object\u2019s screen.'); refreshCreationsIndex(); }
-    catch (e) { const er = m.querySelector('#rm-err'); if (er) er.textContent = 'Could not file the removal \u2014 check the token in Settings.'; go.disabled = false; go.textContent = 'Remove ' + dispName(b); }
+    const go = m.querySelector('#rm-go'); go.disabled = true; go.textContent = 'Filing\\u2026';
+    try { await nbFileIntent(id, 'remove'); close(); toast('Remove filed \\u2014 the unwind is underway; watch it on the object\\u2019s screen.'); refreshCreationsIndex(); }
+    catch (e) { const er = m.querySelector('#rm-err'); if (er) er.textContent = 'Could not file the removal \\u2014 check the token in Settings.'; go.disabled = false; go.textContent = 'Remove ' + dispName(b); }
   });
 }
 /* Creations on every device (2027-01-01): the index turns each
@@ -14424,7 +14424,7 @@ function mergeCreations(){
     if (ent.state === 'removed') { if (cur && cur.creation) { removeBuddyFromMemory(ent.id); changed = true; } return; }
     const word = ent.word || 'Setting up';
     if (!cur) {
-      const e = { id: ent.id, name: ent.name || ent.id, icon: ent.icon || (ent.shape === 'app' ? '🧩' : '\u2728'), creation: true, setup_pending: true, docs: [], attention: [], photos: [], kind: 'standalone', parent: ent.parent || null, status: word, statusClass: 'st-new', tagline: word, brief: '', repo: '', homepage: '' };
+      const e = { id: ent.id, name: ent.name || ent.id, icon: ent.icon || (ent.shape === 'app' ? '\\u{1F9E9}' : '\\u2728'), creation: true, setup_pending: true, docs: [], attention: [], photos: [], kind: 'standalone', parent: ent.parent || null, status: word, statusClass: 'st-new', tagline: word, brief: '', repo: '', homepage: '' };
       if (ent.type) e.type = ent.type;
       BUDDIES.push(e); byId[ent.id] = e; changed = true;
     } else if (cur.status !== word || (ent.name && cur.name !== ent.name)) {
@@ -14457,31 +14457,31 @@ async function promoteCreation(id){
    (unwind the partial work) - both file intents; the drills act. */
 async function renderCreationView(pv, b){
   pv.dataset.rpvKey = 'creation:' + b.id;
-  pv.innerHTML = '<div class="hp-wrap" style="padding:22px"><p class="sub">Loading its setup record\u2026</p></div>';
+  pv.innerHTML = '<div class="hp-wrap" style="padding:22px"><p class="sub">Loading its setup record\\u2026</p></div>';
   let rec = null;
   try { const r = await fetch(CREATIONS_RAW + b.id + '.json?_=' + Date.now(), { cache: 'no-store' }); if (r.ok) rec = await r.json(); } catch (e) {}
   if (!document.body.contains(pv) || S.projectId !== b.id) return;
   const word = rec ? nbWordFor(rec) : (b.status || 'Setting up');
-  const iconFor = st => st === 'done' ? '\u2713' : st === 'running' ? '\u2026' : st === 'failed' ? '\u2715' : '\u2610';
+  const iconFor = st => st === 'done' ? '\\u2713' : st === 'running' ? '\\u2026' : st === 'failed' ? '\\u2715' : '\\u2610';
   let h = '<div class="hp-wrap" style="padding:22px;max-width:640px">'
-    + '<h2 style="margin:0 0 2px">' + escHtml(b.icon || '\u2728') + ' ' + escHtml(b.name || b.id) + '</h2>'
-    + '<p class="sub" style="margin:0 0 14px">' + escHtml(word) + ' \u2014 not put to work until it is Ready.</p>';
+    + '<h2 style="margin:0 0 2px">' + escHtml(b.icon || '\\u2728') + ' ' + escHtml(b.name || b.id) + '</h2>'
+    + '<p class="sub" style="margin:0 0 14px">' + escHtml(word) + ' \\u2014 not put to work until it is Ready.</p>';
   if (!rec) {
     h += '<p>No setup record has arrived yet. It appears here the moment setup starts; this screen refreshes itself while you watch.</p>';
   } else {
-    h += (rec.steps || []).map(st => '<p style="margin:0 0 8px"><span aria-hidden="true">' + iconFor(st.state) + '</span> <b>' + escHtml(st.label) + '</b>' + (st.state === 'failed' && st.note ? ' \u2014 <span style="color:var(--danger,#c0392b)">' + escHtml(st.note) + '</span>' : '') + (st.state !== 'failed' && st.note ? ' \u2014 ' + escHtml(st.note) : '') + (st.link ? ' \u00b7 <a href="' + escHtml(st.link) + '" target="_blank" rel="noopener">open</a>' : '') + '</p>').join('');
+    h += (rec.steps || []).map(st => '<p style="margin:0 0 8px"><span aria-hidden="true">' + iconFor(st.state) + '</span> <b>' + escHtml(st.label) + '</b>' + (st.state === 'failed' && st.note ? ' \\u2014 <span style="color:var(--danger,#c0392b)">' + escHtml(st.note) + '</span>' : '') + (st.state !== 'failed' && st.note ? ' \\u2014 ' + escHtml(st.note) : '') + (st.link ? ' \\u00b7 <a href="' + escHtml(st.link) + '" target="_blank" rel="noopener">open</a>' : '') + '</p>').join('');
     if (rec.state === 'one-step-left') {
       h += '<div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px">'
-        + '<p style="margin:0 0 8px"><b>One step left: delete the repository.</b> Everything else is unwound. Deleting a repository needs a permission my token does not carry, so this last step is yours \u2014 it takes about twenty seconds:</p>'
-        + '<p style="margin:0 0 8px"><a class="ab-create" style="display:inline-block;text-decoration:none" href="https://github.com/davedellaquila/' + escHtml(b.id) + '/settings" target="_blank" rel="noopener">Open the repository\u2019s Settings \u2192 Danger Zone</a></p>'
+        + '<p style="margin:0 0 8px"><b>One step left: delete the repository.</b> Everything else is unwound. Deleting a repository needs a permission my token does not carry, so this last step is yours \\u2014 it takes about twenty seconds:</p>'
+        + '<p style="margin:0 0 8px"><a class="ab-create" style="display:inline-block;text-decoration:none" href="https://github.com/davedellaquila/' + escHtml(b.id) + '/settings" target="_blank" rel="noopener">Open the repository\\u2019s Settings \\u2192 Danger Zone</a></p>'
         + '<p class="fineprint" style="margin:0 0 4px">Or from your Mac, one time only: <code>gh auth refresh -h github.com -s delete_repo</code>, then:</p>'
         + '<p style="margin:0 0 10px"><code>gh repo delete davedellaquila/' + escHtml(b.id) + ' --yes</code></p>'
-        + '<button type="button" class="ab-create" data-repo-deleted="' + escHtml(b.id) + '">I\u2019ve deleted it</button></div>';
+        + '<button type="button" class="ab-create" data-repo-deleted="' + escHtml(b.id) + '">I\\u2019ve deleted it</button></div>';
     }
     const failed = (rec.steps || []).some(st => st.state === 'failed');
     h += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">';
     if (failed) h += '<button type="button" class="ab-create" data-creation-retry="' + escHtml(b.id) + '">Retry the failed step</button>';
-    if (rec.state === 'creating' || failed) h += '<button type="button" class="ab-cancel" data-creation-discard="' + escHtml(b.id) + '">Discard \u2014 unwind what exists</button>';
+    if (rec.state === 'creating' || failed) h += '<button type="button" class="ab-cancel" data-creation-discard="' + escHtml(b.id) + '">Discard \\u2014 unwind what exists</button>';
     h += '</div>';
     if (failed) h += '<p class="fineprint" style="margin-top:10px">It shows as Needs Attention in the list until it is retried or discarded.</p>';
   }
@@ -14517,11 +14517,11 @@ function logWhen(at){
   const d = new Date(t);
   const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   if (typeof at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(at)) return date;
-  return date + ' \u00b7 ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return date + ' \\u00b7 ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 async function renderObjectLog(pv, b){
   const entries = [];
-  const clip = s => { s = String(s || ''); return s.length > 150 ? s.slice(0, 147) + '\u2026' : s; };
+  const clip = s => { s = String(s || ''); return s.length > 150 ? s.slice(0, 147) + '\\u2026' : s; };
   (b.attention || []).forEach(it => {
     if (!it) return;
     entries.push({ t: logTime(it.date), at: it.date, text: 'Needs attention: ' + clip(it.text) });
@@ -14530,8 +14530,8 @@ async function renderObjectLog(pv, b){
       const st = it[k];
       if (st && typeof st === 'object') {
         let text = word + ': ' + clip(it.text);
-        if (k === 'answered' && st.answer) text = 'Answered \u201c' + clip(st.answer) + '\u201d \u2014 ' + clip(it.text);
-        if (st.note) text += ' \u2014 note: ' + clip(st.note);
+        if (k === 'answered' && st.answer) text = 'Answered \\u201c' + clip(st.answer) + '\\u201d \\u2014 ' + clip(it.text);
+        if (st.note) text += ' \\u2014 note: ' + clip(st.note);
         entries.push({ t: logTime(st.date), at: st.date, text });
       }
     }
@@ -14544,14 +14544,14 @@ async function renderObjectLog(pv, b){
   ]);
   if (!pv.isConnected || pv.dataset.logFor !== b.id || projectId() !== b.id) return;
   if (rec) {
-    entries.push({ t: logTime(rec.requested_at), at: rec.requested_at, text: 'Created \u2014 set up by the New mechanism' });
+    entries.push({ t: logTime(rec.requested_at), at: rec.requested_at, text: 'Created \\u2014 set up by the New mechanism' });
     (rec.steps || []).forEach(s => {
-      if (s.state === 'done') entries.push({ t: logTime(s.at), at: s.at, text: s.label + (s.note ? ' \u2014 ' + clip(s.note) : ''), link: s.link || null });
-      else if (s.state === 'failed') entries.push({ t: logTime(s.at), at: s.at, text: s.label + ' \u2014 failed' + (s.note ? ' \u2014 ' + clip(s.note) : '') });
+      if (s.state === 'done') entries.push({ t: logTime(s.at), at: s.at, text: s.label + (s.note ? ' \\u2014 ' + clip(s.note) : ''), link: s.link || null });
+      else if (s.state === 'failed') entries.push({ t: logTime(s.at), at: s.at, text: s.label + ' \\u2014 failed' + (s.note ? ' \\u2014 ' + clip(s.note) : '') });
     });
     if (rec.state === 'created') { const last = (rec.steps || []).filter(s => s.at).map(s => logTime(s.at)).sort((x, y) => y - x)[0]; if (last) entries.push({ t: last, at: new Date(last).toISOString(), text: 'Setup complete' }); }
     if (rec.removed_at) entries.push({ t: logTime(rec.removed_at), at: rec.removed_at, text: 'Removed' });
-    if (rec.restored_at) entries.push({ t: logTime(rec.restored_at), at: rec.restored_at, text: 'Restored \u2014 the removal was undone' });
+    if (rec.restored_at) entries.push({ t: logTime(rec.restored_at), at: rec.restored_at, text: 'Restored \\u2014 the removal was undone' });
   }
   if (Array.isArray(removed)) {
     const tomb = removed.find(x => x && x.id === b.id);
@@ -14564,7 +14564,7 @@ async function renderObjectLog(pv, b){
   entries.sort((x, y) => y.t - x.t);
   const sec = document.createElement('section');
   sec.className = 'obj-log';
-  sec.innerHTML = '<h2 class="obj-log-h">Log</h2><p class="obj-log-sub">Changes to ' + escHtml(b.name) + ', newest first. Reading is never logged \u2014 only changes.</p>'
+  sec.innerHTML = '<h2 class="obj-log-h">Log</h2><p class="obj-log-sub">Changes to ' + escHtml(b.name) + ', newest first. Reading is never logged \\u2014 only changes.</p>'
     + entries.map(e => '<div class="obj-log-row"><span class="obj-log-at">' + escHtml(logWhen(e.at)) + '</span><span class="obj-log-what">'
       + (e.link ? '<a href="' + escHtml(e.link) + '" target="_blank" rel="noopener">' + escHtml(e.text) + '</a>' : escHtml(e.text)) + '</span></div>').join('');
   pv.appendChild(sec);
@@ -14628,33 +14628,33 @@ async function nbFileIntent(id, action, extra){
 document.addEventListener('click', async e => {
   const rt = e.target.closest('[data-creation-retry]');
   if (rt) {
-    try { await nbFileIntent(rt.getAttribute('data-creation-retry'), 'retry'); toast('Retry filed \u2014 setup picks up from the failed step.'); refreshCreationsIndex(); }
-    catch (err) { toast('Could not file the retry \u2014 check the token in Settings.'); }
+    try { await nbFileIntent(rt.getAttribute('data-creation-retry'), 'retry'); toast('Retry filed \\u2014 setup picks up from the failed step.'); refreshCreationsIndex(); }
+    catch (err) { toast('Could not file the retry \\u2014 check the token in Settings.'); }
     return;
   }
   const rm = e.target.closest('[data-remove-object]');
   if (rm) { closeRailViewPop(); openRemoveSheet(rm.getAttribute('data-remove-object')); return; }
   const rd = e.target.closest('[data-repo-deleted]');
   if (rd) {
-    try { await nbFileIntent(rd.getAttribute('data-repo-deleted'), 'repo-deleted'); toast('Noted \u2014 verifying the repository is gone, then the removal is complete.'); refreshCreationsIndex(); }
-    catch (err) { toast('Could not file that \u2014 check the token in Settings.'); }
+    try { await nbFileIntent(rd.getAttribute('data-repo-deleted'), 'repo-deleted'); toast('Noted \\u2014 verifying the repository is gone, then the removal is complete.'); refreshCreationsIndex(); }
+    catch (err) { toast('Could not file that \\u2014 check the token in Settings.'); }
     return;
   }
   const ru = e.target.closest('[data-removed-undo]');
   if (ru) {
-    try { await nbFileIntent(ru.getAttribute('data-removed-undo'), 'restore'); toast('Undo filed \u2014 the registry entry, homepage, and wiring come back; the repo, job doc, and side chat do not.'); }
-    catch (err) { toast('Could not file the undo \u2014 check the token in Settings.'); }
+    try { await nbFileIntent(ru.getAttribute('data-removed-undo'), 'restore'); toast('Undo filed \\u2014 the registry entry, homepage, and wiring come back; the repo, job doc, and side chat do not.'); }
+    catch (err) { toast('Could not file the undo \\u2014 check the token in Settings.'); }
     return;
   }
   const dc = e.target.closest('[data-creation-discard]');
   if (dc) {
     if (dc.dataset.armed !== '1') {
       dc.dataset.armed = '1'; dc.textContent = 'Tap again to confirm discard';
-      setTimeout(() => { if (dc.isConnected) { dc.dataset.armed = ''; dc.textContent = 'Discard \u2014 unwind what exists'; } }, 4000);
+      setTimeout(() => { if (dc.isConnected) { dc.dataset.armed = ''; dc.textContent = 'Discard \\u2014 unwind what exists'; } }, 4000);
       return;
     }
-    try { await nbFileIntent(dc.getAttribute('data-creation-discard'), 'remove'); toast('Discard filed \u2014 the unwind is underway.'); refreshCreationsIndex(); }
-    catch (err) { toast('Could not file the discard \u2014 check the token in Settings.'); }
+    try { await nbFileIntent(dc.getAttribute('data-creation-discard'), 'remove'); toast('Discard filed \\u2014 the unwind is underway.'); refreshCreationsIndex(); }
+    catch (err) { toast('Could not file the discard \\u2014 check the token in Settings.'); }
   }
 });
 function openNewBuddyRequest(prefillName){
@@ -14663,7 +14663,7 @@ function openNewBuddyRequest(prefillName){
   m.id = 'newbuddy-sheet';
   m.innerHTML = '<div class="nb-backdrop"></div><div class="nb-sheet" role="dialog" aria-label="Request a new buddy">'
     + '<div class="nb-grab"></div>'
-    + '<button type="button" class="nb-close" id="nb-close" aria-label="Close" title="Close">\u2715</button>'
+    + '<button type="button" class="nb-close" id="nb-close" aria-label="Close" title="Close">\\u2715</button>'
     + '<h2>New buddy</h2>'
     + '<div class="nb-body">'
     + '<p class="ab-sub">Tell Astro what you want — the buddy lands in your list right away, and Astro runs the full onboarding (repo, mission doc, side chat, homepage) behind it.</p>'
@@ -14682,14 +14682,14 @@ function openNewBuddyRequest(prefillName){
     + '<label>Name</label><input type="text" id="nb-name" placeholder="e.g. Car Buddy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<label>Type</label><p class="fineprint" style="margin:-4px 0 8px">What kind of thing is this, at the highest level? Pick the type and the new object is set up as that kind of thing.</p>'
     + '<div class="nb-parents" id="nb-parents" role="radiogroup" aria-label="Choose the type"></div>'
-    + '<label>Persona (optional)</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin \u2014 or let Decision Buddy recommend one. A recommendation is a default, not a decision: you can override it when it is presented to you.</p>'
-    + '<p style="margin:0 0 8px"><button type="button" id="nb-persona-rec" class="nb-recbtn sel">Recommend for me \u2014 Decision Buddy picks</button></p>'
+    + '<label>Persona (optional)</label><p class="fineprint" style="margin:-4px 0 8px">Pick the voice that makes you grin \\u2014 or let Decision Buddy recommend one. A recommendation is a default, not a decision: you can override it when it is presented to you.</p>'
+    + '<p style="margin:0 0 8px"><button type="button" id="nb-persona-rec" class="nb-recbtn sel">Recommend for me \\u2014 Decision Buddy picks</button></p>'
     + '<input type="search" id="nb-persona-filter" placeholder="Filter personas — try feisty or calm" aria-label="Filter personas" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" readonly data-nofill>'
     + '<p style="margin:0 0 8px"><span id="nb-persona-count" class="fineprint"></span></p>'
     + '<div class="nb-personas" id="nb-personas"></div>'
-    + '<label>Voice (optional)</label><p class="fineprint" style="margin:-4px 0 8px">The spoken voice for its voice notes. Recommend is the default \u2014 or specify one here.</p>'
-    + '<select id="nb-voice" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)"><option value="">Recommend for me \u2014 Decision Buddy picks (overridable)</option>'
-    + (typeof VOICE_CATALOG !== 'undefined' ? VOICE_CATALOG : []).slice().sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(v => '<option value="' + escHtml(v.id) + '">' + escHtml((v.name || v.id) + (v.desc ? ' \u2014 ' + v.desc : '')) + '</option>').join('')
+    + '<label>Voice (optional)</label><p class="fineprint" style="margin:-4px 0 8px">The spoken voice for its voice notes. Recommend is the default \\u2014 or specify one here.</p>'
+    + '<select id="nb-voice" style="width:100%;box-sizing:border-box;font-size:.9375rem;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)"><option value="">Recommend for me \\u2014 Decision Buddy picks (overridable)</option>'
+    + (typeof VOICE_CATALOG !== 'undefined' ? VOICE_CATALOG : []).slice().sort((a, b) => (a.name || '').localeCompare(b.name || '')).map(v => '<option value="' + escHtml(v.id) + '">' + escHtml((v.name || v.id) + (v.desc ? ' \\u2014 ' + v.desc : '')) + '</option>').join('')
     + '</select>'
     + '<label>What should it do?</label><textarea id="nb-purpose" rows="3" placeholder="e.g. Track my car maintenance, remind me about oil changes, and help me plan the restoration."></textarea>'
     + '<div class="ab-err" id="nb-err"></div>'
@@ -14730,7 +14730,7 @@ function openNewBuddyRequest(prefillName){
   const NB_TYPES = nbTypesList();
   let typePick = undefined;
   const parentsEl = m.querySelector('#nb-parents');
-  parentsEl.innerHTML = NB_TYPES.length ? NB_TYPES.map(t => '<button type="button" data-type="' + escHtml(t[0]) + '" role="radio" aria-checked="false"><span>' + t[2] + '</span><span>' + escHtml(t[1]) + '</span></button>').join('') : '<p class="fineprint" style="margin:0">No types configured \u2014 add some under New buddy types in Settings.</p>';
+  parentsEl.innerHTML = NB_TYPES.length ? NB_TYPES.map(t => '<button type="button" data-type="' + escHtml(t[0]) + '" role="radio" aria-checked="false"><span>' + t[2] + '</span><span>' + escHtml(t[1]) + '</span></button>').join('') : '<p class="fineprint" style="margin:0">No types configured \\u2014 add some under New buddy types in Settings.</p>';
   parentsEl.querySelectorAll('button').forEach(bn => bn.addEventListener('click', () => {
     parentsEl.querySelectorAll('button').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); });
     bn.classList.add('sel'); bn.setAttribute('aria-checked', 'true');
@@ -14796,11 +14796,11 @@ function openNewBuddyRequest(prefillName){
     const nm = nameInput.value.trim();
     const rid = nm ? nbReservedId(nm) : '';
     if (nbShape === 'app') {
-      rv.innerHTML = '<p class="fineprint" style="margin:0"><b>Here\u2019s what I\u2019ll do:</b> add the registry entry right now, set how it opens from your framing pick above, and finish the dashboard wiring in the background.' + (rid ? ' Its dashboard id will be <b>' + escHtml(rid) + '</b>.' : '') + '</p>';
+      rv.innerHTML = '<p class="fineprint" style="margin:0"><b>Here\\u2019s what I\\u2019ll do:</b> add the registry entry right now, set how it opens from your framing pick above, and finish the dashboard wiring in the background.' + (rid ? ' Its dashboard id will be <b>' + escHtml(rid) + '</b>.' : '') + '</p>';
       return;
     }
-    rv.innerHTML = '<p style="margin:0 0 4px"><b>Here\u2019s what I\u2019ll do</b>' + (rid ? ' \u2014 its dashboard id will be <b>' + escHtml(rid) + '</b>' : '') + '</p>'
-      + nbStepList('buddy').map(st => '<p class="fineprint" style="margin:0 0 2px">\u2610 ' + escHtml(st.label) + '</p>').join('')
+    rv.innerHTML = '<p style="margin:0 0 4px"><b>Here\\u2019s what I\\u2019ll do</b>' + (rid ? ' \\u2014 its dashboard id will be <b>' + escHtml(rid) + '</b>' : '') + '</p>'
+      + nbStepList('buddy').map(st => '<p class="fineprint" style="margin:0 0 2px">\\u2610 ' + escHtml(st.label) + '</p>').join('')
       + '<p class="fineprint" style="margin:4px 0 0">Watch each step check off on its setup screen, on any of your devices. The announcement email goes last, only when everything is done.</p>';
   }
   function nbSetShape(sh){
@@ -14840,7 +14840,7 @@ function openNewBuddyRequest(prefillName){
     errEl.textContent = '';
     statusEl.textContent = ''; statusEl.className = 'nb-status';
     createBtn.disabled = true;
-    createBtn.textContent = 'Starting\u2026';
+    createBtn.textContent = 'Starting\\u2026';
     const newName = nameInput.value.trim();
     const newIdReserved = nbReservedId(newName);
     let queueReq = null, queueEmoji = '';
@@ -14859,17 +14859,17 @@ function openNewBuddyRequest(prefillName){
         const regText = await ghGetFile('buddy-system', 'buddies.json');
         if (!regText) throw new Error('registry unreadable');
         const data = JSON.parse(regText);
-        const entry = { front: appUrl, front_external: ext, icon: '🧩', id: newIdReserved, name: newName, tagline: sub || 'App', type: 'app' };
+        const entry = { front: appUrl, front_external: ext, icon: '\\u{1F9E9}', id: newIdReserved, name: newName, tagline: sub || 'App', type: 'app' };
         const at = data.buddies.findIndex(b => b && b.id === newIdReserved);
         if (at >= 0) data.buddies[at] = entry; else data.buddies.push(entry);
         await ghPutFile('buddy-system', 'buddies.json', b64encode(JSON.stringify(data, null, 1)), 'New app: ' + newName);
         setStep('registry', 'done');
-        setStep('front', 'done', ext ? 'Opens in a new tab \u2014 your pick at setup' : 'Opens inside the dashboard \u2014 preview confirmed at setup');
+        setStep('front', 'done', ext ? 'Opens in a new tab \\u2014 your pick at setup' : 'Opens inside the dashboard \\u2014 preview confirmed at setup');
         rec.state = 'created';
         await nbWriteCreation(rec);
         if (!byId[newIdReserved]) { BUDDIES.push(entry); byId[newIdReserved] = entry; buildKids(); renderNav(); refreshViews(); }
         close();
-        toast('\u2713 \u201c' + newName + '\u201d is in \u2014 the dashboard wiring finishes in the background.');
+        toast('\\u2713 \\u201c' + newName + '\\u201d is in \\u2014 the dashboard wiring finishes in the background.');
         openBuddy(newIdReserved);
         return;
       }
@@ -14901,18 +14901,18 @@ function openNewBuddyRequest(prefillName){
       close();
       const newId = addPendingBuddy(req.body, personaEmoji);
       const ce = byId[newId]; if (ce) { ce.creation = true; ce.reqId = stamp; }
-      toast('\u2713 Saved \u2014 \u201c' + req.name + '\u201d is setting up; watch its checklist fill in.');
+      toast('\\u2713 Saved \\u2014 \\u201c' + req.name + '\\u201d is setting up; watch its checklist fill in.');
       if (newId) openBuddy(newId);
     } catch (e) {
       const hasToken = !!ghToken();
       const reason = nbPlainReason(e, hasToken);
       if (nbShape === 'buddy' && queueReq) {
         nbQueueAdd(queueReq, queueEmoji, reason);
-        const msg = 'Couldn\u2019t save \u2014 ' + reason + '. Your request is saved on this device and will send automatically once ' + (hasToken ? 'the token is fixed' : 'a token is present') + '.';
+        const msg = 'Couldn\\u2019t save \\u2014 ' + reason + '. Your request is saved on this device and will send automatically once ' + (hasToken ? 'the token is fixed' : 'a token is present') + '.';
         statusEl.textContent = msg; statusEl.className = 'nb-status err';
         errEl.textContent = msg;
       } else {
-        const msg = 'Couldn\u2019t save \u2014 ' + reason + '.';
+        const msg = 'Couldn\\u2019t save \\u2014 ' + reason + '.';
         statusEl.textContent = msg; statusEl.className = 'nb-status err';
         errEl.textContent = msg;
       }
@@ -17101,7 +17101,7 @@ function findTypesHtml(){
      carries the current selection, the menu hangs from it. */
   const cur = findTypeEntries().find(x => x[0] === findType) || ['all', 'All'];
   const label = findType === 'all' ? 'All types' : cur[1];
-  let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-typepill aria-haspopup="menu" aria-expanded="' + (findTypeOpen ? 'true' : 'false') + '">' + escHtml(label) + ' <span class="find-ddcaret">\u25BE</span></button>';
+  let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-typepill aria-haspopup="menu" aria-expanded="' + (findTypeOpen ? 'true' : 'false') + '">' + escHtml(label) + ' <span class="find-ddcaret">\\u25BE</span></button>';
   if (findTypeOpen) {
     h += '<span class="find-ddmenu" role="menu">' + findTypeEntries().map(([v, lab]) => { const n = findTypeCount(v); return '<button type="button" class="find-dditem' + (findType === v ? ' sel' : '') + '" role="menuitem" data-find-type="' + v + '">' + lab + (n ? ' <span class="find-ddn">' + n + '</span>' : '') + '</button>'; }).join('') + '</span>';
   }
@@ -17118,7 +17118,7 @@ function lensRowHtml(){
   const attnCount = (findType === 'all' || findType.startsWith('t:')) ? typeRecords(findType).reduce((n, b) => n + unseenItems(b).length, 0) : 0;
   const curDef = defs.find(d => d[0] === findTab);
   const curLab = curDef ? curDef[1] : findTabLabel(findTab);
-  let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-lenspill aria-haspopup="menu" aria-expanded="' + (findLensOpen ? 'true' : 'false') + '">' + escHtml(curLab) + (findTab === 'attention' ? attentionBadgeHtml(attnCount) : '') + ' <span class="find-ddcaret">\u25BE</span></button>';
+  let h = '<span class="find-dd"><button type="button" class="find-tab find-ddpill" data-find-lenspill aria-haspopup="menu" aria-expanded="' + (findLensOpen ? 'true' : 'false') + '">' + escHtml(curLab) + (findTab === 'attention' ? attentionBadgeHtml(attnCount) : '') + ' <span class="find-ddcaret">\\u25BE</span></button>';
   if (findLensOpen) {
     h += '<span class="find-ddmenu" role="menu">' + orderedLensKeys(findType).map(k => {
       const d = defs.find(x => x[0] === k); if (!d) return ''; const n = k === 'attention' ? 0 : lensIds(findType, k).length;
@@ -17599,14 +17599,14 @@ function collTileHtml(b){
   if (b.panel) return '<div class="coll-tile coll-panel" data-coll-open="' + b.id + '" role="button" tabindex="0" title="Open ' + escHtml(dispName(b)) + '">'
     + '<span class="coll-tile-ic" aria-hidden="true">' + escHtml(b.icon || '') + '</span>'
     + '<span class="coll-tile-name">' + escHtml(dispName(b)) + '</span>'
-    + '<div class="coll-panel-body" data-panel-body="' + b.id + '"><span class="coll-tile-tag">Loading its published panel\u2026</span></div></div>';
+    + '<div class="coll-panel-body" data-panel-body="' + b.id + '"><span class="coll-tile-tag">Loading its published panel\\u2026</span></div></div>';
   const un = unseenItems(b).length;
   const parent = b.parent && byId[b.parent] ? dispName(byId[b.parent]) : '';
   return '<button type="button" class="coll-tile" data-coll-open="' + b.id + '">'
     + '<span class="coll-tile-ic" aria-hidden="true">' + escHtml(b.icon || '') + '</span>'
     + '<span class="coll-tile-name">' + escHtml(dispName(b)) + (un ? ' <span class="find-row-unseen">' + un + ' new</span>' : '') + '</span>'
     + (b.tagline ? '<span class="coll-tile-tag">' + escHtml(b.tagline) + '</span>' : '')
-    + '<span class="coll-tile-meta">' + escHtml(b.kind || '') + (parent ? ' \u00b7 ' + escHtml(parent) : '') + '</span></button>';
+    + '<span class="coll-tile-meta">' + escHtml(b.kind || '') + (parent ? ' \\u00b7 ' + escHtml(parent) : '') + '</span></button>';
 }
 function collRowHtml(b){
   const un = unseenItems(b).length;
@@ -17619,7 +17619,7 @@ function collMiniHtml(b){
   if (b.panel) return '<div class="coll-tile coll-panel coll-panel-mini" data-coll-open="' + b.id + '" role="button" tabindex="0" title="Open ' + escHtml(dispName(b)) + '">'
     + '<span class="coll-tile-ic" aria-hidden="true">' + escHtml(b.icon || '') + '</span>'
     + '<span class="coll-tile-name">' + escHtml(dispName(b)) + '</span>'
-    + '<div class="coll-panel-body" data-panel-body="' + b.id + '"><span class="coll-tile-tag">Loading its published panel\u2026</span></div></div>';
+    + '<div class="coll-panel-body" data-panel-body="' + b.id + '"><span class="coll-tile-tag">Loading its published panel\\u2026</span></div></div>';
   const url = !b.private ? (getFront(b) || getHomepage(b)) : null;
   if (!url) return collTileHtml(b);
   return '<div class="coll-mini" data-coll-open="' + b.id + '" role="button" tabindex="0" title="Open ' + escHtml(dispName(b)) + '">'
@@ -17652,7 +17652,7 @@ function renderCollectionPage(){
   const subCount = entries.filter(e => e.kind === 'collection').length;
   const mode = collectionDisplayOf(coll);
   let h = '<div class="coll-wrap"><div class="coll-head"><h2>' + escHtml(coll.name) + '</h2>'
-    + '<p class="coll-sub">' + (coll.kind === 'stored' ? entries.length + (entries.length === 1 ? ' member' : ' members') + (subCount ? ' \u00b7 ' + ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + ' incl. nested' : '') + ' \u00b7 Your collection' : ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + ' \u00b7 Built-in collection - membership updates itself') + '</p>'
+    + '<p class="coll-sub">' + (coll.kind === 'stored' ? entries.length + (entries.length === 1 ? ' member' : ' members') + (subCount ? ' \\u00b7 ' + ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + ' incl. nested' : '') + ' \\u00b7 Your collection' : ids.length + (ids.length === 1 ? ' buddy' : ' buddies') + ' \\u00b7 Built-in collection - membership updates itself') + '</p>'
     + '<div class="coll-bar"><span class="coll-modes" role="group" aria-label="Display mode">'
     + [['quilt', 'Quilt'], ['list', 'List'], ['mini', 'Mini views']].map(([m, lab]) => '<button type="button" data-coll-mode="' + m + '"' + (mode === m ? ' class="on"' : '') + '>' + lab + '</button>').join('')
     + '</span>';
@@ -17661,8 +17661,8 @@ function renderCollectionPage(){
     h += '<span class="coll-actions">'
       + '<button type="button" data-coll-act="edit">Edit members</button>'
       + '<button type="button" data-coll-act="rename">Rename</button>'
-      + '<button type="button" data-coll-act="pin-find">' + (c.pinned.find ? 'Pinned in Find quick row \u2713' : 'Pin in Find quick row') + '</button>'
-      + '<button type="button" data-coll-act="pin-sidebar">' + (c.pinned.sidebar ? 'Pinned in sidebar \u2713' : 'Pin in sidebar') + '</button>'
+      + '<button type="button" data-coll-act="pin-find">' + (c.pinned.find ? 'Pinned in Find quick row \\u2713' : 'Pin in Find quick row') + '</button>'
+      + '<button type="button" data-coll-act="pin-sidebar">' + (c.pinned.sidebar ? 'Pinned in sidebar \\u2713' : 'Pin in sidebar') + '</button>'
       + '<button type="button" data-coll-act="delete">Delete</button></span>';
   }
   h += '</div></div>';
@@ -17783,7 +17783,7 @@ function renderFindMenu(){
   if (findType === 'collections') {
     let cs = lensIds('collections', findTab).map(r => storedCollection(r.slice(2))).filter(Boolean);
     if (words.length) cs = cs.filter(c => c.name.toLowerCase().includes(q.trim().toLowerCase()));
-    body += cs.length ? cs.map(c => findCollRowHtml(c, words)).join('') : '<div class="find-empty">' + (words.length ? 'No collection matches \'' + escHtml(q.trim()) + '\'.' : 'No collections yet. Use + New collection to make one.') + '</div>';
+    body += cs.length ? cs.map(c => findCollRowHtml(c, words)).join('') : '<div class="find-empty">' + (words.length ? 'No collection matches \\'' + escHtml(q.trim()) + '\\'.' : 'No collections yet. Use + New collection to make one.') + '</div>';
     menu.innerHTML = body;
     afterFindTabsRender(menu);
     return;
@@ -17973,16 +17973,16 @@ function renderViewInfo(v){
   if (v === 'collection') {
     const coll = (typeof collByPageId === 'function') ? collByPageId() : null;
     name = coll ? coll.name : 'Collection';
-    icon = '\uD83E\uDDFA';
+    icon = '\\uD83E\\uDDFA';
     kind = 'Collection';
     if (coll) {
       desc = 'A gathered set of buddies, kept together as its own object.';
-      facts = collectionEntries(coll).length + ' entries \u00B7 ' + collectionMembers(coll).length + ' buddies including nested collections';
+      facts = collectionEntries(coll).length + ' entries \\u00B7 ' + collectionMembers(coll).length + ' buddies including nested collections';
     }
   } else {
     const def = VIEW_DEFS.find(d => d[0] === v);
     name = def ? def[1] : v;
-    icon = def ? def[2] : '\u2022';
+    icon = def ? def[2] : '\\u2022';
     kind = (typeof SYS_VIEWS !== 'undefined' && SYS_VIEWS.indexOf(v) >= 0) ? 'System document'
       : (typeof isCollectionView === 'function' && isCollectionView(v)) ? 'Collection' : 'View';
     if (v === 'manifest' || v === 'projects') facts = BUDDIES.length + ' buddies in the registry';
@@ -18801,9 +18801,9 @@ function releaseNotesToHtml(md){
 function relDescHtml(desc){
   const links = [];
   let h = escHtml(desc).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-  h = h.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, t, u) => { links.push('<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>'); return '\u0001' + (links.length - 1) + '\u0002'; });
+  h = h.replace(/\\[([^\\]]+)\\]\\((https?:[^)\\s]+)\\)/g, (m, t, u) => { links.push('<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>'); return '\\u0001' + (links.length - 1) + '\\u0002'; });
   h = h.replace(/https?:\/\/[^\s<]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>');
-  h = h.replace(/\u0001(\d+)\u0002/g, (m, n) => links[+n] || '');
+  h = h.replace(/\\u0001(\\d+)\\u0002/g, (m, n) => links[+n] || '');
   return h;
 }
 /* Release Notes: render pre-parsed groups (used by the filter tiles). */
@@ -18983,7 +18983,7 @@ function wnShortLine(desc){
   if (m) return { short: m[0].trim(), more: true };
   let cut = d.lastIndexOf(' ', 147);
   if (cut < 40) cut = 147;
-  return { short: d.slice(0, cut) + '\u2026', more: true };
+  return { short: d.slice(0, cut) + '\\u2026', more: true };
 }
 function wnCompactHtml(md){
   /* Dave 2026-12-31: 'There's too much text here.' What's New entries
@@ -19002,7 +19002,7 @@ function wnCompactHtml(md){
     for (const it of g.items) {
       const slug = classifyType(it.type);
       counts[slug] = (counts[slug] || 0) + 1;
-      const cleanDesc = String(it.desc || '').replace(/^[-\u2014]\s*/, '');
+      const cleanDesc = String(it.desc || '').replace(/^[-\\u2014]\\s*/, '');
       const sl = wnShortLine(cleanDesc);
       html += '<li data-cl-type="' + slug + '"><span class="cl-pill cl-type-' + slug + '">' + typeLabels[slug] + '</span> <b>' + escHtml(it.title) + '</b>'
         + (sl.short ? '<div class="wn-short">' + escHtml(sl.short) + '</div>' : '')
@@ -19025,15 +19025,15 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20261231.1834';
+  const myBuild = '__BUILD__';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
   m = document.createElement('div');
   m.id = 'whatsnew-modal';
-  m.innerHTML = '<div class="wn-backdrop"></div><div class="wn-box" role="dialog" aria-label="What\u2019s new">'
-    + '<div class="wn-head"><h3>What\u2019s new</h3><button class="wn-x" aria-label="Close">' + circleX(22) + '</button></div>'
-    + '<div class="wn-body"><p class="fineprint">Loading\u2026</p></div></div>';
+  m.innerHTML = '<div class="wn-backdrop"></div><div class="wn-box" role="dialog" aria-label="What\\u2019s new">'
+    + '<div class="wn-head"><h3>What\\u2019s new</h3><button class="wn-x" aria-label="Close">' + circleX(22) + '</button></div>'
+    + '<div class="wn-body"><p class="fineprint">Loading\\u2026</p></div></div>';
   document.body.appendChild(m);
   const close = () => m.remove();
   m.querySelector('.wn-x').addEventListener('click', close);
@@ -19054,8 +19054,8 @@ function openWhatsNew(updateStamp, opts){
     let html = '';
     if (updateMode) {
       const sp = wnDeltaSplitMd(md, myBuild);
-      html += '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.' + (serverBuild ? ' Build ' + escHtml(serverBuild) + ' is available.' : ' A newer build is available.') + '</p>';
-      html += '<p class="fineprint wn-sub">Changes since the version you\u2019re running \u2014 older history stays collapsed below.' + (sp.hasNew ? ' Everything below is newer than your build, including any builds you skipped.' : '') + '</p>';
+      html += '<p class="fineprint" style="margin-top:0">You\\u2019re on build ' + escHtml(myBuild) + '.' + (serverBuild ? ' Build ' + escHtml(serverBuild) + ' is available.' : ' A newer build is available.') + '</p>';
+      html += '<p class="fineprint wn-sub">Changes since the version you\\u2019re running \\u2014 older history stays collapsed below.' + (sp.hasNew ? ' Everything below is newer than your build, including any builds you skipped.' : '') + '</p>';
       html += '<div class="wn-loadbar"><button type="button" id="wn-load">Load new version</button></div>';
       html += '<h4 style="margin-top:0">New since your version</h4>';
       if (sp.hasNew) {
@@ -19069,12 +19069,12 @@ function openWhatsNew(updateStamp, opts){
       const lastSeen = wnStored(WN_SEEN_KEY);
       const hasPersonalNew = !!lastSeen && isNewerBuild(myBuild, lastSeen);
       const sp = wnDeltaSplitMd(md, lastUsed);
-      html += '<p class="fineprint" style="margin-top:0">You\u2019re on build ' + escHtml(myBuild) + '.</p>';
+      html += '<p class="fineprint" style="margin-top:0">You\\u2019re on build ' + escHtml(myBuild) + '.</p>';
       if (sp.hasNew) {
-        html += '<p class="fineprint wn-sub">' + (hasPersonalNew ? 'What changed since the last version you used on this browser.' : 'No new version \u2014 showing the last delta from the version you used.') + '</p>';
+        html += '<p class="fineprint wn-sub">' + (hasPersonalNew ? 'What changed since the last version you used on this browser.' : 'No new version \\u2014 showing the last delta from the version you used.') + '</p>';
         html += '<h4 style="margin-top:0">New since your last version</h4>' + wnCompactHtml(sp.newMd);
       } else {
-        html += '<p class="fineprint" style="margin-top:0">You\u2019re up to date \u2014 nothing new since the last version you used on this browser.</p>';
+        html += '<p class="fineprint" style="margin-top:0">You\\u2019re up to date \\u2014 nothing new since the last version you used on this browser.</p>';
       }
       if (sp.oldMd.trim()) html += '<details style="margin-top:12px"><summary class="fineprint" style="cursor:pointer">Earlier changes</summary>' + wnCompactHtml(sp.oldMd) + '</details>';
       wnStore(WN_SEEN_KEY, myBuild);
@@ -19105,7 +19105,7 @@ function openWhatsNew(updateStamp, opts){
   fetch('https://raw.githubusercontent.com/davedellaquila/buddy-system/master/CHANGELOG.md?_' + Date.now(), {cache: 'no-store'})
     .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.text(); })
     .then(renderWith)
-    .catch(() => { body.innerHTML = '<p class="fineprint">Couldn\u2019t load the changelog. <a href="https://github.com/davedellaquila/buddy-system/blob/master/CHANGELOG.md" target="_blank" rel="noopener">View it on GitHub</a>.</p>'; });
+    .catch(() => { body.innerHTML = '<p class="fineprint">Couldn\\u2019t load the changelog. <a href="https://github.com/davedellaquila/buddy-system/blob/master/CHANGELOG.md" target="_blank" rel="noopener">View it on GitHub</a>.</p>'; });
   const x = m.querySelector('.wn-x');
   if (x) x.focus();
 }
@@ -19136,7 +19136,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20261231.1834';
+  const myBuild = '__BUILD__';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
@@ -19145,9 +19145,9 @@ function initVersionCheck(){
     const b = document.createElement('div');
     b.id = 'update-banner';
     b.innerHTML = '<span class="ub-dot" aria-hidden="true"></span>'
-      + '<span class="ub-msg-full">A newer version is available. Review what\u2019s new, then update when you\u2019re ready.</span>'
+      + '<span class="ub-msg-full">A newer version is available. Review what\\u2019s new, then update when you\\u2019re ready.</span>'
       + '<span class="ub-msg-short">A new version is ready.</span>'
-      + '<button id="update-whatsnew" class="ub-wn" style="margin-left:12px;background:none;border:none;color:var(--accent);font-size:.875rem;cursor:pointer;text-decoration:underline;padding:6px 4px">What\u2019s new</button>'
+      + '<button id="update-whatsnew" class="ub-wn" style="margin-left:12px;background:none;border:none;color:var(--accent);font-size:.875rem;cursor:pointer;text-decoration:underline;padding:6px 4px">What\\u2019s new</button>'
       + '<button id="update-whatsnew-pill" class="ub-wn-pill" style="background:none;border:none;color:var(--accent);font-size:.875rem;cursor:pointer;padding:6px 4px">Update ready</button>'
       + '<button id="update-now" style="margin-left:12px;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer"><span class="ub-now-full">Update now</span><span class="ub-now-short">Update</span></button>'
       + '<button id="update-dismiss" aria-label="Dismiss" style="margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center">' + circleX(20) + '</button>';
@@ -20335,7 +20335,7 @@ flushDumpQueue();
 <!-- Dave 2026-12-30: the left panel is retired. Its functions live in the find panel and the views; the canvas keeps the full view. -->
 <!-- Dave 2026-12-30: the rail's last heirs float over the page - Dump parked at the top-left corner, prev/next centered at the left edge, the views/settings gear at the lower left. -->
 <div id=\"float-hpnav\" role=\"group\" aria-label=\"Previous and next buddy homepage\"><button type=\"button\" id=\"rail-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 14.5L12 8l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type=\"button\" id=\"rail-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5L12 16l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-<button type=\"button\" class=\"cb-pill cb-dumptab\" id=\"rail-dump\" title=\"Dump to Astro - a universal inbox, from anywhere\" aria-label=\"Dump to Astro\">return '<button type=\\"button\\" class=\\"cb-pill\\" id=\\"rail-dump\\" title=\\"Dump to Astro - a universal inbox, from anywhere\\" aria-label=\\"Dump to Astro\\"><svg width=\\"19\\" height=\\"19\\" viewBox=\\"0 0 24 24\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"2\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\" aria-hidden=\\"true\\"><path d=\\"M12 3v7\\"/><path d=\\"m8.2 6.8 3.8 3.8 3.8-3.8\\"/><path d=\\"M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4\\"/><path d=\\"M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5\\"/></svg></button>
+<button type="button" class="cb-pill cb-dumptab" id="rail-dump" title="Dump to Astro - a universal inbox, from anywhere" aria-label="Dump to Astro"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v7"/><path d="m8.2 6.8 3.8 3.8 3.8-3.8"/><path d="M3.5 13.5h4l1.8 2.7h5.4l1.8-2.7h4"/><path d="M3.5 13.5V19a1.8 1.8 0 0 0 1.8 1.8h13.4a1.8 1.8 0 0 0 1.8-1.8v-5.5"/></svg></button>
 <button type=\"button\" id=\"sb-gear\" title=\"Views and settings\" aria-label=\"Views and settings\"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 
 <button type="button" id="bp-to-top" title="Scroll panel to top" aria-label="Scroll panel to top">
