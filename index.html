@@ -3102,7 +3102,23 @@ a.plan-card-name:hover{text-decoration:underline}
 .hp-blocked{margin:auto;max-width:520px;text-align:center;padding:32px 24px;color:var(--text)}
 .hp-blocked h3{margin:0 0 8px;font-size:1.0625rem}
 .hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
-.hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
+.hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size
+/* The object Log (Dave 2027-01-01: a Log on the admin page - a
+   chronological record of changes to the object, newest first. The
+   dashboard renders it under the framed admin page from the creation
+   record, the removal tombstones, the live attention stamps, and the
+   derived history file docs/logs/<id>.json. Changes only - reading
+   is never logged. */
+#view-project.has-log{overflow-y:auto}
+#view-project.has-log #homepage-wrap{flex:none;height:54vh;min-height:320px}
+.obj-log{width:100%;max-width:860px;margin:0 auto;padding:28px 22px 96px;box-sizing:border-box}
+.obj-log-h{font-size:1.25rem;margin:0 0 6px}
+.obj-log-sub{color:var(--muted);font-size:.875rem;margin:0 0 14px}
+.obj-log-row{display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--border);align-items:baseline}
+.obj-log-at{flex:0 0 172px;color:var(--muted);font-size:.8125rem;line-height:1.45}
+.obj-log-what{font-size:.9375rem;line-height:1.5}
+.obj-log-what a{color:var(--accent)}
+@media (max-width:639px){.obj-log-at{flex-basis:118px}}:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
 #homepage-open{display:none}
 #homepage-wrap > a#homepage-open.ext-open{display:inline-flex;position:fixed;right:12px;bottom:12px;z-index:30;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 2px 14px var(--shadow)}
 #homepage-open:hover{border-color:var(--accent);color:var(--accent)}
@@ -6621,7 +6637,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20270102.0435';
+  const buildNum = '20270102.0445';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -9132,7 +9148,7 @@ function renderProjectView(){
     const showFrontK = !!(frontK && hpShowHomeId !== b.id && !showAdminK);
     const urlK = b.private ? 'private' : (showAdminK ? hpK : (showFrontK ? frontK : (customK || hpK)));
     let hashK = 0; const recK = JSON.stringify(b); for (let i = 0; i < recK.length; i++) hashK = ((hashK << 5) - hashK + recK.charCodeAt(i)) | 0;
-    const keyK = [b.id || '', urlK, (showFrontK && b.front_external) ? 'ext' : '', hashK, (S.dvStyle || ''), (b.private && S.homepages && S.homepages[b.id]) ? S.homepages[b.id].length : ''].join('|');
+    const keyK = [b.id || '', urlK, (showFrontK && b.front_external) ? 'ext' : '', (hpAdminId === b.id) ? 'adm' : '', hashK, (S.dvStyle || ''), (b.private && S.homepages && S.homepages[b.id]) ? S.homepages[b.id].length : ''].join('|');
     if (pv.dataset.rpvKey === keyK && pv.firstChild) return;
     pv.dataset.rpvKey = keyK;
   }
@@ -9301,6 +9317,11 @@ function renderProjectView(){
   if (projectId() === ROOT_ID) { const wc = buildWelcomeCard(); if (wc) pv.appendChild(wc); }
   pv.appendChild(wrap);
   updateHpNav();
+  /* The Log lives on the admin page: when the reader has chosen the
+     Admin view of this object, the Log section renders under the
+     framed page. Any other view leaves the view exactly as it was. */
+  if (hpAdminId === b.id && !b.creation) { pv.classList.add('has-log'); pv.dataset.logFor = b.id; renderObjectLog(pv, b); }
+  else { pv.classList.remove('has-log'); delete pv.dataset.logFor; }
 }
 /* ---- Homepage Prev/Next (Dave 2026-10-19) ----
    On a buddy homepage, the #hp-nav pair (visibility is CSS-gated — shown
@@ -10327,7 +10348,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20270102.0435</div>'
+    + '<div class="bp-build">Build 20270102.0445</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13499,7 +13520,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20270102.0435</div>'
+    + '<div class="bp-build">Build 20270102.0445</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -14788,6 +14809,87 @@ async function renderCreationView(pv, b){
   h += '</div>';
   pv.innerHTML = h;
 }
+/* ---------- The object Log (Dave 2027-01-01) ----------
+   One chronological record of CHANGES to an object, rendered on its
+   admin page. Four sources, one list, newest first:
+   - the creation record (docs/creations/<id>.json) - its first
+     chapter; the completion receipt and this Log are two renderings
+     of the same record, never two stores;
+   - the removal tombstones (docs/creations/removed.json);
+   - the object's live attention items and their disposition stamps
+     (raised / answered / done / later / dropped, with Dave's notes);
+   - the derived history (docs/logs/<id>.json) - registry edits and
+     builds walked from the repo's git history by the derivation in
+     the New-mechanism playbook. History before that walk's window is
+     simply thinner; nothing is invented to fill it. */
+const LOG_RAW = 'https://raw.githubusercontent.com/davedellaquila/buddy-system/master/docs/';
+async function logFetchJson(path){
+  try { const r = await fetch(LOG_RAW + path, { cache: 'no-store' }); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
+}
+function logTime(at){
+  if (at == null) return 0;
+  if (typeof at === 'number') return at;
+  const t = Date.parse(at);
+  return isNaN(t) ? 0 : t;
+}
+function logWhen(at){
+  const t = logTime(at);
+  if (!t) return String(at || '');
+  const d = new Date(t);
+  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (typeof at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(at)) return date;
+  return date + ' \u00b7 ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+async function renderObjectLog(pv, b){
+  const entries = [];
+  const clip = s => { s = String(s || ''); return s.length > 150 ? s.slice(0, 147) + '\u2026' : s; };
+  (b.attention || []).forEach(it => {
+    if (!it) return;
+    entries.push({ t: logTime(it.date), at: it.date, text: 'Needs attention: ' + clip(it.text) });
+    const kinds = [['answered', 'Answered'], ['cleared', 'Done'], ['later', 'Put off for later'], ['dropped', 'Dropped']];
+    for (const [k, word] of kinds) {
+      const st = it[k];
+      if (st && typeof st === 'object') {
+        let text = word + ': ' + clip(it.text);
+        if (k === 'answered' && st.answer) text = 'Answered \u201c' + clip(st.answer) + '\u201d \u2014 ' + clip(it.text);
+        if (st.note) text += ' \u2014 note: ' + clip(st.note);
+        entries.push({ t: logTime(st.date), at: st.date, text });
+      }
+    }
+    if (it.note && !it.cleared && !it.answered && !it.later && !it.dropped) entries.push({ t: logTime(it.date), at: it.date, text: 'Note added: ' + clip(it.note) });
+  });
+  const [rec, removed, derived] = await Promise.all([
+    logFetchJson('creations/' + b.id + '.json'),
+    logFetchJson('creations/removed.json'),
+    logFetchJson('logs/' + b.id + '.json')
+  ]);
+  if (!pv.isConnected || pv.dataset.logFor !== b.id || projectId() !== b.id) return;
+  if (rec) {
+    entries.push({ t: logTime(rec.requested_at), at: rec.requested_at, text: 'Created \u2014 set up by the New mechanism' });
+    (rec.steps || []).forEach(s => {
+      if (s.state === 'done') entries.push({ t: logTime(s.at), at: s.at, text: s.label + (s.note ? ' \u2014 ' + clip(s.note) : ''), link: s.link || null });
+      else if (s.state === 'failed') entries.push({ t: logTime(s.at), at: s.at, text: s.label + ' \u2014 failed' + (s.note ? ' \u2014 ' + clip(s.note) : '') });
+    });
+    if (rec.state === 'created') { const last = (rec.steps || []).filter(s => s.at).map(s => logTime(s.at)).sort((x, y) => y - x)[0]; if (last) entries.push({ t: last, at: new Date(last).toISOString(), text: 'Setup complete' }); }
+    if (rec.restored_at) entries.push({ t: logTime(rec.restored_at), at: rec.restored_at, text: 'Restored \u2014 the removal was undone' });
+  }
+  if (Array.isArray(removed)) {
+    const tomb = removed.find(x => x && x.id === b.id);
+    if (tomb) entries.push({ t: logTime(tomb.removed_at), at: tomb.removed_at, text: 'Removed' });
+  }
+  if (derived && Array.isArray(derived.entries)) {
+    derived.entries.forEach(e => { if (e) entries.push({ t: logTime(e.at), at: e.at, text: String(e.text || ''), link: e.link || null }); });
+  }
+  if (!entries.length) { pv.classList.remove('has-log'); return; }
+  entries.sort((x, y) => y.t - x.t);
+  const sec = document.createElement('section');
+  sec.className = 'obj-log';
+  sec.innerHTML = '<h2 class="obj-log-h">Log</h2><p class="obj-log-sub">Changes to ' + escHtml(b.name) + ', newest first. Reading is never logged \u2014 only changes.</p>'
+    + entries.map(e => '<div class="obj-log-row"><span class="obj-log-at">' + escHtml(logWhen(e.at)) + '</span><span class="obj-log-what">'
+      + (e.link ? '<a href="' + escHtml(e.link) + '" target="_blank" rel="noopener">' + escHtml(e.text) + '</a>' : escHtml(e.text)) + '</span></div>').join('');
+  pv.appendChild(sec);
+}
+
 function nbReservedId(name){
   const base = slugifyBuddy(name) || 'object';
   const taken = new Set(Object.keys(byId || {}));
@@ -19243,7 +19345,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20270102.0435';
+  const myBuild = '20270102.0445';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -19354,7 +19456,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20270102.0435';
+  const myBuild = '20270102.0445';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;
