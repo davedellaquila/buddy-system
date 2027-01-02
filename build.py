@@ -399,6 +399,22 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
    children take clicks - the bar's own box floats over the content. */
 #canvas-bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:88px;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 60%,transparent),color-mix(in srgb,var(--bg) 22%,transparent) 45%,transparent);pointer-events:none}
 #canvas-bar>*{pointer-events:auto}
+.cb-slot{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;pointer-events:none}
+.cb-slot>*{pointer-events:auto}
+.cb-slot-l{flex:1 1 0}
+#canvas-bar .cb-left{justify-self:stretch}
+.cb-slot-r{flex:1 1 0}
+@media (min-width:640px){
+  .cb-slot-l{margin-left:-3px}
+  .cb-slot-r{margin-right:-5px}
+}
+.cb-chev-spacer{visibility:hidden;pointer-events:none}
+#rail-dump.in-slot{position:static;transform:none;height:36px;padding:0 8px;border-radius:999px}
+@media (max-width:639px){
+  .cb-slot{position:absolute;top:50%;transform:translateY(-50%);gap:6px}
+  #cb-slot-l{left:50px;right:calc(50% + 71px)}
+  #cb-slot-r{right:50px;left:calc(50% + 71px)}
+}
 /* Dave 2026-12-30: one height for the whole header set - the Dump pill,
    the segmented units, the Tip Jar pill and the info button all sit at
    36px with their tops aligned, so the row reads as one control set. */
@@ -455,6 +471,7 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
 .cb-galback{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8125rem;cursor:pointer}
 .cb-galback:hover{border-color:var(--accent)}
 .cb-center{display:flex;gap:6px;align-items:center;flex:none}
+#canvas-bar .cb-right{justify-self:stretch} /* Dave 2027-01-01: the right cell stretches so the placement slot inside it spans the true gap between the Find cluster and the right controls */
 .cb-right{display:flex;gap:14px;align-items:center;flex:none;margin-left:auto} /* Dave 2026-12-31: wider gap between the bell and the info button (was 6px) - the info button stays anchored in its slot, the bell takes the extra room on its side */
 .cb-left{display:flex;gap:6px;align-items:center;flex:none;padding-left:12px} /* Dave 2026-12-31: the left cell starts at 12px so the Dump pill shares the floating discs' left edge - one clean column down the left side */
 #sb-toggle svg{transition:transform .3s}
@@ -4787,9 +4804,9 @@ function cbChevBtn(id, dir){
 function navFindClusterHtml(){
   const mode = navChevronMode();
   return '<span class=\"cb-navfind\" role=\"group\" aria-label=\"Previous buddy, find, and next buddy\">'
-    + (mode === 'none' ? '' : cbChevBtn('cb-prev', -1))
+    + (mode === 'none' ? '<span class="cb-pill cb-chevpill cb-chev-spacer" aria-hidden="true"></span>' : cbChevBtn('cb-prev', -1))
     + findBtnHtml()
-    + (mode === 'none' ? '' : cbChevBtn('cb-next', 1)) + '</span>';
+    + (mode === 'none' ? '<span class="cb-pill cb-chevpill cb-chev-spacer" aria-hidden="true"></span>' : cbChevBtn('cb-next', 1)) + '</span>';
 }
 function applyNavChevrons(){
   renderCanvasHeader();
@@ -4799,8 +4816,41 @@ function applyNavChevrons(){
   if (hp) { hp.innerHTML = svg(mode === 'ud' ? 'M5.5 14.5L12 8l6.5 6.5' : 'M14.5 5.5L8 12l6.5 6.5'); hp.style.display = mode === 'none' ? 'none' : ''; }
   if (hn) { hn.innerHTML = svg(mode === 'ud' ? 'M5.5 9.5L12 16l6.5-6.5' : 'M9.5 5.5L16 12l-6.5 6.5'); hn.style.display = mode === 'none' ? 'none' : ''; }
 }
+function bellBtnHtml(){
+  return '<button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button>';
+}
+function slotLHtml(){
+  /* Dave 2027-01-01: the header gap between the Back button and the
+     Previous button is a placement slot (Dump / notifications button
+     settings). The slot is a flex region inside the left cell, so its
+     center is the gap's true center; the chevron spacers keep the Find
+     cluster the same width in every chevron mode, so the gap - and the
+     slot - never drift when the chevrons are set to None. */
+  return '<div class=\"cb-slot cb-slot-l\" id=\"cb-slot-l\">' + (getSetting('bellPlacement') === 'Between Back and Previous' ? bellBtnHtml() : '') + '</div>';
+}
 function cbRightHtml(){
-  return '<div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+  const bp = getSetting('bellPlacement');
+  return '<div class=\"cb-right\"><div class=\"cb-slot cb-slot-r\" id=\"cb-slot-r\">' + (bp === 'Between Next and right controls' ? bellBtnHtml() : '') + '</div>' + (bp === 'Default' ? bellBtnHtml() : '') + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
+}
+function parkBtn(el){
+  let p = document.getElementById('btn-park');
+  if (!p) { p = document.createElement('div'); p.id = 'btn-park'; p.style.display = 'none'; document.body.appendChild(p); }
+  p.appendChild(el);
+}
+function applyButtonPlacements(){
+  /* The Dump button is a static body element (the right-edge tab); its
+     placement setting moves the node itself - into a header slot, or
+     back to its recorded home. setBarHtml rescues it to the parking
+     div before any bar rebuild and calls this after, so the node is
+     never destroyed by a re-render. The bell needs no mover: it is
+     built into the right parent at render time (cbRightHtml/slotLHtml). */
+  const dump = document.getElementById('rail-dump');
+  if (!dump) return;
+  if (!window._dumpHome) window._dumpHome = { parent: dump.parentElement, next: dump.nextElementSibling };
+  const v = getSetting('dumpPlacement');
+  const slot = v === 'Between Back and Previous' ? document.getElementById('cb-slot-l') : (v === 'Between Next and right controls' ? document.getElementById('cb-slot-r') : null);
+  if (slot) { if (dump.parentElement !== slot) slot.appendChild(dump); dump.classList.add('in-slot'); }
+  else { if (window._dumpHome.parent && dump.parentElement !== window._dumpHome.parent) window._dumpHome.parent.insertBefore(dump, window._dumpHome.next); dump.classList.remove('in-slot'); }
 }
 function cbSwitchHtml(){
   /* Dave 2026-12-31: one controls placement for every tier, chosen
@@ -4833,8 +4883,11 @@ function setBarHtml(bar, html){
      under the click (the open-only flash; closing never re-renders,
      so it never flashed). Write only on a real change. */
   if (bar._cbHtml === html) return;
+  const dumpEl = document.getElementById('rail-dump');
+  if (dumpEl && bar.contains(dumpEl)) parkBtn(dumpEl);
   bar._cbHtml = html;
   bar.innerHTML = html;
+  try { applyButtonPlacements(); } catch (e) {}
 }
 if (PHONE_MQ.addEventListener) PHONE_MQ.addEventListener('change', () => { renderCanvasHeader(); });
 function syncBarH(){
@@ -4852,7 +4905,7 @@ function renderCanvasHeader(){
   if (isSysView(v) || v === 'plans' || v === 'collection') {
     const collHdr = v === 'collection' ? currentCollection() : null;
     setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + '<div class="cb-crumb"><b>' + escHtml(collHdr ? collHdr.name : viewLabel(v)) + '</b><span class="cb-dot">\u00b7</span><span class="cb-count">' + (collHdr ? 'Collection' : 'System') + '</span>'
-      + '<button type="button" class="cb-clear" data-cb-back title="Back to ' + escHtml(viewLabel(S.lastCompView || 'tree')) + '" aria-label="Back">\u00d7</button></div></div>'
+      + '<button type="button" class="cb-clear" data-cb-back title="Back to ' + escHtml(viewLabel(S.lastCompView || 'tree')) + '" aria-label="Back">\u00d7</button></div>' + slotLHtml() + '</div>'
       + cbSwitchHtml());
       return;
   }
@@ -4863,7 +4916,7 @@ function renderCanvasHeader(){
      surfaces themselves (the sidebar box's own clear, the find panel's
      clear); other scopes switch in the sidebar's Scope section. */
   let h = '';
-  setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + h + '</div>' + cbSwitchHtml());
+  setBarHtml(bar, '<div class="cb-left">' + cbLeftHtml() + h + slotLHtml() + '</div>' + cbSwitchHtml());
 }
 function galleryStatusLine(b){
   const un = unseenItems(b);
@@ -6044,6 +6097,8 @@ const SETTING_DEFS = [
   {id:'hpNavRail', label:'Homepage nav as floating buttons', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons float over the page at the left edge \u2014 and on desktop the footer cluster steps aside wherever the floating pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
   {id:'controlsPlacement', label:'Dashboard controls position', type:'choice', options:['header center','footer cluster','classic split'], def:'header center', tip:'Where Find and the prev/next chevrons live, the same on phone, iPad and desktop. Header center: Find sits in the header center, flanked by the chevrons. Footer cluster: Find and the chevrons sit in the bottom-center cluster. Classic split: the earlier arrangement - Back and Find grouped in the header center on iPad and desktop, the iPhone layout from before. Applies live; saved per device.'},
   {id:'navChevrons', label:'Prev / next buttons', type:'choice', options:['Left–right','Up–down','None'], def:'Left–right', tip:'The chevrons flanking Find: left/right, up/down, or none (Find stands alone). Applies to the header cluster and the floating nav alike.'},
+  {id:'dumpPlacement', label:'Dump button', type:'choice', options:['Default','Between Back and Previous','Between Next and right controls'], def:'Default', tip:'Where the Dump button sits. Default is the tab on the right edge, halfway down. The other two center it in the header gap on that side of Find.'},
+  {id:'bellPlacement', label:'Notifications button', type:'choice', options:['Default','Between Back and Previous','Between Next and right controls'], def:'Default', tip:'Where the notifications bell sits. Default is the right side of the header, beside the info button. The other two center it in the header gap on that side of Find.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
   {id:'sectionToggleStyle', label:'Section toggle style', type:'choice', options:['chevron','section-icon','plus-minus','caret','arrow','dot','triangle','double-chevron','none'], def:'section-icon', tip:'How section headers show their expand/collapse control: classic chevron, the section\u2019s own icon, plus/minus, and more.'},
   {id:'sectionIconBehavior', label:'Section icon behavior', type:'choice', options:['rotate','spin','bounce','flip','pulse','none'], def:'rotate', tip:'What the section icon does when you expand/collapse: tips on its side, spins around, bounces, flips, pulses, or stays still.'},
@@ -6184,6 +6239,8 @@ function renderSettingChecks(){
           }
           if (el.dataset.setting === 'controlsPlacement') applyControlsPlacement();
           if (el.dataset.setting === 'navChevrons') applyNavChevrons();
+          if (el.dataset.setting === 'bellPlacement') renderCanvasHeader();
+          if (el.dataset.setting === 'dumpPlacement') applyButtonPlacements();
         }
       });
     });
@@ -13407,6 +13464,7 @@ document.addEventListener('keydown', e => {
   applySidebarStyle();
   applyControlsPlacement();
   applyNavChevrons();
+  try { applyButtonPlacements(); } catch (e) {}
   updateAppBadge();
   const h = document.getElementById('sb-resize') || document.createElement('div'); /* panel retired: a detached dummy absorbs the resize wiring below */
   let sx = null, sw = 0, sdrag = false, snapped = false;
