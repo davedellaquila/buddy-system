@@ -5024,15 +5024,43 @@ function scheduleMarksPush(){
   if (marksPushTimer) clearTimeout(marksPushTimer);
   marksPushTimer = setTimeout(pushMarks, 700);
 }
+let marksPushInFlight = false, marksPushAgain = false;
 async function pushMarks(){
   if (!ghToken()) return;
+  if (marksPushInFlight) { marksPushAgain = true; return; }
+  marksPushInFlight = true;
   try {
-    const cur = await ghGetFile('buddy-system', 'marks.json');
-    if (cur) { try { mergeMarks(JSON.parse(cur)); } catch (e) {} }
-    await ghPutFile('buddy-system', 'marks.json', b64encode(JSON.stringify(marksSnapshot(), null, 1)), 'Dashboard: sync flags + favorites');
-    save();
-  } catch (e) {}
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const cur = await ghGetFile('buddy-system', 'marks.json');
+        if (cur) { try { mergeMarks(JSON.parse(cur)); } catch (e) {} }
+        await ghPutFile('buddy-system', 'marks.json', b64encode(JSON.stringify(marksSnapshot(), null, 1)), 'Dashboard: sync flags + favorites');
+        if (S.marksDirty) { S.marksDirty = false; }
+        save();
+        return;
+      } catch (e) { if (attempt < 2) await new Promise(r => setTimeout(r, 400 * (attempt + 1))); }
+    }
+    /* Dave 2027-01-01 (third star report - 'not reliable'): this write
+       used to be catch-and-drop. A data-sync commit landing between
+       the read and the write moved the head, the write was refused,
+       and the favorite lived only in this device's local storage -
+       present here, missing everywhere else. Now the write retries
+       against the fresh head; if it still cannot land, the dirty flag
+       keeps it owed, retried on the next toggle, the next boot, and
+       when the app returns to the front. */
+    S.marksDirty = true; save();
+  } finally {
+    marksPushInFlight = false;
+    if (marksPushAgain) { marksPushAgain = false; scheduleMarksPush(); }
+  }
 }
+/* The 700ms debounce dies with the app if Dave toggles and leaves -
+   flush on hide instead, and retry an owed write on return. */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (marksPushTimer || S.marksDirty) { if (marksPushTimer) { clearTimeout(marksPushTimer); marksPushTimer = null; } pushMarks(); }
+  } else if (S.marksDirty) scheduleMarksPush();
+});
 async function syncMarks(){
   try {
     let txt = null;
