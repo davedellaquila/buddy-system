@@ -534,10 +534,14 @@ body.standalone .cb-left,body.standalone #sb-gear,body.standalone #float-hpnav{d
 /* Dave 2026-12-31: Back/Recents and Find are SEPARATE buttons - two standalone pills with a visible gap between them, not one joined segmented cluster. Behaviors unchanged: tap the chevron pill for Back, hold it for Recents; the magnifier pill opens Find. */
 .cb-backfind{display:inline-flex;align-items:center;gap:8px}
 .cb-navfind{display:inline-flex;align-items:center;gap:6px}
-#canvas-bar .cb-chevpill{width:36px;padding:0;justify-content:center}
+/* Dave 2027-01-01: 'make this a circle' - the Back button joins the
+   chevron pills' rule: same fixed diameter, so its 999px radius makes
+   a true circle like prev / Find / next, instead of the wide pill that
+   read as a rounded square around the lone chevron glyph. */
+#canvas-bar .cb-chevpill, #canvas-bar .cb-backpill{width:36px;padding:0;justify-content:center}
 body.controls-header #hp-nav{display:none !important}
 body.controls-header #float-hpnav{display:none !important}
-#canvas-bar .cb-backpill{gap:3px;padding:7px 10px}
+/* (the padding this rule carried belonged to the retired combined Back/Recents segment; the Back circle's sizing lives in the shared rule above) */
 /* Dave 2027-01-01: the Find circle grows with its glyph. The glyph went +50% in build 20261231.2327 (19 to 28.5) and Dave then asked for the circle larger too, so the button scales by the same factor (36 to 54; the tablet tier's 44 to 66) and keeps its proportions. The neighboring buttons keep their sizes. */
 #canvas-bar .cb-findpill{width:54px;height:54px;padding:0;justify-content:center}
 .cb-segbtn:hover{color:var(--text)}
@@ -1309,7 +1313,7 @@ body.hp-rail:not(.standalone):not(.ph-left-open):not(.ph-right-open):has(#view-t
   #canvas-bar .cb-pill,#canvas-bar .cb-seg,#canvas-bar #panel-open{height:44px}
   #canvas-bar #panel-open{width:44px}
   #canvas-bar .cb-findpill{width:66px;height:66px}
-  #canvas-bar .cb-chevpill{width:44px}
+  #canvas-bar .cb-chevpill, #canvas-bar .cb-backpill{width:44px}
   #float-hpnav button,#sb-gear{width:44px;height:44px}
   #hp-nav button{width:44px;height:44px}
   #new-buddy-fab{width:44px;height:44px}
