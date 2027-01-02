@@ -7113,14 +7113,14 @@ function gearMenuHtml(){
   const vs = COMP_VIEWS.map(id => VIEW_DEFS.find(v => v[0] === id)).filter(Boolean);
   /* Dave 2026-12-31: the Front / Home / Admin switcher moves out of the header into the gear menu, beside the Gallery row - the view-switching controls gather in one cluster. Same state (hpShowHomeId / hpAdminId), same conditions as the header seg had: only on an object view, only for objects that have a front page or a custom home URL. */
   let pageRows = '';
-  if (S.view === 'project' && S.homeMode !== 'gallery') {
+  if (S.view === 'project') {
     const pb = byId[projectId()];
     if (pb) {
       const frontB = getFront(pb), customHomeB = getHomeUrl(pb);
       if (frontB || customHomeB) {
         const onAdmin = !!customHomeB && hpAdminId === pb.id;
         const onFront = !!frontB && !onAdmin && hpShowHomeId !== pb.id;
-        const onHome = !onFront && !onAdmin;
+        const onHome = !onFront && !onAdmin && S.homeMode !== 'gallery';
         if (frontB) pageRows += '<button type="button" data-front-page' + (onFront ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83D\uDCF0</span>Front page</button>';
         pageRows += '<button type="button" data-buddy-home' + (onHome ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83C\uDFE0</span>Buddy home</button>';
         if (customHomeB) pageRows += '<button type="button" data-admin-page' + (onAdmin ? ' class="sel"' : '') + '><span class="rv-ic" aria-hidden="true">\uD83D\uDEE0\uFE0F</span>Admin page</button>';
@@ -8754,6 +8754,11 @@ function renderProjectView(){
      returns to the gallery with the scope intact. */
   if (S.homeMode === 'gallery') {
     document.getElementById('main').classList.remove('homepage-mode');
+    /* The gallery is not the keyed build the guard above vouches for:
+       leaving the key set here poisoned it (Dave 2027-01-01 - after a
+       trip through the gallery, switching back to an object's homepage
+       matched the stale key and the gallery stayed on screen). */
+    delete pv.dataset.rpvKey;
     renderGallery(pv);
     return;
   }
@@ -19296,11 +19301,11 @@ document.addEventListener('click', e => {
   const gtg = e.target.closest('[data-gal-toggle]');
   if (gtg) { closeRailViewPop(); toggleGalleryMode(); return; }
   const bhm = e.target.closest('[data-buddy-home]');
-  if (bhm) { closeRailViewPop(); hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
+  if (bhm) { closeRailViewPop(); S.homeMode = 'single'; S.homeFromGallery = null; hpAdminId = null; hpShowHomeId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const fpg = e.target.closest('[data-front-page]');
-  if (fpg) { closeRailViewPop(); hpAdminId = null; hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
+  if (fpg) { closeRailViewPop(); S.homeMode = 'single'; S.homeFromGallery = null; hpAdminId = null; hpShowHomeId = null; renderProjectView(); renderCanvasHeader(); return; }
   const adm = e.target.closest('[data-admin-page]');
-  if (adm) { closeRailViewPop(); hpAdminId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
+  if (adm) { closeRailViewPop(); S.homeMode = 'single'; S.homeFromGallery = null; hpAdminId = projectId(); renderProjectView(); renderCanvasHeader(); return; }
   const gal = e.target.closest('[data-gal]');
   if (gal && !e.target.closest('[data-buddy-info]')) { S.homeFromGallery = S.scope || 'all'; S.homeMode = 'single'; selectProject(gal.dataset.gal); renderCanvasHeader(); return; }
   const rsh = e.target.closest('#rv-scopehead');
