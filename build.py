@@ -384,13 +384,21 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav{display:flex;flex-direction:column;gap:2px}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
-#main:not(.homepage-mode) #canvas-bar{margin:calc(-1 * var(--mt, 36px)) calc(-1 * var(--sidemargin)) var(--mt, 36px)} /* Dave 2026-12-31: one header everywhere - outside homepage mode #main's page padding used to inset the whole bar (36px down, 16px in on desktop), so the Plans header sat lower and narrower than a buddy page's; the bar now breaks out to the same flush position in every view, and its bottom margin hands the padding back so the content below does not move. Homepage mode already zeroes the padding and is untouched. */
+#main:not(.homepage-mode) #canvas-bar{margin:calc(-1 * var(--mt, 36px)) calc(-1 * var(--sidemargin)) calc(-1 * var(--barh, 75px))} /* Dave 2026-12-31: one header everywhere - outside homepage mode #main's page padding used to inset the whole bar (36px down, 16px in on desktop), so the Plans header sat lower and narrower than a buddy page's; the bar now breaks out to the same flush position in every view, and its bottom margin hands the padding back so the content below does not move. Homepage mode already zeroes the padding and is untouched. */
 #canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
-  padding:10px 0;background:var(--bg);border-bottom:1px solid transparent}
+  padding:10px 0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 94%,transparent),color-mix(in srgb,var(--bg) 60%,transparent));border-bottom:1px solid transparent;margin-bottom:calc(-1 * var(--barh,75px));pointer-events:none}
 /* Dave 2026-12-30: the bar is a fixed header - content scrolls UNDER it.
-   The band paints the page background (no more stat cards striking
-   through the pills) and a soft fade tails off below it. */
-#canvas-bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(to bottom,var(--bg),transparent);pointer-events:none}
+   Dave 2027-01-01: the opaque band is gone - the backdrop is one tall
+   translucent gradient (near-solid at the very top, fading to nothing
+   some 160px down), the bar takes no flow height of its own (its
+   negative bottom margin, synced to its measured height as --barh,
+   pulls the content up underneath it), and the content starts at the
+   top of the page, visible behind the controls at rest and scrolling
+   under them. The controls keep their own pill surfaces; the gradient
+   is what keeps them legible over busy content. Only the bar's
+   children take clicks - the bar's own box floats over the content. */
+#canvas-bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:88px;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 60%,transparent),color-mix(in srgb,var(--bg) 22%,transparent) 45%,transparent);pointer-events:none}
+#canvas-bar>*{pointer-events:auto}
 /* Dave 2026-12-30: one height for the whole header set - the Dump pill,
    the segmented units, the Tip Jar pill and the info button all sit at
    36px with their tops aligned, so the row reads as one control set. */
@@ -4805,9 +4813,17 @@ function setBarHtml(bar, html){
   bar.innerHTML = html;
 }
 if (PHONE_MQ.addEventListener) PHONE_MQ.addEventListener('change', () => { renderCanvasHeader(); });
+function syncBarH(){
+  const bar = document.getElementById('canvas-bar');
+  if (!bar) return;
+  const set = () => { const h = bar.offsetHeight; if (h > 0) document.documentElement.style.setProperty('--barh', h + 'px'); };
+  set();
+  if (!window._barhObs) { window._barhObs = 1; try { new ResizeObserver(set).observe(bar); } catch (e) { window.addEventListener('resize', set); } }
+}
 function renderCanvasHeader(){
   const bar = document.getElementById('canvas-bar');
   if (!bar) return;
+  try { syncBarH(); } catch (e) {}
   const v = S.view || 'tree';
   if (isSysView(v) || v === 'plans' || v === 'collection') {
     const collHdr = v === 'collection' ? currentCollection() : null;
