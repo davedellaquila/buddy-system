@@ -2901,7 +2901,7 @@ a.plan-card-name:hover{text-decoration:underline}
 .hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
 .hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
 #homepage-open{display:none}
-#homepage-wrap > a#homepage-open.ext-open{display:inline-flex;position:absolute;right:12px;bottom:12px;z-index:30;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 2px 14px var(--shadow)}
+#homepage-wrap > a#homepage-open.ext-open{display:inline-flex;position:fixed;right:12px;bottom:12px;z-index:30;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 2px 14px var(--shadow)}
 #homepage-open:hover{border-color:var(--accent);color:var(--accent)}
 #homepage-frame{flex:1;width:100%;min-height:0;border:0;border-radius:0;background:var(--bg);display:block;color-scheme:dark light}
 /* Dave 2026-10-28 (iPad screenshot): the floating homepage-nav discs
@@ -4508,6 +4508,16 @@ function selectBuddy(id){
      here, so the flag survives exactly the one arrival it marks. */
   S.homeFromGallery = null;
   const b = byId[id];
+  /* Dave 2027-01-01: an object flagged front_external opens its front
+     in a new tab on selection instead of framing it (SSA Admin is the
+     first: its sign-in will not run inside a cross-origin frame, and
+     in Chrome the framed error page even fires the frame's load
+     event, standing the blocked-frame check down). selectBuddy is
+     the choke point every selection route passes through, and
+     re-renders never call it, so the tab opens once per selection.
+     A restore that lands here without a user gesture is simply
+     blocked by the browser; the view's note card offers the button. */
+  if (b.front_external && getFront(b)) { try { window.open(getFront(b), '_blank', 'noopener'); } catch (e) {} }
   recordRecent(id);
   // Select the buddy and update the main view, WITHOUT opening the right-side panel.
   // But if the panel is already open, refresh it to show the newly selected buddy.
@@ -8627,6 +8637,7 @@ function renderProjectView(){
   const customHome = getHomeUrl(b);
   const showAdmin = !!(customHome && hpAdminId === b.id);
   const showFront = !!(front && hpShowHomeId !== b.id && !showAdmin);
+  const showExternal = !!(showFront && b.front_external);
   const pageUrl = showAdmin ? hp : (showFront ? front : (customHome || hp));
   const framingCustom = !!customHome && !showAdmin && !showFront;
   document.getElementById('main').classList.add('homepage-mode');
@@ -8634,7 +8645,7 @@ function renderProjectView(){
   if (bar2) bar2.classList.remove('show');
   const wrap = document.createElement('div');
   wrap.id = 'homepage-wrap';
-  if (pageUrl) {
+  if (pageUrl && !showExternal) {
     // Custom homepage URL: load in iframe (the "open in a new tab" link lives below the frame)
     const frame = document.createElement('iframe');
     frame.id = 'homepage-frame';
@@ -8738,6 +8749,21 @@ function renderProjectView(){
     // itself via the reload button in its own top bar (the standard
     // topbar homepages carry one); the browser's reload refreshes the
     // whole dashboard.
+  } else if (showExternal) {
+    const note = document.createElement('div');
+    note.className = 'hp-blocked';
+    note.innerHTML = '<h3>' + escHtml(b.name) + ' opens in a new tab</h3>'
+      + '<p>Its sign-in will not run inside the dashboard frame, so selecting it opens it in a new tab instead of framing it here.</p>';
+    const ext = document.createElement('a');
+    ext.href = front; ext.target = '_blank'; ext.rel = 'noopener';
+    ext.className = 'hp-blocked-btn';
+    ext.textContent = 'Open ' + b.name + ' in a new tab';
+    const alt = document.createElement('button');
+    alt.type = 'button'; alt.className = 'hp-blocked-btn';
+    alt.textContent = 'Show the dashboard page instead';
+    alt.addEventListener('click', () => { hpShowHomeId = b.id; renderProjectView(); renderCanvasHeader(); });
+    note.appendChild(ext); note.appendChild(alt);
+    wrap.appendChild(note);
   } else {
     // No custom URL: auto-generate homepage
     const open = document.createElement('span');
