@@ -4730,7 +4730,13 @@ function refreshScopedView(){
   else if (S.view === 'project' && S.homeMode === 'gallery') renderProjectView();
 }
 function setCompView(v){
-  if (v === 'project') { S.homeMode = 'gallery'; S.homeFromGallery = null; }
+  /* Dave 2027-01-01: 'Homepage' means the current object's own homepage.
+     This switch used to land on the current scope's gallery (Business
+     Plans, All buddies...) whatever object he was on - the gallery
+     keeps its own door, the Gallery row in the same menu. Objects with
+     a homepage (or a custom home) land on it; a front-only object
+     (SSA Admin) keeps its front semantics and shows its card. */
+  if (v === 'project') { S.homeMode = 'single'; S.homeFromGallery = null; const cb = byId[projectId()]; if (cb && (getHomepage(cb) || getHomeUrl(cb))) { hpAdminId = null; hpShowHomeId = cb.id; } }
   S.lastCompView = v;
   save();
   show('view:' + v);
@@ -19323,6 +19329,7 @@ document.addEventListener('click', e => {
     if (fromPanel) setScope('all');
     const fsv = document.getElementById('field-settings');
     if (fsv && vb.closest('#field-settings')) fsv.classList.remove('show');
+    if (vb.dataset.view === 'project' && S.view !== 'project') { S.homeMode = 'single'; S.homeFromGallery = null; const cb2 = byId[projectId()]; if (cb2 && (getHomepage(cb2) || getHomeUrl(cb2))) { hpAdminId = null; hpShowHomeId = cb2.id; } }
     show('view:' + vb.dataset.view);
     // Dave 2026-10-14: rail icons only switch the main view — the top
     // rail control (‹/›) is the expand/collapse affordance.
