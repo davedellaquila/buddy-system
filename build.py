@@ -6199,7 +6199,7 @@ function renderSettingChecks(){
     if (s.type === 'choice') return '<label class="fset-choice"><span>' + s.label + (s.tip ? ' <span class="info-tip" data-tip="' + escHtml(s.tip) + '">\\u24d8</span>' : '') + '</span><select data-setting="' + s.id + '">'
       + s.options.map(o => '<option value="' + o + '"' + (val === o ? ' selected' : '') + '>' + o.charAt(0).toUpperCase() + o.slice(1) + '</option>').join('') + '</select></label>';
     return '';
-  }).join('') + fsetTokenRowHtml() + fsetNbTypesHtml();
+  }).join('') + fsetTokenRowHtml() + fsetNbTypesHtml() + fsetRemovedHtml();
   wireThemePicks(sdiv);
   sdiv.querySelectorAll('[data-setting]').forEach(el => {
     el.addEventListener('change', () => {
@@ -6263,7 +6263,7 @@ function renderSettingChecks(){
       });
     });
   }
-  wireFsetToken(); wireFsetNbTypes();
+  wireFsetToken(); wireFsetNbTypes(); wireFsetRemoved();
   applySettingsFilter();
 }
 // ---- Develop tab: new-user simulation and pre-launch tools ----
@@ -6305,7 +6305,7 @@ function setSimulateEmpty(on){
     for (const k in S) delete S[k];
     Object.assign(S, fresh);
     buildKids(); renderNav(); refreshViews(); applyFontScale();
-    showBanner('dev-sim', '\\u{1F6A7} SIMULATING NEW USER — empty data file. <button class="linkbtn" id="dev-sim-exit" style="color:#fff;text-decoration:underline">Exit simulation</button>', true);
+    showBanner('dev-sim', '\🚧 SIMULATING NEW USER — empty data file. <button class="linkbtn" id="dev-sim-exit" style="color:#fff;text-decoration:underline">Exit simulation</button>', true);
     const exit = document.getElementById('dev-sim-exit');
     if (exit) exit.addEventListener('click', () => { setSimulateEmpty(false); const t = document.querySelector('#dev-empty-toggle'); if (t) t.checked = false; });
     toast('New-user simulation on — your data is stashed safely.');
@@ -6452,6 +6452,30 @@ function applySettingsFilter(){
 /* GitHub token setting (Dave, Nov 5 2026): the token the dashboard needs to save data back to the
    repo, settable right in Settings (several flows already told users to add it here). Stored on this
    device only (S.ghToken via save()); the saved value is never echoed back into the field. */
+/* Recently removed (2027-01-01): the tombstone list the removal
+   drill leaves at docs/creations/removed.json. Undo files a restore
+   intent; the drill brings back the registry entry, homepage, and
+   wiring - the repo, job doc, and side chat are not restorable and
+   the restored record says so. Seven days, then the drill sweeps. */
+function fsetRemovedHtml(){
+  return '<div class="fset-choice fset-removed"><span>Recently removed'
+    + '<br><span class="fineprint">Objects removed in the last seven days. Undo restores the registry entry, homepage, and dashboard wiring.</span></span>'
+    + '<span style="display:block;width:100%" id="fset-removed-list"><span class="fineprint">Loading\u2026</span></span></div>';
+}
+function wireFsetRemoved(){
+  const el = document.getElementById('fset-removed-list');
+  if (!el) return;
+  fetch(CREATIONS_RAW + 'removed.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(list => {
+    if (!el.isConnected) return;
+    const items = (Array.isArray(list) ? list : []).slice().reverse();
+    if (!items.length) { el.innerHTML = '<span class="fineprint">Nothing removed in the last seven days.</span>'; return; }
+    el.innerHTML = items.map(t => {
+      const when = (t.removed_at || '').slice(0, 10);
+      const undoOk = t.undo_until && new Date(t.undo_until) > new Date();
+      return '<span style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1">' + escHtml(t.name || t.id) + ' <span class="fineprint">\u00b7 removed ' + escHtml(when) + '</span></span>' + (undoOk ? '<button class="linkbtn" type="button" data-removed-undo="' + escHtml(t.id) + '">Undo</button>' : '<span class="fineprint">undo window closed</span>') + '</span>';
+    }).join('');
+  }).catch(() => { if (el.isConnected) el.innerHTML = '<span class="fineprint">Could not load the list.</span>'; });
+}
 function fsetNbTypesHtml(){
   const list = nbTypesList();
   return '<div class="fset-choice fset-nbtypes"><span>New buddy types'
@@ -7130,6 +7154,7 @@ function gearMenuHtml(){
     const pb = byId[projectId()];
     if (pb) {
       const frontB = getFront(pb), customHomeB = getHomeUrl(pb);
+      pageRows += '<button type="button" data-remove-object="' + escHtml(pb.id) + '"><span class="rv-ic" aria-hidden="true">🗑</span>Remove\u2026</button>';
       if (frontB || customHomeB) {
         const onAdmin = !!customHomeB && hpAdminId === pb.id;
         const onFront = !!frontB && !onAdmin && hpShowHomeId !== pb.id;
@@ -8739,7 +8764,7 @@ function renderProjectView(){
   const pv = document.getElementById('view-project');
   if (!pv) return;
   const b = byId[projectId()] || {};
-  if (b.creation && S.homeMode !== 'gallery') { renderCreationView(pv, b); return; }
+  if ((b.creation || b.removalState) && S.homeMode !== 'gallery') { renderCreationView(pv, b); return; }
   /* Dave 2027-01-01: opening the info panel re-selected the object
      already on screen (openBuddy -> selectBuddy -> here), and this
      function rebuilt the framed view from scratch - the framed page
@@ -14289,6 +14314,47 @@ async function refreshCreationsIndex(){
   mergeCreations();
   return creationsIdxCache;
 }
+
+/* Remove sheet (2027-01-01): one verb, total unwind. The list is read
+   from the object's own creation record when there is one, and derived
+   from its registry entry when there is not. One confirmation files
+   the remove intent; the removal drill does the unwinding. */
+async function openRemoveSheet(id){
+  const b = byId[id]; if (!b) return;
+  document.querySelectorAll('#remove-sheet').forEach(x => x.remove());
+  const m = document.createElement('div'); m.id = 'remove-sheet';
+  m.innerHTML = '<div class="nb-backdrop"></div><div class="nb-sheet" role="dialog" aria-label="Remove object">'
+    + '<div class="nb-grab"></div><button type="button" class="nb-close" aria-label="Close">\u2715</button>'
+    + '<h2>Remove ' + escHtml(dispName(b)) + '</h2><div class="nb-body">'
+    + '<p class="ab-sub">Here is everything that will be unwound. The list comes from the object\u2019s own setup record when there is one.</p>'
+    + '<div id="rm-list"><p class="fineprint">Loading the unwind list\u2026</p></div>'
+    + '<p class="fineprint" style="margin-top:10px">The repository is the one thing that cannot be deleted from here \u2014 after the unwind, the object\u2019s screen leaves you a one-click button for that last step. A tombstone stays in Settings under Recently removed for seven days, with Undo for everything reversible.</p>'
+    + '<div class="ab-err" id="rm-err"></div></div>'
+    + '<div class="nb-actions"><div class="nb-status" id="rm-status" role="status"></div><button class="ab-cancel" id="rm-cancel">Keep it</button><button class="ab-create" id="rm-go">Remove ' + escHtml(dispName(b)) + '</button></div></div>';
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelector('.nb-backdrop').addEventListener('click', close);
+  m.querySelector('#rm-cancel').addEventListener('click', close);
+  m.querySelector('.nb-close').addEventListener('click', close);
+  requestAnimationFrame(() => m.classList.add('open'));
+  let rec = null;
+  try { const r = await fetch(CREATIONS_RAW + id + '.json?_=' + Date.now(), { cache: 'no-store' }); if (r.ok) rec = await r.json(); } catch (e) {}
+  const made = k => rec ? (rec.steps || []).find(st => st.key === k && (st.state === 'done' || st.state === 'running')) : null;
+  const rows = [];
+  if (made('repo') || (!rec && b.type !== 'app')) rows.push(['Repository', 'https://github.com/davedellaquila/' + id, 'deleted last, by you, from its settings page']);
+  if (made('jobdoc') || (!rec && b.job_req)) rows.push(['Job description', (made('jobdoc') || {}).link || b.job_req || null, 'moved to the trash in Google Docs']);
+  if (made('thread') || (!rec && b.thread)) rows.push(['Side chat', null, 'archived']);
+  if (b.homepage) rows.push(['Homepage', 'https://davedellaquila.github.io/buddy-system/' + b.homepage, 'removed with the registry entry, in one commit']);
+  rows.push(['Registry entry', null, b.homepage ? 'removed with the homepage, in one commit' : 'removed']);
+  rows.push(['Setup record and request', null, 'cleaned up; a tombstone stays for seven days']);
+  const listEl = m.querySelector('#rm-list');
+  if (listEl) listEl.innerHTML = rows.map(rw => '<p style="margin:0 0 6px">\u2610 <b>' + escHtml(rw[0]) + '</b>' + (rw[1] ? ' \u00b7 <a href="' + escHtml(rw[1]) + '" target="_blank" rel="noopener">open</a>' : '') + (rw[2] ? ' \u2014 <span class="fineprint">' + escHtml(rw[2]) + '</span>' : '') + '</p>').join('');
+  m.querySelector('#rm-go').addEventListener('click', async () => {
+    const go = m.querySelector('#rm-go'); go.disabled = true; go.textContent = 'Filing\u2026';
+    try { await nbFileIntent(id, 'remove'); close(); toast('Remove filed \u2014 the unwind is underway; watch it on the object\u2019s screen.'); refreshCreationsIndex(); }
+    catch (e) { const er = m.querySelector('#rm-err'); if (er) er.textContent = 'Could not file the removal \u2014 check the token in Settings.'; go.disabled = false; go.textContent = 'Remove ' + dispName(b); }
+  });
+}
 /* Creations on every device (2027-01-01): the index turns each
    in-flight object into a placeholder in the list - the object at an
    early maturity, carrying its state word. When the real registry
@@ -14301,11 +14367,15 @@ function mergeCreations(){
   idx.forEach(ent => {
     if (!ent || !ent.id) return; seen.add(ent.id);
     const cur = byId[ent.id];
-    if (cur && !cur.creation) return;
+    if (cur && !cur.creation) {
+      if (ent.state === 'removing' || ent.state === 'one-step-left') { if (cur.removalState !== ent.state) { cur.removalState = ent.state; cur.status = word; changed = true; } }
+      else if (cur.removalState) { cur.removalState = null; changed = true; }
+      return;
+    }
     if (ent.state === 'removed') { if (cur && cur.creation) { removeBuddyFromMemory(ent.id); changed = true; } return; }
     const word = ent.word || 'Setting up';
     if (!cur) {
-      const e = { id: ent.id, name: ent.name || ent.id, icon: ent.icon || (ent.shape === 'app' ? '\u{1F9E9}' : '\u2728'), creation: true, setup_pending: true, docs: [], attention: [], photos: [], kind: 'standalone', parent: ent.parent || null, status: word, statusClass: 'st-new', tagline: word, brief: '', repo: '', homepage: '' };
+      const e = { id: ent.id, name: ent.name || ent.id, icon: ent.icon || (ent.shape === 'app' ? '🧩' : '\u2728'), creation: true, setup_pending: true, docs: [], attention: [], photos: [], kind: 'standalone', parent: ent.parent || null, status: word, statusClass: 'st-new', tagline: word, brief: '', repo: '', homepage: '' };
       if (ent.type) e.type = ent.type;
       BUDDIES.push(e); byId[ent.id] = e; changed = true;
     } else if (cur.status !== word || (ent.name && cur.name !== ent.name)) {
@@ -14351,6 +14421,14 @@ async function renderCreationView(pv, b){
     h += '<p>No setup record has arrived yet. It appears here the moment setup starts; this screen refreshes itself while you watch.</p>';
   } else {
     h += (rec.steps || []).map(st => '<p style="margin:0 0 8px"><span aria-hidden="true">' + iconFor(st.state) + '</span> <b>' + escHtml(st.label) + '</b>' + (st.state === 'failed' && st.note ? ' \u2014 <span style="color:var(--danger,#c0392b)">' + escHtml(st.note) + '</span>' : '') + (st.state !== 'failed' && st.note ? ' \u2014 ' + escHtml(st.note) : '') + (st.link ? ' \u00b7 <a href="' + escHtml(st.link) + '" target="_blank" rel="noopener">open</a>' : '') + '</p>').join('');
+    if (rec.state === 'one-step-left') {
+      h += '<div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px">'
+        + '<p style="margin:0 0 8px"><b>One step left: delete the repository.</b> Everything else is unwound. Deleting a repository needs a permission my token does not carry, so this last step is yours \u2014 it takes about twenty seconds:</p>'
+        + '<p style="margin:0 0 8px"><a class="ab-create" style="display:inline-block;text-decoration:none" href="https://github.com/davedellaquila/' + escHtml(b.id) + '/settings" target="_blank" rel="noopener">Open the repository\u2019s Settings \u2192 Danger Zone</a></p>'
+        + '<p class="fineprint" style="margin:0 0 4px">Or from your Mac, one time only: <code>gh auth refresh -h github.com -s delete_repo</code>, then:</p>'
+        + '<p style="margin:0 0 10px"><code>gh repo delete davedellaquila/' + escHtml(b.id) + ' --yes</code></p>'
+        + '<button type="button" class="ab-create" data-repo-deleted="' + escHtml(b.id) + '">I\u2019ve deleted it</button></div>';
+    }
     const failed = (rec.steps || []).some(st => st.state === 'failed');
     h += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">';
     if (failed) h += '<button type="button" class="ab-create" data-creation-retry="' + escHtml(b.id) + '">Retry the failed step</button>';
@@ -14421,6 +14499,20 @@ document.addEventListener('click', async e => {
   if (rt) {
     try { await nbFileIntent(rt.getAttribute('data-creation-retry'), 'retry'); toast('Retry filed \u2014 setup picks up from the failed step.'); refreshCreationsIndex(); }
     catch (err) { toast('Could not file the retry \u2014 check the token in Settings.'); }
+    return;
+  }
+  const rm = e.target.closest('[data-remove-object]');
+  if (rm) { closeRailViewPop(); openRemoveSheet(rm.getAttribute('data-remove-object')); return; }
+  const rd = e.target.closest('[data-repo-deleted]');
+  if (rd) {
+    try { await nbFileIntent(rd.getAttribute('data-repo-deleted'), 'repo-deleted'); toast('Noted \u2014 verifying the repository is gone, then the removal is complete.'); refreshCreationsIndex(); }
+    catch (err) { toast('Could not file that \u2014 check the token in Settings.'); }
+    return;
+  }
+  const ru = e.target.closest('[data-removed-undo]');
+  if (ru) {
+    try { await nbFileIntent(ru.getAttribute('data-removed-undo'), 'restore'); toast('Undo filed \u2014 the registry entry, homepage, and wiring come back; the repo, job doc, and side chat do not.'); }
+    catch (err) { toast('Could not file the undo \u2014 check the token in Settings.'); }
     return;
   }
   const dc = e.target.closest('[data-creation-discard]');
@@ -14636,7 +14728,7 @@ function openNewBuddyRequest(prefillName){
         const regText = await ghGetFile('buddy-system', 'buddies.json');
         if (!regText) throw new Error('registry unreadable');
         const data = JSON.parse(regText);
-        const entry = { front: appUrl, front_external: ext, icon: '\u{1F9E9}', id: newIdReserved, name: newName, tagline: sub || 'App', type: 'app' };
+        const entry = { front: appUrl, front_external: ext, icon: '🧩', id: newIdReserved, name: newName, tagline: sub || 'App', type: 'app' };
         const at = data.buddies.findIndex(b => b && b.id === newIdReserved);
         if (at >= 0) data.buddies[at] = entry; else data.buddies.push(entry);
         await ghPutFile('buddy-system', 'buddies.json', b64encode(JSON.stringify(data, null, 1)), 'New app: ' + newName);
