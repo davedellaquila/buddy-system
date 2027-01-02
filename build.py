@@ -385,7 +385,7 @@ body.sb-closed #main .zoombar{left:calc(50% + 38px)}
 #scope-nav .navbtn{flex:none;width:100%}
 #scope-nav .scope-div{border-top:1px solid var(--border);margin:6px 4px}
 #main:not(.homepage-mode) #canvas-bar{margin:calc(-1 * var(--mt, 36px)) calc(-1 * var(--sidemargin)) calc(-1 * var(--barh, 75px))} /* Dave 2026-12-31: one header everywhere - outside homepage mode #main's page padding used to inset the whole bar (36px down, 16px in on desktop), so the Plans header sat lower and narrower than a buddy page's; the bar now breaks out to the same flush position in every view, and its bottom margin hands the padding back so the content below does not move. Homepage mode already zeroes the padding and is untouched. */
-#canvas-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
+#canvas-bar{position:sticky;top:0;z-index:40;isolation:isolate;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:margin-left .28s ease;
   padding:10px 0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 94%,transparent),color-mix(in srgb,var(--bg) 60%,transparent));border-bottom:1px solid transparent;margin-bottom:calc(-1 * var(--barh,75px));pointer-events:none}
 /* Dave 2026-12-30: the bar is a fixed header - content scrolls UNDER it.
    Dave 2027-01-01: the opaque band is gone - the backdrop is one tall
@@ -461,6 +461,7 @@ body:has(#token-pill) #canvas-bar{padding-right:148px}
   #canvas-bar .cb-center{grid-column:2;justify-self:center}
   #canvas-bar .cb-seg, #canvas-bar .cb-galback{justify-self:start}
   #canvas-bar .cb-right{margin-left:0;justify-self:end;grid-column:3}
+  #canvas-bar .cb-left, #canvas-bar .cb-center, #canvas-bar .cb-right{position:relative;z-index:1} /* Dave 2027-01-01: the three header cells paint as lifted units. In Safari the center cell and the placement slots - plain static boxes - lost the paint order to the page content sliding under the gradient header, and their controls were covered from mid-height down, while the Back and info buttons (positioned for their own ring/fill effects) stayed on top. Lifting all three cells puts every header control in the same top layer in every engine; geometry is unchanged. */
 }
 .cb-crumb{display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--text);min-width:0;flex-wrap:wrap}
 .cb-crumb b{font-weight:700}
