@@ -8935,7 +8935,7 @@ function navCollectionIds(){
 }
 function hpCollection(){
   const nav = navCollectionIds();
-  if (nav && nav.includes(projectId())) return nav;
+  if (nav && nav.length > 1 && nav.includes(projectId())) return nav;
   /* Dave 2026-12-30: the fallback used to read the sidebar roster's
      DOM rows; with the panel retired it reads the same order from the
      data - the current scope's ids, or the full registry order. */
@@ -8943,7 +8943,20 @@ function hpCollection(){
   (scopeIds() || BUDDIES.map(b => b.id)).forEach(id => {
     if (id && byId[id] && !seen[id]) { seen[id] = 1; out.push(id); }
   });
-  return out;
+  if (out.length > 1 && out.includes(projectId())) return out;
+  /* Dave 2027-01-01 (bug fix): the lists above are leftovers of
+     wherever the current buddy was NOT opened from - a subset scope
+     persisted from the retired sidebar (favorites / flagged / plans /
+     a stale search) that does not contain the current buddy, or a
+     one-member context. Either left the prev/next buttons disabled
+     until a Find pick happened to install a context containing the
+     buddy. The walk now falls back to the full registry order, so
+     prev/next navigates the current section whenever the buddy is in
+     it, and always navigates something sensible when it is not - from
+     the moment the page loads, no Find interaction required. */
+  const all = [], seenAll = {};
+  BUDDIES.forEach(b => { if (b.id && byId[b.id] && !seenAll[b.id]) { seenAll[b.id] = 1; all.push(b.id); } });
+  return all;
 }
 function hpNavActive(){
   const main = document.getElementById('main');
