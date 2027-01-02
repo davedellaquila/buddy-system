@@ -72,7 +72,7 @@
   .desknote strong{color:var(--ink)}
   /* ---------- sections ---------- */
   section{margin-top:44px}
-  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;flex-wrap:wrap}.sec-head h2{min-width:0}
   /* article-count slider (Dave, 2026-12-21): same control as the section pages */
   .seccount{display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:6px 12px;border:1px solid var(--line);border-radius:10px}
   .seccount[hidden]{display:none}
@@ -238,7 +238,7 @@
   .voice-change:hover{border-color:var(--accent);color:var(--accent)}
   article.story.clickable{cursor:pointer}
   /* ---------- story controls row: badge + listen/vote controls on their own slim row ABOVE the headline (Layout fix, 2026-11-15 — the old flex h3 squeezed headlines into a narrow column on phone-width cards; the headline now spans the full card width on its own) ---------- */
-  .card-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 5px;min-height:26px}
+  .card-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 5px;min-height:26px;flex-wrap:wrap}
   .card-top .thin{flex:none}
   .story-controls{flex:none;display:flex;align-items:center;gap:6px}
   .story-controls .story-listen,.story-controls .story-vote{margin-left:0}
@@ -1122,11 +1122,41 @@ html{-webkit-text-size-adjust:none;text-size-adjust:none}
   function apply(){ for(var i=0;i<3;i++) root.classList.remove('fs-'+i); root.classList.add('fs-'+lvl);
     dots.forEach(function(d,i){ d.classList.toggle('on', i<=lvl); d.setAttribute('aria-pressed', i===lvl?'true':'false'); });
     if(down) down.disabled=(lvl===0); if(up) up.disabled=(lvl===2);
-    try{localStorage.setItem(KEY,String(lvl));}catch(e){} }
+    try{localStorage.setItem(KEY,String(lvl));}catch(e){}
+    if(window.__nbFrameBind) setTimeout(window.__nbFrameBind,0); }
   if(down) down.addEventListener('click',function(){ if(lvl>0){lvl--; apply();} });
   if(up) up.addEventListener('click',function(){ if(lvl<2){lvl++; apply();} });
   dots.forEach(function(d,i){ d.addEventListener('click',function(){ lvl=i; apply(); }); });
   apply();
+})();
+
+/* Frame bind (2027-01-01): when this page is framed — the dashboard — some engines
+   leave the framed document wider than the frame even though the layout is correct
+   on desktop engines (Dave's iPhone, framed at 402pt: the paper panned sideways and
+   rested clipped at the default AND the large size, while Chromium and desktop
+   WebKit measure scrollWidth == viewport at every size). So the page measures
+   itself: if the document is wider than the frame, the root element gets the
+   smallest percentage width that makes it exactly frame-width, centered — the
+   zoomed layout becomes explicitly container-bound on any engine. Engines that
+   already fit are never touched (the width is only set when a real overflow is
+   measured, and every re-check starts by clearing it). */
+(function(){
+  var root=document.documentElement;
+  function bind(){
+    if(window.self===window.top) return;
+    root.style.width=''; root.style.marginLeft=''; root.style.marginRight='';
+    var iw=window.innerWidth, sw=root.scrollWidth, pct=100, tries=0;
+    while(sw>iw+1 && tries<5 && pct>40){
+      pct=pct*(iw/sw);
+      root.style.width=pct+'%'; root.style.marginLeft='auto'; root.style.marginRight='auto';
+      sw=root.scrollWidth; tries++;
+    }
+  }
+  window.__nbFrameBind=bind;
+  bind();
+  window.addEventListener('load',bind);
+  window.addEventListener('resize',bind);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ bind(); });
 })();
 </script>
 <script id="seccount-script">
