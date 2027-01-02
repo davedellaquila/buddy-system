@@ -6476,7 +6476,7 @@ function renderDevelopSection(){
   const dev = document.getElementById('fset-develop');
   if (!dev) return;
   const simulating = !!devBackup;
-  const buildNum = '20270102.0116';
+  const buildNum = '20270102.0125';
   dev.innerHTML = ''
     + '<label class="fset-check"><input type="checkbox" id="dev-empty-toggle"' + (simulating ? ' checked' : '') + '> <span><strong>Simulate new user</strong> — empty data file, as if opening the shared link fresh</span></label>'
     + '<div class="fineprint" style="margin:8px 0 12px">Build <span style="font-family:monospace">' + escHtml(String(buildNum)) + '</span> · ' + BUDDIES.length + ' buddies in this file</div>'
@@ -8943,6 +8943,28 @@ function renderProjectView(){
   const pv = document.getElementById('view-project');
   if (!pv) return;
   const b = byId[projectId()] || {};
+  /* Dave 2027-01-01: opening the info panel re-selected the object
+     already on screen (openBuddy -> selectBuddy -> here), and this
+     function rebuilt the framed view from scratch - the framed page
+     reloaded and the main content area flashed. The panel overlays;
+     the view underneath must not be touched. So: if everything this
+     render would build from is unchanged since the last build, the
+     view already shows exactly that - leave it alone. The key covers
+     the object record (hashed), the URL the frame would load, the
+     front/admin/external modes, and the dashboard view style; any
+     real change rebuilds as before. The blocked-frame card clears
+     the key when it replaces a frame, so its Try again button still
+     forces a fresh attempt. */
+  if (S.homeMode !== 'gallery') {
+    const hpK = getHomepage(b); const frontK = getFront(b); const customK = getHomeUrl(b);
+    const showAdminK = !!(customK && hpAdminId === b.id);
+    const showFrontK = !!(frontK && hpShowHomeId !== b.id && !showAdminK);
+    const urlK = b.private ? 'private' : (showAdminK ? hpK : (showFrontK ? frontK : (customK || hpK)));
+    let hashK = 0; const recK = JSON.stringify(b); for (let i = 0; i < recK.length; i++) hashK = ((hashK << 5) - hashK + recK.charCodeAt(i)) | 0;
+    const keyK = [b.id || '', urlK, (showFrontK && b.front_external) ? 'ext' : '', hashK, (S.dvStyle || ''), (b.private && S.homepages && S.homepages[b.id]) ? S.homepages[b.id].length : ''].join('|');
+    if (pv.dataset.rpvKey === keyK && pv.firstChild) return;
+    pv.dataset.rpvKey = keyK;
+  }
   pv.innerHTML = '';
   /* Scope x View: the Homepage view is the scope's gallery; a single
      homepage is a drill-in from a card (or the roster), and Back
@@ -9050,6 +9072,7 @@ function renderProjectView(){
           alt.addEventListener('click', () => { renderProjectView(); });
         }
         note.appendChild(alt);
+        delete pv.dataset.rpvKey;
         frame.remove();
         const op = wrap.querySelector('#homepage-open'); if (op) op.remove();
         wrap.appendChild(note);
@@ -10115,7 +10138,7 @@ function renderBuddy(id){
     + attrHead('shared', 'SHARED NOTES', '<span class="attr-value" id="bp-shared-count">(0)</span>', '')
     + '<div class="attr-body">' + attrTipLine('Anybody with repo access can see this note. Saved to the buddy’s repo (docs/notes.md).') + '<textarea class="notes" id="bp-shared-notes" placeholder="Anybody with repo access can see this note."></textarea>'
     + '<p class="fineprint" id="shared-status"></p></div></div>'
-    + '<div class="bp-build">Build 20270102.0116</div>'
+    + '<div class="bp-build">Build 20270102.0125</div>'
     + '</div>';
   // Update every visible label for a buddy after a rename/re-icon, across all
   // Atlas lenses. A rename changes no structure, so labels are patched in place
@@ -13287,7 +13310,7 @@ function renderPlan(id){
     + '<p class="fineprint">Saved on this device. (For your eyes only)</p></div>'
     + '<div class="bp-sec"><h3>📝 Shared notes<span class="info-tip" data-tip="Visible to everyone with access to this project.">\u24d8</span></h3><textarea class="notes" id="bp-shared" placeholder="Shared notes\u2026 (visible to everyone with access)">'+escHtml((S.planShared||{})[id]||'')+'</textarea>'
     + '<p class="fineprint">Shared — visible to everyone with access.</p></div>'
-    + '<div class="bp-build">Build 20270102.0116</div>'
+    + '<div class="bp-build">Build 20270102.0125</div>'
     + '</div>';
   const nt = document.getElementById('bp-notes');
   let t = null;
@@ -18691,7 +18714,7 @@ function wnLoadNew(){
 }
 function openWhatsNew(updateStamp, opts){
   const auto = !!(opts && opts.auto);
-  const myBuild = '20270102.0116';
+  const myBuild = '20270102.0125';
   const updateMode = !!updateStamp;
   let m = document.getElementById('whatsnew-modal');
   if (m) m.remove();
@@ -18802,7 +18825,7 @@ function syncUpdateBanner(){
   if (b.dataset.state !== state) b.dataset.state = state;
 }
 function initVersionCheck(){
-  const myBuild = '20270102.0116';
+  const myBuild = '20270102.0125';
   wnTrackRunningBuild(myBuild);
   let wnBootHash = '';
   let wnLastCheck = 0;

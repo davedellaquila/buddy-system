@@ -8622,6 +8622,28 @@ function renderProjectView(){
   const pv = document.getElementById('view-project');
   if (!pv) return;
   const b = byId[projectId()] || {};
+  /* Dave 2027-01-01: opening the info panel re-selected the object
+     already on screen (openBuddy -> selectBuddy -> here), and this
+     function rebuilt the framed view from scratch - the framed page
+     reloaded and the main content area flashed. The panel overlays;
+     the view underneath must not be touched. So: if everything this
+     render would build from is unchanged since the last build, the
+     view already shows exactly that - leave it alone. The key covers
+     the object record (hashed), the URL the frame would load, the
+     front/admin/external modes, and the dashboard view style; any
+     real change rebuilds as before. The blocked-frame card clears
+     the key when it replaces a frame, so its Try again button still
+     forces a fresh attempt. */
+  if (S.homeMode !== 'gallery') {
+    const hpK = getHomepage(b); const frontK = getFront(b); const customK = getHomeUrl(b);
+    const showAdminK = !!(customK && hpAdminId === b.id);
+    const showFrontK = !!(frontK && hpShowHomeId !== b.id && !showAdminK);
+    const urlK = b.private ? 'private' : (showAdminK ? hpK : (showFrontK ? frontK : (customK || hpK)));
+    let hashK = 0; const recK = JSON.stringify(b); for (let i = 0; i < recK.length; i++) hashK = ((hashK << 5) - hashK + recK.charCodeAt(i)) | 0;
+    const keyK = [b.id || '', urlK, (showFrontK && b.front_external) ? 'ext' : '', hashK, (S.dvStyle || ''), (b.private && S.homepages && S.homepages[b.id]) ? S.homepages[b.id].length : ''].join('|');
+    if (pv.dataset.rpvKey === keyK && pv.firstChild) return;
+    pv.dataset.rpvKey = keyK;
+  }
   pv.innerHTML = '';
   /* Scope x View: the Homepage view is the scope's gallery; a single
      homepage is a drill-in from a card (or the roster), and Back
@@ -8729,6 +8751,7 @@ function renderProjectView(){
           alt.addEventListener('click', () => { renderProjectView(); });
         }
         note.appendChild(alt);
+        delete pv.dataset.rpvKey;
         frame.remove();
         const op = wrap.querySelector('#homepage-open'); if (op) op.remove();
         wrap.appendChild(note);
