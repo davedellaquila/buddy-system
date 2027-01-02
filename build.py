@@ -2929,7 +2929,7 @@ a.plan-card-name:hover{text-decoration:underline}
 .hp-blocked{margin:auto;max-width:520px;text-align:center;padding:32px 24px;color:var(--text)}
 .hp-blocked h3{margin:0 0 8px;font-size:1.0625rem}
 .hp-blocked p{margin:0 0 18px;color:var(--muted);font-size:.9375rem;overflow-wrap:anywhere}
-.hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size
+.hp-blocked-btn{display:inline-block;margin:0 4px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
 /* The object Log (Dave 2027-01-01: a Log on the admin page - a
    chronological record of changes to the object, newest first. The
    dashboard renders it under the framed admin page from the creation
@@ -2945,7 +2945,7 @@ a.plan-card-name:hover{text-decoration:underline}
 .obj-log-at{flex:0 0 172px;color:var(--muted);font-size:.8125rem;line-height:1.45}
 .obj-log-what{font-size:.9375rem;line-height:1.5}
 .obj-log-what a{color:var(--accent)}
-@media (max-width:639px){.obj-log-at{flex-basis:118px}}:.9375rem;font-weight:600;cursor:pointer;text-decoration:none}
+@media (max-width:639px){.obj-log-at{flex-basis:118px}}
 #homepage-open{display:none}
 #homepage-wrap > a#homepage-open.ext-open{display:inline-flex;position:fixed;right:12px;bottom:12px;z-index:30;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:.8125rem;font-weight:600;text-decoration:none;box-shadow:0 2px 14px var(--shadow)}
 #homepage-open:hover{border-color:var(--accent);color:var(--accent)}
