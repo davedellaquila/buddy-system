@@ -4769,11 +4769,35 @@ function applyControlsPlacement(){
 function findBtnHtml(){
   return '<button type="button" class="cb-pill cb-findpill" id="cb-find" title="Find a buddy (Cmd-F)" aria-label="Find a buddy"><svg width="28.5" height="28.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>';
 }
+function navChevronMode(){
+  /* Dave 2027-01-01: the prev/next buttons flanking Find are a setting -
+     left/right chevrons (the original look), up/down chevrons, or none
+     (Find stands alone). One choice governs both clusters that flank a
+     Find button: the header cluster built below and the floating
+     #hp-nav cluster (applyNavChevrons keeps that one in step). */
+  const v = getSetting('navChevrons');
+  return v === 'Up–down' ? 'ud' : (v === 'None' ? 'none' : 'lr');
+}
+function cbChevBtn(id, dir){
+  const ud = navChevronMode() === 'ud';
+  const pts = dir < 0 ? (ud ? '5.5 14.5 12 8 18.5 14.5' : '14.5 5.5 8 12 14.5 18.5') : (ud ? '5.5 9.5 12 16 18.5 9.5' : '9.5 5.5 16 12 9.5 18.5');
+  const label = dir < 0 ? 'Previous' : 'Next';
+  return '<button type=\"button\" class=\"cb-pill cb-chevpill\" id=\"' + id + '\" title=\"' + label + ' homepage\" aria-label=\"' + label + ' buddy homepage\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"' + pts + '\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>';
+}
 function navFindClusterHtml(){
+  const mode = navChevronMode();
   return '<span class=\"cb-navfind\" role=\"group\" aria-label=\"Previous buddy, find, and next buddy\">'
-    + '<button type=\"button\" class=\"cb-pill cb-chevpill\" id=\"cb-prev\" title=\"Previous homepage\" aria-label=\"Previous buddy homepage\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"14.5 5.5 8 12 14.5 18.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>'
+    + (mode === 'none' ? '' : cbChevBtn('cb-prev', -1))
     + findBtnHtml()
-    + '<button type=\"button\" class=\"cb-pill cb-chevpill\" id=\"cb-next\" title=\"Next homepage\" aria-label=\"Next buddy homepage\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><polyline points=\"9.5 5.5 16 12 9.5 18.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></span>';
+    + (mode === 'none' ? '' : cbChevBtn('cb-next', 1)) + '</span>';
+}
+function applyNavChevrons(){
+  renderCanvasHeader();
+  const mode = navChevronMode();
+  const svg = d => '<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"' + d + '\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>';
+  const hp = document.getElementById('hp-prev'), hn = document.getElementById('hp-next');
+  if (hp) { hp.innerHTML = svg(mode === 'ud' ? 'M5.5 14.5L12 8l6.5 6.5' : 'M14.5 5.5L8 12l6.5 6.5'); hp.style.display = mode === 'none' ? 'none' : ''; }
+  if (hn) { hn.innerHTML = svg(mode === 'ud' ? 'M5.5 9.5L12 16l6.5-6.5' : 'M9.5 5.5L16 12l-6.5 6.5'); hn.style.display = mode === 'none' ? 'none' : ''; }
 }
 function cbRightHtml(){
   return '<div class=\"cb-right\"><button type=\"button\" class=\"cb-pill\" id=\"notif-bell\" title=\"Notifications\" aria-label=\"Notifications\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\" fill=\"currentColor\"/></svg>' + notifBadgeHtml() + '</button>' + '<button type=\"button\" class=\"cb-pill cb-infopill\" id=\"panel-open\" title=\"Open buddy details (\u2318I)\" aria-label=\"Open buddy details\"><span class=\"pi-serif\" aria-hidden=\"true\">i</span></button></div>';
@@ -6019,6 +6043,7 @@ const SETTING_DEFS = [
   {id:'panelTranslucency', label:'Panel translucency', type:'choice', options:['standard','glass'], def:'standard', tip:'Glass: the sidebar and buddy panel go deeply translucent — the page behind them tints the glass (Apple Weather style). Standard: the usual soft frost.'},
   {id:'hpNavRail', label:'Homepage nav as floating buttons', type:'bool', def:false, tip:'On: the Previous / Next homepage buttons float over the page at the left edge \u2014 and on desktop the footer cluster steps aside wherever the floating pair is showing. Off: they live in the footer only. Back is not part of this group; it stays where it is.'},
   {id:'controlsPlacement', label:'Dashboard controls position', type:'choice', options:['header center','footer cluster','classic split'], def:'header center', tip:'Where Find and the prev/next chevrons live, the same on phone, iPad and desktop. Header center: Find sits in the header center, flanked by the chevrons. Footer cluster: Find and the chevrons sit in the bottom-center cluster. Classic split: the earlier arrangement - Back and Find grouped in the header center on iPad and desktop, the iPhone layout from before. Applies live; saved per device.'},
+  {id:'navChevrons', label:'Prev / next buttons', type:'choice', options:['Left–right','Up–down','None'], def:'Left–right', tip:'The chevrons flanking Find: left/right, up/down, or none (Find stands alone). Applies to the header cluster and the floating nav alike.'},
   {id:'frameworkButtonsFooter', label:'Group framework buttons in the footer', type:'bool', def:true, tip:'On: New and Back sit along the bottom of the screen, nearly see-through. Off: they take their separate corners (New bottom-right, Back bottom-left). Info always stays in the top-right corner, swapping with the panel close x — it is not part of this group. On phone widths the buttons keep their corner spots either way. (Recents lives in the buddy panel now — header and rail — and is not part of this group.)'},
   {id:'sectionToggleStyle', label:'Section toggle style', type:'choice', options:['chevron','section-icon','plus-minus','caret','arrow','dot','triangle','double-chevron','none'], def:'section-icon', tip:'How section headers show their expand/collapse control: classic chevron, the section\u2019s own icon, plus/minus, and more.'},
   {id:'sectionIconBehavior', label:'Section icon behavior', type:'choice', options:['rotate','spin','bounce','flip','pulse','none'], def:'rotate', tip:'What the section icon does when you expand/collapse: tips on its side, spins around, bounces, flips, pulses, or stays still.'},
@@ -6158,6 +6183,7 @@ function renderSettingChecks(){
             if (demo) demo.className = 'bp-sec fx-' + el.value;
           }
           if (el.dataset.setting === 'controlsPlacement') applyControlsPlacement();
+          if (el.dataset.setting === 'navChevrons') applyNavChevrons();
         }
       });
     });
@@ -13380,6 +13406,7 @@ document.addEventListener('keydown', e => {
   applyFontScale();
   applySidebarStyle();
   applyControlsPlacement();
+  applyNavChevrons();
   updateAppBadge();
   const h = document.getElementById('sb-resize') || document.createElement('div'); /* panel retired: a detached dummy absorbs the resize wiring below */
   let sx = null, sw = 0, sdrag = false, snapped = false;
