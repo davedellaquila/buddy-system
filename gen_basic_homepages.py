@@ -731,7 +731,7 @@ FILES_CSS = """
 .rf-file { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; text-align: left; width: 100%; color: var(--text); font: inherit; -webkit-tap-highlight-color: transparent; }
 .rf-file:hover { border-color: var(--accent); }
 .rf-file .rf-name { font-weight: 600; font-size: 15px; }
-.rf-file .rf-dir { color: var(--muted); font-size: 13px; margin-left: auto; word-break: break-all; text-align: right; }
+.rf-file .rf-dir { color: var(--text); opacity: .78; font-size: 13px; margin-left: auto; word-break: break-all; text-align: right; }
 .rf-view, .rf-editor { margin-top: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
 .rf-viewhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .rf-path { font-weight: 700; font-size: 14px; margin-right: auto; word-break: break-all; }
@@ -1677,7 +1677,7 @@ def managed_files_section(b):
                 row = '<p style="margin:6px 0">' + html.escape(x['title'])
             for sub in (x.get('note'), x.get('path')):
                 if sub:
-                    row += ('<br><span style="color:var(--muted);font-size:14px">'
+                    row += ('<br><span style="color:var(--text);opacity:.78;font-size:14px">'
                             + html.escape(sub) + '</span>')
             out.append(row + '</p>')
         out.append('</div>')
@@ -1691,7 +1691,7 @@ def managed_files_section(b):
             row = ('<p style="margin:6px 0"><a href="' + html.escape(url, quote=True)
                    + '">' + html.escape(nm) + '</a>')
             if dr:
-                row += (' <span style="color:var(--muted);font-size:14px">'
+                row += (' <span style="color:var(--text);opacity:.78;font-size:14px">'
                         + html.escape(dr) + '/</span>')
             out.append(row + '</p>')
         if repo_total > len(repo_rows):
@@ -1842,7 +1842,7 @@ for b in d['buddies']:
                           + html.escape(x['url'], quote=True) + '">'
                           + html.escape(x['label']) + '</a>')
             if x.get('note'):
-                docs_html += ('<br><span style="color:var(--muted);font-size:14px">'
+                docs_html += ('<br><span style="color:var(--text);opacity:.78;font-size:14px">'
                               + html.escape(x['note']) + '</span>')
             docs_html += '</p>\n'
         docs_html += '</div>'
